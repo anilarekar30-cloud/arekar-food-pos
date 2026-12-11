@@ -1216,17 +1216,17 @@
           <span id="toggle-qr-label">Paying from another phone? Show Scan QR Code</span>
         </button>
         <div id="optional-qr-container" class="hidden pt-2.5 flex flex-col items-center">
-          <img id="pay-qr-image" src="" alt="UPI Payment QR" class="w-44 h-44 rounded-xl border border-stone-200 p-2 bg-white shadow-xs" />
+      <div id="upi-launch-confirm-note" class="hidden bg-blue-50 border border-blue-300 rounded-xl p-2.5 text-xs text-blue-950 font-semibold space-y-2 text-left">
+        <p id="upi-launch-wallet-msg">Wallet selected! Complete the payment in your UPI app first.</p>
+        <div>
+          <label for="upi-utr-input" class="block text-[11px] font-extrabold text-blue-950 mb-1">Enter 12-Digit UPI Ref / UTR No. (From GPay/PhonePe/Paytm receipt) *</label>
+          <input type="text" id="upi-utr-input" maxlength="12" oninput="validateUpiPaymentProofInput()" placeholder="e.g., 434512987654 (12 digits)" class="w-full px-3 py-2 text-xs font-mono font-bold bg-white border border-blue-400 rounded-lg outline-none focus:ring-2 focus:ring-emerald-500" />
         </div>
       </div>
 
-      <div id="upi-launch-confirm-note" class="hidden bg-blue-50 border border-blue-300 rounded-xl p-2.5 text-xs text-blue-950 font-semibold">
-        Wallet selected! Complete the payment in your UPI app, then tap the green button below to submit your order.
-      </div>
-
       <div class="grid grid-cols-1 gap-2 pt-1">
-        <button type="button" onclick="confirmCustomerOnlinePayment()" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-md transition">
-          ✓ I Have Completed Payment — Submit Order Now
+        <button type="button" id="btn-submit-paid-order" disabled onclick="confirmCustomerOnlinePayment()" class="w-full py-3 px-4 rounded-xl bg-stone-300 text-stone-500 cursor-not-allowed text-xs sm:text-sm font-extrabold shadow-xs transition">
+          🔒 Complete UPI Payment & Enter UTR to Submit Order
         </button>
         <button type="button" onclick="cancelUnpaidOnlineOrder()" class="w-full py-2 px-4 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-600 text-xs font-bold transition">
           Cancel Payment (Order Will Not Be Placed)
@@ -1473,16 +1473,38 @@
     function resolveActiveOutletId() {
       const registry = getOutletRegistry();
       if (FIXED_OUTLET_ID) return FIXED_OUTLET_ID;
+      let targetId = '';
       try {
         const params = new URLSearchParams(window.location.search);
         const qId = params.get('outlet');
-        if (qId) return qId;
-        if (window.location.hash && window.location.hash.includes('outlet=')) {
+        if (qId) targetId = qId.trim();
+        if (!targetId && window.location.hash && window.location.hash.includes('outlet=')) {
           const hParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
           const hId = hParams.get('outlet');
-          if (hId) return hId;
+          if (hId) targetId = hId.trim();
         }
       } catch (e) {}
+
+      if (targetId) {
+        // If URL has a valid outlet ID not yet in local registry (e.g. opened from another device/domain), auto-register it so its Firebase data loads & appears in the switcher
+        if (!registry.some(o => o.id === targetId)) {
+          const readableName = targetId
+            .replace(/^outlet_/, '')
+            .replace(/_\d+$/, '')
+            .replace(/_/g, ' ')
+            .toUpperCase() || targetId;
+          registry.push({
+            id: targetId,
+            name: readableName,
+            city: 'Local',
+            active: true,
+            modules: { ...DEFAULT_MODULES },
+            createdAt: getTodayLocalIsoDate()
+          });
+          localStorage.setItem(GLOBAL_REGISTRY_KEY, JSON.stringify(registry));
+        }
+        return targetId;
+      }
       return registry[0].id;
     }
 
@@ -2084,6 +2106,7 @@
     let paymentMethod = 'COD';
     let customizingItem = null;
     let pendingOrderDraft = null;
+    let hasLaunchedUpiWallet = false;
     let pendingFreeGiftOffer = null;
     let declinedSchemeIds = new Set();
 
@@ -3558,7 +3581,7 @@
 
       // Strict Gate: If Online Full or Part Payment is chosen, DO NOT submit order until payment is completed!
       if (pendingOrderDraft.payableOnlineNow > 0) {
-        showToast('Please complete your online UPI payment first to submit your order.', 'info');
+        showToast('पेमेंट पूर्ण केल्याशिवाय तुमची ऑर्डर आउटलेटला पाठवली जाणार नाही. कृपया आधी ऑनलाइन पेमेंट करा.', 'error');
         openPaymentQrModal(pendingOrderDraft);
         return;
       }
@@ -3566,11 +3589,12 @@
       commitFinalizedOrderRecord(pendingOrderDraft, 'UNPAID');
     };
 
-    function commitFinalizedOrderRecord(orderDraft, finalPaymentStatus) {
+    function commitFinalizedOrderRecord(orderDraft, finalPaymentStatus, upiRefNo = '') {
       const orderId = `ORD-${orderCounter++}`;
       const newOrder = {
         id: orderId,
         ...orderDraft,
+        upiTransactionRef: upiRefNo,
         status: 'PENDING_APPROVAL',
         paymentStatus: finalPaymentStatus,
         businessDate: settings.businessDate || getTodayLocalIsoDate(),
@@ -3599,11 +3623,15 @@
 
     // ==================== UPI PAYMENT QR & WALLET DEEP LINKS MODAL ====================
     function openPaymentQrModal(draft) {
+      hasLaunchedUpiWallet = false;
       const amtStr = draft.payableOnlineNow.toFixed(2);
       document.getElementById('pay-qr-amount').textContent = `₹${amtStr}`;
       document.getElementById('pay-qr-order-ref').textContent = `Customer: ${draft.customerName} (${draft.customerPhone})`;
       document.getElementById('pay-qr-upi-text').textContent = `UPI ID: ${settings.upiId}`;
       document.getElementById('upi-launch-confirm-note').classList.add('hidden');
+      const utrInput = document.getElementById('upi-utr-input');
+      if (utrInput) utrInput.value = '';
+      validateUpiPaymentProofInput();
 
       // Keep QR hidden by default so user sees Direct UPI Wallets first
       const qrBox = document.getElementById('optional-qr-container');
@@ -3631,6 +3659,98 @@
           ? 'Paying from another phone? Show Scan QR Code'
           : 'Hide QR Code';
       }
+      if (!isHidden) {
+        hasLaunchedUpiWallet = true;
+        const noteEl = document.getElementById('upi-launch-confirm-note');
+        const msgEl = document.getElementById('upi-launch-wallet-msg');
+        if (noteEl && msgEl) {
+          msgEl.innerHTML = `<strong>QR Code Opened:</strong> Scan and pay <strong>₹${pendingOrderDraft?.payableOnlineNow.toFixed(2) || '0.00'}</strong> from your UPI app, then enter the 12-digit UTR / Ref number below.`;
+          noteEl.classList.remove('hidden');
+        }
+        validateUpiPaymentProofInput();
+      }
+    };
+
+    window.validateUpiPaymentProofInput = function() {
+      const utrVal = (document.getElementById('upi-utr-input')?.value || '').replace(/\D/g, '');
+      const utrInput = document.getElementById('upi-utr-input');
+      if (utrInput) utrInput.value = utrVal;
+
+      const submitBtn = document.getElementById('btn-submit-paid-order');
+      if (!submitBtn) return;
+
+      if (hasLaunchedUpiWallet && utrVal.length === 12) {
+        submitBtn.disabled = false;
+        submitBtn.className = 'w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-md transition cursor-pointer';
+        submitBtn.textContent = '✓ Payment Verified — Submit Order to Outlet Now';
+      } else {
+        submitBtn.disabled = true;
+        submitBtn.className = 'w-full py-3 px-4 rounded-xl bg-stone-300 text-stone-500 cursor-not-allowed text-xs sm:text-sm font-extrabold shadow-xs transition';
+        submitBtn.textContent = hasLaunchedUpiWallet
+          ? `🔒 Enter 12-Digit UPI UTR No. (${utrVal.length}/12) to Submit`
+          : '🔒 Select UPI Wallet Above & Complete Payment First';
+      }
+    };
+
+    window.launchUpiWalletApp = function(walletKey, walletName) {
+      if (!pendingOrderDraft) return;
+      hasLaunchedUpiWallet = true;
+      const amtStr = pendingOrderDraft.payableOnlineNow.toFixed(2);
+      const refNote = `${settings.outletName} Order (${pendingOrderDraft.customerName})`;
+      const baseParams = `pa=${encodeURIComponent(settings.upiId)}&pn=${encodeURIComponent(settings.outletName)}&am=${amtStr}&cu=INR&tn=${encodeURIComponent(refNote)}`;
+
+      let deepLink = `upi://pay?${baseParams}`;
+      if (walletKey === 'GPAY') deepLink = `tez://upi/pay?${baseParams}`;
+      if (walletKey === 'PHONEPE') deepLink = `phonepe://pay?${baseParams}`;
+      if (walletKey === 'PAYTM') deepLink = `paytmmp://pay?${baseParams}`;
+
+      const noteEl = document.getElementById('upi-launch-confirm-note');
+      const msgEl = document.getElementById('upi-launch-wallet-msg');
+      if (noteEl && msgEl) {
+        msgEl.innerHTML = `<strong>${walletName} Selected (₹${amtStr}):</strong> Complete payment in ${walletName} to UPI ID <strong>${settings.upiId}</strong>, then enter your 12-digit UPI Ref / UTR number below to submit your order.`;
+        noteEl.classList.remove('hidden');
+      }
+      validateUpiPaymentProofInput();
+
+      showToast(`Opening ${walletName} for ₹${amtStr}...`, 'info');
+      try {
+        window.top.location.href = deepLink;
+      } catch (e) {
+        try {
+          window.location.href = deepLink;
+        } catch (err) {}
+      }
+    };
+
+    window.copyMerchantUpiId = function() {
+      const temp = document.createElement('textarea');
+      temp.value = settings.upiId;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast(`Copied UPI ID: ${settings.upiId}`, 'success');
+    };
+
+    window.cancelUnpaidOnlineOrder = function() {
+      hasLaunchedUpiWallet = false;
+      document.getElementById('modal-payment-qr').classList.add('hidden');
+      showToast('ऑनलाइन पेमेंट पूर्ण झाले नाही — तुमची ऑर्डर आउटलेटला पाठवली गेली नाही! कृपया ऑर्डर देण्यासाठी आधी पेमेंट पूर्ण करा.', 'error');
+    };
+
+    window.confirmCustomerOnlinePayment = function() {
+      if (!pendingOrderDraft) {
+        document.getElementById('modal-payment-qr').classList.add('hidden');
+        return;
+      }
+      const utrVal = (document.getElementById('upi-utr-input')?.value || '').replace(/\D/g, '');
+      if (!hasLaunchedUpiWallet || utrVal.length !== 12) {
+        showToast('पेमेंट पूर्ण झाल्याशिवाय ऑर्डर सबमिट होणार नाही! कृपया UPI ॲपद्वारे पेमेंट करून १२-अंकी UTR नंबर टाका.', 'error');
+        return;
+      }
+      const paidStatus = `${pendingOrderDraft.paymentMethod === 'ONLINE_FULL' ? 'PAID_ONLINE' : 'PART_PAID_ONLINE'} (UTR: ${utrVal})`;
+      document.getElementById('modal-payment-qr').classList.add('hidden');
+      commitFinalizedOrderRecord(pendingOrderDraft, paidStatus, utrVal);
     };
 
     window.launchUpiWalletApp = function(walletKey, walletName) {
@@ -5294,20 +5414,13 @@
             settings = { ...settings, ...data.settings };
             syncMidnightBusinessDate();
             localStorage.setItem(keys.settings, JSON.stringify(settings));
-          }
-          if (Array.isArray(data.menuItems)) {
-            menuItems = data.menuItems;
-            localStorage.setItem(keys.menu, JSON.stringify(menuItems));
-          }
-          if (typeof data.orderCounter === 'number' && data.orderCounter > orderCounter) {
-            orderCounter = data.orderCounter;
-            localStorage.setItem(keys.counter, String(orderCounter));
-          }
-          if (Array.isArray(data.orders) && data.orders.length > 0) {
-            for (const legacyOrd of data.orders) {
-              if (legacyOrd && legacyOrd.id) {
-                await setDoc(doc(firebaseDb, 'outlets', outletId, 'orders', legacyOrd.id), legacyOrd, { merge: true }).catch(() => {});
-              }
+            // Keep registry display name in sync with Firestore outlet settings
+            const regList = getOutletRegistry();
+            const regItem = regList.find(o => o.id === outletId);
+            if (regItem && settings.outletName && regItem.name !== settings.outletName) {
+              regItem.name = settings.outletName;
+              localStorage.setItem(GLOBAL_REGISTRY_KEY, JSON.stringify(regList));
+              if (staffSessionRole === 'superadmin') renderSuperAdminOutletsGrid();
             }
           }
           applyBrandingToHeader();
@@ -5373,7 +5486,15 @@
           if (Array.isArray(data.outlets) && data.outlets.length > 0) {
             isApplyingRemoteSnapshot = true;
             try {
-              localStorage.setItem(GLOBAL_REGISTRY_KEY, JSON.stringify(data.outlets));
+              // Merge remote outlets with any locally resolved URL outlet so neither overwrites the other
+              const localList = getOutletRegistry();
+              const mergedMap = new Map();
+              data.outlets.forEach(o => mergedMap.set(o.id, o));
+              localList.forEach(o => {
+                if (!mergedMap.has(o.id)) mergedMap.set(o.id, o);
+              });
+              const mergedList = Array.from(mergedMap.values());
+              localStorage.setItem(GLOBAL_REGISTRY_KEY, JSON.stringify(mergedList));
               applyBrandingToHeader();
               if (staffSessionRole === 'superadmin') renderSuperAdminOutletsGrid();
             } finally {
