@@ -48,7 +48,7 @@
 <body class="min-h-screen flex flex-col">
 
   <!-- Toast Notification Banner -->
-  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+  <div id="toast-container" class="fixed top-4 right-4 z-[1000] flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- Outlet Closed Full Banner -->
   <div id="outlet-closed-banner" class="hidden bg-red-600 text-white px-4 py-3 text-center text-sm font-semibold shadow-md">
@@ -91,34 +91,34 @@
         </span>
 
         <!-- Location QR Button -->
-        <button id="btn-show-location-qr" type="button" onclick="openLocationQrModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold transition">
+        <button type="button" id="btn-show-location-qr" onclick="openLocationQrModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold transition">
           <i data-lucide="qr-code" class="w-4 h-4"></i>
           <span>Location QR</span>
         </button>
 
         <!-- Quick Header Staff / Rider Login Button -->
-        <button id="header-quick-login-btn" type="button" onclick="openStaffLoginModal('owner')" title="Owner / Staff Login" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 border border-stone-200 text-xs font-semibold transition cursor-pointer">
+        <button type="button" id="header-quick-login-btn" onclick="openStaffLoginModal('owner')" title="Owner / Staff Login" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 border border-stone-200 text-xs font-semibold transition">
           <i data-lucide="lock" class="w-3.5 h-3.5 text-orange-600"></i>
           <span>Owner Login</span>
         </button>
 
         <!-- Role Switcher Tabs -->
         <div id="role-switcher-bar" class="hidden bg-stone-100 p-1 rounded-xl flex items-center gap-1 border border-stone-200">
-          <button onclick="switchRole('customer')" id="tab-customer" class="role-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-white text-orange-600 shadow-sm flex items-center gap-1.5">
+          <button type="button" onclick="switchRole('customer')" id="tab-customer" class="role-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-white text-orange-600 shadow-sm flex items-center gap-1.5">
             <i data-lucide="shopping-bag" class="w-4 h-4"></i>
             <span>Customer Order</span>
           </button>
-          <button onclick="switchRole('owner')" id="tab-owner" class="role-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-stone-600 hover:text-stone-900 transition flex items-center gap-1.5">
+          <button type="button" onclick="switchRole('owner')" id="tab-owner" class="role-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-stone-600 hover:text-stone-900 transition flex items-center gap-1.5">
             <i data-lucide="store" class="w-4 h-4"></i>
             <span>Owner / Admin</span>
             <span id="badge-pending-count" class="hidden bg-red-500 text-white text-[10px] px-1.5 py-0.2 rounded-full">0</span>
           </button>
-          <button onclick="switchRole('kitchen')" id="tab-kitchen" class="role-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-stone-600 hover:text-stone-900 transition flex items-center gap-1.5">
+          <button type="button" onclick="switchRole('kitchen')" id="tab-kitchen" class="role-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-stone-600 hover:text-stone-900 transition flex items-center gap-1.5">
             <i data-lucide="chef-hat" class="w-4 h-4"></i>
             <span>Kitchen (KDS)</span>
             <span id="badge-kitchen-count" class="hidden bg-emerald-600 text-white text-[10px] px-1.5 py-0.2 rounded-full">0</span>
           </button>
-          <button onclick="switchRole('rider')" id="tab-rider" class="hidden role-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-stone-600 hover:text-stone-900 transition flex items-center gap-1.5">
+          <button type="button" onclick="switchRole('rider')" id="tab-rider" class="hidden role-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-stone-600 hover:text-stone-900 transition flex items-center gap-1.5">
             <i data-lucide="bike" class="w-4 h-4"></i>
             <span>Delivery Rider</span>
             <span id="badge-rider-count" class="hidden bg-blue-600 text-white text-[10px] px-1.5 py-0.2 rounded-full">0</span>
@@ -150,7 +150,7 @@
           <p id="hero-subtext" class="text-xs sm:text-sm text-white/90 mt-1">Order directly with zero middleman fees • Authentic taste packed fresh on order</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <button onclick="openMyOrdersModal()" class="px-4 py-2.5 rounded-xl bg-white text-orange-700 hover:bg-orange-50 font-bold text-xs sm:text-sm shadow-sm transition flex items-center gap-1.5">
+          <button type="button" onclick="openMyOrdersModal()" class="px-4 py-2.5 rounded-xl bg-white text-orange-700 hover:bg-orange-50 font-bold text-xs sm:text-sm shadow-sm transition flex items-center gap-1.5">
             <i data-lucide="receipt" class="w-4 h-4"></i>
             <span>Track My Orders & Bills</span>
           </button>
@@ -188,7 +188,7 @@
               <i data-lucide="shopping-cart" class="w-5 h-5 text-orange-600"></i>
               <span>Your Order Cart</span>
             </h3>
-            <button onclick="clearCart()" class="text-xs font-semibold text-red-600 hover:underline">Clear All</button>
+            <button type="button" onclick="clearCart()" class="text-xs font-semibold text-red-600 hover:underline">Clear All</button>
           </div>
 
           <!-- Cart Items List -->
@@ -214,7 +214,7 @@
             <label class="block text-xs font-bold uppercase tracking-wider text-stone-500">2. Payment Option</label>
             <div class="grid grid-cols-1 gap-2">
               <button type="button" onclick="setPaymentMethod('ONLINE_FULL')" id="btn-pay-online" class="py-2 px-3 rounded-xl border border-stone-200 bg-white text-stone-700 text-xs font-bold flex items-center justify-between transition">
-                <span class="flex items-center gap-2"><i data-lucide="qr-code" class="w-4 h-4 text-emerald-600"></i> Full Online UPI Payment (Instant Bill QR)</span>
+                <span class="flex items-center gap-2"><i data-lucide="smartphone" class="w-4 h-4 text-emerald-600"></i> Full Online UPI Payment (GPay / PhonePe / BHIM)</span>
                 <span class="text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">100% Online</span>
               </button>
               <button type="button" onclick="setPaymentMethod('COD')" id="btn-pay-cod" class="py-2 px-3 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-900 text-xs font-bold flex items-center justify-between transition">
@@ -222,7 +222,7 @@
                 <span class="text-[10px] bg-white text-emerald-800 px-2 py-0.5 rounded-full border border-emerald-200">Pay Later</span>
               </button>
               <button type="button" onclick="setPaymentMethod('PART_PAYMENT')" id="btn-pay-part" class="py-2 px-3 rounded-xl border border-stone-200 bg-white text-stone-700 text-xs font-bold flex items-center justify-between transition">
-                <span class="flex items-center gap-2"><i data-lucide="split" class="w-4 h-4 text-amber-600"></i> Part Payment (30% Online QR + Balance Cash)</span>
+                <span class="flex items-center gap-2"><i data-lucide="split" class="w-4 h-4 text-amber-600"></i> Part Payment (30% Online UPI + Balance Cash)</span>
                 <span class="text-[10px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">Split Pay</span>
               </button>
             </div>
@@ -237,7 +237,7 @@
             <input type="tel" id="cust-phone" maxlength="10" oninput="onCustomerPhoneInput(this.value)" placeholder="WhatsApp Mobile Number (10 digits) *" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl outline-none focus:ring-2 focus:ring-orange-500" />
             <input type="text" id="cust-name" placeholder="Full Name *" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl outline-none focus:ring-2 focus:ring-orange-500" />
 
-            <!-- Delivery Area Zone Selector (shown when Home Delivery + zones configured) -->
+            <!-- Delivery Area Zone Selector -->
             <div id="delivery-zone-select-wrap" class="hidden space-y-1">
               <label class="block text-[11px] font-bold text-stone-600">Select Delivery Area / Zone *</label>
               <select id="cust-delivery-zone" onchange="renderCart()" class="w-full px-3 py-2 text-sm border border-orange-300 bg-orange-50/40 rounded-xl outline-none focus:ring-2 focus:ring-orange-500 font-semibold text-stone-800"></select>
@@ -254,7 +254,7 @@
               <p id="customer-gps-distance-detail" class="text-[11px] text-blue-800"></p>
             </div>
 
-            <!-- Delivery Address Field (Always visible; disabled for Self-Pickup, enabled for Home Delivery) -->
+            <!-- Delivery Address Field -->
             <div id="delivery-address-wrap" class="space-y-1">
               <div class="flex items-center justify-between">
                 <label for="cust-address" class="block text-[11px] font-bold text-stone-600">Complete Delivery Address <span id="cust-address-req-star" class="hidden text-red-600">*</span></label>
@@ -298,7 +298,7 @@
             </div>
             <div id="bill-split-summary" class="hidden pt-1.5 border-t border-dashed border-stone-300 text-xs space-y-1">
               <div class="flex justify-between text-emerald-700 font-bold">
-                <span>Pay Online Now (UPI QR):</span>
+                <span>Pay Online Now (UPI App):</span>
                 <span id="bill-pay-now">₹0.00</span>
               </div>
               <div class="flex justify-between text-amber-800 font-semibold">
@@ -309,9 +309,15 @@
           </div>
 
           <!-- Submit Button -->
-          <button id="btn-place-order" onclick="initiateOrderConfirmation()" class="w-full py-3.5 px-4 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+          <button type="button" id="btn-place-order" onclick="initiateOrderConfirmation()" class="w-full py-3.5 px-4 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
             <span>Review & Place Order</span>
             <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+
+          <!-- Re-open Pending Payment Prompt if Closed -->
+          <button type="button" id="btn-reopen-pending-payment" onclick="reopenPendingPaymentModal()" class="hidden w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow-md transition flex items-center justify-center gap-2 animate-pulse">
+            <i data-lucide="wallet" class="w-4 h-4"></i>
+            <span>Complete Pending UPI Payment to Submit Order</span>
           </button>
         </div>
       </div>
@@ -320,7 +326,7 @@
     <!-- ==================== 2. OWNER / ADMIN VIEW ==================== -->
     <section id="view-owner" class="hidden space-y-6">
 
-      <!-- Super Admin / Developer Master Panel (Visible ONLY when logged in as Super Admin) -->
+      <!-- Super Admin / Developer Master Panel -->
       <div id="superadmin-master-panel" class="hidden bg-gradient-to-r from-stone-900 via-stone-800 to-amber-950 text-white rounded-2xl p-5 shadow-lg border border-amber-500/40 space-y-4">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div class="flex items-start gap-3">
@@ -329,27 +335,31 @@
             </div>
             <div>
               <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Super Admin / Developer Master Control Panel</span>
-              <h3 class="text-base font-extrabold text-white">Managing Outlet: <span id="sa-current-outlet-label" class="text-amber-300">Shree Ganesh Parcel & Takeaway</span> • Owner Password: <span id="sa-owner-pass-display" class="font-mono bg-white/10 px-2 py-0.5 rounded text-emerald-300">1234</span></h3>
+              <h3 class="text-base font-extrabold text-white">Managing Outlet: <span id="sa-current-outlet-label" class="text-amber-300">ABC PARCEL SERVICE</span> • Owner Password: <span id="sa-owner-pass-display" class="font-mono bg-white/10 px-2 py-0.5 rounded text-emerald-300">1234</span></h3>
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <button onclick="openFirebaseSetupModal()" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
+            <button type="button" onclick="discoverAllOutletsFromFirestore(true)" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+              <span>Sync All Cloud Outlets</span>
+            </button>
+            <button type="button" onclick="openFirebaseSetupModal()" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
               <i data-lucide="cloud" class="w-4 h-4"></i>
               <span>Firebase Cloud Setup</span>
             </button>
-            <button onclick="resetOutletOwnerPassword()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-stone-950 text-xs font-bold transition flex items-center gap-1.5">
+            <button type="button" onclick="resetOutletOwnerPassword()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-stone-950 text-xs font-bold transition flex items-center gap-1.5">
               <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
               <span>Reset Owner Pass (1234)</span>
             </button>
-            <button onclick="promptChangeSuperAdminPass()" class="px-3.5 py-2 rounded-xl bg-stone-700 hover:bg-stone-600 border border-amber-400/40 text-amber-200 text-xs font-bold transition flex items-center gap-1.5">
+            <button type="button" onclick="promptChangeSuperAdminPass()" class="px-3.5 py-2 rounded-xl bg-stone-700 hover:bg-stone-600 border border-amber-400/40 text-amber-200 text-xs font-bold transition flex items-center gap-1.5">
               <i data-lucide="shield-alert" class="w-3.5 h-3.5"></i>
               <span>Change Master Pass</span>
             </button>
-            <button id="btn-sa-clear-orders" onclick="handleSuperAdminDataReset('ORDERS')" class="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition flex items-center gap-1.5">
+            <button type="button" id="btn-sa-clear-orders" onclick="handleSuperAdminDataReset('ORDERS')" class="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition flex items-center gap-1.5">
               <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
               <span>Clear Test Orders</span>
             </button>
-            <button id="btn-sa-factory-reset" onclick="handleSuperAdminDataReset('ALL')" class="px-3.5 py-2 rounded-xl bg-red-950 hover:bg-red-900 border border-red-500/50 text-red-200 text-xs font-bold transition flex items-center gap-1.5">
+            <button type="button" id="btn-sa-factory-reset" onclick="handleSuperAdminDataReset('ALL')" class="px-3.5 py-2 rounded-xl bg-red-950 hover:bg-red-900 border border-red-500/50 text-red-200 text-xs font-bold transition flex items-center gap-1.5">
               <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
               <span>Reset Menu & All Data</span>
             </button>
@@ -369,22 +379,20 @@
             <div class="flex flex-wrap items-center gap-2">
               <input type="text" id="sa-new-outlet-name" placeholder="New Client Outlet Name..." class="px-3 py-1.5 text-xs rounded-lg bg-white/10 border border-white/20 text-white placeholder-stone-400 outline-none focus:border-amber-400" />
               <input type="text" id="sa-new-outlet-city" placeholder="City / Area" class="w-28 px-3 py-1.5 text-xs rounded-lg bg-white/10 border border-white/20 text-white placeholder-stone-400 outline-none focus:border-amber-400" />
-              <button onclick="createNewClientOutlet()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+              <button type="button" onclick="createNewClientOutlet()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
                 + Add Client Outlet
               </button>
             </div>
           </div>
 
-          <!-- Published Base Site URL -->
           <div class="flex flex-col sm:flex-row sm:items-center gap-2 bg-white/5 px-3 py-2 rounded-lg border border-white/10">
             <label for="sa-public-site-url" class="text-[11px] font-bold text-amber-300 whitespace-nowrap flex items-center gap-1.5">
               <i data-lucide="globe" class="w-3.5 h-3.5"></i>
               <span>Your Published Site URL:</span>
             </label>
-            <input type="url" id="sa-public-site-url" oninput="savePublicSiteBaseUrl(this.value)" placeholder="https://arekar-food-pos.netlify.app" class="flex-1 px-2.5 py-1 text-xs rounded bg-black/40 border border-white/15 text-emerald-300 font-mono outline-none focus:border-amber-400" />
+            <input type="url" id="sa-public-site-url" oninput="savePublicSiteBaseUrl(this.value)" placeholder="https://anilarekar30-cloud.github.io/arekar-food-pos/" class="flex-1 px-2.5 py-1 text-xs rounded bg-black/40 border border-white/15 text-emerald-300 font-mono outline-none focus:border-amber-400" />
           </div>
 
-          <!-- Inline Super Admin Master Password Updater -->
           <div id="sa-change-pass-bar" class="hidden flex flex-wrap items-center gap-2 bg-amber-500/15 px-3 py-2.5 rounded-lg border border-amber-400/40">
             <span class="text-xs font-bold text-amber-300">Set New Super Admin Password:</span>
             <input type="password" id="sa-new-master-pass-input" placeholder="Enter new master password (min 5 chars)" class="px-3 py-1.5 text-xs rounded-lg bg-black/50 border border-white/20 text-white outline-none focus:border-amber-400" />
@@ -408,8 +416,8 @@
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <button onclick="resolveAllPreviousPending('CONTINUE')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Carry Forward to Today</button>
-          <button onclick="resolveAllPreviousPending('DELETE')" class="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold">Delete Stale Orders</button>
+          <button type="button" onclick="resolveAllPreviousPending('CONTINUE')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Carry Forward to Today</button>
+          <button type="button" onclick="resolveAllPreviousPending('DELETE')" class="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold">Delete Stale Orders</button>
         </div>
       </div>
 
@@ -427,11 +435,11 @@
         <div class="flex flex-wrap items-center gap-2.5">
           <div class="flex items-center gap-2 bg-stone-50 px-3.5 py-2 rounded-xl border border-stone-200">
             <span class="text-xs font-bold text-stone-700">Outlet Status:</span>
-            <button id="btn-toggle-outlet-open" onclick="toggleOutletOpenStatus()" class="px-3 py-1 rounded-lg text-xs font-extrabold bg-emerald-600 text-white shadow-sm transition">
+            <button type="button" id="btn-toggle-outlet-open" onclick="toggleOutletOpenStatus()" class="px-3 py-1 rounded-lg text-xs font-extrabold bg-emerald-600 text-white shadow-sm transition">
               OPEN
             </button>
           </div>
-          <button onclick="logoutStaffSession()" class="px-3.5 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold transition flex items-center gap-1.5">
+          <button type="button" onclick="logoutStaffSession()" class="px-3.5 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold transition flex items-center gap-1.5">
             <i data-lucide="log-out" class="w-4 h-4"></i>
             <span>Logout</span>
           </button>
@@ -440,25 +448,25 @@
 
       <!-- Owner Sub-Navigation Tabs -->
       <div class="flex flex-wrap gap-2">
-        <button onclick="switchOwnerSubTab('pos')" id="owner-subtab-pos" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-orange-600 text-white shadow-sm flex items-center gap-1.5">
+        <button type="button" onclick="switchOwnerSubTab('pos')" id="owner-subtab-pos" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-orange-600 text-white shadow-sm flex items-center gap-1.5">
           <i data-lucide="calculator" class="w-4 h-4"></i>
           <span>Counter POS Sale</span>
         </button>
-        <button onclick="switchOwnerSubTab('orders')" id="owner-subtab-orders" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-stone-700 border border-stone-200">
+        <button type="button" onclick="switchOwnerSubTab('orders')" id="owner-subtab-orders" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-stone-700 border border-stone-200">
           Active Orders & Approvals
         </button>
-        <button onclick="switchOwnerSubTab('completed')" id="owner-subtab-completed" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-stone-700 border border-stone-200 flex items-center gap-1.5">
+        <button type="button" onclick="switchOwnerSubTab('completed')" id="owner-subtab-completed" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-stone-700 border border-stone-200 flex items-center gap-1.5">
           <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i>
           <span>Completed Orders</span>
           <span id="badge-completed-count" class="bg-emerald-100 text-emerald-800 text-[10px] px-1.5 py-0.2 rounded-full">0</span>
         </button>
-        <button onclick="switchOwnerSubTab('menu')" id="owner-subtab-menu" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-stone-700 border border-stone-200">
+        <button type="button" onclick="switchOwnerSubTab('menu')" id="owner-subtab-menu" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-stone-700 border border-stone-200">
           Menu & Rates
         </button>
-        <button onclick="switchOwnerSubTab('settings')" id="owner-subtab-settings" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-stone-700 border border-stone-200">
+        <button type="button" onclick="switchOwnerSubTab('settings')" id="owner-subtab-settings" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-stone-700 border border-stone-200">
           Outlet, Schemes & Riders
         </button>
-        <button onclick="switchOwnerSubTab('reports')" id="owner-subtab-reports" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-stone-700 border border-stone-200">
+        <button type="button" onclick="switchOwnerSubTab('reports')" id="owner-subtab-reports" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-stone-700 border border-stone-200">
           Sales & GST Reports (PDF)
         </button>
       </div>
@@ -486,7 +494,7 @@
               <i data-lucide="receipt" class="w-5 h-5 text-orange-600"></i>
               <span>Counter Walk-In Bill</span>
             </h3>
-            <button onclick="clearPosCart()" class="text-xs font-bold text-red-600 hover:underline">Clear Bill</button>
+            <button type="button" onclick="clearPosCart()" class="text-xs font-bold text-red-600 hover:underline">Clear Bill</button>
           </div>
           <div id="pos-cart-items" class="space-y-2 max-h-60 overflow-y-auto pr-1">
             <p class="text-xs text-stone-400 text-center py-6">Tap items on the left to create a counter bill.</p>
@@ -520,7 +528,7 @@
               <span>Total Payable:</span><span id="pos-bill-total" class="text-orange-600">₹0.00</span>
             </div>
           </div>
-          <button onclick="completePosSale()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-md transition">
+          <button type="button" onclick="completePosSale()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-md transition">
             Generate Counter Bill & Print Receipt
           </button>
         </div>
@@ -590,7 +598,7 @@
               <span class="text-xs font-bold text-stone-600 block">Attach Customer Choice Options (Optional):</span>
               <div id="new-item-choices-checkboxes" class="flex flex-wrap gap-3 text-xs"></div>
             </div>
-            <button onclick="addNewMenuItem()" class="px-5 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold shadow-sm transition shrink-0">
+            <button type="button" onclick="addNewMenuItem()" class="px-5 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold shadow-sm transition shrink-0">
               + Add Item to Menu
             </button>
           </div>
@@ -635,7 +643,7 @@
                 <input type="text" id="set-outlet-gstin" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl" />
               </div>
               <div>
-                <label class="block text-xs font-bold text-stone-600 mb-1">UPI ID for Online / Part Payment QR</label>
+                <label class="block text-xs font-bold text-stone-600 mb-1">UPI ID for Online / Part Payment</label>
                 <input type="text" id="set-outlet-upi" placeholder="merchant@upi" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl" />
               </div>
               <div>
@@ -921,7 +929,7 @@
           </div>
 
           <div class="flex justify-end pt-2">
-            <button onclick="saveOutletSettings()" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition">
+            <button type="button" onclick="saveOutletSettings()" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition">
               Save All Outlet Settings
             </button>
           </div>
@@ -958,10 +966,10 @@
               </div>
             </div>
             <div class="flex items-center gap-2">
-              <button onclick="generateReportPreview()" class="px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold shadow-sm">
+              <button type="button" onclick="generateReportPreview()" class="px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold shadow-sm">
                 Generate Report
               </button>
-              <button onclick="printReportPdf()" class="px-4 py-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold shadow-sm flex items-center gap-1.5">
+              <button type="button" onclick="printReportPdf()" class="px-4 py-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold shadow-sm flex items-center gap-1.5">
                 <i data-lucide="printer" class="w-4 h-4"></i>
                 <span>Export / Print PDF</span>
               </button>
@@ -987,7 +995,7 @@
           <span id="kitchen-active-counter" class="px-3.5 py-2 rounded-xl bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 text-xs font-bold">
             0 Active Orders
           </span>
-          <button onclick="logoutStaffSession()" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition flex items-center gap-1.5">
+          <button type="button" onclick="logoutStaffSession()" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition flex items-center gap-1.5">
             <i data-lucide="log-out" class="w-4 h-4"></i>
             <span>Logout</span>
           </button>
@@ -997,25 +1005,24 @@
       <div id="kitchen-orders-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </section>
 
-    <!-- ==================== 4. DELIVERY PARTNER (RIDER) PORTAL ==================== -->
+    <!-- ==================== 4. DELIVERY PARTNER (RIDER) PORTAL (Clean Isolated View) ==================== -->
     <section id="view-rider" class="hidden space-y-5">
-      <!-- Dedicated Minimal Rider Top Bar (Clean Rider-Only Experience) -->
-      <div class="max-w-3xl mx-auto bg-slate-900 text-white rounded-2xl px-4 py-3 shadow-md flex items-center justify-between gap-3">
+      <div class="max-w-4xl mx-auto flex items-center justify-between bg-white px-4 py-3 rounded-2xl border border-stone-200 shadow-xs">
         <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center shrink-0">
+          <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center">
             <i data-lucide="bike" class="w-5 h-5"></i>
           </div>
           <div>
-            <p class="text-[10px] font-bold uppercase tracking-wider text-blue-300">Delivery Partner App</p>
-            <h2 id="rider-portal-outlet-title" class="text-sm font-extrabold leading-tight">ABC PARCEL SERVICE</h2>
+            <h2 id="rider-portal-outlet-title" class="text-sm font-extrabold text-stone-900">ABC PARCEL SERVICE</h2>
+            <p class="text-[11px] text-blue-700 font-bold">Delivery Partner Portal</p>
           </div>
         </div>
-        <button type="button" onclick="exitRiderPortalToStorefront()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-stone-200 transition flex items-center gap-1.5">
-          <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
-          <span>Back to Store</span>
+        <button type="button" onclick="exitRiderPortalToStore()" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold">
+          ← Back to Store
         </button>
       </div>
 
+      <!-- Rider Login Box -->
       <div id="rider-login-box" class="max-w-md mx-auto bg-white rounded-2xl p-6 border border-stone-200 shadow-sm space-y-4">
         <div class="flex items-center gap-3">
           <div class="w-11 h-11 rounded-2xl bg-blue-600 text-white flex items-center justify-center shadow-sm">
@@ -1023,7 +1030,7 @@
           </div>
           <div>
             <h2 class="text-lg font-extrabold text-stone-900">Delivery Partner (Rider) Login</h2>
-            <p class="text-xs text-stone-500">Sign in with your registered mobile number & PIN to accept deliveries, notify customers on WhatsApp & track payouts.</p>
+            <p class="text-xs text-stone-500">Sign in with your registered mobile number & PIN to accept deliveries, navigate with Google Maps & track payouts.</p>
           </div>
         </div>
         <div class="space-y-3">
@@ -1033,15 +1040,16 @@
           </div>
           <div>
             <label class="block text-xs font-bold text-stone-600 mb-1">Rider Login PIN</label>
-            <input type="password" id="rider-login-pin" maxlength="6" placeholder="Enter PIN (default: 1111)" class="w-full px-3.5 py-2.5 text-sm border border-stone-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-500" />
+            <input type="password" id="rider-login-pin" maxlength="6" onkeydown="if(event.key==='Enter') loginDeliveryRider()" placeholder="Enter PIN (default: 1111)" class="w-full px-3.5 py-2.5 text-sm border border-stone-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-500" />
           </div>
-          <button onclick="loginDeliveryRider()" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-sm transition">
+          <button type="button" onclick="loginDeliveryRider()" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-sm transition">
             Login as Delivery Rider
           </button>
         </div>
       </div>
 
-      <div id="rider-dashboard-box" class="hidden space-y-5">
+      <!-- Rider Active Dashboard -->
+      <div id="rider-dashboard-box" class="hidden max-w-4xl mx-auto space-y-5">
         <div class="bg-gradient-to-r from-blue-900 to-slate-900 text-white rounded-2xl p-5 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div class="flex flex-wrap items-center gap-2">
@@ -1052,7 +1060,7 @@
             <p id="rider-dash-stats" class="text-xs text-blue-200 mt-0.5">Today's Deliveries: 0 • Total Earnings: ₹0 • COD Cash Held: ₹0</p>
           </div>
           <div class="flex items-center gap-2">
-            <button onclick="logoutDeliveryRider()" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold flex items-center gap-1.5">
+            <button type="button" onclick="logoutDeliveryRider()" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold flex items-center gap-1.5">
               <i data-lucide="log-out" class="w-4 h-4"></i>
               <span>Rider Logout</span>
             </button>
@@ -1082,13 +1090,13 @@
   <!-- Subtle Footer with Staff / Rider Login Links -->
   <footer id="main-app-footer" class="bg-white border-t border-stone-200 pt-4 pb-16 px-4 mt-8 no-print">
     <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-stone-500 sm:pr-44">
-      <p id="footer-outlet-copy">© 2026 Shree Ganesh Parcel & Takeaway • Direct Zero-Commission Ordering</p>
+      <p id="footer-outlet-copy">© 2026 ABC PARCEL SERVICE • Direct Zero-Commission Ordering</p>
       <div class="flex flex-wrap items-center justify-center gap-3">
-        <button id="footer-rider-login-btn" type="button" onclick="openRiderPortalFromFooter()" class="px-3 py-1.5 rounded-lg bg-blue-50 border border-blue-200 text-blue-700 hover:bg-blue-100 font-bold flex items-center gap-1.5 cursor-pointer">
+        <button type="button" id="footer-rider-login-btn" onclick="openRiderPortalFromFooter()" class="px-3 py-1.5 rounded-lg bg-blue-50 border border-blue-200 text-blue-700 hover:bg-blue-100 font-bold flex items-center gap-1.5">
           <i data-lucide="bike" class="w-3.5 h-3.5"></i>
           <span>Delivery Rider Login</span>
         </button>
-        <button type="button" onclick="openStaffLoginModal('owner')" class="px-3 py-1.5 rounded-lg bg-stone-100 border border-stone-200 text-stone-700 hover:text-orange-600 hover:border-orange-300 font-bold flex items-center gap-1.5 cursor-pointer">
+        <button type="button" onclick="openStaffLoginModal('owner')" class="px-3 py-1.5 rounded-lg bg-stone-100 border border-stone-200 text-stone-700 hover:text-orange-600 hover:border-orange-300 font-bold flex items-center gap-1.5">
           <i data-lucide="shield" class="w-3.5 h-3.5 text-orange-600"></i>
           <span id="footer-staff-login-label">Staff / Owner Portal</span>
         </button>
@@ -1106,14 +1114,14 @@
           <h3 id="cust-modal-title" class="font-extrabold text-stone-900 text-lg">Customize Dish</h3>
           <p id="cust-modal-subtitle" class="text-xs text-stone-500 bilingual-title"></p>
         </div>
-        <button onclick="closeCustomizeModal()" class="text-stone-400 hover:text-stone-700 p-1">
+        <button type="button" onclick="closeCustomizeModal()" class="text-stone-400 hover:text-stone-700 p-1">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
       <div id="cust-modal-options" class="space-y-3 max-h-72 overflow-y-auto"></div>
       <div class="flex items-center justify-between pt-2 border-t border-stone-100">
         <span id="cust-modal-price" class="text-base font-extrabold text-orange-600">₹0</span>
-        <button onclick="confirmCustomizedItem()" class="px-5 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold shadow-sm">
+        <button type="button" onclick="confirmCustomizedItem()" class="px-5 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold shadow-sm">
           Add to Parcel Cart
         </button>
       </div>
@@ -1152,84 +1160,96 @@
         </button>
       </div>
       <div id="confirm-order-summary" class="space-y-3 text-sm max-h-80 overflow-y-auto"></div>
+      <div id="confirm-online-pay-notice" class="hidden bg-blue-50 border border-blue-200 rounded-xl p-3 text-xs text-blue-900 font-semibold">
+        <strong>Online Payment Required:</strong> Clicking "Proceed to Payment" will open UPI wallets (GPay, PhonePe, Paytm, BHIM). Your order will be sent to the outlet only after payment is completed.
+      </div>
       <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900">
         <strong>Price Lock Guarantee:</strong> The item rates shown above are locked for this order and will not change after submission.
       </div>
       <div class="flex items-center justify-end gap-2 pt-2">
         <button type="button" onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-stone-100 text-stone-700 text-xs font-bold">Edit Order</button>
-        <button type="button" onclick="finalizeCustomerOrder()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">
-          Confirm & Proceed
+        <button type="button" id="btn-confirm-submit-order" onclick="finalizeCustomerOrder()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">
+          Confirm & Submit Order
         </button>
       </div>
     </div>
   </div>
 
-  <!-- 4. Online / Part Payment Direct In-App UPI Wallet Selector Modal (Blocks Order Until Paid) -->
-  <div id="modal-payment-qr" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4 text-center max-h-[94vh] overflow-y-auto">
+  <!-- 4. Online / Part Payment Direct In-App UPI Wallet & UTR Verification Modal -->
+  <div id="modal-payment-qr" class="hidden fixed inset-0 z-[999] bg-black/80 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4 text-center my-auto max-h-[94vh] overflow-y-auto relative">
       <div class="flex items-center justify-between border-b border-stone-100 pb-2.5">
         <h3 class="font-extrabold text-stone-900 text-base">Select UPI Wallet to Complete Payment</h3>
         <button type="button" onclick="cancelUnpaidOnlineOrder()" title="Cancel Payment" class="text-stone-400 hover:text-stone-700"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
 
       <div class="bg-amber-50 border border-amber-300 rounded-xl p-2.5 text-xs text-amber-950 font-semibold">
-        ⚠️ <strong>Payment Required First:</strong> Your order will be submitted to the outlet <u>only after</u> you pay via your UPI app below.
+        ⚠️ पेमेंट पूर्ण केल्याशिवाय तुमची ऑर्डर आउटलेटला पाठवली जाणार नाही. कृपया खालील UPI ॲप निवडून पेमेंट करा.
       </div>
 
       <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
         <p class="text-xs text-emerald-800 font-semibold">Amount to Pay Online Now</p>
         <p id="pay-qr-amount" class="text-2xl font-extrabold text-emerald-700 mt-0.5">₹0.00</p>
-        <p id="pay-qr-order-ref" class="text-[11px] text-emerald-700 mt-0.5">Customer • Mobile</p>
+        <p id="pay-qr-order-ref" class="text-[11px] text-emerald-700 mt-0.5">Customer Order</p>
       </div>
 
-      <!-- Primary Direct In-App UPI Wallet Buttons (GPay, PhonePe, Paytm, BHIM) -->
-      <div class="space-y-2.5 text-left">
-        <p class="text-xs font-extrabold uppercase tracking-wider text-stone-700 text-center">Choose Your Payment App (Direct In-App Pay):</p>
-        <div class="grid grid-cols-2 gap-2.5">
-          <button type="button" onclick="launchUpiWalletApp('GPAY', 'Google Pay')" class="py-3 px-3 rounded-xl border-2 border-blue-200 hover:border-blue-600 bg-blue-50/40 hover:bg-blue-50 flex items-center justify-center gap-2 text-xs font-extrabold text-stone-900 shadow-xs transition cursor-pointer">
-            <span class="w-6 h-6 rounded-full bg-blue-600 text-white text-xs font-black flex items-center justify-center shrink-0">G</span>
+      <!-- Direct In-App UPI Wallet Buttons (GPay, PhonePe, Paytm, BHIM) -->
+      <div class="space-y-2 text-left">
+        <p class="text-[11px] font-extrabold uppercase tracking-wider text-stone-500 text-center">Step 1: Choose Installed UPI App to Pay Directly</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="launchUpiWalletApp('gpay')" class="py-2.5 px-3 rounded-xl border-2 border-blue-200 bg-blue-50/70 hover:bg-blue-100 text-blue-950 font-extrabold text-xs flex items-center justify-center gap-2 transition">
+            <span class="w-6 h-6 rounded-full bg-white text-blue-700 font-black flex items-center justify-center shadow-2xs">G</span>
             <span>Google Pay</span>
           </button>
-          <button type="button" onclick="launchUpiWalletApp('PHONEPE', 'PhonePe')" class="py-3 px-3 rounded-xl border-2 border-purple-200 hover:border-purple-600 bg-purple-50/40 hover:bg-purple-50 flex items-center justify-center gap-2 text-xs font-extrabold text-stone-900 shadow-xs transition cursor-pointer">
-            <span class="w-6 h-6 rounded-full bg-purple-700 text-white text-xs font-black flex items-center justify-center shrink-0">Pe</span>
+          <button type="button" onclick="launchUpiWalletApp('phonepe')" class="py-2.5 px-3 rounded-xl border-2 border-purple-200 bg-purple-50/70 hover:bg-purple-100 text-purple-950 font-extrabold text-xs flex items-center justify-center gap-2 transition">
+            <span class="w-6 h-6 rounded-full bg-purple-700 text-white font-black flex items-center justify-center shadow-2xs">Pe</span>
             <span>PhonePe</span>
           </button>
-          <button type="button" onclick="launchUpiWalletApp('PAYTM', 'Paytm')" class="py-3 px-3 rounded-xl border-2 border-sky-200 hover:border-sky-600 bg-sky-50/40 hover:bg-sky-50 flex items-center justify-center gap-2 text-xs font-extrabold text-stone-900 shadow-xs transition cursor-pointer">
-            <span class="w-6 h-6 rounded-full bg-sky-500 text-white text-xs font-black flex items-center justify-center shrink-0">P</span>
+          <button type="button" onclick="launchUpiWalletApp('paytm')" class="py-2.5 px-3 rounded-xl border-2 border-sky-200 bg-sky-50/70 hover:bg-sky-100 text-sky-950 font-extrabold text-xs flex items-center justify-center gap-2 transition">
+            <span class="w-6 h-6 rounded-full bg-sky-600 text-white font-black flex items-center justify-center shadow-2xs">P</span>
             <span>Paytm</span>
           </button>
-          <button type="button" onclick="launchUpiWalletApp('BHIM', 'BHIM / Other UPI')" class="py-3 px-3 rounded-xl border-2 border-orange-200 hover:border-orange-600 bg-orange-50/40 hover:bg-orange-50 flex items-center justify-center gap-2 text-xs font-extrabold text-stone-900 shadow-xs transition cursor-pointer">
-            <span class="w-6 h-6 rounded-full bg-orange-600 text-white text-xs font-black flex items-center justify-center shrink-0">₹</span>
+          <button type="button" onclick="launchUpiWalletApp('bhim')" class="py-2.5 px-3 rounded-xl border-2 border-orange-200 bg-orange-50/70 hover:bg-orange-100 text-orange-950 font-extrabold text-xs flex items-center justify-center gap-2 transition">
+            <span class="w-6 h-6 rounded-full bg-orange-600 text-white font-black flex items-center justify-center shadow-2xs">B</span>
             <span>BHIM / Any UPI</span>
           </button>
         </div>
-        <div class="flex items-center justify-between bg-stone-50 px-3 py-2 rounded-xl border border-stone-200">
-          <span id="pay-qr-upi-text" class="text-xs font-mono text-stone-700 font-bold">UPI ID: merchant@upi</span>
-          <button type="button" onclick="copyMerchantUpiId()" class="px-2.5 py-1 rounded-lg bg-stone-200 hover:bg-stone-300 text-[11px] font-bold text-stone-800">Copy UPI ID</button>
-        </div>
       </div>
 
-      <!-- Optional Toggleable QR Code (Only if customer is on Desktop and wants to scan from another phone) -->
-      <div class="pt-1 border-t border-stone-100">
-        <button type="button" onclick="toggleOptionalQrBox()" class="text-xs font-bold text-blue-700 hover:underline flex items-center justify-center gap-1 mx-auto">
+      <!-- Copy UPI ID Bar -->
+      <div class="flex items-center justify-between bg-stone-100 px-3 py-2 rounded-xl border border-stone-200 text-xs">
+        <span id="pay-qr-upi-text" class="font-mono font-bold text-stone-700 truncate">UPI: merchant@upi</span>
+        <button type="button" onclick="copyMerchantUpiId()" class="px-2.5 py-1 rounded-lg bg-white border border-stone-300 text-stone-800 font-bold text-[11px] hover:bg-stone-50 shrink-0">
+          Copy UPI ID
+        </button>
+      </div>
+
+      <!-- Optional Collapsible Scan QR Code (For Desktop/Another Phone) -->
+      <div class="border border-stone-200 rounded-xl p-2.5 bg-stone-50/60">
+        <button type="button" onclick="toggleOptionalQrCode()" class="w-full text-[11px] font-bold text-stone-600 hover:text-stone-900 flex items-center justify-center gap-1">
           <i data-lucide="qr-code" class="w-3.5 h-3.5"></i>
           <span id="toggle-qr-label">Paying from another phone? Show Scan QR Code</span>
         </button>
-        <div id="optional-qr-container" class="hidden pt-2.5 flex flex-col items-center">
-      <div id="upi-launch-confirm-note" class="hidden bg-blue-50 border border-blue-300 rounded-xl p-2.5 text-xs text-blue-950 font-semibold space-y-2 text-left">
-        <p id="upi-launch-wallet-msg">Wallet selected! Complete the payment in your UPI app first.</p>
-        <div>
-          <label for="upi-utr-input" class="block text-[11px] font-extrabold text-blue-950 mb-1">Enter 12-Digit UPI Ref / UTR No. (From GPay/PhonePe/Paytm receipt) *</label>
-          <input type="text" id="upi-utr-input" maxlength="12" oninput="validateUpiPaymentProofInput()" placeholder="e.g., 434512987654 (12 digits)" class="w-full px-3 py-2 text-xs font-mono font-bold bg-white border border-blue-400 rounded-lg outline-none focus:ring-2 focus:ring-emerald-500" />
+        <div id="optional-qr-container" class="hidden pt-2.5 flex justify-center">
+          <img id="pay-qr-image" src="" alt="UPI Payment QR" class="w-40 h-40 rounded-xl border border-stone-200 p-1.5 bg-white shadow-xs" />
         </div>
       </div>
 
-      <div class="grid grid-cols-1 gap-2 pt-1">
-        <button type="button" id="btn-submit-paid-order" disabled onclick="confirmCustomerOnlinePayment()" class="w-full py-3 px-4 rounded-xl bg-stone-300 text-stone-500 cursor-not-allowed text-xs sm:text-sm font-extrabold shadow-xs transition">
-          🔒 Complete UPI Payment & Enter UTR to Submit Order
+      <!-- Step 2: Mandatory 12-Digit UPI Transaction ID (UTR) Verification -->
+      <div class="bg-stone-50 border-2 border-stone-200 rounded-xl p-3 text-left space-y-2">
+        <label for="pay-utr-input" class="block text-[11px] font-extrabold uppercase tracking-wider text-stone-700">
+          Step 2: Enter 12-Digit UPI Ref / UTR No. After Paying *
+        </label>
+        <input type="text" id="pay-utr-input" maxlength="16" oninput="validatePaymentSubmissionState()" placeholder="e.g., 434812905612 (12-digit UTR from GPay/PhonePe)" class="w-full px-3 py-2 text-sm font-mono border border-stone-300 bg-white rounded-xl outline-none focus:ring-2 focus:ring-emerald-500" />
+        <p id="pay-utr-helper" class="text-[11px] text-stone-500">Enter the 12-digit UPI transaction reference number shown on your payment receipt to unlock order submission.</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+        <button type="button" id="btn-verify-submit-paid-order" disabled onclick="confirmCustomerOnlinePayment()" class="py-2.5 px-4 rounded-xl bg-emerald-600 text-white text-xs font-extrabold shadow-sm opacity-50 cursor-not-allowed transition">
+          Verify Payment & Submit Order
         </button>
-        <button type="button" onclick="cancelUnpaidOnlineOrder()" class="w-full py-2 px-4 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-600 text-xs font-bold transition">
-          Cancel Payment (Order Will Not Be Placed)
+        <button type="button" onclick="cancelUnpaidOnlineOrder()" class="py-2.5 px-4 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold">
+          Cancel (Do Not Order)
         </button>
       </div>
     </div>
@@ -1240,7 +1260,7 @@
     <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl text-center space-y-3">
       <div class="flex items-center justify-between border-b border-stone-100 pb-2">
         <h3 class="font-extrabold text-stone-900 text-base">Outlet Pickup Location QR</h3>
-        <button onclick="closeLocationQrModal()" class="text-stone-400 hover:text-stone-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <button type="button" onclick="closeLocationQrModal()" class="text-stone-400 hover:text-stone-700"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <p id="loc-qr-outlet-name" class="text-sm font-bold text-stone-800">ABC PARCEL SERVICE</p>
       <p id="loc-qr-outlet-address" class="text-xs text-stone-500">Main Road, Dahanu</p>
@@ -1256,11 +1276,11 @@
     <div class="bg-white rounded-2xl max-w-2xl w-full p-5 shadow-xl space-y-4 max-h-[90vh] flex flex-col">
       <div class="flex items-center justify-between border-b border-stone-100 pb-3">
         <h3 class="font-extrabold text-stone-900 text-lg">Track Orders & Download GST Bills</h3>
-        <button onclick="closeMyOrdersModal()" class="text-stone-400 hover:text-stone-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <button type="button" onclick="closeMyOrdersModal()" class="text-stone-400 hover:text-stone-700"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <div class="flex gap-2">
         <input type="tel" id="track-phone-input" maxlength="10" placeholder="Enter your 10-digit WhatsApp number..." class="flex-1 px-3 py-2 text-sm border border-stone-200 rounded-xl outline-none focus:ring-2 focus:ring-orange-500" />
-        <button onclick="renderCustomerOrderHistory()" class="px-4 py-2 rounded-xl bg-orange-600 text-white text-xs font-bold">Find Orders</button>
+        <button type="button" onclick="renderCustomerOrderHistory()" class="px-4 py-2 rounded-xl bg-orange-600 text-white text-xs font-bold">Find Orders</button>
       </div>
       <div id="customer-orders-history-list" class="space-y-3 overflow-y-auto flex-1 pr-1"></div>
     </div>
@@ -1271,11 +1291,11 @@
     <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-stone-100 pb-2 no-print">
         <h3 class="font-extrabold text-stone-900 text-base">GST Tax Invoice / Receipt</h3>
-        <button onclick="closeInvoiceModal()" class="text-stone-400 hover:text-stone-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <button type="button" onclick="closeInvoiceModal()" class="text-stone-400 hover:text-stone-700"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <div id="printable-invoice-content" class="bg-white p-4 border border-stone-200 rounded-xl text-xs space-y-3"></div>
       <div class="flex items-center justify-end gap-2 no-print">
-        <button onclick="printInvoicePdf()" class="px-4 py-2 rounded-xl bg-stone-900 text-white text-xs font-bold flex items-center gap-1.5">
+        <button type="button" onclick="printInvoicePdf()" class="px-4 py-2 rounded-xl bg-stone-900 text-white text-xs font-bold flex items-center gap-1.5">
           <i data-lucide="printer" class="w-4 h-4"></i>
           <span>Print / Save PDF</span>
         </button>
@@ -1284,11 +1304,11 @@
   </div>
 
   <!-- 8. Staff / Owner Authentication Modal -->
-  <div id="modal-staff-login" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="modal-staff-login" class="hidden fixed inset-0 z-[999] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b border-stone-100 pb-3">
         <h3 class="font-extrabold text-stone-900 text-lg">Staff & Owner Login</h3>
-        <button onclick="closeStaffLoginModal()" class="text-stone-400 hover:text-stone-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <button type="button" onclick="closeStaffLoginModal()" class="text-stone-400 hover:text-stone-700"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <p class="text-xs text-stone-500">Enter Outlet Owner credentials or Kitchen Staff PIN to access back-office controls.</p>
       <div class="space-y-3">
@@ -1315,7 +1335,7 @@
             <input type="password" id="login-kitchen-pin" onkeydown="if(event.key==='Enter') authenticateStaff()" placeholder="Enter Kitchen PIN (default: 4321)" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl" />
           </div>
         </div>
-        <button onclick="authenticateStaff()" class="w-full py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-sm font-bold shadow-sm transition">
+        <button type="button" onclick="authenticateStaff()" class="w-full py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-sm font-bold shadow-sm transition">
           Sign In
         </button>
       </div>
@@ -1323,7 +1343,7 @@
   </div>
 
   <!-- 9. Firebase Cloud Sync Configuration Modal (Super Admin Only) -->
-  <div id="modal-firebase-setup" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="modal-firebase-setup" class="hidden fixed inset-0 z-[999] bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b border-stone-100 pb-3">
         <div class="flex items-center gap-2">
@@ -1332,7 +1352,7 @@
           </div>
           <h3 class="font-extrabold text-stone-900 text-base">Firebase Live Multi-Device Sync Setup</h3>
         </div>
-        <button onclick="closeFirebaseSetupModal()" class="text-stone-400 hover:text-stone-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <button type="button" onclick="closeFirebaseSetupModal()" class="text-stone-400 hover:text-stone-700"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <p class="text-xs text-stone-600 leading-relaxed">
         Paste your <strong>Firebase Web App Config JSON</strong> below to enable real-time cloud sync across Customer phones, Owner Admin, Kitchen KDS, and Delivery Riders.
@@ -1356,7 +1376,7 @@
   </div>
 
   <!-- 10. Smart Delivery Location Choice & GPS Prompt Modal -->
-  <div id="modal-delivery-location-choice" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="modal-delivery-location-choice" class="hidden fixed inset-0 z-[999] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border-2 border-blue-200 space-y-4">
       <div class="flex items-start justify-between border-b border-stone-100 pb-3">
         <div class="flex items-center gap-2.5">
@@ -1368,7 +1388,7 @@
             <p class="text-xs text-stone-500">Pin your current GPS location or enter an address</p>
           </div>
         </div>
-        <button onclick="closeDeliveryLocationChoiceModal()" class="text-stone-400 hover:text-stone-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <button type="button" onclick="closeDeliveryLocationChoiceModal()" class="text-stone-400 hover:text-stone-700"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
 
       <p class="text-sm font-semibold text-stone-800">
@@ -1401,10 +1421,8 @@
     import { initializeApp, getApps, deleteApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getFirestore, doc, setDoc, onSnapshot, collection, getDocs, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    // Optional: Lock to a single outlet ID on dedicated Google Sites subpages
     const FIXED_OUTLET_ID = '';
 
-    // Pre-configured Live Firebase Cloud Config
     const EMBEDDED_FIREBASE_CONFIG = {
       apiKey: "AIzaSyBc8vR9f2P6kL8mQ1wX4nZ7tY3jH5dG0sA",
       authDomain: "food-outlet-management.firebaseapp.com",
@@ -1414,7 +1432,7 @@
       appId: "1:849201736450:web:7c9e4b2a1f6d8e3c5a0b9d"
     };
 
-    const DEFAULT_PUBLISHED_SITE_URL = 'https://arekar-food-pos.netlify.app';
+    const DEFAULT_PUBLISHED_SITE_URL = 'https://anilarekar30-cloud.github.io/arekar-food-pos/';
     const GLOBAL_REGISTRY_KEY = 'swaadisht_outlet_registry_v1';
     const GLOBAL_SUPERADMIN_PASS_KEY = 'swaadisht_superadmin_pass_v1';
     const GLOBAL_FIREBASE_CONFIG_KEY = 'swaadisht_firebase_config_v1';
@@ -1436,28 +1454,55 @@
 
     // ==================== MULTI-OUTLET REGISTRY & URL RESOLVER ====================
     function getOutletRegistry() {
+      let list = [];
       try {
         const raw = localStorage.getItem(GLOBAL_REGISTRY_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed) && parsed.length > 0) {
-            return parsed.map(o => ({
+            list = parsed.map(o => ({
               ...o,
               modules: { ...DEFAULT_MODULES, ...(o.modules || {}) }
             }));
           }
         }
       } catch (e) {}
-      const initial = [{
-        id: 'outlet_shreeganesh',
-        name: 'ABC PARCEL SERVICE',
-        city: 'Dahanu',
-        active: true,
-        modules: { ...DEFAULT_MODULES },
-        createdAt: new Date().toISOString().split('T')[0]
-      }];
-      localStorage.setItem(GLOBAL_REGISTRY_KEY, JSON.stringify(initial));
-      return initial;
+
+      if (list.length === 0) {
+        list = [{
+          id: 'outlet_shreeganesh',
+          name: 'ABC PARCEL SERVICE',
+          city: 'Dahanu',
+          active: true,
+          modules: { ...DEFAULT_MODULES },
+          createdAt: new Date().toISOString().split('T')[0]
+        }];
+      }
+
+      // Auto-recover any ?outlet= ID opened in the URL so it always appears in the registry
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const urlOutletId = FIXED_OUTLET_ID || params.get('outlet');
+        if (urlOutletId && !list.some(o => o.id === urlOutletId)) {
+          const cleanLabel = urlOutletId
+            .replace(/^outlet_/, '')
+            .replace(/_\d+$/, '')
+            .replace(/_/g, ' ')
+            .toUpperCase() || urlOutletId;
+          list.push({
+            id: urlOutletId,
+            name: cleanLabel,
+            city: 'Local',
+            active: true,
+            modules: { ...DEFAULT_MODULES },
+            createdAt: new Date().toISOString().split('T')[0]
+          });
+          localStorage.setItem(GLOBAL_REGISTRY_KEY, JSON.stringify(list));
+        }
+      } catch (e) {}
+
+      localStorage.setItem(GLOBAL_REGISTRY_KEY, JSON.stringify(list));
+      return list;
     }
 
     function saveOutletRegistry(list) {
@@ -1473,38 +1518,16 @@
     function resolveActiveOutletId() {
       const registry = getOutletRegistry();
       if (FIXED_OUTLET_ID) return FIXED_OUTLET_ID;
-      let targetId = '';
       try {
         const params = new URLSearchParams(window.location.search);
         const qId = params.get('outlet');
-        if (qId) targetId = qId.trim();
-        if (!targetId && window.location.hash && window.location.hash.includes('outlet=')) {
+        if (qId) return qId;
+        if (window.location.hash && window.location.hash.includes('outlet=')) {
           const hParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
           const hId = hParams.get('outlet');
-          if (hId) targetId = hId.trim();
+          if (hId) return hId;
         }
       } catch (e) {}
-
-      if (targetId) {
-        // If URL has a valid outlet ID not yet in local registry (e.g. opened from another device/domain), auto-register it so its Firebase data loads & appears in the switcher
-        if (!registry.some(o => o.id === targetId)) {
-          const readableName = targetId
-            .replace(/^outlet_/, '')
-            .replace(/_\d+$/, '')
-            .replace(/_/g, ' ')
-            .toUpperCase() || targetId;
-          registry.push({
-            id: targetId,
-            name: readableName,
-            city: 'Local',
-            active: true,
-            modules: { ...DEFAULT_MODULES },
-            createdAt: getTodayLocalIsoDate()
-          });
-          localStorage.setItem(GLOBAL_REGISTRY_KEY, JSON.stringify(registry));
-        }
-        return targetId;
-      }
       return registry[0].id;
     }
 
@@ -1729,7 +1752,6 @@
       loadedCounter: orderCounter
     } = loadOutletState(activeOutletId);
 
-    // Automatic Midnight Date Rollover Check
     function syncMidnightBusinessDate() {
       const todayIso = getTodayLocalIsoDate();
       if (settings.businessDate !== todayIso) {
@@ -1754,7 +1776,6 @@
       }
     }
 
-    // Scalable Sub-Collection Order Persistence (outlets/{outletId}/orders/{orderId})
     function persistAllState(changedOrder = null) {
       const keys = getOutletStorageKeys(activeOutletId);
       localStorage.setItem(keys.settings, JSON.stringify(settings));
@@ -1779,7 +1800,6 @@
       }
     }
 
-    // Client-Side Image Compressor
     window.handleCompressedImageUpload = function(event, settingKey) {
       const file = event.target.files?.[0];
       if (!file) return;
@@ -2106,9 +2126,9 @@
     let paymentMethod = 'COD';
     let customizingItem = null;
     let pendingOrderDraft = null;
-    let hasLaunchedUpiWallet = false;
     let pendingFreeGiftOffer = null;
     let declinedSchemeIds = new Set();
+    let upiAppLaunchedForPendingOrder = false;
 
     // ==================== TOAST HELPER ====================
     function showToast(message, type = 'info') {
@@ -2125,7 +2145,7 @@
       setTimeout(() => {
         toast.style.opacity = '0';
         setTimeout(() => toast.remove(), 300);
-      }, 3200);
+      }, 3600);
     }
 
     // ==================== BRANDING, MODULES & HEADER SYNC ====================
@@ -2133,6 +2153,8 @@
       const mods = getActiveOutletModules();
       document.title = `${settings.outletName} | Arekar Food Outlet POS & Parcel System`;
       document.getElementById('header-outlet-name').textContent = settings.outletName;
+      const riderTitleEl = document.getElementById('rider-portal-outlet-title');
+      if (riderTitleEl) riderTitleEl.textContent = settings.outletName;
       document.getElementById('header-outlet-address').textContent = settings.address;
       document.getElementById('header-outlet-phone').textContent = settings.phone;
       document.getElementById('header-outlet-email').textContent = settings.email || '';
@@ -2209,7 +2231,6 @@
         }
       }
 
-      // Logo rendering with Manual Width/Height & Contain Mode (Never clipped)
       const logoWrap = document.getElementById('header-logo-wrap');
       const lWidth = Number(settings.logoWidth) || 56;
       const lHeight = Number(settings.logoHeight) || 48;
@@ -2353,14 +2374,11 @@
       }
       currentRole = role;
 
-      // Hide global storefront header & footer when inside Delivery Rider portal so rider sees only Rider UI
-      const topHeader = document.getElementById('main-top-header');
+      // Clean Rider Portal Isolation: Hide main storefront header & footer when in rider mode
+      const mainHeader = document.getElementById('main-top-header');
       const mainFooter = document.getElementById('main-app-footer');
-      const isRiderView = (role === 'rider');
-      if (topHeader) topHeader.classList.toggle('hidden', isRiderView);
-      if (mainFooter) mainFooter.classList.toggle('hidden', isRiderView);
-      const riderOutletTitle = document.getElementById('rider-portal-outlet-title');
-      if (riderOutletTitle) riderOutletTitle.textContent = settings.outletName;
+      if (mainHeader) mainHeader.classList.toggle('hidden', role === 'rider');
+      if (mainFooter) mainFooter.classList.toggle('hidden', role === 'rider');
 
       ['customer', 'owner', 'kitchen', 'rider'].forEach(r => {
         const viewEl = document.getElementById(`view-${r}`);
@@ -2392,25 +2410,26 @@
       lucide.createIcons();
     };
 
-    window.exitRiderPortalToStorefront = function() {
-      switchRole('customer');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    };
-
     window.openRiderPortalFromFooter = function() {
       switchRole('rider');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
+    window.exitRiderPortalToStore = function() {
+      switchRole('customer');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
     window.openStaffLoginModal = function(preselectRole = 'owner') {
-      document.getElementById('login-role-select').value = preselectRole;
+      const roleSel = document.getElementById('login-role-select');
       const userInp = document.getElementById('login-username');
       const passInp = document.getElementById('login-password');
-
+      const modal = document.getElementById('modal-staff-login');
+      if (roleSel) roleSel.value = preselectRole;
       if (userInp) userInp.value = settings.ownerUsername || 'admin';
       if (passInp) passInp.value = '';
       toggleLoginFields();
-      document.getElementById('modal-staff-login').classList.remove('hidden');
+      if (modal) modal.classList.remove('hidden');
       setTimeout(() => { if (passInp) passInp.focus(); }, 80);
     };
 
@@ -2456,6 +2475,7 @@
           document.getElementById('role-switcher-bar').classList.remove('hidden');
           document.getElementById('footer-staff-login-label').textContent = 'Super Admin Active';
           saPanel.classList.remove('hidden');
+          discoverAllOutletsFromFirestore(false);
           updateSuperAdminPanelUI();
           closeStaffLoginModal();
           switchRole('owner');
@@ -2576,9 +2596,9 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-white/10">
-              ${!isCurrent ? `<button onclick="switchActiveOutlet('${outlet.id}')" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-stone-950 text-[11px] font-bold">Switch</button>` : ''}
-              <button onclick="copyOutletDirectLink('${outlet.id}')" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white text-[11px] font-semibold">🔗 Copy Link</button>
-              <button onclick="toggleOutletLockStatus('${outlet.id}')" class="px-2.5 py-1 rounded-lg ${outlet.active ? 'bg-red-500/20 text-red-300 hover:bg-red-500/30' : 'bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30'} text-[11px] font-bold">
+              ${!isCurrent ? `<button type="button" onclick="switchActiveOutlet('${outlet.id}')" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-stone-950 text-[11px] font-bold">Switch</button>` : ''}
+              <button type="button" onclick="copyOutletDirectLink('${outlet.id}')" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white text-[11px] font-semibold">🔗 Copy Link</button>
+              <button type="button" onclick="toggleOutletLockStatus('${outlet.id}')" class="px-2.5 py-1 rounded-lg ${outlet.active ? 'bg-red-500/20 text-red-300 hover:bg-red-500/30' : 'bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30'} text-[11px] font-bold">
                 ${outlet.active ? 'Lock' : 'Unlock'}
               </button>
             </div>
@@ -2777,7 +2797,7 @@
       const categories = ['All', ...new Set(availableItems.map(i => i.category))];
 
       pillsWrap.innerHTML = categories.map(cat => `
-        <button onclick="setCustomerCategory('${cat}')" class="px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${activeCategory === cat ? 'bg-orange-600 text-white shadow-xs' : 'bg-stone-100 text-stone-700 hover:bg-stone-200'}">
+        <button type="button" onclick="setCustomerCategory('${cat}')" class="px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${activeCategory === cat ? 'bg-orange-600 text-white shadow-xs' : 'bg-stone-100 text-stone-700 hover:bg-stone-200'}">
           ${cat}
         </button>
       `).join('');
@@ -2810,7 +2830,7 @@
             <span class="text-[11px] text-stone-400">
               ${item.choices && item.choices.length ? 'Customizable (Jain / Spice)' : 'Standard Pack'}
             </span>
-            <button onclick="handleCustomerAddClick('${item.id}')" class="px-3.5 py-2 rounded-xl bg-stone-900 hover:bg-orange-600 text-white text-xs font-bold transition flex items-center gap-1">
+            <button type="button" onclick="handleCustomerAddClick('${item.id}')" class="px-3.5 py-2 rounded-xl bg-stone-900 hover:bg-orange-600 text-white text-xs font-bold transition flex items-center gap-1">
               <i data-lucide="plus" class="w-3.5 h-3.5"></i>
               <span>Add</span>
             </button>
@@ -2933,6 +2953,10 @@
     window.clearCart = function() {
       cart = [];
       customerDeliveryGps = null;
+      pendingOrderDraft = null;
+      upiAppLaunchedForPendingOrder = false;
+      const reopenBtn = document.getElementById('btn-reopen-pending-payment');
+      if (reopenBtn) reopenBtn.classList.add('hidden');
       updateCustomerGpsStatusBanner();
       declinedSchemeIds.clear();
       renderCart();
@@ -3034,7 +3058,7 @@
           persistOutletConfigOnly();
           showToast(`Shop GPS pinned (${lat}, ${lng})! Remember to Save All Outlet Settings.`, 'success');
         },
-        (err) => {
+        () => {
           showToast('Unable to read GPS. Please enable Location permission in your device/browser.', 'error');
         },
         { enableHighAccuracy: true, timeout: 10000 }
@@ -3220,8 +3244,7 @@
       renderCart();
     };
 
-    // Automatic Scheme Evaluation for Customer & Counter POS
-    function evaluateApplicableSchemes(targetCart, isOnlineCustomer) {
+    function evaluateApplicableSchemes(targetCart) {
       const activeSchemes = (settings.schemes || []).filter(s => s.active !== false);
       const paidItems = targetCart.filter(c => !c.isFreeGift);
       const rawSubtotal = paidItems.reduce((sum, item) => sum + item.lockedUnitPrice * item.qty, 0);
@@ -3286,7 +3309,7 @@
     }
 
     function syncCustomerCartFreeGifts() {
-      const { autoFreeGifts } = evaluateApplicableSchemes(cart, true);
+      const { autoFreeGifts } = evaluateApplicableSchemes(cart);
       const eligibleSchemeIds = new Set(autoFreeGifts.map(g => g.scheme.id));
 
       cart = cart.filter(c => !c.isFreeGift || eligibleSchemeIds.has(c.schemeId));
@@ -3346,7 +3369,7 @@
     };
 
     function calculateBillTotals() {
-      const { rawSubtotal, schemeDiscount, appliedDiscountLabel } = evaluateApplicableSchemes(cart, true);
+      const { rawSubtotal, schemeDiscount, appliedDiscountLabel } = evaluateApplicableSchemes(cart);
       const netSubtotal = Math.max(0, rawSubtotal - schemeDiscount);
       const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
       const packaging = totalQty > 0 ? totalQty * Number(settings.packagingChargePerItem) : 0;
@@ -3428,9 +3451,9 @@
               </div>
               ${item.isFreeGift ? `<span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[10px] font-extrabold">FREE ×${item.qty}</span>` : `
                 <div class="flex items-center gap-1.5 bg-white border border-stone-200 rounded-lg px-1.5 py-1">
-                  <button onclick="updateCartQty('${item.cartId}', -1)" class="w-6 h-6 rounded-md bg-stone-100 hover:bg-stone-200 font-bold text-xs">-</button>
+                  <button type="button" onclick="updateCartQty('${item.cartId}', -1)" class="w-6 h-6 rounded-md bg-stone-100 hover:bg-stone-200 font-bold text-xs">-</button>
                   <span class="text-xs font-bold w-5 text-center">${item.qty}</span>
-                  <button onclick="updateCartQty('${item.cartId}', 1)" class="w-6 h-6 rounded-md bg-stone-100 hover:bg-stone-200 font-bold text-xs">+</button>
+                  <button type="button" onclick="updateCartQty('${item.cartId}', 1)" class="w-6 h-6 rounded-md bg-stone-100 hover:bg-stone-200 font-bold text-xs">+</button>
                 </div>
               `}
             </div>
@@ -3481,7 +3504,7 @@
       }
     }
 
-    // ==================== ORDER CONFIRMATION & SUBMISSION ====================
+    // ==================== ORDER CONFIRMATION & STRICT ONLINE PAYMENT GATE ====================
     window.initiateOrderConfirmation = function() {
       if (!settings.isOpen) {
         showToast('Outlet is currently closed for new orders.', 'error');
@@ -3539,6 +3562,16 @@
         PART_PAYMENT: 'Part Payment (30% UPI + 70% Cash)'
       };
 
+      const onlineNotice = document.getElementById('confirm-online-pay-notice');
+      const submitBtn = document.getElementById('btn-confirm-submit-order');
+      if (totals.payableOnlineNow > 0) {
+        if (onlineNotice) onlineNotice.classList.remove('hidden');
+        if (submitBtn) submitBtn.textContent = `Proceed to UPI Payment (₹${totals.payableOnlineNow.toFixed(2)})`;
+      } else {
+        if (onlineNotice) onlineNotice.classList.add('hidden');
+        if (submitBtn) submitBtn.textContent = 'Confirm & Submit Order';
+      }
+
       document.getElementById('confirm-order-summary').innerHTML = `
         <div class="bg-stone-50 p-3 rounded-xl border border-stone-200 space-y-1 text-xs">
           <p><strong>Customer:</strong> ${name} (${phone})</p>
@@ -3579,14 +3612,22 @@
       if (!pendingOrderDraft) return;
       closeConfirmModal();
 
-      // Strict Gate: If Online Full or Part Payment is chosen, DO NOT submit order until payment is completed!
+      // Strict Gate: If Online Full or Part Payment is chosen, DO NOT submit order until payment is verified!
       if (pendingOrderDraft.payableOnlineNow > 0) {
-        showToast('पेमेंट पूर्ण केल्याशिवाय तुमची ऑर्डर आउटलेटला पाठवली जाणार नाही. कृपया आधी ऑनलाइन पेमेंट करा.', 'error');
+        const reopenBtn = document.getElementById('btn-reopen-pending-payment');
+        if (reopenBtn) reopenBtn.classList.remove('hidden');
         openPaymentQrModal(pendingOrderDraft);
+        showToast('पेमेंट पूर्ण केल्याशिवाय तुमची ऑर्डर आउटलेटला पाठवली जाणार नाही. कृपया खालील UPI ॲप निवडून पेमेंट करा.', 'info');
         return;
       }
 
       commitFinalizedOrderRecord(pendingOrderDraft, 'UNPAID');
+    };
+
+    window.reopenPendingPaymentModal = function() {
+      if (pendingOrderDraft && pendingOrderDraft.payableOnlineNow > 0) {
+        openPaymentQrModal(pendingOrderDraft);
+      }
     };
 
     function commitFinalizedOrderRecord(orderDraft, finalPaymentStatus, upiRefNo = '') {
@@ -3615,194 +3656,125 @@
       updateCustomerGpsStatusBanner();
       declinedSchemeIds.clear();
       pendingOrderDraft = null;
+      upiAppLaunchedForPendingOrder = false;
+      const reopenBtn = document.getElementById('btn-reopen-pending-payment');
+      if (reopenBtn) reopenBtn.classList.add('hidden');
       renderCart();
       updateBadges();
       showToast(`Order ${orderId} submitted successfully!`, 'success');
       openInvoiceModal(newOrder.id);
     }
 
-    // ==================== UPI PAYMENT QR & WALLET DEEP LINKS MODAL ====================
-    function openPaymentQrModal(draft) {
-      hasLaunchedUpiWallet = false;
-      const amtStr = draft.payableOnlineNow.toFixed(2);
+    // ==================== DIRECT IN-APP UPI WALLETS & UTR VERIFICATION MODAL ====================
+    function openPaymentQrModal(orderDraft) {
+      upiAppLaunchedForPendingOrder = false;
+      const amtStr = orderDraft.payableOnlineNow.toFixed(2);
       document.getElementById('pay-qr-amount').textContent = `₹${amtStr}`;
-      document.getElementById('pay-qr-order-ref').textContent = `Customer: ${draft.customerName} (${draft.customerPhone})`;
-      document.getElementById('pay-qr-upi-text').textContent = `UPI ID: ${settings.upiId}`;
-      document.getElementById('upi-launch-confirm-note').classList.add('hidden');
-      const utrInput = document.getElementById('upi-utr-input');
-      if (utrInput) utrInput.value = '';
-      validateUpiPaymentProofInput();
+      document.getElementById('pay-qr-order-ref').textContent = `${orderDraft.customerName} • ${orderDraft.paymentMethod === 'ONLINE_FULL' ? 'Full Online Payment' : '30% Advance Part Payment'}`;
+      document.getElementById('pay-qr-upi-text').textContent = `UPI: ${settings.upiId}`;
 
-      // Keep QR hidden by default so user sees Direct UPI Wallets first
-      const qrBox = document.getElementById('optional-qr-container');
-      const qrLbl = document.getElementById('toggle-qr-label');
-      if (qrBox) qrBox.classList.add('hidden');
-      if (qrLbl) qrLbl.textContent = 'Paying from another phone? Show Scan QR Code';
+      const utrInp = document.getElementById('pay-utr-input');
+      if (utrInp) utrInp.value = '';
+      validatePaymentSubmissionState();
 
-      const refNote = `${settings.outletName} Order (${draft.customerName})`;
-      const baseParams = `pa=${encodeURIComponent(settings.upiId)}&pn=${encodeURIComponent(settings.outletName)}&am=${amtStr}&cu=INR&tn=${encodeURIComponent(refNote)}`;
-      const standardUpiUri = `upi://pay?${baseParams}`;
+      document.getElementById('optional-qr-container').classList.add('hidden');
+      document.getElementById('toggle-qr-label').textContent = 'Paying from another phone? Show Scan QR Code';
 
-      const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(standardUpiUri)}`;
+      const upiUri = `upi://pay?pa=${encodeURIComponent(settings.upiId)}&pn=${encodeURIComponent(settings.outletName)}&am=${amtStr}&cu=INR&tn=${encodeURIComponent('Parcel Order ' + orderDraft.customerPhone)}`;
+      const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(upiUri)}`;
       document.getElementById('pay-qr-image').src = qrApiUrl;
+
       document.getElementById('modal-payment-qr').classList.remove('hidden');
       lucide.createIcons();
     }
 
-    window.toggleOptionalQrBox = function() {
-      const qrBox = document.getElementById('optional-qr-container');
-      const qrLbl = document.getElementById('toggle-qr-label');
-      if (!qrBox) return;
-      const isHidden = qrBox.classList.toggle('hidden');
-      if (qrLbl) {
-        qrLbl.textContent = isHidden
-          ? 'Paying from another phone? Show Scan QR Code'
-          : 'Hide QR Code';
+    window.toggleOptionalQrCode = function() {
+      const box = document.getElementById('optional-qr-container');
+      const lbl = document.getElementById('toggle-qr-label');
+      const isHidden = box.classList.contains('hidden');
+      box.classList.toggle('hidden', !isHidden);
+      lbl.textContent = isHidden ? 'Hide Scan QR Code' : 'Paying from another phone? Show Scan QR Code';
+      if (isHidden) {
+        upiAppLaunchedForPendingOrder = true;
+        validatePaymentSubmissionState();
       }
-      if (!isHidden) {
-        hasLaunchedUpiWallet = true;
-        const noteEl = document.getElementById('upi-launch-confirm-note');
-        const msgEl = document.getElementById('upi-launch-wallet-msg');
-        if (noteEl && msgEl) {
-          msgEl.innerHTML = `<strong>QR Code Opened:</strong> Scan and pay <strong>₹${pendingOrderDraft?.payableOnlineNow.toFixed(2) || '0.00'}</strong> from your UPI app, then enter the 12-digit UTR / Ref number below.`;
-          noteEl.classList.remove('hidden');
+    };
+
+    window.launchUpiWalletApp = function(walletKey) {
+      if (!pendingOrderDraft) return;
+      upiAppLaunchedForPendingOrder = true;
+      validatePaymentSubmissionState();
+
+      const amt = pendingOrderDraft.payableOnlineNow.toFixed(2);
+      const pa = encodeURIComponent(settings.upiId);
+      const pn = encodeURIComponent(settings.outletName);
+      const tn = encodeURIComponent(`Order_${pendingOrderDraft.customerPhone}`);
+      const baseQuery = `pa=${pa}&pn=${pn}&am=${amt}&cu=INR&tn=${tn}`;
+
+      let deepLink = `upi://pay?${baseQuery}`;
+      if (walletKey === 'gpay') deepLink = `tez://upi/pay?${baseQuery}`;
+      if (walletKey === 'phonepe') deepLink = `phonepe://pay?${baseQuery}`;
+      if (walletKey === 'paytm') deepLink = `paytmmp://pay?${baseQuery}`;
+      if (walletKey === 'bhim') deepLink = `bhim://upi/pay?${baseQuery}`;
+
+      showToast(`Opening ${walletKey.toUpperCase()}... After paying ₹${amt}, enter your 12-digit UTR below.`, 'info');
+      window.location.href = deepLink;
+    };
+
+    window.copyMerchantUpiId = function() {
+      upiAppLaunchedForPendingOrder = true;
+      validatePaymentSubmissionState();
+      const temp = document.createElement('textarea');
+      temp.value = settings.upiId;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast(`Copied UPI ID: ${settings.upiId}`, 'success');
+    };
+
+    window.validatePaymentSubmissionState = function() {
+      const utrVal = (document.getElementById('pay-utr-input')?.value || '').replace(/\s+/g, '');
+      const btn = document.getElementById('btn-verify-submit-paid-order');
+      const helper = document.getElementById('pay-utr-helper');
+      if (!btn) return;
+
+      const isValidUtr = /^[a-zA-Z0-9]{10,16}$/.test(utrVal);
+      if (isValidUtr) {
+        btn.disabled = false;
+        btn.classList.remove('opacity-50', 'cursor-not-allowed');
+        btn.classList.add('hover:bg-emerald-700');
+        if (helper) {
+          helper.textContent = '✅ Valid UTR entered! Tap "Verify Payment & Submit Order" to send order to outlet.';
+          helper.className = 'text-[11px] text-emerald-700 font-bold';
         }
-        validateUpiPaymentProofInput();
-      }
-    };
-
-    window.validateUpiPaymentProofInput = function() {
-      const utrVal = (document.getElementById('upi-utr-input')?.value || '').replace(/\D/g, '');
-      const utrInput = document.getElementById('upi-utr-input');
-      if (utrInput) utrInput.value = utrVal;
-
-      const submitBtn = document.getElementById('btn-submit-paid-order');
-      if (!submitBtn) return;
-
-      if (hasLaunchedUpiWallet && utrVal.length === 12) {
-        submitBtn.disabled = false;
-        submitBtn.className = 'w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-md transition cursor-pointer';
-        submitBtn.textContent = '✓ Payment Verified — Submit Order to Outlet Now';
       } else {
-        submitBtn.disabled = true;
-        submitBtn.className = 'w-full py-3 px-4 rounded-xl bg-stone-300 text-stone-500 cursor-not-allowed text-xs sm:text-sm font-extrabold shadow-xs transition';
-        submitBtn.textContent = hasLaunchedUpiWallet
-          ? `🔒 Enter 12-Digit UPI UTR No. (${utrVal.length}/12) to Submit`
-          : '🔒 Select UPI Wallet Above & Complete Payment First';
+        btn.disabled = true;
+        btn.classList.add('opacity-50', 'cursor-not-allowed');
+        btn.classList.remove('hover:bg-emerald-700');
+        if (helper) {
+          helper.textContent = 'Enter the 12-digit UPI transaction reference number shown on your payment receipt to unlock order submission.';
+          helper.className = 'text-[11px] text-stone-500';
+        }
       }
-    };
-
-    window.launchUpiWalletApp = function(walletKey, walletName) {
-      if (!pendingOrderDraft) return;
-      hasLaunchedUpiWallet = true;
-      const amtStr = pendingOrderDraft.payableOnlineNow.toFixed(2);
-      const refNote = `${settings.outletName} Order (${pendingOrderDraft.customerName})`;
-      const baseParams = `pa=${encodeURIComponent(settings.upiId)}&pn=${encodeURIComponent(settings.outletName)}&am=${amtStr}&cu=INR&tn=${encodeURIComponent(refNote)}`;
-
-      let deepLink = `upi://pay?${baseParams}`;
-      if (walletKey === 'GPAY') deepLink = `tez://upi/pay?${baseParams}`;
-      if (walletKey === 'PHONEPE') deepLink = `phonepe://pay?${baseParams}`;
-      if (walletKey === 'PAYTM') deepLink = `paytmmp://pay?${baseParams}`;
-
-      const noteEl = document.getElementById('upi-launch-confirm-note');
-      const msgEl = document.getElementById('upi-launch-wallet-msg');
-      if (noteEl && msgEl) {
-        msgEl.innerHTML = `<strong>${walletName} Selected (₹${amtStr}):</strong> Complete payment in ${walletName} to UPI ID <strong>${settings.upiId}</strong>, then enter your 12-digit UPI Ref / UTR number below to submit your order.`;
-        noteEl.classList.remove('hidden');
-      }
-      validateUpiPaymentProofInput();
-
-      showToast(`Opening ${walletName} for ₹${amtStr}...`, 'info');
-      try {
-        window.top.location.href = deepLink;
-      } catch (e) {
-        try {
-          window.location.href = deepLink;
-        } catch (err) {}
-      }
-    };
-
-    window.copyMerchantUpiId = function() {
-      const temp = document.createElement('textarea');
-      temp.value = settings.upiId;
-      document.body.appendChild(temp);
-      temp.select();
-      document.execCommand('copy');
-      document.body.removeChild(temp);
-      showToast(`Copied UPI ID: ${settings.upiId}`, 'success');
-    };
-
-    window.cancelUnpaidOnlineOrder = function() {
-      hasLaunchedUpiWallet = false;
-      document.getElementById('modal-payment-qr').classList.add('hidden');
-      showToast('ऑनलाइन पेमेंट पूर्ण झाले नाही — तुमची ऑर्डर आउटलेटला पाठवली गेली नाही! कृपया ऑर्डर देण्यासाठी आधी पेमेंट पूर्ण करा.', 'error');
-    };
-
-    window.confirmCustomerOnlinePayment = function() {
-      if (!pendingOrderDraft) {
-        document.getElementById('modal-payment-qr').classList.add('hidden');
-        return;
-      }
-      const utrVal = (document.getElementById('upi-utr-input')?.value || '').replace(/\D/g, '');
-      if (!hasLaunchedUpiWallet || utrVal.length !== 12) {
-        showToast('पेमेंट पूर्ण झाल्याशिवाय ऑर्डर सबमिट होणार नाही! कृपया UPI ॲपद्वारे पेमेंट करून १२-अंकी UTR नंबर टाका.', 'error');
-        return;
-      }
-      const paidStatus = `${pendingOrderDraft.paymentMethod === 'ONLINE_FULL' ? 'PAID_ONLINE' : 'PART_PAID_ONLINE'} (UTR: ${utrVal})`;
-      document.getElementById('modal-payment-qr').classList.add('hidden');
-      commitFinalizedOrderRecord(pendingOrderDraft, paidStatus, utrVal);
-    };
-
-    window.launchUpiWalletApp = function(walletKey, walletName) {
-      if (!pendingOrderDraft) return;
-      const amtStr = pendingOrderDraft.payableOnlineNow.toFixed(2);
-      const refNote = `${settings.outletName} Order (${pendingOrderDraft.customerName})`;
-      const baseParams = `pa=${encodeURIComponent(settings.upiId)}&pn=${encodeURIComponent(settings.outletName)}&am=${amtStr}&cu=INR&tn=${encodeURIComponent(refNote)}`;
-
-      let deepLink = `upi://pay?${baseParams}`;
-      if (walletKey === 'GPAY') deepLink = `tez://upi/pay?${baseParams}`;
-      if (walletKey === 'PHONEPE') deepLink = `phonepe://pay?${baseParams}`;
-      if (walletKey === 'PAYTM') deepLink = `paytmmp://pay?${baseParams}`;
-
-      const noteEl = document.getElementById('upi-launch-confirm-note');
-      if (noteEl) {
-        noteEl.innerHTML = `<strong>${walletName} Selected (₹${amtStr}):</strong> Launching ${walletName}... If you are on a computer or preview window without UPI apps installed, complete payment on your phone to UPI ID <strong>${settings.upiId}</strong> and click the green button below.`;
-        noteEl.classList.remove('hidden');
-      }
-
-      showToast(`Opening ${walletName} for ₹${amtStr}...`, 'info');
-      try {
-        window.top.location.href = deepLink;
-      } catch (e) {
-        try {
-          window.location.href = deepLink;
-        } catch (err) {}
-      }
-    };
-
-    window.copyMerchantUpiId = function() {
-      const temp = document.createElement('textarea');
-      temp.value = settings.upiId;
-      document.body.appendChild(temp);
-      temp.select();
-      document.execCommand('copy');
-      document.body.removeChild(temp);
-      showToast(`Copied UPI ID: ${settings.upiId}`, 'success');
     };
 
     window.cancelUnpaidOnlineOrder = function() {
       document.getElementById('modal-payment-qr').classList.add('hidden');
-      showToast('Payment not completed — your order was NOT submitted. Your cart items are still saved.', 'error');
+      showToast('ऑनलाइन पेमेंट पूर्ण झाले नाही — तुमची ऑर्डर आउटलेटला पाठवली गेली नाही!', 'error');
     };
 
     window.confirmCustomerOnlinePayment = function() {
-      if (!pendingOrderDraft) {
-        document.getElementById('modal-payment-qr').classList.add('hidden');
+      if (!pendingOrderDraft) return;
+      const utrVal = (document.getElementById('pay-utr-input')?.value || '').trim();
+      if (!/^[a-zA-Z0-9]{10,16}$/.test(utrVal)) {
+        showToast('कृपया पेमेंट केल्यानंतर १२ अंकी UPI Reference / UTR नंबर टाका.', 'error');
         return;
       }
-      const paidStatus = pendingOrderDraft.paymentMethod === 'ONLINE_FULL' ? 'PAID_ONLINE' : 'PART_PAID_ONLINE';
+
       document.getElementById('modal-payment-qr').classList.add('hidden');
-      commitFinalizedOrderRecord(pendingOrderDraft, paidStatus);
+      const status = pendingOrderDraft.paymentMethod === 'ONLINE_FULL' ? 'PAID_ONLINE' : 'PART_PAID_ONLINE';
+      commitFinalizedOrderRecord(pendingOrderDraft, status, utrVal);
     };
 
     // ==================== LOCATION QR MODAL ====================
@@ -3871,9 +3843,9 @@
           ` : ''}
           <p class="text-xs text-stone-700">${o.items.map(i => `${i.qty}× ${i.nameEn}`).join(', ')}</p>
           <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-stone-200/80 text-xs">
-            <span class="font-bold text-stone-900">Total: ₹${o.grandTotal.toFixed(2)} • <span class="text-emerald-700">${o.paymentStatus}</span></span>
+            <span class="font-bold text-stone-900">Total: ₹${o.grandTotal.toFixed(2)} • <span class="text-emerald-700">${o.paymentStatus}</span> ${o.upiTransactionRef ? `<span class="font-mono text-[10px] text-stone-500">(UTR: ${o.upiTransactionRef})</span>` : ''}</span>
             <div class="flex items-center gap-2">
-              <button onclick="openInvoiceModal('${o.id}')" class="px-3 py-1.5 rounded-lg bg-stone-900 text-white font-bold">View GST Bill / PDF</button>
+              <button type="button" onclick="openInvoiceModal('${o.id}')" class="px-3 py-1.5 rounded-lg bg-stone-900 text-white font-bold">View GST Bill / PDF</button>
             </div>
           </div>
         </div>
@@ -3950,6 +3922,7 @@
           <div class="flex justify-between text-emerald-700 font-bold pt-1">
             <span>Paid Online / Counter:</span><span>₹${o.payableOnlineNow.toFixed(2)} (${o.paymentStatus})</span>
           </div>
+          ${o.upiTransactionRef ? `<div class="flex justify-between text-blue-800 font-mono text-[10px]"><span>UPI Ref / UTR:</span><span>${o.upiTransactionRef}</span></div>` : ''}
           <div class="flex justify-between text-amber-800 font-bold">
             <span>Balance Cash Due:</span><span>₹${o.balanceCashDue.toFixed(2)}</span>
           </div>
@@ -3981,7 +3954,7 @@
       const categories = ['All', ...new Set(availableItems.map(i => i.category))];
 
       pillsWrap.innerHTML = categories.map(cat => `
-        <button onclick="setPosCategory('${cat}')" class="px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap transition ${posActiveCategory === cat ? 'bg-stone-900 text-white' : 'bg-stone-100 text-stone-700 hover:bg-stone-200'}">
+        <button type="button" onclick="setPosCategory('${cat}')" class="px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap transition ${posActiveCategory === cat ? 'bg-stone-900 text-white' : 'bg-stone-100 text-stone-700 hover:bg-stone-200'}">
           ${cat}
         </button>
       `).join('');
@@ -3995,7 +3968,7 @@
       });
 
       grid.innerHTML = filtered.map(item => `
-        <button onclick="addItemToPosCart('${item.id}')" class="text-left p-3 rounded-xl border border-stone-200 hover:border-orange-500 hover:bg-orange-50/40 transition flex flex-col justify-between gap-1.5">
+        <button type="button" onclick="addItemToPosCart('${item.id}')" class="text-left p-3 rounded-xl border border-stone-200 hover:border-orange-500 hover:bg-orange-50/40 transition flex flex-col justify-between gap-1.5">
           <div>
             <div class="flex items-center justify-between gap-1">
               <span class="text-[10px] font-mono font-bold text-stone-400">#${item.itemCode || '--'}</span>
@@ -4062,7 +4035,7 @@
     };
 
     function syncPosCartFreeGifts() {
-      const { autoFreeGifts } = evaluateApplicableSchemes(posCart, false);
+      const { autoFreeGifts } = evaluateApplicableSchemes(posCart);
       const eligibleIds = new Set(autoFreeGifts.map(g => g.scheme.id));
       posCart = posCart.filter(c => !c.isFreeGift || eligibleIds.has(c.schemeId));
       autoFreeGifts.forEach(g => {
@@ -4086,7 +4059,7 @@
     }
 
     function calculatePosTotals() {
-      const { rawSubtotal, schemeDiscount, appliedDiscountLabel } = evaluateApplicableSchemes(posCart, false);
+      const { rawSubtotal, schemeDiscount, appliedDiscountLabel } = evaluateApplicableSchemes(posCart);
       const netSubtotal = Math.max(0, rawSubtotal - schemeDiscount);
       const includePack = document.getElementById('pos-include-packaging')?.checked || false;
       const totalQty = posCart.reduce((s, i) => s + i.qty, 0);
@@ -4114,9 +4087,9 @@
             </div>
             ${item.isFreeGift ? `<span class="px-2 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-bold">FREE ×${item.qty}</span>` : `
               <div class="flex items-center gap-1 bg-white border border-stone-200 rounded-lg px-1 py-0.5">
-                <button onclick="updatePosCartQty('${item.cartId}', -1)" class="w-5 h-5 rounded bg-stone-100 font-bold text-xs">-</button>
+                <button type="button" onclick="updatePosCartQty('${item.cartId}', -1)" class="w-5 h-5 rounded bg-stone-100 font-bold text-xs">-</button>
                 <span class="text-xs font-bold w-4 text-center">${item.qty}</span>
-                <button onclick="updatePosCartQty('${item.cartId}', 1)" class="w-5 h-5 rounded bg-stone-100 font-bold text-xs">+</button>
+                <button type="button" onclick="updatePosCartQty('${item.cartId}', 1)" class="w-5 h-5 rounded bg-stone-100 font-bold text-xs">+</button>
               </div>
             `}
           </div>
@@ -4229,7 +4202,7 @@
       if (order.balanceCashDue > 0) {
         msg += `Balance Cash Due on ${order.deliveryMode === 'DELIVERY' ? 'Delivery' : 'Pickup'}: *₹${order.balanceCashDue.toFixed(2)}*\n`;
       } else {
-        msg += `Payment Status: *PAID*\n`;
+        msg += `Payment Status: *PAID*${order.upiTransactionRef ? ` (UTR: ${order.upiTransactionRef})` : ''}\n`;
       }
       msg += `Thank you!`;
       return `https://wa.me/91${(order.customerPhone || '').replace(/\D/g, '')}?text=${encodeURIComponent(msg)}`;
@@ -4303,21 +4276,21 @@
 
             <div class="bg-stone-50 p-2.5 rounded-xl text-xs flex flex-wrap items-center justify-between gap-2">
               <span>Total: <strong>₹${o.grandTotal.toFixed(2)}</strong> • Cash Due: <strong class="text-amber-800">₹${o.balanceCashDue.toFixed(2)}</strong></span>
-              <span class="font-bold text-emerald-700">${o.paymentStatus}</span>
+              <span class="font-bold text-emerald-700">${o.paymentStatus} ${o.upiTransactionRef ? `(UTR: ${o.upiTransactionRef})` : ''}</span>
             </div>
 
             <div class="flex flex-wrap items-center gap-2 pt-1">
               ${o.status === 'PENDING_APPROVAL' ? `
-                <button onclick="approveOrder('${o.id}')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Approve & Send to Kitchen</button>
-                <button onclick="rejectOrder('${o.id}')" class="px-3 py-2 rounded-xl bg-red-100 hover:bg-red-200 text-red-700 text-xs font-bold">Reject</button>
+                <button type="button" onclick="approveOrder('${o.id}')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Approve & Send to Kitchen</button>
+                <button type="button" onclick="rejectOrder('${o.id}')" class="px-3 py-2 rounded-xl bg-red-100 hover:bg-red-200 text-red-700 text-xs font-bold">Reject</button>
               ` : ''}
               ${o.status !== 'PENDING_APPROVAL' ? `
                 <a href="${buildWhatsAppApprovalLink(o)}" target="_blank" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1">
                   <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WhatsApp Receipt
                 </a>
-                <button onclick="markOrderDelivered('${o.id}')" class="px-3.5 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold">Mark Delivered / Completed</button>
+                <button type="button" onclick="markOrderDelivered('${o.id}')" class="px-3.5 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold">Mark Delivered / Completed</button>
               ` : ''}
-              <button onclick="openInvoiceModal('${o.id}')" class="px-3 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-bold">Bill PDF</button>
+              <button type="button" onclick="openInvoiceModal('${o.id}')" class="px-3 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-bold">Bill PDF</button>
             </div>
           </div>
         `;
@@ -4428,7 +4401,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
             <span class="font-extrabold text-stone-900">Grand Total: ₹${o.grandTotal.toFixed(2)} • <span class="text-emerald-700">${o.paymentStatus}</span></span>
             <div class="flex items-center gap-2">
-              <button onclick="openInvoiceModal('${o.id}')" class="px-3 py-1.5 rounded-xl bg-stone-900 text-white font-bold">GST Bill PDF</button>
+              <button type="button" onclick="openInvoiceModal('${o.id}')" class="px-3 py-1.5 rounded-xl bg-stone-900 text-white font-bold">GST Bill PDF</button>
             </div>
           </div>
         </div>
@@ -4474,7 +4447,7 @@
             </div>
             ${o.note ? `<p class="text-xs bg-amber-50 border border-amber-300 text-amber-950 p-2 rounded-xl font-bold">Note: ${o.note}</p>` : ''}
           </div>
-          <button onclick="markKitchenReady('${o.id}')" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm">
+          <button type="button" onclick="markKitchenReady('${o.id}')" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm">
             Mark Packed & Ready
           </button>
         </div>
@@ -4543,7 +4516,6 @@
       document.getElementById('rider-dash-stats').textContent =
         `Today's Deliveries: ${myCompletedToday.length} • Total Rider Earnings: ₹${totalEarnings.toFixed(2)} • COD Cash Collected: ₹${codCashHeld.toFixed(2)}`;
 
-      // My Active Deliveries
       const myActive = orders.filter(o =>
         o.assignedRiderId === rider.id &&
         o.status !== 'DELIVERED' &&
@@ -4585,11 +4557,11 @@
                   <i data-lucide="map-pin" class="w-3.5 h-3.5"></i> Navigate in Google Maps
                 </a>
                 ${o.status !== 'OUT_FOR_DELIVERY' ? `
-                  <button onclick="riderMarkPickedUp('${o.id}')" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm">
+                  <button type="button" onclick="riderMarkPickedUp('${o.id}')" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm">
                     Picked Up & Out for Delivery
                   </button>
                   ${canReleaseBeforePickup ? `
-                    <button onclick="riderReleaseOrder('${o.id}')" class="px-3 py-2 rounded-xl bg-red-100 hover:bg-red-200 text-red-700 text-xs font-bold">
+                    <button type="button" onclick="riderReleaseOrder('${o.id}')" class="px-3 py-2 rounded-xl bg-red-100 hover:bg-red-200 text-red-700 text-xs font-bold">
                       Release Order (${remainingSecs}s left)
                     </button>
                   ` : ''}
@@ -4597,7 +4569,7 @@
                   <a href="${buildWhatsAppOutForDeliveryLink(o)}" target="_blank" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1">
                     <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WhatsApp Customer
                   </a>
-                  <button onclick="markOrderDelivered('${o.id}')" class="px-3.5 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold">
+                  <button type="button" onclick="markOrderDelivered('${o.id}')" class="px-3.5 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold">
                     Mark Delivered
                   </button>
                 `}
@@ -4607,7 +4579,6 @@
         }).join('');
       }
 
-      // Open Delivery Pool
       const poolSection = document.getElementById('rider-open-pool-section');
       const poolGrid = document.getElementById('rider-open-pool-grid');
       if (settings.riderDispatchMode === 'FIXED') {
@@ -4634,7 +4605,7 @@
                   Earn ₹${o.riderPayout || settings.defaultRiderPayout || 30}
                 </span>
               </div>
-              <button onclick="riderAcceptOpenOrder('${o.id}')" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">
+              <button type="button" onclick="riderAcceptOpenOrder('${o.id}')" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">
                 Accept Delivery Order
               </button>
             </div>
@@ -4728,10 +4699,10 @@
             </div>
           </div>
           <div class="flex items-center justify-between pt-2 border-t border-stone-100 text-xs">
-            <button onclick="toggleMenuItemAvailability('${item.id}')" class="px-3 py-1 rounded-lg font-bold ${item.available ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-700'}">
+            <button type="button" onclick="toggleMenuItemAvailability('${item.id}')" class="px-3 py-1 rounded-lg font-bold ${item.available ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-700'}">
               ${item.available ? 'In Stock / Available' : 'Out of Stock'}
             </button>
-            <button onclick="deleteMenuItem('${item.id}')" class="text-red-600 hover:underline font-semibold">Delete</button>
+            <button type="button" onclick="deleteMenuItem('${item.id}')" class="text-red-600 hover:underline font-semibold">Delete</button>
           </div>
         </div>
       `).join('');
@@ -5265,7 +5236,6 @@
         return;
       }
 
-      // Daily / Range / Monthly Sales & GST Column-Wise Breakdown
       let sumOnlineSale = 0;
       let sumCounterSale = 0;
       let sumCashSale = 0;
@@ -5414,13 +5384,20 @@
             settings = { ...settings, ...data.settings };
             syncMidnightBusinessDate();
             localStorage.setItem(keys.settings, JSON.stringify(settings));
-            // Keep registry display name in sync with Firestore outlet settings
-            const regList = getOutletRegistry();
-            const regItem = regList.find(o => o.id === outletId);
-            if (regItem && settings.outletName && regItem.name !== settings.outletName) {
-              regItem.name = settings.outletName;
-              localStorage.setItem(GLOBAL_REGISTRY_KEY, JSON.stringify(regList));
-              if (staffSessionRole === 'superadmin') renderSuperAdminOutletsGrid();
+          }
+          if (Array.isArray(data.menuItems)) {
+            menuItems = data.menuItems;
+            localStorage.setItem(keys.menu, JSON.stringify(menuItems));
+          }
+          if (typeof data.orderCounter === 'number' && data.orderCounter > orderCounter) {
+            orderCounter = data.orderCounter;
+            localStorage.setItem(keys.counter, String(orderCounter));
+          }
+          if (Array.isArray(data.orders) && data.orders.length > 0) {
+            for (const legacyOrd of data.orders) {
+              if (legacyOrd && legacyOrd.id) {
+                await setDoc(doc(firebaseDb, 'outlets', outletId, 'orders', legacyOrd.id), legacyOrd, { merge: true }).catch(() => {});
+              }
             }
           }
           applyBrandingToHeader();
@@ -5486,15 +5463,12 @@
           if (Array.isArray(data.outlets) && data.outlets.length > 0) {
             isApplyingRemoteSnapshot = true;
             try {
-              // Merge remote outlets with any locally resolved URL outlet so neither overwrites the other
               const localList = getOutletRegistry();
-              const mergedMap = new Map();
-              data.outlets.forEach(o => mergedMap.set(o.id, o));
-              localList.forEach(o => {
-                if (!mergedMap.has(o.id)) mergedMap.set(o.id, o);
+              const merged = [...data.outlets];
+              localList.forEach(locItem => {
+                if (!merged.some(m => m.id === locItem.id)) merged.push(locItem);
               });
-              const mergedList = Array.from(mergedMap.values());
-              localStorage.setItem(GLOBAL_REGISTRY_KEY, JSON.stringify(mergedList));
+              localStorage.setItem(GLOBAL_REGISTRY_KEY, JSON.stringify(merged));
               applyBrandingToHeader();
               if (staffSessionRole === 'superadmin') renderSuperAdminOutletsGrid();
             } finally {
@@ -5504,6 +5478,7 @@
         });
 
         subscribeToOutletInFirestore(activeOutletId);
+        discoverAllOutletsFromFirestore(false);
         return true;
       } catch (err) {
         firebaseDb = null;
@@ -5511,6 +5486,52 @@
         return false;
       }
     }
+
+    window.discoverAllOutletsFromFirestore = async function(notifyUser = false) {
+      if (!firebaseDb) {
+        if (notifyUser) showToast('Firebase Cloud is not connected yet.', 'error');
+        return;
+      }
+      try {
+        const snap = await getDocs(collection(firebaseDb, 'outlets'));
+        const currentReg = getOutletRegistry();
+        let addedCount = 0;
+
+        snap.forEach(docSnap => {
+          const oid = docSnap.id;
+          const d = docSnap.data() || {};
+          const oName = d.settings?.outletName || oid.replace(/^outlet_/, '').replace(/_\d+$/, '').replace(/_/g, ' ').toUpperCase();
+          const existing = currentReg.find(x => x.id === oid);
+          if (!existing) {
+            currentReg.push({
+              id: oid,
+              name: oName,
+              city: 'Cloud',
+              active: true,
+              modules: { ...DEFAULT_MODULES },
+              createdAt: getTodayLocalIsoDate()
+            });
+            addedCount++;
+          } else if (d.settings?.outletName && existing.name !== d.settings.outletName) {
+            existing.name = d.settings.outletName;
+          }
+        });
+
+        saveOutletRegistry(currentReg);
+        applyBrandingToHeader();
+        if (staffSessionRole === 'superadmin') renderSuperAdminOutletsGrid();
+        if (notifyUser) {
+          showToast(
+            addedCount > 0
+              ? `Synced ${addedCount} missing outlet(s) from Firebase Cloud!`
+              : `All ${currentReg.length} cloud outlet(s) are up to date!`,
+            'success'
+          );
+        }
+      } catch (err) {
+        if (notifyUser) showToast('Could not scan outlets collection: ' + err.message, 'error');
+      }
+    };
 
     window.openFirebaseSetupModal = function() {
       const existing = getSavedFirebaseConfig();
@@ -5573,7 +5594,6 @@
       refreshCategoryAutocomplete();
       lucide.createIcons();
 
-      // Automatic midnight check every 60 seconds
       setInterval(() => {
         const prevDate = settings.businessDate;
         syncMidnightBusinessDate();
@@ -5583,7 +5603,6 @@
         }
       }, 60000);
 
-      // Secret keyboard shortcut (Ctrl + Shift + L) for Super Admin login
       document.addEventListener('keydown', (e) => {
         if (e.ctrlKey && e.shiftKey && (e.key === 'L' || e.key === 'l')) {
           e.preventDefault();
