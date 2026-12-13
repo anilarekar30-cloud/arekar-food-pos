@@ -3352,6 +3352,32 @@
               ? `GPS Pinned! Distance from shop: ${distKm} km`
               : `GPS Coordinates (${lat}, ${lng}) attached to order!`,
             'success'
+          );
+        },
+        (err) => {
+          if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = '<i data-lucide="crosshair" class="w-4 h-4"></i><span>Yes, Deliver at My Current GPS Location</span>';
+          }
+          errBox.classList.remove('hidden');
+          errDetail.textContent = err && err.code === 1
+            ? 'Location permission was blocked in browser. Please allow Location access or select manual address below.'
+            : 'Device GPS appears turned OFF or unavailable. Turn ON GPS and tap again, or enter address manually.';
+          lucide.createIcons();
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    };
+
+    window.chooseManualDeliveryAddress = function() {
+      customerDeliveryGps = null;
+      updateCustomerGpsStatusBanner();
+      closeDeliveryLocationChoiceModal();
+      renderCart();
+      const addrInput = document.getElementById('cust-address');
+      if (addrInput) addrInput.focus();
+    };
+
     function findMatchingZoneForDistance(distKm) {
       if (distKm === null || distKm === undefined || isNaN(distKm)) return null;
       const zones = settings.deliveryZones || [];
