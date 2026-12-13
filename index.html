@@ -911,12 +911,14 @@
             <!-- Area / Distance Zones -->
             <div class="space-y-2 pt-2">
               <div class="flex items-center justify-between">
-                <h4 class="text-xs font-extrabold uppercase tracking-wider text-stone-700">Delivery Area / Distance Zones (Hybrid Zone Pricing)</h4>
-                <span class="text-[11px] text-stone-500">Customer pays Zone Fee (unless Free Delivery threshold met); Rider earns Rider Pay.</span>
+                <h4 class="text-xs font-extrabold uppercase tracking-wider text-stone-700">Delivery Area / Distance Zones (Auto-Matched by GPS KM)</h4>
+                <span class="text-[11px] text-stone-500">System auto-selects matching KM range when customer pins GPS.</span>
               </div>
-              <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
-                <input type="text" id="new-zone-name" placeholder="Area / Zone (e.g., 0-2 km Station Rd)" class="sm:col-span-2 px-3 py-2 text-xs border border-stone-200 rounded-xl bg-white" />
-                <input type="number" id="new-zone-cust-fee" placeholder="Customer Fee (₹)" class="px-3 py-2 text-xs border border-stone-200 rounded-xl bg-white" />
+              <div class="grid grid-cols-1 sm:grid-cols-6 gap-2">
+                <input type="text" id="new-zone-name" placeholder="Zone Name (e.g., Local Area)" class="sm:col-span-2 px-3 py-2 text-xs border border-stone-200 rounded-xl bg-white" />
+                <input type="number" step="0.1" id="new-zone-min-km" placeholder="Min KM (e.g., 0)" class="px-3 py-2 text-xs border border-stone-200 rounded-xl bg-white" />
+                <input type="number" step="0.1" id="new-zone-max-km" placeholder="Max KM (e.g., 2)" class="px-3 py-2 text-xs border border-stone-200 rounded-xl bg-white" />
+                <input type="number" id="new-zone-cust-fee" placeholder="Cust Fee (₹)" class="px-3 py-2 text-xs border border-stone-200 rounded-xl bg-white" />
                 <div class="flex gap-2">
                   <input type="number" id="new-zone-rider-pay" placeholder="Rider Pay (₹)" class="w-full px-3 py-2 text-xs border border-stone-200 rounded-xl bg-white" />
                   <button type="button" onclick="addDeliveryZone()" class="px-3 py-2 rounded-xl bg-stone-800 hover:bg-stone-900 text-white text-xs font-bold whitespace-nowrap">+ Zone</button>
@@ -1745,8 +1747,8 @@
         { id: 'tbl_3', name: 'Table 3', seats: 6, section: 'Family Section' }
       ],
       deliveryZones: [
-        { id: 'zone_1', name: 'Zone 1: Local Area (0–2 km)', customerFee: 20, riderPay: 25 },
-        { id: 'zone_2', name: 'Zone 2: Mid Range (2–5 km)', customerFee: 40, riderPay: 35 }
+        { id: 'zone_1', name: 'Zone 1: Local Area (0–2 km)', minKm: 0, maxKm: 2, customerFee: 20, riderPay: 25 },
+        { id: 'zone_2', name: 'Zone 2: Mid Range (2–5 km)', minKm: 2, maxKm: 5, customerFee: 40, riderPay: 35 }
       ],
       riders: [
         { id: 'rider_1', name: 'Rohan Patil', phone: '9822098220', vehicleNo: 'MH-48-AB-1234', pin: '1111', active: true }
@@ -3350,37 +3352,31 @@
               ? `GPS Pinned! Distance from shop: ${distKm} km`
               : `GPS Coordinates (${lat}, ${lng}) attached to order!`,
             'success'
-          );
-        },
-        (err) => {
-          if (btn) {
-            btn.disabled = false;
-            btn.innerHTML = '<i data-lucide="crosshair" class="w-4 h-4"></i><span>Yes, Deliver at My Current GPS Location</span>';
+    function findMatchingZoneForDistance(distKm) {
+      if (distKm === null || distKm === undefined || isNaN(distKm)) return null;
+      const zones = settings.deliveryZones || [];
+      for (const z of zones) {
+        let minK = z.minKm !== undefined && z.minKm !== null && z.minKm !== '' ? Number(z.minKm) : null;
+        let maxK = z.maxKm !== undefined && z.maxKm !== null && z.maxKm !== '' ? Number(z.maxKm) : null;
+        if (minK === null || maxK === null) {
+          const match = (z.name || '').match(/(\d+(?:\.\d+)?)\s*[-–to]+\s*(\d+(?:\.\d+)?)/i);
+          if (match) {
+            minK = parseFloat(match[1]);
+            maxK = parseFloat(match[2]);
           }
-          errBox.classList.remove('hidden');
-          errDetail.textContent = err.code === 1
-            ? 'Location permission was denied or GPS is turned OFF. Please enable GPS in your phone settings and try again, or enter your address manually.'
-            : 'Could not lock GPS signal (please turn ON mobile Location/GPS) or enter your address manually below.';
-          lucide.createIcons();
-        },
-        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
-      );
-    };
-
-    window.chooseManualDeliveryAddress = function() {
-      customerDeliveryGps = null;
-      updateCustomerGpsStatusBanner();
-      closeDeliveryLocationChoiceModal();
-      renderCart();
-      const addrInput = document.getElementById('cust-address');
-      if (addrInput) addrInput.focus();
-      showToast('Please enter your complete delivery address.', 'info');
-    };
+        }
+        if (minK !== null && maxK !== null && distKm >= minK && distKm <= maxK) {
+          return z;
+        }
+      }
+      return null;
+    }
 
     function updateCustomerGpsStatusBanner() {
       const box = document.getElementById('customer-gps-status-box');
       const sum = document.getElementById('customer-gps-summary');
       const det = document.getElementById('customer-gps-distance-detail');
+      const zoneSelect = document.getElementById('cust-delivery-zone');
       if (!box) return;
 
       if (deliveryMode !== 'DELIVERY') {
@@ -3392,11 +3388,17 @@
       if (customerDeliveryGps) {
         sum.textContent = `✅ Current GPS Pinned (${customerDeliveryGps.lat}, ${customerDeliveryGps.lng})`;
         if (customerDeliveryGps.distanceKm !== null) {
-          const perKm = Number(settings.perKmDeliveryCharge) || 12;
-          const calcFee = Math.max(Number(settings.deliveryCharge || 0), Math.round(customerDeliveryGps.distanceKm * perKm));
-          det.textContent = `Measured Distance from Shop: ${customerDeliveryGps.distanceKm} km (₹${perKm}/km → ₹${calcFee} standard fee, FREE above ₹${settings.freeDeliveryAbove}).`;
+          const matchedZone = findMatchingZoneForDistance(customerDeliveryGps.distanceKm);
+          if (matchedZone) {
+            if (zoneSelect) zoneSelect.value = matchedZone.id;
+            det.textContent = `Measured Distance: ${customerDeliveryGps.distanceKm} km → Auto-Selected "${matchedZone.name}" (₹${matchedZone.customerFee} fee, FREE above ₹${settings.freeDeliveryAbove}).`;
+          } else {
+            const perKm = Number(settings.perKmDeliveryCharge) || 12;
+            const calcFee = Math.max(Number(settings.deliveryCharge || 0), Math.round(customerDeliveryGps.distanceKm * perKm));
+            det.textContent = `Measured Distance from Shop: ${customerDeliveryGps.distanceKm} km (₹${perKm}/km → ₹${calcFee} standard fee, FREE above ₹${settings.freeDeliveryAbove}).`;
+          }
         } else {
-          det.textContent = 'Exact GPS pin saved for rider Google Maps navigation.';
+          det.textContent = 'Exact GPS pin saved for rider Google Maps navigation (Pin Shop GPS in Owner Settings to auto-calculate km).';
         }
       } else {
         sum.textContent = '📝 Manual Delivery Address Selected';
@@ -3629,11 +3631,17 @@
       if (deliveryMode === 'DELIVERY' && netSubtotal > 0) {
         const zones = settings.deliveryZones || [];
         const zoneSelect = document.getElementById('cust-delivery-zone');
-        if (settings.riderSystemEnabled && zones.length > 0 && zoneSelect) {
+        const autoMatchedZone = gpsDistanceKm !== null ? findMatchingZoneForDistance(gpsDistanceKm) : null;
+
+        if (autoMatchedZone) {
+          selectedZone = autoMatchedZone;
+          if (zoneSelect) zoneSelect.value = autoMatchedZone.id;
+        } else if (settings.riderSystemEnabled && zones.length > 0 && zoneSelect) {
           selectedZone = zones.find(z => z.id === zoneSelect.value) || zones[0];
         }
+
         let rawFee = selectedZone ? Number(selectedZone.customerFee) : Number(settings.deliveryCharge);
-        if (gpsDistanceKm !== null && gpsDistanceKm > 0) {
+        if (!autoMatchedZone && gpsDistanceKm !== null && gpsDistanceKm > 0) {
           const perKm = Number(settings.perKmDeliveryCharge) || 12;
           rawFee = Math.max(Number(settings.deliveryCharge || 0), Math.round(gpsDistanceKm * perKm));
         }
@@ -5251,19 +5259,28 @@
     function renderSettingsZones() {
       const list = document.getElementById('settings-zones-list');
       if (!list) return;
-      list.innerHTML = (settings.deliveryZones || []).map(z => `
-        <div class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-stone-200 text-xs">
-          <div>
-            <strong class="text-stone-900 block">${z.name}</strong>
-            <span class="text-stone-500">Customer Fee: ₹${z.customerFee} • Rider Pay: ₹${z.riderPay}</span>
+      list.innerHTML = (settings.deliveryZones || []).map(z => {
+        const rangeBadge = (z.minKm !== undefined && z.maxKm !== undefined && z.minKm !== '' && z.maxKm !== '')
+          ? ` (${z.minKm}–${z.maxKm} km)`
+          : '';
+        return `
+          <div class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-stone-200 text-xs">
+            <div>
+              <strong class="text-stone-900 block">${z.name}${rangeBadge}</strong>
+              <span class="text-stone-500">Customer Fee: ₹${z.customerFee} • Rider Pay: ₹${z.riderPay}</span>
+            </div>
+            <button type="button" onclick="removeDeliveryZone('${z.id}')" class="text-red-600 font-bold hover:underline">Remove</button>
           </div>
-          <button type="button" onclick="removeDeliveryZone('${z.id}')" class="text-red-600 font-bold hover:underline">Remove</button>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     window.addDeliveryZone = function() {
       const name = document.getElementById('new-zone-name').value.trim();
+      const minKmRaw = document.getElementById('new-zone-min-km').value;
+      const maxKmRaw = document.getElementById('new-zone-max-km').value;
+      const minKm = minKmRaw !== '' ? parseFloat(minKmRaw) : 0;
+      const maxKm = maxKmRaw !== '' ? parseFloat(maxKmRaw) : 99;
       const customerFee = parseFloat(document.getElementById('new-zone-cust-fee').value || '0');
       const riderPay = parseFloat(document.getElementById('new-zone-rider-pay').value || '0');
       if (!name) {
@@ -5271,14 +5288,16 @@
         return;
       }
       settings.deliveryZones = settings.deliveryZones || [];
-      settings.deliveryZones.push({ id: 'zone-' + Date.now(), name, customerFee, riderPay });
+      settings.deliveryZones.push({ id: 'zone-' + Date.now(), name, minKm, maxKm, customerFee, riderPay });
       persistOutletConfigOnly();
       document.getElementById('new-zone-name').value = '';
+      document.getElementById('new-zone-min-km').value = '';
+      document.getElementById('new-zone-max-km').value = '';
       document.getElementById('new-zone-cust-fee').value = '';
       document.getElementById('new-zone-rider-pay').value = '';
       renderSettingsZones();
       applyBrandingToHeader();
-      showToast('Delivery zone added!', 'success');
+      showToast(`Delivery zone (${minKm}–${maxKm} km) added!`, 'success');
     };
 
     window.removeDeliveryZone = function(id) {
