@@ -92,9 +92,9 @@
           <span>Location QR</span>
         </button>
 
-        <button type="button" id="header-quick-login-btn" onclick="openStaffLoginModal('owner')" title="Owner / Staff Login" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 border border-stone-200 text-xs font-semibold transition">
-          <i data-lucide="lock" class="w-3.5 h-3.5 text-orange-600"></i>
-          <span>Owner Login</span>
+        <button type="button" id="header-staff-logout-btn" onclick="logoutStaffSession()" title="Logout Staff / Owner Session" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold transition">
+          <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+          <span>Logout</span>
         </button>
 
         <div id="role-switcher-bar" class="hidden bg-stone-100 p-1 rounded-xl flex items-center gap-1 border border-stone-200">
@@ -456,6 +456,12 @@
             <span class="text-xs font-bold text-stone-700">Outlet Status:</span>
             <button type="button" id="btn-toggle-outlet-open" onclick="toggleOutletOpenStatus()" class="px-3 py-1 rounded-lg text-xs font-extrabold bg-emerald-600 text-white shadow-sm transition">
               OPEN
+            </button>
+          </div>
+          <div class="flex items-center gap-2 bg-amber-50 px-3.5 py-2 rounded-xl border border-amber-200">
+            <span class="text-xs font-bold text-amber-950">Table Menu:</span>
+            <button type="button" id="btn-toggle-table-menu" onclick="toggleOwnerTableMenuStatus()" class="px-3 py-1 rounded-lg text-xs font-extrabold bg-stone-300 text-stone-700 shadow-sm transition">
+              OFF
             </button>
           </div>
           <button type="button" onclick="logoutStaffSession()" class="px-3.5 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold transition flex items-center gap-1.5">
@@ -944,7 +950,7 @@
                 <p class="text-xs text-stone-600">Enable this if your outlet has dining tables. Define your tables below so customers can book tables in advance or order directly from their table.</p>
               </div>
               <label class="inline-flex items-center gap-2 bg-white px-3.5 py-2 rounded-xl border border-amber-300 cursor-pointer shadow-sm">
-                <input type="checkbox" id="set-dinein-enabled" class="w-4 h-4 accent-amber-600" />
+                <input type="checkbox" id="set-dinein-enabled" onchange="toggleOwnerTableMenuStatus(this.checked)" class="w-4 h-4 accent-amber-600" />
                 <span class="text-xs font-extrabold text-stone-800">Enable Dine-In & Table Booking</span>
               </label>
             </div>
@@ -2351,6 +2357,11 @@
         }
       }
 
+      const headerLogoutBtn = document.getElementById('header-staff-logout-btn');
+      if (headerLogoutBtn) {
+        headerLogoutBtn.classList.toggle('hidden', !staffSessionRole);
+      }
+
       const zoneWrap = document.getElementById('delivery-zone-select-wrap');
       const zoneSelect = document.getElementById('cust-delivery-zone');
       if (zoneWrap && zoneSelect) {
@@ -2402,6 +2413,21 @@
       const closedBannerText = document.getElementById('outlet-closed-banner-text');
       const placeOrderBtn = document.getElementById('btn-place-order');
       const ownerToggleBtn = document.getElementById('btn-toggle-outlet-open');
+      const ownerTableMenuBtn = document.getElementById('btn-toggle-table-menu');
+      const settingsDineInCb = document.getElementById('set-dinein-enabled');
+
+      if (ownerTableMenuBtn) {
+        if (settings.dineInEnabled) {
+          ownerTableMenuBtn.textContent = 'ON';
+          ownerTableMenuBtn.className = 'px-3 py-1 rounded-lg text-xs font-extrabold bg-amber-600 text-white shadow-sm transition';
+        } else {
+          ownerTableMenuBtn.textContent = 'OFF';
+          ownerTableMenuBtn.className = 'px-3 py-1 rounded-lg text-xs font-extrabold bg-stone-300 text-stone-700 shadow-sm transition';
+        }
+      }
+      if (settingsDineInCb) {
+        settingsDineInCb.checked = Boolean(settings.dineInEnabled);
+      }
 
       if (settings.isOpen) {
         statusPill.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800';
@@ -4462,6 +4488,31 @@
       persistOutletConfigOnly();
       applyBrandingToHeader();
       showToast(`Outlet is now ${settings.isOpen ? 'OPEN' : 'CLOSED'}`, settings.isOpen ? 'success' : 'error');
+    };
+
+    window.toggleOwnerTableMenuStatus = function(explicitState) {
+      if (typeof explicitState === 'boolean') {
+        settings.dineInEnabled = explicitState;
+      } else {
+        settings.dineInEnabled = !settings.dineInEnabled;
+      }
+      if (settings.dineInEnabled && (!Array.isArray(settings.diningTables) || settings.diningTables.length === 0)) {
+        settings.diningTables = [
+          { id: 'tbl_1', name: 'Table 1', seats: 4, section: 'Main Hall' },
+          { id: 'tbl_2', name: 'Table 2', seats: 2, section: 'Main Hall' }
+        ];
+      }
+      persistOutletConfigOnly();
+      applyBrandingToHeader();
+      renderSettingsTables();
+      renderCart();
+      updateBadges();
+      showToast(
+        settings.dineInEnabled
+          ? 'Table Menu & Dine-In Booking ENABLED!'
+          : 'Table Menu & Dine-In Booking DISABLED!',
+        settings.dineInEnabled ? 'success' : 'info'
+      );
     };
 
     function buildWhatsAppApprovalLink(order) {
