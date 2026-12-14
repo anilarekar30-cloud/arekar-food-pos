@@ -2863,11 +2863,9 @@
             </button>
           `;
         } else if (o.status === 'IN_KITCHEN') {
-          actionButtons = `
-            <button type="button" onclick="markOrderReady('${o.id}')" class="flex-1 py-2 px-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-xs">
-              Mark Food Ready
-            </button>
-          `;
+          actionButtons = kitchenEnabled
+            ? `<div class="flex-1 py-2 px-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 font-bold text-[11px] text-center">👨‍🍳 Preparing in Kitchen (Awaiting Kitchen Staff)</div>`
+            : `<button type="button" onclick="markOrderReady('${o.id}')" class="flex-1 py-2 px-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-xs">Mark Food Ready</button>`;
         } else if (o.status === 'READY_FOR_DELIVERY' || o.status === 'OUT_FOR_DELIVERY') {
           actionButtons = `
             <button type="button" onclick="markOrderDelivered('${o.id}')" class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs">
@@ -3063,6 +3061,8 @@
         return;
       }
 
+      const canCompleteKitchenAction = (staffSessionRole === 'KITCHEN');
+
       grid.innerHTML = kOrders.map(o => `
         <div class="bg-white rounded-2xl border-2 border-amber-400 p-4 shadow-sm flex flex-col justify-between gap-3">
           <div>
@@ -3078,9 +3078,10 @@
             </ul>
             ${o.notes ? `<p class="mt-2 text-xs bg-amber-50 text-amber-950 p-2 rounded-lg font-semibold">Note: ${o.notes}</p>` : ''}
           </div>
-          <button type="button" onclick="markOrderReady('${o.id}')" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-sm">
-            ✓ Food Prepared & Ready
-          </button>
+          ${canCompleteKitchenAction
+            ? `<button type="button" onclick="markOrderReady('${o.id}')" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-sm">✓ Food Prepared & Ready</button>`
+            : `<div class="w-full py-2 px-3 rounded-xl bg-stone-100 border border-stone-300 text-stone-600 font-bold text-[11px] text-center">🔒 View-Only Monitor (Only Kitchen Staff Login can mark Ready)</div>`
+          }
         </div>
       `).join('');
     };
