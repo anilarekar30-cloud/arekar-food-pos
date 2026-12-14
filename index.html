@@ -504,6 +504,9 @@
       <button type="button" onclick="switchOwnerTab('reports')" id="otab-reports" class="owner-subtab px-4 py-2 rounded-xl text-xs font-bold bg-white text-stone-700 border border-stone-200 shrink-0">
         Daily Cashbook & GST
       </button>
+      <button type="button" onclick="switchOwnerTab('riderpayouts')" id="otab-riderpayouts" class="owner-subtab px-4 py-2 rounded-xl text-xs font-bold bg-white text-stone-700 border border-stone-200 shrink-0">
+        Rider Payouts & PDF
+      </button>
       <button type="button" onclick="switchOwnerTab('reviews')" id="otab-reviews" class="owner-subtab px-4 py-2 rounded-xl text-xs font-bold bg-white text-stone-700 border border-stone-200 shrink-0">
         Customer Reviews (<span id="count-customer-reviews">0</span>)
       </button>
@@ -737,6 +740,90 @@
           <div id="rep-day-close-history" class="space-y-2 text-xs max-h-60 overflow-y-auto"></div>
         </div>
       </div>
+    </div>
+
+    <!-- Owner Sub-View 3A: Third-Party Rider Commission & Payout Report -->
+    <div id="owner-panel-riderpayouts" class="hidden space-y-4">
+      <div class="bg-white p-4 rounded-2xl border border-stone-200 shadow-2xs space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="font-extrabold text-sm text-stone-900 flex items-center gap-1.5">
+              <i data-lucide="bike" class="w-4 h-4 text-blue-600"></i>
+              <span>Third-Party Delivery Rider Commission & Payout Statement</span>
+            </h3>
+            <p class="text-xs text-stone-500">Filter deliveries by Week, Month, Custom Date Range, or Individual Rider and generate a printable PDF statement.</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button type="button" onclick="printRiderPayoutPdf()" class="px-3.5 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-xs">
+              <i data-lucide="printer" class="w-3.5 h-3.5 text-amber-400"></i>
+              <span>Print / Save Payout PDF</span>
+            </button>
+            <button type="button" onclick="exportRiderPayoutCsv()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>Export CSV</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Filters Bar: Period Type, Month / Custom Dates, Rider Selection -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 pt-2 border-t border-stone-100 text-xs">
+          <div>
+            <label class="block font-bold text-stone-600 mb-1">Period Filter</label>
+            <select id="rp-period-type" onchange="onRiderPayoutFilterTypeChange()" class="w-full px-3 py-2 border border-stone-300 rounded-xl bg-white font-bold outline-none">
+              <option value="WEEK">Weekly (Last 7 Days)</option>
+              <option value="MONTH">Month-Wise</option>
+              <option value="CUSTOM">Custom Date Range</option>
+              <option value="TODAY">Active Business Date</option>
+              <option value="ALL">All Time</option>
+            </select>
+          </div>
+
+          <div id="rp-month-box" class="hidden">
+            <label class="block font-bold text-stone-600 mb-1">Select Month</label>
+            <input id="rp-month-picker" type="month" onchange="renderOwnerRiderPayoutReport()" class="w-full px-3 py-2 border border-stone-300 rounded-xl bg-white font-bold outline-none" />
+          </div>
+
+          <div id="rp-from-box" class="hidden">
+            <label class="block font-bold text-stone-600 mb-1">From Date</label>
+            <input id="rp-from-date" type="date" onchange="renderOwnerRiderPayoutReport()" class="w-full px-3 py-2 border border-stone-300 rounded-xl bg-white font-bold outline-none" />
+          </div>
+
+          <div id="rp-to-box" class="hidden">
+            <label class="block font-bold text-stone-600 mb-1">To Date</label>
+            <input id="rp-to-date" type="date" onchange="renderOwnerRiderPayoutReport()" class="w-full px-3 py-2 border border-stone-300 rounded-xl bg-white font-bold outline-none" />
+          </div>
+
+          <div>
+            <label class="block font-bold text-stone-600 mb-1">Rider View (Consolidated / Single)</label>
+            <select id="rp-rider-select" onchange="renderOwnerRiderPayoutReport()" class="w-full px-3 py-2 border border-stone-300 rounded-xl bg-white font-bold outline-none">
+              <option value="ALL">All Riders (Consolidated + Breakdown)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI Summary Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-white p-4 rounded-2xl border border-stone-200">
+          <p class="text-[11px] font-bold text-stone-500 uppercase">Delivered Orders</p>
+          <p id="rp-kpi-count" class="text-2xl font-extrabold text-stone-900 mt-1">0</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-stone-200">
+          <p class="text-[11px] font-bold text-stone-500 uppercase">Delivered Order Value</p>
+          <p id="rp-kpi-order-value" class="text-2xl font-extrabold text-orange-600 mt-1">₹0.00</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-amber-200 bg-amber-50/40">
+          <p class="text-[11px] font-bold text-amber-800 uppercase">Cash Collected by Riders</p>
+          <p id="rp-kpi-cash-collected" class="text-2xl font-extrabold text-amber-800 mt-1">₹0.00</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-emerald-200 bg-emerald-50/50">
+          <p class="text-[11px] font-bold text-emerald-800 uppercase">Total Rider Commission Payable</p>
+          <p id="rp-kpi-commission" class="text-2xl font-extrabold text-emerald-700 mt-1">₹0.00</p>
+        </div>
+      </div>
+
+      <!-- Printable Statement Area -->
+      <div id="rider-payout-report-body" class="space-y-4"></div>
     </div>
 
     <!-- Owner Sub-View 3B: Customer Reviews & Ratings -->
@@ -4148,7 +4235,7 @@
     };
 
     window.switchOwnerTab = function(sub) {
-      const panels = ['pos', 'orders', 'completed', 'tables', 'menu', 'reports', 'reviews', 'settings'];
+      const panels = ['pos', 'orders', 'completed', 'tables', 'menu', 'reports', 'riderpayouts', 'reviews', 'settings'];
       panels.forEach(p => {
         document.getElementById(`owner-panel-${p}`).classList.toggle('hidden', p !== sub);
         const btn = document.getElementById(`otab-${p}`);
@@ -4161,9 +4248,295 @@
       if (sub === 'settings') populateSettingsForm();
       if (sub === 'tables') renderTableBookingsView();
       if (sub === 'reports') renderOwnerReports();
+      if (sub === 'riderpayouts') initAndRenderRiderPayoutReport();
       if (sub === 'reviews') renderOwnerReviews();
       if (sub === 'completed') renderOwnerCompletedOrders();
       lucide.createIcons();
+    };
+
+    // -------------------------------------------------------------------------
+    // THIRD-PARTY RIDER COMMISSION & PAYOUT REPORT (WEEKLY / MONTHLY / PDF)
+    // -------------------------------------------------------------------------
+    function initAndRenderRiderPayoutReport() {
+      const activeIso = settings.businessDate || getTodayLocalIsoDate();
+      const monthPicker = document.getElementById('rp-month-picker');
+      if (monthPicker && !monthPicker.value) {
+        monthPicker.value = activeIso.slice(0, 7);
+      }
+      const fromInput = document.getElementById('rp-from-date');
+      const toInput = document.getElementById('rp-to-date');
+      if (fromInput && !fromInput.value) {
+        const d = new Date(activeIso);
+        d.setDate(d.getDate() - 6);
+        fromInput.value = d.toISOString().split('T')[0];
+      }
+      if (toInput && !toInput.value) {
+        toInput.value = activeIso;
+      }
+
+      const riderSel = document.getElementById('rp-rider-select');
+      const prevRider = riderSel ? riderSel.value : 'ALL';
+      const riders = settings.riders || [];
+      if (riderSel) {
+        riderSel.innerHTML = `<option value="ALL">All Riders (Consolidated + Breakdown)</option>` +
+          riders.map(r => `<option value="${r.id}">${r.name} (${r.phone})</option>`).join('');
+        if (prevRider === 'ALL' || riders.some(r => r.id === prevRider)) {
+          riderSel.value = prevRider;
+        }
+      }
+      onRiderPayoutFilterTypeChange();
+    }
+
+    window.onRiderPayoutFilterTypeChange = function() {
+      const pType = document.getElementById('rp-period-type')?.value || 'WEEK';
+      document.getElementById('rp-month-box')?.classList.toggle('hidden', pType !== 'MONTH');
+      document.getElementById('rp-from-box')?.classList.toggle('hidden', pType !== 'CUSTOM');
+      document.getElementById('rp-to-box')?.classList.toggle('hidden', pType !== 'CUSTOM');
+      renderOwnerRiderPayoutReport();
+    };
+
+    function getFilteredRiderPayoutData() {
+      const pType = document.getElementById('rp-period-type')?.value || 'WEEK';
+      const selectedRiderId = document.getElementById('rp-rider-select')?.value || 'ALL';
+      const activeIso = settings.businessDate || getTodayLocalIsoDate();
+
+      let periodLabel = '';
+      let fromIso = '';
+      let toIso = '';
+
+      if (pType === 'TODAY') {
+        fromIso = activeIso;
+        toIso = activeIso;
+        periodLabel = `Date: ${formatDisplayDate(activeIso)}`;
+      } else if (pType === 'WEEK') {
+        const end = new Date(activeIso);
+        const start = new Date(activeIso);
+        start.setDate(start.getDate() - 6);
+        fromIso = start.toISOString().split('T')[0];
+        toIso = end.toISOString().split('T')[0];
+        periodLabel = `Weekly (${formatDisplayDate(fromIso)} to ${formatDisplayDate(toIso)})`;
+      } else if (pType === 'MONTH') {
+        const ym = document.getElementById('rp-month-picker')?.value || activeIso.slice(0, 7);
+        fromIso = `${ym}-01`;
+        toIso = `${ym}-31`;
+        periodLabel = `Month: ${ym}`;
+      } else if (pType === 'CUSTOM') {
+        fromIso = document.getElementById('rp-from-date')?.value || activeIso;
+        toIso = document.getElementById('rp-to-date')?.value || activeIso;
+        periodLabel = `Period: ${formatDisplayDate(fromIso)} to ${formatDisplayDate(toIso)}`;
+      } else {
+        periodLabel = 'All Time Deliveries';
+      }
+
+      const deliveredList = orders.filter(o => {
+        if (o.status !== 'DELIVERED') return false;
+        if (!o.assignedRiderId && o.deliveryMode !== 'DELIVERY') return false;
+        if (selectedRiderId !== 'ALL' && o.assignedRiderId !== selectedRiderId) return false;
+        const bDate = o.businessDate || activeIso;
+        if (pType !== 'ALL') {
+          if (fromIso && bDate < fromIso) return false;
+          if (toIso && bDate > toIso) return false;
+        }
+        return true;
+      });
+
+      return { deliveredList, periodLabel, selectedRiderId };
+    }
+
+    window.renderOwnerRiderPayoutReport = function() {
+      const { deliveredList, periodLabel, selectedRiderId } = getFilteredRiderPayoutData();
+      const riders = settings.riders || [];
+
+      const totalCount = deliveredList.length;
+      const totalOrderVal = deliveredList.reduce((s, o) => s + Number(o.grandTotal || 0), 0);
+      const totalCashCollected = deliveredList.reduce((s, o) => {
+        if (o.paymentStatus === 'PAID_ONLINE') return s;
+        return s + Number(o.balanceCashLater || o.grandTotal || 0);
+      }, 0);
+      const totalCommission = deliveredList.reduce((s, o) => s + Number(o.riderPayout || 0), 0);
+
+      document.getElementById('rp-kpi-count').textContent = totalCount;
+      document.getElementById('rp-kpi-order-value').textContent = `₹${totalOrderVal.toFixed(2)}`;
+      document.getElementById('rp-kpi-cash-collected').textContent = `₹${totalCashCollected.toFixed(2)}`;
+      document.getElementById('rp-kpi-commission').textContent = `₹${totalCommission.toFixed(2)}`;
+
+      const bodyEl = document.getElementById('rider-payout-report-body');
+      if (deliveredList.length === 0) {
+        bodyEl.innerHTML = `<div class="bg-white p-8 rounded-2xl border border-stone-200 text-center text-xs text-stone-500">या कालावधीत (Period) कोणतीही Completed Rider Delivery आढळली नाही.</div>`;
+        return;
+      }
+
+      // Build Rider-wise grouped map
+      const riderGroups = {};
+      deliveredList.forEach(o => {
+        const rId = o.assignedRiderId || 'UNASSIGNED';
+        const rMeta = riders.find(r => r.id === rId);
+        const rName = rMeta ? rMeta.name : (o.assignedRiderName || 'Unassigned / Direct Rider');
+        const rPhone = rMeta ? rMeta.phone : '-';
+        if (!riderGroups[rId]) {
+          riderGroups[rId] = { rId, rName, rPhone, orders: [], totalValue: 0, cashCollected: 0, commission: 0 };
+        }
+        const cashAmt = o.paymentStatus === 'PAID_ONLINE' ? 0 : Number(o.balanceCashLater || o.grandTotal || 0);
+        const commAmt = Number(o.riderPayout || 0);
+        riderGroups[rId].orders.push(o);
+        riderGroups[rId].totalValue += Number(o.grandTotal || 0);
+        riderGroups[rId].cashCollected += cashAmt;
+        riderGroups[rId].commission += commAmt;
+      });
+
+      const groupArray = Object.values(riderGroups);
+
+      // Consolidated Summary Table (Shown when ALL riders selected or multi-rider)
+      const consolidatedHtml = selectedRiderId === 'ALL' ? `
+        <div class="bg-white rounded-2xl border border-stone-200 shadow-2xs overflow-hidden">
+          <div class="px-4 py-3 bg-stone-900 text-white flex items-center justify-between">
+            <span class="font-extrabold text-xs uppercase tracking-wider">Consolidated Rider Payout Summary (${periodLabel})</span>
+            <span class="text-xs font-bold text-amber-300">${groupArray.length} Rider(s)</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-stone-100 text-stone-700 border-b border-stone-200">
+                  <th class="p-3 font-extrabold">Rider Name & Phone</th>
+                  <th class="p-3 font-extrabold text-center">Deliveries</th>
+                  <th class="p-3 font-extrabold text-right">Order Value (₹)</th>
+                  <th class="p-3 font-extrabold text-right">Cash Collected (₹)</th>
+                  <th class="p-3 font-extrabold text-right text-emerald-800">Commission Payable (₹)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-stone-100">
+                ${groupArray.map(g => `
+                  <tr>
+                    <td class="p-3 font-bold text-stone-900">${g.rName} <span class="text-[11px] text-stone-500">(${g.rPhone})</span></td>
+                    <td class="p-3 text-center font-extrabold">${g.orders.length}</td>
+                    <td class="p-3 text-right">₹${g.totalValue.toFixed(2)}</td>
+                    <td class="p-3 text-right text-amber-800 font-bold">₹${g.cashCollected.toFixed(2)}</td>
+                    <td class="p-3 text-right font-black text-emerald-700">₹${g.commission.toFixed(2)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+              <tfoot>
+                <tr class="bg-emerald-50 border-t-2 border-emerald-300 font-black text-stone-900">
+                  <td class="p-3">CONSOLIDATED GRAND TOTAL</td>
+                  <td class="p-3 text-center">${totalCount}</td>
+                  <td class="p-3 text-right">₹${totalOrderVal.toFixed(2)}</td>
+                  <td class="p-3 text-right text-amber-900">₹${totalCashCollected.toFixed(2)}</td>
+                  <td class="p-3 text-right text-emerald-800 text-sm">₹${totalCommission.toFixed(2)}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+      ` : '';
+
+      // Detailed Order-by-Order Breakdown per Rider
+      const detailedHtml = groupArray.map(g => `
+        <div class="bg-white rounded-2xl border border-stone-200 shadow-2xs overflow-hidden">
+          <div class="px-4 py-3 bg-blue-950 text-white flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="font-extrabold text-sm">${g.rName}</span>
+              <span class="text-xs text-blue-300 ml-2">📞 ${g.rPhone} • ${periodLabel}</span>
+            </div>
+            <div class="text-right">
+              <span class="text-xs text-blue-200">Total Commission: </span>
+              <span class="font-black text-sm text-emerald-400">₹${g.commission.toFixed(2)}</span>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-stone-50 text-stone-600 border-b border-stone-200">
+                  <th class="p-2.5 font-bold">Date</th>
+                  <th class="p-2.5 font-bold">Order ID</th>
+                  <th class="p-2.5 font-bold">Customer & Zone</th>
+                  <th class="p-2.5 font-bold text-right">Bill Amt (₹)</th>
+                  <th class="p-2.5 font-bold text-right">Cash Handled (₹)</th>
+                  <th class="p-2.5 font-bold text-right text-emerald-800">Rider Comm. (₹)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-stone-100">
+                ${g.orders.map(o => {
+                  const cashAmt = o.paymentStatus === 'PAID_ONLINE' ? 0 : Number(o.balanceCashLater || o.grandTotal || 0);
+                  const commAmt = Number(o.riderPayout || 0);
+                  return `
+                    <tr>
+                      <td class="p-2.5 text-stone-600">${formatDisplayDate(o.businessDate)}</td>
+                      <td class="p-2.5 font-extrabold text-stone-900">${o.id}</td>
+                      <td class="p-2.5">${o.customerName} <span class="text-[10px] text-stone-500">(${o.deliveryZoneName || 'Delivery'})</span></td>
+                      <td class="p-2.5 text-right">₹${Number(o.grandTotal || 0).toFixed(2)}</td>
+                      <td class="p-2.5 text-right text-amber-800">₹${cashAmt.toFixed(2)}</td>
+                      <td class="p-2.5 text-right font-extrabold text-emerald-700">₹${commAmt.toFixed(2)}</td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+              <tfoot>
+                <tr class="bg-stone-100 border-t border-stone-300 font-extrabold text-stone-900">
+                  <td colspan="3" class="p-2.5">TOTAL FOR ${g.rName.toUpperCase()} (${g.orders.length} Deliveries)</td>
+                  <td class="p-2.5 text-right">₹${g.totalValue.toFixed(2)}</td>
+                  <td class="p-2.5 text-right text-amber-900">₹${g.cashCollected.toFixed(2)}</td>
+                  <td class="p-2.5 text-right text-emerald-800">₹${g.commission.toFixed(2)}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+      `).join('');
+
+      bodyEl.innerHTML = consolidatedHtml + detailedHtml;
+    };
+
+    window.printRiderPayoutPdf = function() {
+      const { periodLabel } = getFilteredRiderPayoutData();
+      const reportHtml = document.getElementById('rider-payout-report-body').innerHTML;
+      const printArea = document.getElementById('printable-area');
+      printArea.innerHTML = `
+        <div style="font-family:sans-serif;max-width:780px;margin:16px auto;color:#1c1917;">
+          <div style="border-bottom:2px solid #1c1917;padding-bottom:8px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <h2 style="margin:0;font-size:18px;font-weight:900;">${settings.name}</h2>
+              <p style="margin:2px 0 0;font-size:11px;color:#57534e;">${settings.address} • ${settings.phone}</p>
+            </div>
+            <div style="text-align:right;">
+              <p style="margin:0;font-size:13px;font-weight:800;">DELIVERY RIDER PAYOUT STATEMENT</p>
+              <p style="margin:2px 0 0;font-size:11px;color:#57534e;">${periodLabel}</p>
+            </div>
+          </div>
+          ${reportHtml}
+          <div style="margin-top:28px;display:flex;justify-content:space-between;font-size:11px;color:#44403c;">
+            <span>Prepared By: Outlet Manager</span>
+            <span>Rider Acknowledgement Signature: ______________________</span>
+          </div>
+        </div>
+      `;
+      window.print();
+    };
+
+    window.exportRiderPayoutCsv = function() {
+      const { deliveredList } = getFilteredRiderPayoutData();
+      const riders = settings.riders || [];
+      const rows = [['Date', 'Order ID', 'Rider Name', 'Customer', 'Zone', 'Order Total', 'Cash Collected', 'Rider Commission']];
+      deliveredList.forEach(o => {
+        const rMeta = riders.find(r => r.id === o.assignedRiderId);
+        const rName = rMeta ? rMeta.name : (o.assignedRiderName || 'Unassigned');
+        const cashAmt = o.paymentStatus === 'PAID_ONLINE' ? 0 : Number(o.balanceCashLater || o.grandTotal || 0);
+        rows.push([
+          o.businessDate,
+          o.id,
+          `"${rName}"`,
+          `"${o.customerName}"`,
+          `"${o.deliveryZoneName || 'Delivery'}"`,
+          Number(o.grandTotal || 0).toFixed(2),
+          cashAmt.toFixed(2),
+          Number(o.riderPayout || 0).toFixed(2)
+        ]);
+      });
+      const csv = rows.map(r => r.join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${currentOutletId}_rider_payout_report.csv`;
+      a.click();
     };
 
     // -------------------------------------------------------------------------
@@ -4379,6 +4752,7 @@
         renderTableBookingsView();
         renderOwnerMenuTable();
         renderOwnerReports();
+        renderOwnerRiderPayoutReport();
         renderOwnerReviews();
       } else if (currentRole === 'kitchen') {
         renderKitchenOrders();
