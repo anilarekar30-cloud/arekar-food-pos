@@ -2097,8 +2097,6 @@
         showToast('हा पदार्थ आज संपला आहे (Sold Out).', 'error');
         return;
       }
-      const item = menu.find(m => m.id === itemId);
-      if (!item) return;
       const varSel = document.getElementById(`var-select-${itemId}`);
       const variant = varSel ? varSel.value : 'Regular';
       const existing = cart.find(c => c.id === itemId && c.variant === variant);
