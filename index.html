@@ -464,6 +464,12 @@
               OFF
             </button>
           </div>
+          <div class="flex items-center gap-2 bg-blue-50 px-3.5 py-2 rounded-xl border border-blue-200">
+            <span class="text-xs font-bold text-blue-950">Kitchen (KDS):</span>
+            <button type="button" id="btn-toggle-kitchen-kds" onclick="toggleOwnerKitchenKdsStatus()" class="px-3 py-1 rounded-lg text-xs font-extrabold bg-blue-600 text-white shadow-sm transition">
+              ON
+            </button>
+          </div>
           <button type="button" onclick="logoutStaffSession()" class="px-3.5 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold transition flex items-center gap-1.5">
             <i data-lucide="log-out" class="w-4 h-4"></i>
             <span>Logout</span>
@@ -538,7 +544,7 @@
               <input type="checkbox" id="pos-include-packaging" onchange="renderPosCart()" class="accent-orange-600" />
               <span>Add Parcel Packaging</span>
             </label>
-            <label class="inline-flex items-center gap-1.5 cursor-pointer font-semibold text-stone-700">
+            <label id="pos-send-kitchen-label" class="inline-flex items-center gap-1.5 cursor-pointer font-semibold text-stone-700">
               <input type="checkbox" id="pos-send-to-kitchen" checked class="accent-orange-600" />
               <span>Send KOT to Kitchen</span>
             </label>
@@ -911,11 +917,12 @@
             <!-- Area / Distance Zones -->
             <div class="space-y-2 pt-2">
               <div class="flex items-center justify-between">
-                <h4 class="text-xs font-extrabold uppercase tracking-wider text-stone-700">Delivery Area / Distance Zones (Auto-Matched by GPS KM)</h4>
-                <span class="text-[11px] text-stone-500">System auto-selects matching KM range when customer pins GPS.</span>
+                <h4 class="text-xs font-extrabold uppercase tracking-wider text-stone-700">Delivery Area / Distance Zones (Auto-Matched by GPS KM & Locality Keywords)</h4>
+                <span class="text-[11px] text-stone-500">Matches GPS KM range or address keywords when delivering elsewhere.</span>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-6 gap-2">
-                <input type="text" id="new-zone-name" placeholder="Zone Name (e.g., Local Area)" class="sm:col-span-2 px-3 py-2 text-xs border border-stone-200 rounded-xl bg-white" />
+                <input type="text" id="new-zone-name" placeholder="Zone Name (e.g., Local Area)" class="px-3 py-2 text-xs border border-stone-200 rounded-xl bg-white" />
+                <input type="text" id="new-zone-keywords" placeholder="Locality Keywords (e.g., Masoli, Parnaka)" class="px-3 py-2 text-xs border border-stone-200 rounded-xl bg-white" />
                 <input type="number" step="0.1" id="new-zone-min-km" placeholder="Min KM (e.g., 0)" class="px-3 py-2 text-xs border border-stone-200 rounded-xl bg-white" />
                 <input type="number" step="0.1" id="new-zone-max-km" placeholder="Max KM (e.g., 2)" class="px-3 py-2 text-xs border border-stone-200 rounded-xl bg-white" />
                 <input type="number" id="new-zone-cust-fee" placeholder="Cust Fee (₹)" class="px-3 py-2 text-xs border border-stone-200 rounded-xl bg-white" />
@@ -1756,6 +1763,7 @@
       riderDispatchMode: 'HYBRID',
       riderReleaseMinutes: 2,
       defaultRiderPayout: 30,
+      kitchenKdsEnabled: true,
       dineInEnabled: false,
       diningTables: [
         { id: 'tbl_1', name: 'Table 1', seats: 4, section: 'Main Hall' },
@@ -1763,8 +1771,8 @@
         { id: 'tbl_3', name: 'Table 3', seats: 6, section: 'Family Section' }
       ],
       deliveryZones: [
-        { id: 'zone_1', name: 'Zone 1: Local Area (0–2 km)', minKm: 0, maxKm: 2, customerFee: 20, riderPay: 25 },
-        { id: 'zone_2', name: 'Zone 2: Mid Range (2–5 km)', minKm: 2, maxKm: 5, customerFee: 40, riderPay: 35 }
+        { id: 'zone_1', name: 'Zone 1: Local Area (0–2 km)', keywords: 'station road, main road, parnaka', minKm: 0, maxKm: 2, customerFee: 20, riderPay: 25 },
+        { id: 'zone_2', name: 'Zone 2: Mid Range (2–5 km)', keywords: 'masoli, malyan, agar', minKm: 2, maxKm: 5, customerFee: 40, riderPay: 35 }
       ],
       riders: [
         { id: 'rider_1', name: 'Rohan Patil', phone: '9822098220', vehicleNo: 'MH-48-AB-1234', pin: '1111', active: true }
@@ -2392,6 +2400,25 @@
       const showRider = Boolean(mods.homeDelivery && settings.riderSystemEnabled);
       if (riderTab) riderTab.classList.toggle('hidden', !showRider);
       if (footerRiderBtn) footerRiderBtn.classList.toggle('hidden', !showRider);
+
+      const hasKitchenKds = settings.kitchenKdsEnabled !== false;
+      const kitchenTab = document.getElementById('tab-kitchen');
+      const posKitchenLabel = document.getElementById('pos-send-kitchen-label');
+      const ownerKitchenBtn = document.getElementById('btn-toggle-kitchen-kds');
+      if (kitchenTab) kitchenTab.classList.toggle('hidden', !hasKitchenKds);
+      if (posKitchenLabel) posKitchenLabel.classList.toggle('hidden', !hasKitchenKds);
+      if (ownerKitchenBtn) {
+        if (hasKitchenKds) {
+          ownerKitchenBtn.textContent = 'ON';
+          ownerKitchenBtn.className = 'px-3 py-1 rounded-lg text-xs font-extrabold bg-blue-600 text-white shadow-sm transition';
+        } else {
+          ownerKitchenBtn.textContent = 'OFF';
+          ownerKitchenBtn.className = 'px-3 py-1 rounded-lg text-xs font-extrabold bg-stone-300 text-stone-700 shadow-sm transition';
+        }
+      }
+      if (!hasKitchenKds && currentRole === 'kitchen') {
+        switchRole('owner');
+      }
 
       const switcher = document.getElementById('header-outlet-switcher');
       const registry = getOutletRegistry();
@@ -3443,6 +3470,34 @@
       return null;
     }
 
+    function findMatchingZoneByAddressKeywords(rawAddress) {
+      const cleanAddr = (rawAddress || '').toLowerCase().trim();
+      if (!cleanAddr) return null;
+      const zones = settings.deliveryZones || [];
+      for (const z of zones) {
+        const kwList = (z.keywords || '')
+          .split(',')
+          .map(k => k.trim().toLowerCase())
+          .filter(Boolean);
+        if (kwList.some(kw => cleanAddr.includes(kw))) {
+          return z;
+        }
+      }
+      return null;
+    }
+
+    window.onCustomerAddressInput = function() {
+      if (deliveryMode !== 'DELIVERY' || customerDeliveryGps) return;
+      const addrVal = document.getElementById('cust-address')?.value || '';
+      const matched = findMatchingZoneByAddressKeywords(addrVal);
+      const zoneSelect = document.getElementById('cust-delivery-zone');
+      if (matched && zoneSelect && zoneSelect.value !== matched.id) {
+        zoneSelect.value = matched.id;
+        renderCart();
+        showToast(`Locality matched "${matched.name}" (Delivery Fee: ₹${matched.customerFee})`, 'info');
+      }
+    };
+
     function updateCustomerGpsStatusBanner() {
       const box = document.getElementById('customer-gps-status-box');
       const sum = document.getElementById('customer-gps-summary');
@@ -3704,7 +3759,10 @@
       if (deliveryMode === 'DELIVERY' && netSubtotal > 0) {
         const zones = settings.deliveryZones || [];
         const zoneSelect = document.getElementById('cust-delivery-zone');
-        const autoMatchedZone = gpsDistanceKm !== null ? findMatchingZoneForDistance(gpsDistanceKm) : null;
+        const rawAddrVal = document.getElementById('cust-address')?.value || '';
+        const autoMatchedZone = gpsDistanceKm !== null
+          ? findMatchingZoneForDistance(gpsDistanceKm)
+          : findMatchingZoneByAddressKeywords(rawAddrVal);
 
         if (autoMatchedZone) {
           selectedZone = autoMatchedZone;
@@ -4193,6 +4251,7 @@
 
       const statusBadge = {
         PENDING_APPROVAL: 'bg-amber-100 text-amber-800',
+        AWAITING_CUSTOMER_APPROVAL: 'bg-rose-100 text-rose-800',
         PREPARING: 'bg-blue-100 text-blue-800',
         READY_FOR_DELIVERY: 'bg-purple-100 text-purple-800',
         OUT_FOR_DELIVERY: 'bg-indigo-100 text-indigo-800',
@@ -4201,7 +4260,7 @@
       };
 
       list.innerHTML = matched.map(o => `
-        <div class="p-4 rounded-xl border border-stone-200 bg-stone-50/70 space-y-2">
+        <div class="p-4 rounded-xl border ${o.status === 'AWAITING_CUSTOMER_APPROVAL' ? 'border-rose-400 bg-rose-50/60' : 'border-stone-200 bg-stone-50/70'} space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <span class="font-extrabold text-sm text-stone-900">${o.id}</span>
@@ -4210,6 +4269,16 @@
             </div>
             <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${statusBadge[o.status] || 'bg-stone-200'}">${o.status.replace(/_/g, ' ')}</span>
           </div>
+          ${o.status === 'AWAITING_CUSTOMER_APPROVAL' ? `
+            <div class="bg-white border-2 border-rose-300 rounded-xl p-3 space-y-2 text-xs">
+              <p class="font-extrabold text-rose-900">⚠️ Delivery Fee Updated by Outlet Owner</p>
+              <p class="text-stone-700">Updated Delivery Charge: <strong>₹${Number(o.delivery || 0).toFixed(2)}</strong> • New Grand Total: <strong class="text-orange-600">₹${Number(o.grandTotal || 0).toFixed(2)}</strong>${o.deliveryEditReason ? ` (${o.deliveryEditReason})` : ''}</p>
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                <button type="button" onclick="customerRespondDeliveryFeeChange('${o.id}', true)" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold">✅ Approve & Proceed Order</button>
+                <button type="button" onclick="customerRespondDeliveryFeeChange('${o.id}', false)" class="px-3 py-1.5 rounded-lg bg-red-100 hover:bg-red-200 text-red-700 font-bold">Cancel Order</button>
+              </div>
+            </div>
+          ` : ''}
           ${o.assignedRiderName ? `
             <p class="text-xs bg-indigo-50 text-indigo-900 border border-indigo-200 px-3 py-1.5 rounded-lg font-semibold">
               🛵 Delivery Partner: <strong>${o.assignedRiderName}</strong> (<a href="tel:${o.assignedRiderPhone}" class="underline">${o.assignedRiderPhone}</a>) ${o.assignedRiderVehicle ? `• ${o.assignedRiderVehicle}` : ''}
@@ -4503,7 +4572,8 @@
       }
       const custName = document.getElementById('pos-cust-name').value.trim() || 'Walk-in Counter Guest';
       const custPhone = document.getElementById('pos-cust-phone').value.trim().replace(/\D/g, '') || '0000000000';
-      const sendToKitchen = document.getElementById('pos-send-to-kitchen').checked;
+      const hasKitchenKds = settings.kitchenKdsEnabled !== false;
+      const sendToKitchen = hasKitchenKds && (document.getElementById('pos-send-to-kitchen')?.checked || false);
       const totals = calculatePosTotals();
       const orderId = `POS-${orderCounter++}`;
 
@@ -4571,6 +4641,19 @@
       showToast(`Outlet is now ${settings.isOpen ? 'OPEN' : 'CLOSED'}`, settings.isOpen ? 'success' : 'error');
     };
 
+    window.toggleOwnerKitchenKdsStatus = function() {
+      settings.kitchenKdsEnabled = settings.kitchenKdsEnabled === false ? true : false;
+      persistOutletConfigOnly();
+      applyBrandingToHeader();
+      renderOwnerOrdersList();
+      showToast(
+        settings.kitchenKdsEnabled
+          ? 'Separate Kitchen (KDS) ENABLED!'
+          : 'Kitchen (KDS) DISABLED — Orders will approve directly without Kitchen queue.',
+        settings.kitchenKdsEnabled ? 'success' : 'info'
+      );
+    };
+
     window.toggleOwnerTableMenuStatus = function(explicitState) {
       if (typeof explicitState === 'boolean') {
         settings.dineInEnabled = explicitState;
@@ -4634,11 +4717,12 @@
       }
 
       const activeRiders = (settings.riders || []).filter(r => r.active !== false);
+      const hasKitchenKds = settings.kitchenKdsEnabled !== false;
 
       container.innerHTML = activeOrders.map(o => {
         const showRiderAssign = settings.riderSystemEnabled && o.deliveryMode === 'DELIVERY';
         return `
-          <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-xs space-y-3">
+          <div class="bg-white rounded-2xl border ${o.status === 'AWAITING_CUSTOMER_APPROVAL' ? 'border-rose-400' : 'border-stone-200'} p-4 shadow-xs space-y-3">
             <div class="flex items-start justify-between gap-2 border-b border-stone-100 pb-2">
               <div>
                 <div class="flex flex-wrap items-center gap-1.5">
@@ -4647,9 +4731,9 @@
                   ${o.isFutureOrder ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-purple-100 text-purple-900 border border-purple-300">📅 FUTURE: ${o.scheduledFor}</span>` : ''}
                 </div>
                 <p class="text-xs font-bold text-stone-800 mt-0.5">${o.customerName} • ${o.customerPhone}</p>
-                ${o.deliveryMode === 'DELIVERY' ? `<p class="text-[11px] text-stone-500 mt-0.5">📍 ${o.deliveryAddress}</p>` : ''}
+                ${o.deliveryMode === 'DELIVERY' ? `<p class="text-[11px] text-stone-500 mt-0.5">📍 ${o.deliveryAddress} ${o.gpsDistanceKm !== null && o.gpsDistanceKm !== undefined ? `<strong class="text-blue-700">(${o.gpsDistanceKm} km)</strong>` : ''}</p>` : ''}
               </div>
-              <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-900">${o.status.replace(/_/g, ' ')}</span>
+              <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold ${o.status === 'AWAITING_CUSTOMER_APPROVAL' ? 'bg-rose-100 text-rose-900' : 'bg-amber-100 text-amber-900'}">${o.status.replace(/_/g, ' ')}</span>
             </div>
 
             <div class="space-y-1 text-xs">
@@ -4660,6 +4744,26 @@
                 </div>
               `).join('')}
             </div>
+
+            ${o.deliveryMode === 'DELIVERY' ? `
+              <div class="bg-amber-50/80 border border-amber-200 rounded-xl p-2.5 space-y-1.5 text-xs">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-bold text-amber-950">Delivery Fee (₹):</span>
+                  <div class="flex items-center gap-1.5">
+                    <input type="number" id="edit-deliv-fee-${o.id}" value="${Number(o.delivery || 0)}" class="w-20 px-2 py-1 text-xs font-extrabold border border-amber-300 bg-white rounded-lg text-right" />
+                    <button type="button" onclick="ownerUpdateDeliveryCharge('${o.id}')" class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold">
+                      Update & Ask Approval
+                    </button>
+                  </div>
+                </div>
+                ${o.status === 'AWAITING_CUSTOMER_APPROVAL' ? `
+                  <div class="flex items-center justify-between text-[11px] text-rose-800 font-bold pt-1">
+                    <span>⏳ Waiting for customer approval...</span>
+                    <a href="https://wa.me/91${(o.customerPhone || '').replace(/\D/g, '')}?text=${encodeURIComponent(`Namaste ${o.customerName}, for your order *#${o.id}* at *${settings.outletName}*, the delivery charge has been updated to *₹${Number(o.delivery || 0).toFixed(2)}* (New Total: *₹${Number(o.grandTotal || 0).toFixed(2)}*). Please open *Track My Orders & Bills* on our link to approve and start preparation.`)}" target="_blank" class="underline text-emerald-700">Send WhatsApp Approval Link</a>
+                  </div>
+                ` : ''}
+              </div>
+            ` : ''}
 
             ${showRiderAssign ? `
               <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-2.5 space-y-1.5">
@@ -4684,10 +4788,12 @@
 
             <div class="flex flex-wrap items-center gap-2 pt-1">
               ${o.status === 'PENDING_APPROVAL' ? `
-                <button type="button" onclick="approveOrder('${o.id}')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Approve & Send to Kitchen</button>
+                <button type="button" onclick="approveOrder('${o.id}')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+                  ${hasKitchenKds ? 'Approve & Send to Kitchen' : 'Approve Order'}
+                </button>
                 <button type="button" onclick="rejectOrder('${o.id}')" class="px-3 py-2 rounded-xl bg-red-100 hover:bg-red-200 text-red-700 text-xs font-bold">Reject</button>
               ` : ''}
-              ${o.status !== 'PENDING_APPROVAL' ? `
+              ${o.status !== 'PENDING_APPROVAL' && o.status !== 'AWAITING_CUSTOMER_APPROVAL' ? `
                 <a href="${buildWhatsAppApprovalLink(o)}" target="_blank" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1">
                   <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WhatsApp Receipt
                 </a>
@@ -4699,6 +4805,58 @@
         `;
       }).join('');
       lucide.createIcons();
+    };
+
+    window.ownerUpdateDeliveryCharge = function(orderId) {
+      const order = orders.find(o => o.id === orderId);
+      const inp = document.getElementById(`edit-deliv-fee-${orderId}`);
+      if (!order || !inp) return;
+      const newFee = Math.max(0, parseFloat(inp.value || '0'));
+      const oldFee = Number(order.delivery || 0);
+      if (newFee === oldFee) {
+        showToast('Delivery fee is unchanged.', 'info');
+        return;
+      }
+
+      const netSubtotal = Math.max(0, Number(order.subtotal || 0) - Number(order.schemeDiscount || 0));
+      const newGrandTotal = Number((netSubtotal + Number(order.packaging || 0) + newFee).toFixed(2));
+      const gstRate = order.gstPercentApplied !== undefined ? Number(order.gstPercentApplied) : (Number(settings.gstPercent) || 0);
+      const baseTaxable = gstRate > 0 ? Number((newGrandTotal / (1 + gstRate / 100)).toFixed(2)) : newGrandTotal;
+
+      order.delivery = newFee;
+      order.grandTotal = newGrandTotal;
+      order.taxableValue = baseTaxable;
+      order.gst = Number((newGrandTotal - baseTaxable).toFixed(2));
+      const alreadyPaidOnline = (order.paymentStatus === 'PAID_ONLINE' || order.paymentStatus === 'PART_PAID_ONLINE')
+        ? Number(order.payableOnlineNow || 0)
+        : 0;
+      order.balanceCashDue = Math.max(0, Number((newGrandTotal - alreadyPaidOnline).toFixed(2)));
+      order.status = 'AWAITING_CUSTOMER_APPROVAL';
+
+      persistAllState(order);
+      updateBadges();
+      renderOwnerOrdersList();
+      showToast(`Delivery fee updated to ₹${newFee}. Order paused until customer approves!`, 'info');
+    };
+
+    window.customerRespondDeliveryFeeChange = function(orderId, approved) {
+      const order = orders.find(o => o.id === orderId);
+      if (!order) return;
+      if (approved) {
+        order.status = 'PENDING_APPROVAL';
+        persistAllState(order);
+        updateBadges();
+        renderCustomerOrderHistory();
+        renderOwnerOrdersList();
+        showToast(`You approved the updated delivery charge for ${orderId}!`, 'success');
+      } else {
+        order.status = 'REJECTED';
+        persistAllState(order);
+        updateBadges();
+        renderCustomerOrderHistory();
+        renderOwnerOrdersList();
+        showToast(`Order ${orderId} cancelled as requested.`, 'error');
+      }
     };
 
     window.assignRiderToOrder = function(orderId, riderId) {
@@ -4734,12 +4892,19 @@
     window.approveOrder = function(orderId) {
       const order = orders.find(o => o.id === orderId);
       if (!order) return;
-      order.status = 'PREPARING';
+      const hasKitchenKds = settings.kitchenKdsEnabled !== false;
+      order.status = hasKitchenKds ? 'PREPARING' : 'READY_FOR_DELIVERY';
       persistAllState(order);
       updateBadges();
       renderOwnerOrdersList();
       renderKitchenView();
-      showToast(`Order ${orderId} approved and sent to Kitchen!`, 'success');
+      renderRiderPortal();
+      showToast(
+        hasKitchenKds
+          ? `Order ${orderId} approved and sent to Kitchen!`
+          : `Order ${orderId} approved directly!`,
+        'success'
+      );
       if (order.customerPhone && order.customerPhone !== '0000000000') {
         window.open(buildWhatsAppApprovalLink(order), '_blank');
       }
@@ -5340,7 +5505,8 @@
           <div class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-stone-200 text-xs">
             <div>
               <strong class="text-stone-900 block">${z.name}${rangeBadge}</strong>
-              <span class="text-stone-500">Customer Fee: ₹${z.customerFee} • Rider Pay: ₹${z.riderPay}</span>
+              <span class="text-stone-500 block">Customer Fee: ₹${z.customerFee} • Rider Pay: ₹${z.riderPay}</span>
+              ${z.keywords ? `<span class="text-[11px] text-blue-700 font-semibold">Keywords: ${z.keywords}</span>` : ''}
             </div>
             <button type="button" onclick="removeDeliveryZone('${z.id}')" class="text-red-600 font-bold hover:underline">Remove</button>
           </div>
@@ -5350,6 +5516,7 @@
 
     window.addDeliveryZone = function() {
       const name = document.getElementById('new-zone-name').value.trim();
+      const keywords = document.getElementById('new-zone-keywords').value.trim();
       const minKmRaw = document.getElementById('new-zone-min-km').value;
       const maxKmRaw = document.getElementById('new-zone-max-km').value;
       const minKm = minKmRaw !== '' ? parseFloat(minKmRaw) : 0;
@@ -5361,9 +5528,10 @@
         return;
       }
       settings.deliveryZones = settings.deliveryZones || [];
-      settings.deliveryZones.push({ id: 'zone-' + Date.now(), name, minKm, maxKm, customerFee, riderPay });
+      settings.deliveryZones.push({ id: 'zone-' + Date.now(), name, keywords, minKm, maxKm, customerFee, riderPay });
       persistOutletConfigOnly();
       document.getElementById('new-zone-name').value = '';
+      document.getElementById('new-zone-keywords').value = '';
       document.getElementById('new-zone-min-km').value = '';
       document.getElementById('new-zone-max-km').value = '';
       document.getElementById('new-zone-cust-fee').value = '';
