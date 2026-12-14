@@ -1702,250 +1702,54 @@
     }
 
     const DEFAULT_MENU = [
-      { id: 'm1', name: 'Kolhapuri Misal Pav Parcel', marathi: 'कोल्हापुरी मिसळ पाव', category: 'Snacks & Farsan', price: 95, packingFee: 10, type: 'VEG', available: true, variants: ['Medium Spicy', 'Jhanjhanit (Extra Spicy)', 'Less Spicy'], image: '', desc: 'Spicy sprouted moth curry packed separately with farsan, 2 pav, onion & lemon.' },
-      { id: 'm2', name: 'Sabudana Khichdi & Dahi', marathi: 'साबुदाणा खिचडी दही', category: 'Upwas Specials', price: 80, packingFee: 5, type: 'VEG', available: true, variants: ['With Sweet Curd', 'With Salted Curd'], image: '', desc: 'Roasted peanut & ghee sabudana khichdi served with fresh curd.' },
-      { id: 'm3', name: 'Batata Vada (2 Pcs) & Chutney', marathi: 'बटाटा वडा चटणी', category: 'Snacks & Farsan', price: 45, packingFee: 5, type: 'VEG', available: true, variants: ['With Dry Garlic Chutney', 'With Green Chutney'], image: '', desc: 'Hot crispy gram-flour potato vadas with dry garlic & green chutney.' },
-      { id: 'm4', name: 'Homemade Puran Poli (2 Pcs)', marathi: 'घरगुती पुरणपोळी', category: 'Maharashtrian Sweets', price: 110, packingFee: 10, type: 'VEG', available: true, variants: ['With Katachi Amti', 'With Pure Ghee'], image: '', desc: 'Soft chana dal & jaggery stuffed polis packed with pure desi ghee.' },
-      { id: 'm5', name: 'Kothimbir Vadi (6 Pcs)', marathi: 'कोथिंबीर वडी', category: 'Snacks & Farsan', price: 75, packingFee: 5, type: 'VEG', available: true, variants: ['Crispy Fried', 'Steamed'], image: '', desc: 'Steamed and crisp-fried fresh coriander & besan savory cakes.' },
-      { id: 'm6', name: 'Gavran Chicken Thali Parcel', marathi: 'गावरान चिकन थाळी', category: 'Main Course Meals', price: 240, packingFee: 20, type: 'NON_VEG', available: true, variants: ['With Bhakri', 'With Chapati'], image: '', desc: 'Sukka chicken, rassa, 2 bhakri/chapati, indrayani rice & solkadhi.' }
+      { id: 'm1', name: 'Kolhapuri Misal Pav Parcel', marathi: 'कोल्हापुरी मिसळ पाव', category: 'Snacks & Farsan', price: 95, packingFee: 10, type: 'VEG', available: true, variants: ['Medium Spicy', 'Jhanjhanit (Extra Spicy)', 'Less Spicy'], image: 'https://placehold.co/240x240/ea580c/ffffff?text=Misal+Pav', desc: 'Spicy sprouted moth curry packed separately with farsan, 2 pav, onion & lemon.' },
+      { id: 'm2', name: 'Sabudana Khichdi & Dahi', marathi: 'साबुदाणा खिचडी दही', category: 'Upwas Specials', price: 80, packingFee: 5, type: 'VEG', available: true, variants: ['With Sweet Curd', 'With Salted Curd'], image: 'https://placehold.co/240x240/d97706/ffffff?text=Sabudana', desc: 'Roasted peanut & ghee sabudana khichdi served with fresh curd.' },
+      { id: 'm3', name: 'Batata Vada (2 Pcs) & Chutney', marathi: 'बटाटा वडा चटणी', category: 'Snacks & Farsan', price: 45, packingFee: 5, type: 'VEG', available: true, variants: ['With Dry Garlic Chutney', 'With Green Chutney'], image: 'https://placehold.co/240x240/ca8a04/ffffff?text=Batata+Vada', desc: 'Hot crispy gram-flour potato vadas with dry garlic & green chutney.' },
+      { id: 'm4', name: 'Homemade Puran Poli (2 Pcs)', marathi: 'घरगुती पुरणपोळी', category: 'Maharashtrian Sweets', price: 110, packingFee: 10, type: 'VEG', available: true, variants: ['With Katachi Amti', 'With Pure Ghee'], image: 'https://placehold.co/240x240/b45309/ffffff?text=Puran+Poli', desc: 'Soft chana dal & jaggery stuffed polis packed with pure desi ghee.' },
+      { id: 'm5', name: 'Kothimbir Vadi (6 Pcs)', marathi: 'कोथिंबीर वडी', category: 'Snacks & Farsan', price: 75, packingFee: 5, type: 'VEG', available: true, variants: ['Crispy Fried', 'Steamed'], image: 'https://placehold.co/240x240/15803d/ffffff?text=Kothimbir+Vadi', desc: 'Steamed and crisp-fried fresh coriander & besan savory cakes.' },
+      { id: 'm6', name: 'Gavran Chicken Thali Parcel', marathi: 'गावरान चिकन थाळी', category: 'Main Course Meals', price: 240, packingFee: 20, type: 'NON_VEG', available: true, variants: ['With Bhakri', 'With Chapati'], image: 'https://placehold.co/240x240/b91c1c/ffffff?text=Chicken+Thali', desc: 'Sukka chicken, rassa, 2 bhakri/chapati, indrayani rice & solkadhi.' }
     ];
 
     // -------------------------------------------------------------------------
-    // IN-MEMORY STATE FOR ACTIVE OUTLET
+    // HELPER: RESOLVE ITEM-WISE PACKING CHARGE & DISH VISUAL IMAGE
     // -------------------------------------------------------------------------
-    let settings = {};
-    let menu = [];
-    let orders = [];
-    let tableBookings = [];
-    let customerProfiles = {};
-    let closedDaysLog = [];
-    let orderCounter = 1005;
-
-    let currentRole = 'customer';
-    let staffSessionRole = null;
-    let activeRiderId = null;
-    let selectedCategory = 'ALL';
-    let deliveryMode = 'PICKUP';
-    let orderScheduleMode = 'NOW';
-    let paymentMode = 'ONLINE_FULL';
-    let posPaymentMode = 'CASH';
-    let cart = [];
-    let posCart = [];
-    let pendingOrderDraft = null;
-    let currentInvoiceOrderId = null;
-    let newItemPhotoBase64 = '';
-    let declinedSchemeIds = new Set();
-    let customerDeliveryGps = null;
-    let activeEditDeliveryOrderId = '';
-    let activeRatingOrderId = '';
-    let selectedRatingStars = 5;
-
-    // -------------------------------------------------------------------------
-    // FIREBASE REALTIME INITIALIZATION & SYNC
-    // -------------------------------------------------------------------------
-    let db = null;
-    let firebaseReady = false;
-    let unsubscribeOutletDoc = null;
-    let unsubscribeRegistryDoc = null;
-
-    const FIREBASE_CONFIG_SAFE = {
-      apiKey: "AIzaSyDummyKeyForClient",
-      authDomain: "food-outlet-management.firebaseapp.com",
-      projectId: "food-outlet-management",
-      storageBucket: "food-outlet-management.firebasestorage.app",
-      messagingSenderId: "1029384756",
-      appId: "1:1029384756:web:abcdef123456"
-    };
-
-    try {
-      const cfg = (typeof __firebase_config !== 'undefined') ? JSON.parse(__firebase_config) : FIREBASE_CONFIG_SAFE;
-      const app = initializeApp(cfg);
-      const auth = getAuth(app);
-      db = getFirestore(app);
-      signInAnonymously(auth).then(() => {
-        firebaseReady = true;
-        updateFirebaseBadge(true);
-        attachFirebaseListeners();
-        syncAllCloudOutlets(true);
-      }).catch(() => {
-        updateFirebaseBadge(false);
-      });
-    } catch (err) {
-      updateFirebaseBadge(false);
-    }
-
-    function updateFirebaseBadge(connected) {
-      const badge = document.getElementById('firebase-sync-badge');
-      if (!badge) return;
-      if (connected) {
-        badge.textContent = '● Firebase Live';
-        badge.className = 'px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold';
-      } else {
-        badge.textContent = '● Local Offline Mode';
-        badge.className = 'px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold';
+    function getDishDisplayImage(item) {
+      if (item && item.image && String(item.image).trim() !== '') {
+        return item.image;
       }
+      const bg = item && item.type === 'NON_VEG' ? 'b91c1c' : 'ea580c';
+      const label = encodeURIComponent((item && item.name ? item.name : 'Dish').split(' ').slice(0, 2).join('+'));
+      return `https://placehold.co/240x240/${bg}/ffffff?text=${label}`;
     }
 
-    function syncRegistryToFirebase() {
-      if (!firebaseReady || !db) return;
-      setDoc(doc(db, 'system', 'outlet_registry'), {
-        outlets: outletRegistry,
-        publishedSiteUrl: publishedSiteUrl,
-        updatedAt: Date.now()
-      }, { merge: true }).catch(() => {});
-    }
-
-    window.syncAllCloudOutlets = async function(silent = false) {
-      if (!firebaseReady || !db) {
-        if (!silent) showToast('Firebase ऑफलाईन आहे.', 'error');
-        return;
-      }
-      try {
-        const snap = await getDocs(collection(db, 'outlets'));
-        let added = 0;
-        snap.forEach(docSnap => {
-          const oid = docSnap.id;
-          const d = docSnap.data() || {};
-          const existing = outletRegistry.find(o => o.id === oid);
-          if (!existing) {
-            outletRegistry.push({
-              id: oid,
-              name: (d.settings && d.settings.name) ? d.settings.name : oid.toUpperCase(),
-              city: (d.settings && d.settings.address) ? d.settings.address : 'Dahanu',
-              active: true,
-              modules: { pos: true, online: true, delivery: true, gst: true }
-            });
-            added++;
-          } else if (d.settings && d.settings.name) {
-            existing.name = d.settings.name;
+    function compressImageToDataUrl(file, callback) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const maxDim = 360;
+          let w = img.width;
+          let h = img.height;
+          if (w > h && w > maxDim) {
+            h = Math.round((h * maxDim) / w);
+            w = maxDim;
+          } else if (h >= w && h > maxDim) {
+            w = Math.round((w * maxDim) / h);
+            h = maxDim;
           }
-        });
-        saveOutletRegistry();
-        renderSuperAdminOutletCards();
-        if (!silent) showToast(added > 0 ? `${added} नवीन Cloud Outlets यादीत जोडले गेले!` : 'सर्व Cloud Outlets आधीच सिंक आहेत.', 'success');
-      } catch (e) {
-        if (!silent) showToast('Cloud sync दरम्यान त्रुटी आली.', 'error');
-      }
-    };
-
-    function attachFirebaseListeners() {
-      if (!firebaseReady || !db) return;
-
-      if (unsubscribeRegistryDoc) unsubscribeRegistryDoc();
-      unsubscribeRegistryDoc = onSnapshot(doc(db, 'system', 'outlet_registry'), (snap) => {
-        if (snap.exists()) {
-          const data = snap.data();
-          if (Array.isArray(data.outlets) && data.outlets.length > 0) {
-            data.outlets.forEach(remoteO => {
-              const idx = outletRegistry.findIndex(localO => localO.id === remoteO.id);
-              if (idx === -1) outletRegistry.push(remoteO);
-              else outletRegistry[idx] = { ...outletRegistry[idx], ...remoteO };
-            });
-            localStorage.setItem(REGISTRY_KEY, JSON.stringify(outletRegistry));
-            renderSuperAdminOutletCards();
-          }
-          if (data.publishedSiteUrl) {
-            publishedSiteUrl = data.publishedSiteUrl;
-            localStorage.setItem('arekar_published_base_url', publishedSiteUrl);
-          }
-        }
-      });
-
-      if (unsubscribeOutletDoc) unsubscribeOutletDoc();
-      unsubscribeOutletDoc = onSnapshot(doc(db, 'outlets', currentOutletId), (snap) => {
-        if (!snap.exists()) {
-          persistAllState();
-          return;
-        }
-        const remote = snap.data();
-        if (remote.settings) settings = { ...getDefaultSettingsForOutlet(getActiveOutletMeta()), ...remote.settings };
-        if (Array.isArray(remote.menu)) menu = remote.menu;
-        if (Array.isArray(remote.orders)) {
-          orders = remote.orders;
-          const maxNum = orders.reduce((acc, o) => {
-            const n = parseInt(String(o.id || '').replace(/\D/g, ''), 10);
-            return (!isNaN(n) && n >= acc) ? n + 1 : acc;
-          }, orderCounter);
-          orderCounter = maxNum;
-        }
-        if (Array.isArray(remote.tableBookings)) tableBookings = remote.tableBookings;
-        if (remote.customerProfiles) customerProfiles = remote.customerProfiles;
-        if (Array.isArray(remote.closedDaysLog)) closedDaysLog = remote.closedDaysLog;
-
-        saveLocalSnapshot();
-        refreshEntireUI();
-      });
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          callback(canvas.toDataURL('image/jpeg', 0.78));
+        };
+        img.onerror = () => callback(reader.result);
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
     }
 
-    function saveLocalSnapshot() {
-      try {
-        localStorage.setItem(getOutletStorageKey('settings'), JSON.stringify(settings));
-        localStorage.setItem(getOutletStorageKey('menu'), JSON.stringify(menu));
-        localStorage.setItem(getOutletStorageKey('orders'), JSON.stringify(orders));
-        localStorage.setItem(getOutletStorageKey('tableBookings'), JSON.stringify(tableBookings));
-        localStorage.setItem(getOutletStorageKey('customers'), JSON.stringify(customerProfiles));
-        localStorage.setItem(getOutletStorageKey('closedDays'), JSON.stringify(closedDaysLog));
-      } catch (e) {}
-    }
-
-    function persistAllState(updatedOrder = null) {
-      saveLocalSnapshot();
-      if (firebaseReady && db) {
-        setDoc(doc(db, 'outlets', currentOutletId), {
-          settings,
-          menu,
-          orders,
-          tableBookings,
-          customerProfiles,
-          closedDaysLog,
-          updatedAt: Date.now()
-        }, { merge: true }).catch(() => {});
-      }
-    }
-
-    function loadOutletStateFromLocal() {
-      const meta = getActiveOutletMeta();
-      const defSet = getDefaultSettingsForOutlet(meta);
-      try {
-        const s = JSON.parse(localStorage.getItem(getOutletStorageKey('settings')));
-        settings = s ? { ...defSet, ...s } : defSet;
-      } catch (e) { settings = defSet; }
-
-      try {
-        const m = JSON.parse(localStorage.getItem(getOutletStorageKey('menu')));
-        menu = Array.isArray(m) && m.length > 0 ? m : JSON.parse(JSON.stringify(DEFAULT_MENU));
-      } catch (e) { menu = JSON.parse(JSON.stringify(DEFAULT_MENU)); }
-
-      try {
-        const o = JSON.parse(localStorage.getItem(getOutletStorageKey('orders')));
-        orders = Array.isArray(o) ? o : [];
-      } catch (e) { orders = []; }
-
-      try {
-        const tb = JSON.parse(localStorage.getItem(getOutletStorageKey('tableBookings')));
-        tableBookings = Array.isArray(tb) ? tb : [];
-      } catch (e) { tableBookings = []; }
-
-      try {
-        const cp = JSON.parse(localStorage.getItem(getOutletStorageKey('customers')));
-        customerProfiles = cp && typeof cp === 'object' ? cp : {};
-      } catch (e) { customerProfiles = {}; }
-
-      try {
-        const cd = JSON.parse(localStorage.getItem(getOutletStorageKey('closedDays')));
-        closedDaysLog = Array.isArray(cd) ? cd : [];
-      } catch (e) { closedDaysLog = []; }
-
-      const maxNum = orders.reduce((acc, o) => {
-        const n = parseInt(String(o.id || '').replace(/\D/g, ''), 10);
-        return (!isNaN(n) && n >= acc) ? n + 1 : acc;
-      }, 1005);
-      orderCounter = maxNum;
-    }
-
-    // -------------------------------------------------------------------------
-    // HELPER: RESOLVE ITEM-WISE PACKING CHARGE (₹0 FOR DINE-IN, ITEM FEE FOR PARCEL)
-    // -------------------------------------------------------------------------
     function getItemParcelPackingFee(menuItemOrCartItem) {
       const liveItem = menu.find(m => m.id === menuItemOrCartItem.id);
       if (liveItem && liveItem.packingFee !== undefined && liveItem.packingFee !== null && liveItem.packingFee !== '') {
@@ -2164,13 +1968,18 @@
           ? `<div class="px-2.5 py-1 rounded-lg bg-red-50 border border-red-200 text-red-700 text-[11px] font-extrabold text-center">🚫 SOLD OUT TODAY • आज हा पदार्थ संपला आहे</div>`
           : '';
 
+        const dishImgUrl = getDishDisplayImage(item);
+        const fallbackPlaceholder = `https://placehold.co/240x240/${item.type === 'NON_VEG' ? 'b91c1c' : 'ea580c'}/ffffff?text=${encodeURIComponent(item.name.split(' ')[0])}`;
+
         return `
-          <div class="bg-white rounded-2xl border ${item.available ? 'border-stone-200' : 'border-stone-200 bg-stone-50/80 grayscale opacity-75'} p-3.5 shadow-2xs flex flex-col justify-between gap-2.5 transition">
+          <div class="bg-white rounded-2xl border ${item.available ? 'border-stone-200 hover:border-orange-300' : 'border-stone-200 bg-stone-50/80 grayscale opacity-75'} p-3.5 shadow-2xs flex flex-col justify-between gap-2.5 transition">
             <div class="flex gap-3">
-              ${item.image ? `<img src="${item.image}" alt="${item.name}" class="w-20 h-20 rounded-xl object-cover shrink-0 border border-stone-100" />` : ''}
+              <div class="w-24 h-24 rounded-xl overflow-hidden shrink-0 border border-stone-200 bg-orange-50 relative shadow-2xs">
+                <img src="${dishImgUrl}" alt="${item.name}" onerror="this.onerror=null;this.src='${fallbackPlaceholder}';" class="w-full h-full object-cover" />
+              </div>
               <div class="min-w-0 flex-1">
                 <div class="flex items-center justify-between gap-1">
-                  <div class="flex items-center gap-1.5">${vegDot}<span class="text-[10px] font-bold text-stone-400 uppercase">${item.category}</span></div>
+                  <div class="flex items-center gap-1.5">${vegDot}<span class="text-[10px] font-bold text-stone-400 uppercase truncate">${item.category}</span></div>
                   <span class="font-extrabold text-sm text-stone-900">₹${item.price}</span>
                 </div>
                 <h4 class="font-extrabold text-xs sm:text-sm text-stone-900 mt-1 leading-snug">${item.name}</h4>
@@ -3639,12 +3448,22 @@
     window.handleNewItemPhotoSelect = function(e) {
       const file = e.target.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        newItemPhotoBase64 = reader.result;
+      compressImageToDataUrl(file, (compressedUrl) => {
+        newItemPhotoBase64 = compressedUrl;
         document.getElementById('new-item-img-label').textContent = '✓ Photo Ready';
-      };
-      reader.readAsDataURL(file);
+        showToast('Dish photo ready!', 'success');
+      });
+    };
+
+    window.updateExistingItemPhoto = function(idx, event) {
+      const file = event.target.files[0];
+      if (!file || !menu[idx]) return;
+      compressImageToDataUrl(file, (compressedUrl) => {
+        menu[idx].image = compressedUrl;
+        persistAllState();
+        refreshEntireUI();
+        showToast(`${menu[idx].name} फोटो अपडेट केला गेला!`, 'success');
+      });
     };
 
     window.addNewMenuItem = function(e) {
@@ -3683,9 +3502,16 @@
       const tbody = document.getElementById('owner-menu-tbody');
       tbody.innerHTML = menu.map((m, idx) => {
         const currentPack = getItemParcelPackingFee(m);
+        const previewImg = getDishDisplayImage(m);
         return `
           <tr>
-            <td class="p-3">${m.image ? `<img src="${m.image}" class="w-10 h-10 rounded-lg object-cover" />` : '<span class="text-stone-400">No img</span>'}</td>
+            <td class="p-3">
+              <label class="group relative inline-block w-12 h-12 rounded-xl overflow-hidden border border-stone-200 cursor-pointer shadow-2xs" title="Click to upload/change dish photo">
+                <img src="${previewImg}" alt="${m.name}" class="w-full h-full object-cover" />
+                <span class="absolute inset-0 bg-black/55 text-white text-[9px] font-extrabold flex items-center justify-center opacity-0 group-hover:opacity-100 transition">📷 Edit</span>
+                <input type="file" accept="image/*" onchange="updateExistingItemPhoto(${idx}, event)" class="hidden" />
+              </label>
+            </td>
             <td class="p-3 font-bold text-stone-900">${m.name}<br><span class="text-[10px] text-orange-700">${m.marathi || ''}</span></td>
             <td class="p-3">${m.category}</td>
             <td class="p-3"><input type="number" min="0" value="${m.price}" onchange="menu[${idx}].price=Number(this.value); persistAllState(); refreshEntireUI();" class="w-20 px-2 py-1 border border-stone-300 rounded-lg font-bold" /></td>
