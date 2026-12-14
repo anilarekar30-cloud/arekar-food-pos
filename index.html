@@ -1527,6 +1527,22 @@
     </div>
   </div>
 
+  <!-- 12. Centered Validation Alert Popup Modal (Clearly Visible on Mobile & Desktop) -->
+  <div id="modal-validation-alert" class="hidden fixed inset-0 z-[1200] bg-black/65 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border-2 border-red-400 space-y-4 text-center">
+      <div class="w-12 h-12 rounded-2xl bg-red-100 text-red-600 flex items-center justify-center mx-auto">
+        <i data-lucide="alert-circle" class="w-7 h-7"></i>
+      </div>
+      <div class="space-y-1.5">
+        <h3 id="validation-alert-title" class="text-base font-extrabold text-stone-900">माहिती अपूर्ण आहे / Missing Details</h3>
+        <p id="validation-alert-message" class="text-xs sm:text-sm text-stone-700 font-medium leading-relaxed"></p>
+      </div>
+      <button type="button" onclick="closeValidationAlertModal()" class="w-full py-2.5 px-4 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition">
+        OK / ठीक आहे
+      </button>
+    </div>
+  </div>
+
   <!-- Hidden Printable Area for PDF Reports -->
   <div id="printable-area" class="hidden"></div>
 
@@ -2267,6 +2283,7 @@
     let selectedUpiWalletApp = '';
     let pendingFreeGiftOffer = null;
     let declinedSchemeIds = new Set();
+    let pendingValidationFocusId = null;
 
     function showToast(message, type = 'info') {
       const container = document.getElementById('toast-container');
@@ -2284,6 +2301,34 @@
         setTimeout(() => toast.remove(), 300);
       }, 3600);
     }
+
+    function showValidationAlertPopup(message, focusElementId = null, title = 'माहिती अपूर्ण आहे / Missing Details') {
+      pendingValidationFocusId = focusElementId;
+      const modal = document.getElementById('modal-validation-alert');
+      const titleEl = document.getElementById('validation-alert-title');
+      const msgEl = document.getElementById('validation-alert-message');
+      if (titleEl) titleEl.textContent = title;
+      if (msgEl) msgEl.textContent = message;
+      if (modal) {
+        modal.classList.remove('hidden');
+        lucide.createIcons();
+      } else {
+        showToast(message, 'error');
+      }
+    }
+
+    window.closeValidationAlertModal = function() {
+      const modal = document.getElementById('modal-validation-alert');
+      if (modal) modal.classList.add('hidden');
+      if (pendingValidationFocusId) {
+        const el = document.getElementById(pendingValidationFocusId);
+        pendingValidationFocusId = null;
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          setTimeout(() => { try { el.focus(); } catch (e) {} }, 150);
+        }
+      }
+    };
 
     function applyBrandingToHeader() {
       const mods = getActiveOutletModules();
@@ -3471,6 +3516,8 @@
           hintEl.textContent = 'Required for Home Delivery';
           hintEl.className = 'text-[10px] font-bold text-orange-600';
         }
+        // Select Full Online UPI Payment by default when Home Delivery is chosen
+        setPaymentMethod('ONLINE_FULL');
       }
       updateCustomerGpsStatusBanner();
       applyBrandingToHeader();
@@ -3790,11 +3837,11 @@
     // ==================== ORDER CONFIRMATION & STRICT PAYMENT GATE ====================
     window.initiateOrderConfirmation = function() {
       if (!settings.isOpen) {
-        showToast('Outlet is currently closed for new orders.', 'error');
+        showValidationAlertPopup('Outlet is currently closed for new orders. / दुकान सध्या नवीन ऑर्डरसाठी बंद आहे.');
         return;
       }
       if (cart.length === 0) {
-        showToast('Please add at least one dish to your cart.', 'error');
+        showValidationAlertPopup('Please add at least one dish to your cart first. / कृपया आधी मेनूमधून किमान एक पदार्थ निवडा.', 'customer-search-input');
         return;
       }
       const phone = document.getElementById('cust-phone').value.trim().replace(/\D/g, '');
@@ -3803,15 +3850,15 @@
       const note = document.getElementById('cust-note').value.trim();
 
       if (phone.length !== 10) {
-        showToast('Please enter a valid 10-digit WhatsApp mobile number.', 'error');
+        showValidationAlertPopup('Please enter your 10-digit WhatsApp mobile number. / कृपया तुमचा १० अंकी WhatsApp मोबाईल नंबर भरा.', 'cust-phone');
         return;
       }
       if (!name) {
-        showToast('Please enter your full name.', 'error');
+        showValidationAlertPopup('Please enter your Full Name. / कृपया तुमचे पूर्ण नाव भरा.', 'cust-name');
         return;
       }
       if (deliveryMode === 'DELIVERY' && !rawAddress) {
-        showToast('Please enter your complete delivery address.', 'error');
+        showValidationAlertPopup('Please enter your Complete Delivery Address for Home Delivery. / कृपया घरपोच डिलिव्हरीसाठी तुमचा पूर्ण पत्ता भरा.', 'cust-address');
         return;
       }
 
@@ -3821,7 +3868,7 @@
         const fDate = document.getElementById('cust-future-date')?.value || '';
         const fTime = document.getElementById('cust-future-time')?.value || '';
         if (!fDate || !fTime) {
-          showToast('Please select both Future Date and Preferred Time.', 'error');
+          showValidationAlertPopup('Please select both Future Date and Preferred Time. / कृपया पुढील ऑर्डरची तारीख आणि वेळ निवडा.', 'cust-future-date');
           return;
         }
         isFutureOrder = true;
@@ -5486,11 +5533,11 @@
       const note = document.getElementById('tb-note').value.trim();
 
       if (!bDate || !bTime || !tableId) {
-        showToast('Please select booking date, time slot, and an available table.', 'error');
+        showValidationAlertPopup('Please select booking date, time slot, and an available table. / कृपया तारीख, वेळ आणि टेबल निवडा.', 'tb-date');
         return;
       }
       if (phone.length !== 10 || !name) {
-        showToast('Please enter your full name and 10-digit WhatsApp mobile number.', 'error');
+        showValidationAlertPopup('Please enter your full name and 10-digit WhatsApp mobile number. / कृपया तुमचे नाव आणि १० अंकी WhatsApp नंबर भरा.', phone.length !== 10 ? 'tb-phone' : 'tb-name');
         return;
       }
 
