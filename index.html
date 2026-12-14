@@ -1628,12 +1628,12 @@
     }
 
     const DEFAULT_MENU = [
-      { id: 'm_1', name: 'Kolhapuri Misal Pav Parcel', marathi: 'कोल्हापुरी मिसळ पाव', category: 'Snacks & Farsan', price: 95, packingFee: 10, type: 'VEG', available: true, variants: ['Medium Spicy', 'Extra Spicy (Kat)', 'Less Spicy'], image: '', desc: 'Spicy sprouted moth curry packed separately with farsan, 2 pav, onion & lemon.' },
-      { id: 'm_2', name: 'Sabudana Khichdi & Dahi', marathi: 'साबुदाणा खिचडी दही', category: 'Upwas Specials', price: 80, packingFee: 10, type: 'VEG', available: true, variants: ['With Sweet Curd', 'Plain Curd'], image: '', desc: 'Roasted peanut & ghee sabudana khichdi served with fresh curd.' },
-      { id: 'm_3', name: 'Batata Vada (2 Pcs) & Chutney', marathi: 'बटाटा वडा चटणी', category: 'Snacks & Farsan', price: 45, packingFee: 5, type: 'VEG', available: true, variants: ['With Dry Garlic Chutney', 'With Green Chutney'], image: '', desc: 'Hot crispy gram-flour potato vadas with dry garlic & green chutney.' },
-      { id: 'm_4', name: 'Homemade Puran Poli (2 Pcs)', marathi: 'घरगुती पुरणपोळी', category: 'Maharashtrian Sweets', price: 110, packingFee: 10, type: 'VEG', available: true, variants: ['With Katachi Amti', 'With Pure Ghee'], image: '', desc: 'Soft chana dal & jaggery stuffed polis packed with pure desi ghee.' },
-      { id: 'm_5', name: 'Kothimbir Vadi (6 Pcs)', marathi: 'कोथिंबीर वडी', category: 'Snacks & Farsan', price: 75, packingFee: 5, type: 'VEG', available: true, variants: ['Crispy Fried', 'Steamed'], image: '', desc: 'Steamed and crisp-fried fresh coriander & besan savory cakes.' },
-      { id: 'm_6', name: 'Gavran Chicken Thali Parcel', marathi: 'गावरान चिकन थाळी', category: 'Main Course Meals', price: 240, packingFee: 20, type: 'NON_VEG', available: true, variants: ['With Bhakri', 'With Chapati'], image: '', desc: 'Sukka chicken, rassa, 2 bhakri/chapati, indrayani rice & solkadhi.' }
+      { id: 'm_1', name: 'Kolhapuri Misal Pav Parcel', marathi: 'कोल्हापुरी मिसळ पाव', category: 'Snacks & Farsan', price: 95, packingFee: 10, type: 'VEG', available: true, variants: ['Medium Spicy', 'Extra Spicy (Kat)', 'Less Spicy'], image: 'https://images.unsplash.com/photo-1606491956689-2ea866880c84?auto=format&fit=crop&w=500&q=80', desc: 'Spicy sprouted moth curry packed separately with farsan, 2 pav, onion & lemon.' },
+      { id: 'm_2', name: 'Sabudana Khichdi & Dahi', marathi: 'साबुदाणा खिचडी दही', category: 'Upwas Specials', price: 80, packingFee: 10, type: 'VEG', available: true, variants: ['With Sweet Curd', 'Plain Curd'], image: 'https://images.unsplash.com/photo-1589302168068-964664d93dc0?auto=format&fit=crop&w=500&q=80', desc: 'Roasted peanut & ghee sabudana khichdi served with fresh curd.' },
+      { id: 'm_3', name: 'Batata Vada (2 Pcs) & Chutney', marathi: 'बटाटा वडा चटणी', category: 'Snacks & Farsan', price: 45, packingFee: 5, type: 'VEG', available: true, variants: ['With Dry Garlic Chutney', 'With Green Chutney'], image: 'https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=500&q=80', desc: 'Hot crispy gram-flour potato vadas with dry garlic & green chutney.' },
+      { id: 'm_4', name: 'Homemade Puran Poli (2 Pcs)', marathi: 'घरगुती पुरणपोळी', category: 'Maharashtrian Sweets', price: 110, packingFee: 10, type: 'VEG', available: true, variants: ['With Katachi Amti', 'With Pure Ghee'], image: 'https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&w=500&q=80', desc: 'Soft chana dal & jaggery stuffed polis packed with pure desi ghee.' },
+      { id: 'm_5', name: 'Kothimbir Vadi (6 Pcs)', marathi: 'कोथिंबीर वडी', category: 'Snacks & Farsan', price: 75, packingFee: 5, type: 'VEG', available: true, variants: ['Crispy Fried', 'Steamed'], image: 'https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?auto=format&fit=crop&w=500&q=80', desc: 'Steamed and crisp-fried fresh coriander & besan savory cakes.' },
+      { id: 'm_6', name: 'Gavran Chicken Thali Parcel', marathi: 'गावरान चिकन थाळी', category: 'Main Course Meals', price: 240, packingFee: 20, type: 'NON_VEG', available: true, variants: ['With Bhakri', 'With Chapati'], image: 'https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=500&q=80', desc: 'Sukka chicken, rassa, 2 bhakri/chapati, indrayani rice & solkadhi.' }
     ];
 
     function getDefaultSettingsForOutlet(meta) {
@@ -1692,29 +1692,26 @@
         return item.image;
       }
       const n = ((item?.name || '') + ' ' + (item?.category || '')).toLowerCase();
-      let bg1 = '#ea580c', bg2 = '#fb923c', title = (item?.name || 'DISH').split(' ')[0].toUpperCase(), iconSvg = '';
-
       if (n.includes('misal')) {
-        bg1 = '#c2410c'; bg2 = '#f97316'; title = 'MISAL PAV';
-        iconSvg = `<circle cx="120" cy="115" r="52" fill="#fff7ed" stroke="#9a3412" stroke-width="5"/><circle cx="120" cy="115" r="40" fill="#dc2626"/><circle cx="106" cy="105" r="6" fill="#fef08a"/><circle cx="132" cy="110" r="5" fill="#fef08a"/><circle cx="118" cy="126" r="6" fill="#86efac"/><rect x="52" y="135" width="38" height="28" rx="8" fill="#fde68a" stroke="#b45309" stroke-width="3"/><rect x="150" y="135" width="38" height="28" rx="8" fill="#fde68a" stroke="#b45309" stroke-width="3"/>`;
-      } else if (n.includes('sabudana') || n.includes('khichdi')) {
-        bg1 = '#d97706'; bg2 = '#fbbf24'; title = 'KHICHDI';
-        iconSvg = `<ellipse cx="120" cy="125" rx="64" ry="42" fill="#ffffff" stroke="#b45309" stroke-width="5"/><circle cx="105" cy="118" r="5" fill="#fef3c7"/><circle cx="122" cy="112" r="5" fill="#fde68a"/><circle cx="136" cy="122" r="5" fill="#fef3c7"/><circle cx="115" cy="130" r="5" fill="#16a34a"/><circle cx="130" cy="132" r="4" fill="#92400e"/>`;
-      } else if (n.includes('vada') || n.includes('bhaji') || n.includes('samosa')) {
-        bg1 = '#b45309'; bg2 = '#f59e0b'; title = 'VADA';
-        iconSvg = `<ellipse cx="120" cy="132" rx="68" ry="34" fill="#fef3c7" stroke="#92400e" stroke-width="4"/><circle cx="96" cy="118" r="26" fill="#eab308" stroke="#a16207" stroke-width="4"/><circle cx="144" cy="118" r="26" fill="#eab308" stroke="#a16207" stroke-width="4"/><path d="M112 92 Q125 78 134 94" stroke="#15803d" stroke-width="6" fill="none" stroke-linecap="round"/>`;
-      } else if (n.includes('puran') || n.includes('poli') || n.includes('sweet') || n.includes('laddu') || n.includes('modak')) {
-        bg1 = '#ca8a04'; bg2 = '#facc15'; title = 'PURAN POLI';
-        iconSvg = `<circle cx="120" cy="118" r="56" fill="#fde047" stroke="#a16207" stroke-width="5"/><circle cx="120" cy="118" r="44" fill="#fef08a" stroke="#ca8a04" stroke-width="2" stroke-dasharray="6 4"/><circle cx="120" cy="118" r="14" fill="#fffbeb" opacity="0.85"/>`;
-      } else if (n.includes('kothimbir') || n.includes('vadi') || n.includes('paneer')) {
-        bg1 = '#15803d'; bg2 = '#22c55e'; title = 'VADI';
-        iconSvg = `<rect x="68" y="88" width="44" height="32" rx="6" fill="#bef264" stroke="#166534" stroke-width="4"/><rect x="126" y="88" width="44" height="32" rx="6" fill="#bef264" stroke="#166534" stroke-width="4"/><rect x="96" y="126" width="48" height="32" rx="6" fill="#86efac" stroke="#166534" stroke-width="4"/>`;
-      } else if (item?.type === 'NON_VEG' || n.includes('chicken') || n.includes('mutton') || n.includes('fish') || n.includes('thali')) {
-        bg1 = '#991b1b'; bg2 = '#ef4444'; title = 'THALI';
-        iconSvg = `<circle cx="120" cy="118" r="60" fill="#f8fafc" stroke="#7f1d1d" stroke-width="5"/><circle cx="98" cy="102" r="20" fill="#dc2626"/><circle cx="142" cy="102" r="18" fill="#f97316"/><circle cx="120" cy="138" r="22" fill="#fef9c3" stroke="#d97706" stroke-width="3"/>`;
-      } else {
-        iconSvg = `<circle cx="120" cy="116" r="54" fill="#fff7ed" stroke="#9a3412" stroke-width="5"/><path d="M88 122 H152 A32 32 0 0 1 88 122 Z" fill="#ea580c"/><path d="M98 96 Q104 82 98 72 M120 92 Q126 78 120 68 M142 96 Q148 82 142 72" stroke="#fed7aa" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+        return 'https://images.unsplash.com/photo-1606491956689-2ea866880c84?auto=format&fit=crop&w=500&q=80';
       }
+      if (n.includes('sabudana') || n.includes('khichdi')) {
+        return 'https://images.unsplash.com/photo-1589302168068-964664d93dc0?auto=format&fit=crop&w=500&q=80';
+      }
+      if (n.includes('vada') || n.includes('bhaji') || n.includes('samosa')) {
+        return 'https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=500&q=80';
+      }
+      if (n.includes('puran') || n.includes('poli') || n.includes('sweet') || n.includes('laddu') || n.includes('modak')) {
+        return 'https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&w=500&q=80';
+      }
+      if (n.includes('kothimbir') || n.includes('vadi') || n.includes('paneer')) {
+        return 'https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?auto=format&fit=crop&w=500&q=80';
+      }
+      if (item?.type === 'NON_VEG' || n.includes('chicken') || n.includes('mutton') || n.includes('fish') || n.includes('thali')) {
+        return 'https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=500&q=80';
+      }
+      return 'https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=500&q=80';
+    }
 
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
         <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${bg1}"/><stop offset="100%" stop-color="${bg2}"/></linearGradient></defs>
