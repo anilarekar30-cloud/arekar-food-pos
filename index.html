@@ -1032,6 +1032,17 @@
           </div>
         </div>
 
+        <div class="p-3.5 rounded-xl bg-emerald-50/80 border border-emerald-200 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h4 class="text-xs font-extrabold text-emerald-950">♻️ Customer Own Container / डबा Option (Self-Pickup ₹0 Packing)</h4>
+            <p class="text-[11px] text-emerald-800">Allow self-pickup customers to bring their own tiffin/container and waive parcel packing charges.</p>
+          </div>
+          <label class="flex items-center gap-2 bg-white px-3 py-1.5 rounded-xl border border-emerald-300 cursor-pointer">
+            <input id="set-allow-own-container" type="checkbox" onchange="toggleOwnContainerSettingImmediate(this.checked)" class="rounded text-emerald-600 w-4 h-4" />
+            <span class="text-xs font-extrabold text-emerald-950">Allow Own Container</span>
+          </label>
+        </div>
+
         <!-- Promotional Schemes & Offers Engine -->
         <div class="border-t border-stone-200 pt-4 space-y-3">
           <h4 class="font-extrabold text-xs uppercase tracking-wider text-amber-800 flex items-center gap-1.5">
@@ -1656,6 +1667,7 @@
         isOpen: true,
         enableDineIn: true,
         enableKitchen: true,
+        allowOwnContainer: true,
         deliveryFee: 30,
         freeDeliveryAbove: 500,
         packagingPerItem: 5,
@@ -2254,9 +2266,10 @@
 
       addrBox.classList.toggle('hidden', mode !== 'DELIVERY');
       dineInBox.classList.toggle('hidden', mode !== 'DINE_IN');
-      if (ownContainerBox) ownContainerBox.classList.toggle('hidden', mode !== 'PICKUP');
+      const allowOwn = settings.allowOwnContainer !== false;
+      if (ownContainerBox) ownContainerBox.classList.toggle('hidden', mode !== 'PICKUP' || !allowOwn);
 
-      if (mode !== 'PICKUP') {
+      if (mode !== 'PICKUP' || !allowOwn) {
         bringOwnContainer = false;
         const chk = document.getElementById('cust-own-container');
         if (chk) chk.checked = false;
@@ -3885,6 +3898,18 @@
       refreshEntireUI();
     };
 
+    window.toggleOwnContainerSettingImmediate = function(checked) {
+      settings.allowOwnContainer = checked;
+      if (!checked) {
+        bringOwnContainer = false;
+        const chk = document.getElementById('cust-own-container');
+        if (chk) chk.checked = false;
+      }
+      persistAllState();
+      setDeliveryMode(deliveryMode);
+      showToast(checked ? '♻️ Customer Own Container (डबा) पर्याय चालू केला!' : 'Customer Own Container (डबा) पर्याय बंद केला.', 'info');
+    };
+
     window.populateSettingsForm = function() {
       document.getElementById('set-business-date').value = settings.businessDate || getTodayLocalIsoDate();
       document.getElementById('set-name').value = settings.name || '';
@@ -3906,6 +3931,8 @@
       document.getElementById('set-shop-lng').value = settings.shopLng || '';
       document.getElementById('set-per-km-rate').value = settings.perKmRate || 10;
       document.getElementById('set-enable-dinein').checked = !!settings.enableDineIn;
+      const ownContSetChk = document.getElementById('set-allow-own-container');
+      if (ownContSetChk) ownContSetChk.checked = settings.allowOwnContainer !== false;
       document.getElementById('set-delivery-fee').value = settings.deliveryFee || 0;
       document.getElementById('set-free-delivery').value = settings.freeDeliveryAbove || 0;
       document.getElementById('set-packaging-fee').value = settings.packagingPerItem || 0;
@@ -4145,6 +4172,8 @@
       settings.shopLng = document.getElementById('set-shop-lng').value.trim();
       settings.perKmRate = Number(document.getElementById('set-per-km-rate').value || 10);
       settings.enableDineIn = document.getElementById('set-enable-dinein').checked;
+      const ownContSetChk = document.getElementById('set-allow-own-container');
+      if (ownContSetChk) settings.allowOwnContainer = ownContSetChk.checked;
       settings.deliveryFee = Number(document.getElementById('set-delivery-fee').value || 0);
       settings.freeDeliveryAbove = Number(document.getElementById('set-free-delivery').value || 0);
       settings.packagingPerItem = Number(document.getElementById('set-packaging-fee').value || 0);
@@ -4851,6 +4880,14 @@
       renderActiveSchemesBanner();
       populateDeliveryZonesDropdown();
       populateDineInTablesDropdown();
+      const ownContainerBox = document.getElementById('own-container-box');
+      const allowOwn = settings.allowOwnContainer !== false;
+      if (ownContainerBox) ownContainerBox.classList.toggle('hidden', deliveryMode !== 'PICKUP' || !allowOwn);
+      if (!allowOwn) {
+        bringOwnContainer = false;
+        const chk = document.getElementById('cust-own-container');
+        if (chk) chk.checked = false;
+      }
       renderCart();
       updateBadges();
       if (currentRole === 'owner') {
