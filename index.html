@@ -1556,6 +1556,60 @@
     import { getFirestore, doc, setDoc, getDoc, getDocs, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const DEFAULT_PUBLISHED_BASE_URL = 'https://anilarekar30-cloud.github.io/arekar-food-pos/';
+    const REGISTRY_KEY = 'arekar_master_outlet_registry_v1';
+
+    let publishedSiteUrl = localStorage.getItem('arekar_published_base_url') || DEFAULT_PUBLISHED_BASE_URL;
+
+    const DEFAULT_OUTLETS = [
+      { id: 'outlet_shreeganesh', name: 'ABC PARCEL SERVICE', city: 'Dahanu', active: true, modules: { pos: true, online: true, delivery: true, gst: true } },
+      { id: 'outlet_testing_online_orders_9532', name: 'TESTING ONLINE ORDERS', city: 'Dahanu', active: true, modules: { pos: true, online: true, delivery: true, gst: true } }
+    ];
+
+    let outletRegistry = [];
+    try {
+      const savedReg = JSON.parse(localStorage.getItem(REGISTRY_KEY));
+      outletRegistry = Array.isArray(savedReg) && savedReg.length > 0 ? savedReg : JSON.parse(JSON.stringify(DEFAULT_OUTLETS));
+    } catch (e) {
+      outletRegistry = JSON.parse(JSON.stringify(DEFAULT_OUTLETS));
+    }
+
+    function saveOutletRegistry() {
+      try {
+        localStorage.setItem(REGISTRY_KEY, JSON.stringify(outletRegistry));
+      } catch (e) {}
+      syncRegistryToFirebase();
+    }
+
+    function resolveInitialOutletId() {
+      const params = new URLSearchParams(window.location.search);
+      const urlOutlet = (params.get('outlet') || '').trim();
+      if (urlOutlet) {
+        if (!outletRegistry.some(o => o.id === urlOutlet)) {
+          const prettyName = urlOutlet
+            .replace(/^outlet_/, '')
+            .replace(/_\d+$/, '')
+            .replace(/_/g, ' ')
+            .toUpperCase() || 'FOOD OUTLET';
+          outletRegistry.push({ id: urlOutlet, name: prettyName, city: 'Dahanu', active: true, modules: { pos: true, online: true, delivery: true, gst: true } });
+          saveOutletRegistry();
+        }
+        return urlOutlet;
+      }
+      return outletRegistry[0]?.id || 'outlet_shreeganesh';
+    }
+
+    let currentOutletId = resolveInitialOutletId();
+    let scannedTableIdFromUrl = (new URLSearchParams(window.location.search).get('table') || '').trim();
+    let activeModalTableQrUrl = '';
+    let activeShiftOrderId = '';
+
+    function getActiveOutletMeta() {
+      return outletRegistry.find(o => o.id === currentOutletId) || { id: currentOutletId, name: 'ABC PARCEL SERVICE', city: 'Dahanu' };
+    }
+
+    function getOutletStorageKey(suffix) {
+      return `arekar_pos_${currentOutletId}_${suffix}`;
+    }
 
     function getTodayLocalIsoDate() {
       const now = new Date();
@@ -1571,6 +1625,102 @@
       if (parts.length !== 3) return isoDate;
       const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
       return `${parts[2]} ${months[parseInt(parts[1], 10) - 1] || parts[1]} ${parts[0]}`;
+    }
+
+    const DEFAULT_MENU = [
+      { id: 'm_1', name: 'Kolhapuri Misal Pav Parcel', marathi: 'कोल्हापुरी मिसळ पाव', category: 'Snacks & Farsan', price: 95, packingFee: 10, type: 'VEG', available: true, variants: ['Medium Spicy', 'Extra Spicy (Kat)', 'Less Spicy'], image: '', desc: 'Spicy sprouted moth curry packed separately with farsan, 2 pav, onion & lemon.' },
+      { id: 'm_2', name: 'Sabudana Khichdi & Dahi', marathi: 'साबुदाणा खिचडी दही', category: 'Upwas Specials', price: 80, packingFee: 10, type: 'VEG', available: true, variants: ['With Sweet Curd', 'Plain Curd'], image: '', desc: 'Roasted peanut & ghee sabudana khichdi served with fresh curd.' },
+      { id: 'm_3', name: 'Batata Vada (2 Pcs) & Chutney', marathi: 'बटाटा वडा चटणी', category: 'Snacks & Farsan', price: 45, packingFee: 5, type: 'VEG', available: true, variants: ['With Dry Garlic Chutney', 'With Green Chutney'], image: '', desc: 'Hot crispy gram-flour potato vadas with dry garlic & green chutney.' },
+      { id: 'm_4', name: 'Homemade Puran Poli (2 Pcs)', marathi: 'घरगुती पुरणपोळी', category: 'Maharashtrian Sweets', price: 110, packingFee: 10, type: 'VEG', available: true, variants: ['With Katachi Amti', 'With Pure Ghee'], image: '', desc: 'Soft chana dal & jaggery stuffed polis packed with pure desi ghee.' },
+      { id: 'm_5', name: 'Kothimbir Vadi (6 Pcs)', marathi: 'कोथिंबीर वडी', category: 'Snacks & Farsan', price: 75, packingFee: 5, type: 'VEG', available: true, variants: ['Crispy Fried', 'Steamed'], image: '', desc: 'Steamed and crisp-fried fresh coriander & besan savory cakes.' },
+      { id: 'm_6', name: 'Gavran Chicken Thali Parcel', marathi: 'गावरान चिकन थाळी', category: 'Main Course Meals', price: 240, packingFee: 20, type: 'NON_VEG', available: true, variants: ['With Bhakri', 'With Chapati'], image: '', desc: 'Sukka chicken, rassa, 2 bhakri/chapati, indrayani rice & solkadhi.' }
+    ];
+
+    function getDefaultSettingsForOutlet(meta) {
+      return {
+        name: meta?.name || 'ABC PARCEL SERVICE',
+        phone: '+91 98220 12345',
+        address: `Main Road, ${meta?.city || 'Dahanu'}`,
+        gstin: '27AABCS1429B1Z5',
+        businessDate: getTodayLocalIsoDate(),
+        isOpen: true,
+        enableDineIn: true,
+        enableKitchen: true,
+        deliveryFee: 30,
+        freeDeliveryAbove: 500,
+        packagingPerItem: 5,
+        gstRate: 5,
+        partPaymentPct: 30,
+        upiId: 'shreeganesh@upi',
+        ownerPassword: '1234',
+        kitchenPassword: '1234',
+        logoBase64: '',
+        paymentQrBase64: '',
+        logoWidth: 44,
+        logoHeight: 44,
+        logoContain: true,
+        headerBgColor: '#ffffff',
+        heroBgColor: '#ea580c',
+        shopLat: '19.9701',
+        shopLng: '72.7279',
+        perKmRate: 10,
+        diningTables: [
+          { id: 'tbl_1', name: 'Table 1', seats: 4, section: 'Main Hall' },
+          { id: 'tbl_2', name: 'Table 2', seats: 4, section: 'Main Hall' },
+          { id: 'tbl_3', name: 'Table 3', seats: 6, section: 'Family Section' }
+        ],
+        schemes: [],
+        deliveryZones: [
+          { id: 'z_local', name: 'Local Area (0-3 km)', minKm: 0, maxKm: 3, keywords: 'Dahanu, Station, Masoli, Parnaka', customerFee: 20, riderPayout: 15 },
+          { id: 'z_mid', name: 'Extended Area (3-7 km)', minKm: 3.01, maxKm: 7, keywords: 'Agar, Gholvad, Bordi, Vangaon', customerFee: 40, riderPayout: 30 }
+        ],
+        riders: [
+          { id: 'r_1', name: 'Ganesh Patil', phone: '9822011122', pin: '1111' }
+        ]
+      };
+    }
+
+    function getItemParcelPackingFee(item) {
+      if (item && typeof item.packingFee === 'number' && !Number.isNaN(item.packingFee)) {
+        return Math.max(0, Number(item.packingFee));
+      }
+      return Math.max(0, Number(settings.packagingPerItem || 0));
+    }
+
+    function getDishDisplayImage(item) {
+      if (item && item.image && String(item.image).trim().length > 10) {
+        return item.image;
+      }
+      const bg = item?.type === 'NON_VEG' ? 'b91c1c' : 'ea580c';
+      const label = encodeURIComponent((item?.name || 'Dish').slice(0, 14));
+      return `https://placehold.co/240x240/${bg}/ffffff?text=${label}`;
+    }
+
+    function compressImageToDataUrl(file, callback) {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const maxDim = 320;
+          let w = img.width;
+          let h = img.height;
+          if (w > h && w > maxDim) {
+            h = Math.round((h * maxDim) / w);
+            w = maxDim;
+          } else if (h > maxDim) {
+            w = Math.round((w * maxDim) / h);
+            h = maxDim;
+          }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          callback(canvas.toDataURL('image/jpeg', 0.78));
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
     }
 
     // -------------------------------------------------------------------------
