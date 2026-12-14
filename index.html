@@ -1574,191 +1574,189 @@
     }
 
     // -------------------------------------------------------------------------
-    // MULTI-CLIENT OUTLET REGISTRY & URL RESOLVER
+    // APPLICATION STATE & FIREBASE REALTIME CLOUD SYNC
     // -------------------------------------------------------------------------
-    const REGISTRY_KEY = 'arekar_multi_outlet_registry_v1';
-    const DEFAULT_OUTLETS_LIST = [
-      {
-        id: 'outlet_shreeganesh',
-        name: 'ABC PARCEL SERVICE',
-        city: 'Dahanu',
-        active: true,
-        modules: { pos: true, online: true, delivery: true, gst: true }
-      }
-    ];
+    let settings = getDefaultSettingsForOutlet(getActiveOutletMeta());
+    let menu = JSON.parse(JSON.stringify(DEFAULT_MENU));
+    let orders = [];
+    let tableBookings = [];
+    let closedDaysLog = [];
+    let customerProfiles = {};
+    let orderCounter = 1001;
 
-    function loadOutletRegistry() {
+    let cart = [];
+    let posCart = [];
+    let selectedCategory = 'ALL';
+    let deliveryMode = 'PICKUP';
+    let orderScheduleMode = 'NOW';
+    let paymentMode = 'ONLINE_FULL';
+    let posPaymentMode = 'CASH';
+    let customerDeliveryGps = null;
+    let declinedSchemeIds = new Set();
+    let pendingOrderDraft = null;
+    let currentRole = 'customer';
+    let staffSessionRole = null;
+    let activeRiderId = null;
+    let currentInvoiceOrderId = '';
+    let activeEditDeliveryOrderId = '';
+    let activeRatingOrderId = '';
+    let selectedRatingStars = 5;
+    let newItemPhotoBase64 = '';
+
+    let db = null;
+    let auth = null;
+    let isFirebaseReady = false;
+    let unsubscribeOutletDoc = null;
+    let unsubscribeOrdersCol = null;
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'arekar-food-pos-v1';
+    let parsedFirebaseConfig = null;
+    try {
+      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+        parsedFirebaseConfig = JSON.parse(__firebase_config);
+      }
+    } catch (e) {}
+
+    if (parsedFirebaseConfig && parsedFirebaseConfig.apiKey) {
       try {
-        const saved = JSON.parse(localStorage.getItem(REGISTRY_KEY));
-        if (Array.isArray(saved) && saved.length > 0) return saved;
-      } catch (e) {}
-      return JSON.parse(JSON.stringify(DEFAULT_OUTLETS_LIST));
-    }
-
-    let outletRegistry = loadOutletRegistry();
-
-    function saveOutletRegistry() {
-      try {
-        localStorage.setItem(REGISTRY_KEY, JSON.stringify(outletRegistry));
-      } catch (e) {}
-      syncRegistryToFirebase();
-    }
-
-    function resolveActiveOutletIdFromUrl() {
-      const params = new URLSearchParams(window.location.search);
-      const urlOutlet = params.get('outlet');
-      if (urlOutlet) {
-        const cleanedId = urlOutlet.trim().replace(/[^a-zA-Z0-9_-]/g, '');
-        if (cleanedId && !outletRegistry.some(o => o.id === cleanedId)) {
-          const readableName = cleanedId
-            .replace(/^outlet_/, '')
-            .replace(/_\d+$/, '')
-            .replace(/_/g, ' ')
-            .toUpperCase() || cleanedId;
-          outletRegistry.push({
-            id: cleanedId,
-            name: readableName,
-            city: 'Dahanu',
-            active: true,
-            modules: { pos: true, online: true, delivery: true, gst: true }
-          });
-          try { localStorage.setItem(REGISTRY_KEY, JSON.stringify(outletRegistry)); } catch (e) {}
-        }
-        return cleanedId || outletRegistry[0].id;
-      }
-      return outletRegistry[0].id;
-    }
-
-    function resolveScannedTableIdFromUrl() {
-      const params = new URLSearchParams(window.location.search);
-      const tbl = params.get('table');
-      return tbl ? tbl.trim().replace(/[^a-zA-Z0-9_-]/g, '') : '';
-    }
-
-    let currentOutletId = resolveActiveOutletIdFromUrl();
-    let scannedTableIdFromUrl = resolveScannedTableIdFromUrl();
-    let activeModalTableQrUrl = '';
-    let activeShiftOrderId = '';
-    let publishedSiteUrl = localStorage.getItem('arekar_published_base_url') || DEFAULT_PUBLISHED_BASE_URL;
-
-    function getOutletStorageKey(suffix) {
-      return `arekar_pos_${currentOutletId}_${suffix}`;
-    }
-
-    function getActiveOutletMeta() {
-      return outletRegistry.find(o => o.id === currentOutletId) || outletRegistry[0];
-    }
-
-    // -------------------------------------------------------------------------
-    // DEFAULT DATA TEMPLATES
-    // -------------------------------------------------------------------------
-    function getDefaultSettingsForOutlet(outletMeta) {
-      return {
-        businessDate: getTodayLocalIsoDate(),
-        name: outletMeta ? outletMeta.name : 'ABC PARCEL SERVICE',
-        phone: '+91 98220 12345',
-        address: outletMeta && outletMeta.city ? `Main Road, ${outletMeta.city}` : 'Main Road, Dahanu',
-        gstin: '27AABCS1429B1Z5',
-        deliveryFee: 30,
-        freeDeliveryAbove: 500,
-        packagingPerItem: 5,
-        gstRate: 5,
-        partPaymentPct: 30,
-        upiId: 'shreeganesh@upi',
-        logoBase64: '',
-        logoWidth: 44,
-        logoHeight: 44,
-        logoContain: true,
-        headerBgColor: '#ffffff',
-        heroBgColor: '#ea580c',
-        shopLat: '',
-        shopLng: '',
-        perKmRate: 10,
-        enableDineIn: false,
-        enableKitchen: true,
-        diningTables: [
-          { id: 'tbl_1', name: 'Table 1', seats: 4, section: 'Main Hall' },
-          { id: 'tbl_2', name: 'Table 2', seats: 2, section: 'Window' },
-          { id: 'tbl_3', name: 'Table 3', seats: 6, section: 'Family AC' },
-          { id: 'tbl_4', name: 'Table 4', seats: 4, section: 'Main Hall' }
-        ],
-        paymentQrBase64: '',
-        ownerPassword: '123',
-        kitchenPassword: '123',
-        isOpen: true,
-        schemes: [
-          { id: 'sch_1', title: 'Flat ₹25 Off Above ₹350', type: 'FLAT_OFF', minOrder: 350, value: 25, freeItemId: '', active: true }
-        ],
-        deliveryZones: [
-          { id: 'z1', name: 'Zone 1 (0–2 km Local)', minKm: 0, maxKm: 2, keywords: 'station road, main road, parnaka', customerFee: 20, riderPayout: 15 },
-          { id: 'z2', name: 'Zone 2 (2–5 km Suburb)', minKm: 2, maxKm: 5, keywords: 'masoli, malyan, agar', customerFee: 40, riderPayout: 30 },
-          { id: 'z3', name: 'Zone 3 (5–10 km Extended)', minKm: 5, maxKm: 10, keywords: 'gholvad, bordi, chinchani', customerFee: 70, riderPayout: 55 }
-        ],
-        riders: [
-          { id: 'r1', name: 'Ganesh Patil', phone: '9822011122', pin: '1111' },
-          { id: 'r2', name: 'Suresh Tare', phone: '9822033344', pin: '2222' }
-        ]
-      };
-    }
-
-    const DEFAULT_MENU = [
-      { id: 'm1', name: 'Kolhapuri Misal Pav Parcel', marathi: 'कोल्हापुरी मिसळ पाव', category: 'Snacks & Farsan', price: 95, packingFee: 10, type: 'VEG', available: true, variants: ['Medium Spicy', 'Jhanjhanit (Extra Spicy)', 'Less Spicy'], image: 'https://placehold.co/240x240/ea580c/ffffff?text=Misal+Pav', desc: 'Spicy sprouted moth curry packed separately with farsan, 2 pav, onion & lemon.' },
-      { id: 'm2', name: 'Sabudana Khichdi & Dahi', marathi: 'साबुदाणा खिचडी दही', category: 'Upwas Specials', price: 80, packingFee: 5, type: 'VEG', available: true, variants: ['With Sweet Curd', 'With Salted Curd'], image: 'https://placehold.co/240x240/d97706/ffffff?text=Sabudana', desc: 'Roasted peanut & ghee sabudana khichdi served with fresh curd.' },
-      { id: 'm3', name: 'Batata Vada (2 Pcs) & Chutney', marathi: 'बटाटा वडा चटणी', category: 'Snacks & Farsan', price: 45, packingFee: 5, type: 'VEG', available: true, variants: ['With Dry Garlic Chutney', 'With Green Chutney'], image: 'https://placehold.co/240x240/ca8a04/ffffff?text=Batata+Vada', desc: 'Hot crispy gram-flour potato vadas with dry garlic & green chutney.' },
-      { id: 'm4', name: 'Homemade Puran Poli (2 Pcs)', marathi: 'घरगुती पुरणपोळी', category: 'Maharashtrian Sweets', price: 110, packingFee: 10, type: 'VEG', available: true, variants: ['With Katachi Amti', 'With Pure Ghee'], image: 'https://placehold.co/240x240/b45309/ffffff?text=Puran+Poli', desc: 'Soft chana dal & jaggery stuffed polis packed with pure desi ghee.' },
-      { id: 'm5', name: 'Kothimbir Vadi (6 Pcs)', marathi: 'कोथिंबीर वडी', category: 'Snacks & Farsan', price: 75, packingFee: 5, type: 'VEG', available: true, variants: ['Crispy Fried', 'Steamed'], image: 'https://placehold.co/240x240/15803d/ffffff?text=Kothimbir+Vadi', desc: 'Steamed and crisp-fried fresh coriander & besan savory cakes.' },
-      { id: 'm6', name: 'Gavran Chicken Thali Parcel', marathi: 'गावरान चिकन थाळी', category: 'Main Course Meals', price: 240, packingFee: 20, type: 'NON_VEG', available: true, variants: ['With Bhakri', 'With Chapati'], image: 'https://placehold.co/240x240/b91c1c/ffffff?text=Chicken+Thali', desc: 'Sukka chicken, rassa, 2 bhakri/chapati, indrayani rice & solkadhi.' }
-    ];
-
-    // -------------------------------------------------------------------------
-    // HELPER: RESOLVE ITEM-WISE PACKING CHARGE & DISH VISUAL IMAGE
-    // -------------------------------------------------------------------------
-    function getDishDisplayImage(item) {
-      if (item && item.image && String(item.image).trim() !== '') {
-        return item.image;
-      }
-      const bg = item && item.type === 'NON_VEG' ? 'b91c1c' : 'ea580c';
-      const label = encodeURIComponent((item && item.name ? item.name : 'Dish').split(' ').slice(0, 2).join('+'));
-      return `https://placehold.co/240x240/${bg}/ffffff?text=${label}`;
-    }
-
-    function compressImageToDataUrl(file, callback) {
-      const reader = new FileReader();
-      reader.onload = () => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement('canvas');
-          const maxDim = 360;
-          let w = img.width;
-          let h = img.height;
-          if (w > h && w > maxDim) {
-            h = Math.round((h * maxDim) / w);
-            w = maxDim;
-          } else if (h >= w && h > maxDim) {
-            w = Math.round((w * maxDim) / h);
-            h = maxDim;
+        const fbApp = initializeApp(parsedFirebaseConfig);
+        auth = getAuth(fbApp);
+        db = getFirestore(fbApp);
+        signInAnonymously(auth).then(() => {
+          isFirebaseReady = true;
+          const syncBadge = document.getElementById('firebase-sync-badge');
+          if (syncBadge) {
+            syncBadge.textContent = '● Cloud Live';
+            syncBadge.className = 'px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold';
           }
-          canvas.width = w;
-          canvas.height = h;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, w, h);
-          callback(canvas.toDataURL('image/jpeg', 0.78));
-        };
-        img.onerror = () => callback(reader.result);
-        img.src = reader.result;
-      };
-      reader.readAsDataURL(file);
+          attachFirebaseListeners();
+        }).catch(() => {});
+      } catch (e) {}
     }
 
-    function getItemParcelPackingFee(menuItemOrCartItem) {
-      const liveItem = menu.find(m => m.id === menuItemOrCartItem.id);
-      if (liveItem && liveItem.packingFee !== undefined && liveItem.packingFee !== null && liveItem.packingFee !== '') {
-        return Math.max(0, Number(liveItem.packingFee));
+    function loadOutletStateFromLocal() {
+      const meta = getActiveOutletMeta();
+      try {
+        const savedSet = JSON.parse(localStorage.getItem(getOutletStorageKey('settings')));
+        settings = savedSet ? { ...getDefaultSettingsForOutlet(meta), ...savedSet } : getDefaultSettingsForOutlet(meta);
+      } catch (e) {
+        settings = getDefaultSettingsForOutlet(meta);
       }
-      if (menuItemOrCartItem.packingFee !== undefined && menuItemOrCartItem.packingFee !== null && menuItemOrCartItem.packingFee !== '') {
-        return Math.max(0, Number(menuItemOrCartItem.packingFee));
+      try {
+        const savedMenu = JSON.parse(localStorage.getItem(getOutletStorageKey('menu')));
+        menu = Array.isArray(savedMenu) && savedMenu.length > 0 ? savedMenu : JSON.parse(JSON.stringify(DEFAULT_MENU));
+      } catch (e) {
+        menu = JSON.parse(JSON.stringify(DEFAULT_MENU));
       }
-      return Math.max(0, Number(settings.packagingPerItem || 0));
+      try {
+        const savedOrders = JSON.parse(localStorage.getItem(getOutletStorageKey('orders')));
+        orders = Array.isArray(savedOrders) ? savedOrders : [];
+      } catch (e) {
+        orders = [];
+      }
+      try {
+        const savedBookings = JSON.parse(localStorage.getItem(getOutletStorageKey('bookings')));
+        tableBookings = Array.isArray(savedBookings) ? savedBookings : [];
+      } catch (e) {
+        tableBookings = [];
+      }
+      try {
+        const savedClosed = JSON.parse(localStorage.getItem(getOutletStorageKey('closedDays')));
+        closedDaysLog = Array.isArray(savedClosed) ? savedClosed : [];
+      } catch (e) {
+        closedDaysLog = [];
+      }
+      try {
+        const savedProfiles = JSON.parse(localStorage.getItem(getOutletStorageKey('profiles')));
+        customerProfiles = savedProfiles && typeof savedProfiles === 'object' ? savedProfiles : {};
+      } catch (e) {
+        customerProfiles = {};
+      }
+      orderCounter = 1001 + orders.length;
+    }
+
+    function persistAllState(singleUpdatedOrder = null) {
+      try {
+        localStorage.setItem(getOutletStorageKey('settings'), JSON.stringify(settings));
+        localStorage.setItem(getOutletStorageKey('menu'), JSON.stringify(menu));
+        localStorage.setItem(getOutletStorageKey('orders'), JSON.stringify(orders));
+        localStorage.setItem(getOutletStorageKey('bookings'), JSON.stringify(tableBookings));
+        localStorage.setItem(getOutletStorageKey('closedDays'), JSON.stringify(closedDaysLog));
+        localStorage.setItem(getOutletStorageKey('profiles'), JSON.stringify(customerProfiles));
+      } catch (e) {}
+
+      if (!isFirebaseReady || !db || !auth?.currentUser) return;
+      try {
+        const outletDocRef = doc(db, 'artifacts', appId, 'public', 'data', `outlet_state_${currentOutletId}`, 'main');
+        setDoc(outletDocRef, {
+          settings,
+          menu,
+          tableBookings,
+          closedDaysLog,
+          customerProfiles,
+          updatedAtMs: Date.now()
+        }, { merge: true }).catch(() => {});
+
+        if (singleUpdatedOrder && singleUpdatedOrder.id) {
+          const orderDocRef = doc(db, 'artifacts', appId, 'public', 'data', `outlet_orders_${currentOutletId}`, singleUpdatedOrder.id);
+          setDoc(orderDocRef, singleUpdatedOrder, { merge: true }).catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    function syncRegistryToFirebase() {
+      if (!isFirebaseReady || !db || !auth?.currentUser) return;
+      try {
+        const regRef = doc(db, 'artifacts', appId, 'public', 'data', 'arekar_master_registry', 'outlets');
+        setDoc(regRef, { outlets: outletRegistry, publishedSiteUrl, updatedAtMs: Date.now() }, { merge: true }).catch(() => {});
+      } catch (e) {}
+    }
+
+    window.syncAllCloudOutlets = async function(silent = false) {
+      if (!isFirebaseReady || !db || !auth?.currentUser) {
+        if (!silent) showToast('Offline Local Mode active.', 'info');
+        return;
+      }
+      try {
+        const regRef = doc(db, 'artifacts', appId, 'public', 'data', 'arekar_master_registry', 'outlets');
+        const snap = await getDoc(regRef);
+        if (snap.exists() && Array.isArray(snap.data().outlets)) {
+          outletRegistry = snap.data().outlets;
+          localStorage.setItem(REGISTRY_KEY, JSON.stringify(outletRegistry));
+          renderSuperAdminOutletCards();
+          if (!silent) showToast('All cloud outlets synced!', 'success');
+        }
+      } catch (e) {}
+    };
+
+    function attachFirebaseListeners() {
+      if (!isFirebaseReady || !db || !auth?.currentUser) return;
+      if (unsubscribeOutletDoc) unsubscribeOutletDoc();
+      if (unsubscribeOrdersCol) unsubscribeOrdersCol();
+
+      const outletDocRef = doc(db, 'artifacts', appId, 'public', 'data', `outlet_state_${currentOutletId}`, 'main');
+      unsubscribeOutletDoc = onSnapshot(outletDocRef, (snap) => {
+        if (!snap.exists()) return;
+        const data = snap.data();
+        if (data.settings) settings = { ...settings, ...data.settings };
+        if (Array.isArray(data.menu) && data.menu.length > 0) menu = data.menu;
+        if (Array.isArray(data.tableBookings)) tableBookings = data.tableBookings;
+        if (Array.isArray(data.closedDaysLog)) closedDaysLog = data.closedDaysLog;
+        if (data.customerProfiles) customerProfiles = { ...customerProfiles, ...data.customerProfiles };
+        refreshEntireUI();
+      }, () => {});
+
+      const ordersColRef = collection(db, 'artifacts', appId, 'public', 'data', `outlet_orders_${currentOutletId}`);
+      unsubscribeOrdersCol = onSnapshot(ordersColRef, (qs) => {
+        const cloudOrders = [];
+        qs.forEach(d => cloudOrders.push(d.data()));
+        if (cloudOrders.length > 0) {
+          cloudOrders.sort((a, b) => (b.updatedAtMs || 0) - (a.updatedAtMs || 0));
+          orders = cloudOrders;
+          orderCounter = 1001 + orders.length;
+          refreshEntireUI();
+        }
+      }, () => {});
     }
 
     // -------------------------------------------------------------------------
