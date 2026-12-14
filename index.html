@@ -1043,6 +1043,31 @@
           </label>
         </div>
 
+        <!-- Customer Payment Options Control (ON/OFF Toggles for Owner) -->
+        <div class="p-3.5 rounded-xl bg-blue-50/70 border border-blue-200 space-y-2.5">
+          <div>
+            <h4 class="text-xs font-extrabold text-blue-950 flex items-center gap-1.5">
+              <i data-lucide="wallet" class="w-4 h-4 text-blue-700"></i>
+              <span>CUSTOMER PAYMENT OPTIONS CONTROL (ENABLE / DISABLE MODES)</span>
+            </h4>
+            <p class="text-[11px] text-blue-800">Choose which payment methods are visible to customers at checkout (at least one mode must stay enabled).</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+            <label class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-blue-200 cursor-pointer">
+              <span class="font-bold text-stone-800">📱 Full Online UPI</span>
+              <input id="set-pay-enable-online" type="checkbox" onchange="togglePaymentModeSettingImmediate('ONLINE_FULL', this.checked)" class="rounded text-emerald-600 w-4 h-4" />
+            </label>
+            <label class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-blue-200 cursor-pointer">
+              <span class="font-bold text-stone-800">💵 Cash on Delivery</span>
+              <input id="set-pay-enable-cod" type="checkbox" onchange="togglePaymentModeSettingImmediate('COD', this.checked)" class="rounded text-emerald-600 w-4 h-4" />
+            </label>
+            <label class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-blue-200 cursor-pointer">
+              <span class="font-bold text-stone-800">📊 Part Payment</span>
+              <input id="set-pay-enable-part" type="checkbox" onchange="togglePaymentModeSettingImmediate('PART_ONLINE', this.checked)" class="rounded text-emerald-600 w-4 h-4" />
+            </label>
+          </div>
+        </div>
+
         <!-- Promotional Schemes & Offers Engine -->
         <div class="border-t border-stone-200 pt-4 space-y-3">
           <h4 class="font-extrabold text-xs uppercase tracking-wider text-amber-800 flex items-center gap-1.5">
@@ -1668,6 +1693,9 @@
         enableDineIn: true,
         enableKitchen: true,
         allowOwnContainer: true,
+        enableOnlinePayment: true,
+        enableCodPayment: true,
+        enablePartPayment: true,
         deliveryFee: 30,
         freeDeliveryAbove: 500,
         packagingPerItem: 5,
@@ -2317,20 +2345,30 @@
     };
 
     window.setPaymentMode = function(mode) {
+      const allowOnline = settings.enableOnlinePayment !== false;
+      const allowCod = settings.enableCodPayment !== false;
+      const allowPart = settings.enablePartPayment !== false;
+
+      if (mode === 'ONLINE_FULL' && !allowOnline) {
+        mode = allowCod ? 'COD' : (allowPart ? 'PART_ONLINE' : 'ONLINE_FULL');
+      } else if (mode === 'COD' && !allowCod) {
+        mode = allowOnline ? 'ONLINE_FULL' : (allowPart ? 'PART_ONLINE' : 'COD');
+      } else if (mode === 'PART_ONLINE' && !allowPart) {
+        mode = allowOnline ? 'ONLINE_FULL' : (allowCod ? 'COD' : 'PART_ONLINE');
+      }
+
       paymentMode = mode;
       const bFull = document.getElementById('btn-pay-full-online');
       const bCod = document.getElementById('btn-pay-cod');
       const bPart = document.getElementById('btn-pay-part');
 
-      bFull.className = mode === 'ONLINE_FULL'
-        ? 'py-2 px-3 rounded-xl text-xs font-bold border-2 border-emerald-600 bg-emerald-50 text-emerald-800 flex items-center justify-between transition'
-        : 'py-2 px-3 rounded-xl text-xs font-bold border border-stone-200 bg-white text-stone-700 flex items-center justify-between transition';
-      bCod.className = mode === 'COD'
-        ? 'py-2 px-3 rounded-xl text-xs font-bold border-2 border-emerald-600 bg-emerald-50 text-emerald-800 flex items-center justify-between transition'
-        : 'py-2 px-3 rounded-xl text-xs font-bold border border-stone-200 bg-white text-stone-700 flex items-center justify-between transition';
-      bPart.className = mode === 'PART_ONLINE'
-        ? 'py-2 px-3 rounded-xl text-xs font-bold border-2 border-emerald-600 bg-emerald-50 text-emerald-800 flex items-center justify-between transition'
-        : 'py-2 px-3 rounded-xl text-xs font-bold border border-stone-200 bg-white text-stone-700 flex items-center justify-between transition';
+      if (bFull) bFull.classList.toggle('hidden', !allowOnline);
+      if (bCod) bCod.classList.toggle('hidden', !allowCod);
+      if (bPart) bPart.classList.toggle('hidden', !allowPart);
+
+      bFull.className = `${!allowOnline ? 'hidden ' : ''}py-2 px-3 rounded-xl text-xs font-bold border-2 ${mode === 'ONLINE_FULL' ? 'border-emerald-600 bg-emerald-50 text-emerald-800' : 'border-stone-200 bg-white text-stone-700'} flex items-center justify-between transition`;
+      bCod.className = `${!allowCod ? 'hidden ' : ''}py-2 px-3 rounded-xl text-xs font-bold border ${mode === 'COD' ? 'border-2 border-emerald-600 bg-emerald-50 text-emerald-800' : 'border-stone-200 bg-white text-stone-700'} flex items-center justify-between transition`;
+      bPart.className = `${!allowPart ? 'hidden ' : ''}py-2 px-3 rounded-xl text-xs font-bold border ${mode === 'PART_ONLINE' ? 'border-2 border-emerald-600 bg-emerald-50 text-emerald-800' : 'border-stone-200 bg-white text-stone-700'} flex items-center justify-between transition`;
 
       renderCart();
     };
@@ -3914,6 +3952,25 @@
       showToast(checked ? '♻️ Customer Own Container (डबा) पर्याय चालू केला!' : 'Customer Own Container (डबा) पर्याय बंद केला.', 'info');
     };
 
+    window.togglePaymentModeSettingImmediate = function(modeKey, checked) {
+      const nextOnline = modeKey === 'ONLINE_FULL' ? checked : (settings.enableOnlinePayment !== false);
+      const nextCod = modeKey === 'COD' ? checked : (settings.enableCodPayment !== false);
+      const nextPart = modeKey === 'PART_ONLINE' ? checked : (settings.enablePartPayment !== false);
+
+      if (!nextOnline && !nextCod && !nextPart) {
+        showToast('किमान एक Payment Option चालू (ON) ठेवणे आवश्यक आहे!', 'error');
+        populateSettingsForm();
+        return;
+      }
+
+      settings.enableOnlinePayment = nextOnline;
+      settings.enableCodPayment = nextCod;
+      settings.enablePartPayment = nextPart;
+      persistAllState();
+      setPaymentMode(paymentMode);
+      showToast('Customer Payment Options अपडेट केले गेले!', 'success');
+    };
+
     window.populateSettingsForm = function() {
       document.getElementById('set-business-date').value = settings.businessDate || getTodayLocalIsoDate();
       document.getElementById('set-name').value = settings.name || '';
@@ -3937,6 +3994,12 @@
       document.getElementById('set-enable-dinein').checked = !!settings.enableDineIn;
       const ownContSetChk = document.getElementById('set-allow-own-container');
       if (ownContSetChk) ownContSetChk.checked = settings.allowOwnContainer !== false;
+      const payOnlineChk = document.getElementById('set-pay-enable-online');
+      const payCodChk = document.getElementById('set-pay-enable-cod');
+      const payPartChk = document.getElementById('set-pay-enable-part');
+      if (payOnlineChk) payOnlineChk.checked = settings.enableOnlinePayment !== false;
+      if (payCodChk) payCodChk.checked = settings.enableCodPayment !== false;
+      if (payPartChk) payPartChk.checked = settings.enablePartPayment !== false;
       document.getElementById('set-delivery-fee').value = settings.deliveryFee || 0;
       document.getElementById('set-free-delivery').value = settings.freeDeliveryAbove || 0;
       document.getElementById('set-packaging-fee').value = settings.packagingPerItem || 0;
@@ -4178,6 +4241,16 @@
       settings.enableDineIn = document.getElementById('set-enable-dinein').checked;
       const ownContSetChk = document.getElementById('set-allow-own-container');
       if (ownContSetChk) settings.allowOwnContainer = ownContSetChk.checked;
+      const payOnlineChk = document.getElementById('set-pay-enable-online');
+      const payCodChk = document.getElementById('set-pay-enable-cod');
+      const payPartChk = document.getElementById('set-pay-enable-part');
+      if (payOnlineChk && payCodChk && payPartChk) {
+        if (payOnlineChk.checked || payCodChk.checked || payPartChk.checked) {
+          settings.enableOnlinePayment = payOnlineChk.checked;
+          settings.enableCodPayment = payCodChk.checked;
+          settings.enablePartPayment = payPartChk.checked;
+        }
+      }
       settings.deliveryFee = Number(document.getElementById('set-delivery-fee').value || 0);
       settings.freeDeliveryAbove = Number(document.getElementById('set-free-delivery').value || 0);
       settings.packagingPerItem = Number(document.getElementById('set-packaging-fee').value || 0);
@@ -4892,6 +4965,7 @@
         const chk = document.getElementById('cust-own-container');
         if (chk) chk.checked = false;
       }
+      setPaymentMode(paymentMode);
       renderCart();
       updateBadges();
       if (currentRole === 'owner') {
