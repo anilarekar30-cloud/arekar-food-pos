@@ -1713,16 +1713,6 @@
       return 'https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=500&q=80';
     }
 
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
-        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${bg1}"/><stop offset="100%" stop-color="${bg2}"/></linearGradient></defs>
-        <rect width="240" height="240" rx="24" fill="url(#g)"/>
-        ${iconSvg}
-        <rect x="24" y="186" width="192" height="34" rx="10" fill="rgba(0,0,0,0.42)"/>
-        <text x="120" y="208" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#ffffff" text-anchor="middle">${title}</text>
-      </svg>`;
-      return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
-    }
-
     function compressImageToDataUrl(file, callback) {
       const reader = new FileReader();
       reader.onload = (ev) => {
