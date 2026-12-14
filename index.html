@@ -396,7 +396,7 @@
                 <span>FREE</span>
               </div>
               <div class="flex justify-between text-stone-600">
-                <span>Packaging Charges</span>
+                <span id="bill-packaging-label">Parcel Packing Charges</span>
                 <span id="bill-packaging">₹0.00</span>
               </div>
               <div id="bill-delivery-row" class="hidden flex justify-between text-stone-600">
@@ -560,7 +560,7 @@
             </label>
             <label class="flex items-center gap-1.5 font-semibold text-stone-700 cursor-pointer">
               <input id="pos-add-packaging" type="checkbox" onchange="renderPosCart()" class="rounded text-orange-600" />
-              <span>Parcel Pack</span>
+              <span>Parcel Pack (Item-wise)</span>
             </label>
           </div>
 
@@ -568,7 +568,7 @@
             <div class="flex justify-between text-stone-600"><span>Item Total (Incl. GST)</span><span id="pos-bill-sub">₹0.00</span></div>
             <div id="pos-scheme-row" class="hidden flex justify-between text-emerald-700 font-bold"><span id="pos-scheme-label">Offer</span><span id="pos-scheme-disc">-₹0.00</span></div>
             <div id="pos-free-item-row" class="hidden text-[11px] font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded"></div>
-            <div class="flex justify-between text-stone-600"><span>Packaging</span><span id="pos-bill-pack">₹0.00</span></div>
+            <div class="flex justify-between text-stone-600"><span>Parcel Packaging</span><span id="pos-bill-pack">₹0.00</span></div>
             <div class="flex justify-between text-stone-500 text-[11px]"><span>Taxable Value</span><span id="pos-bill-taxable">₹0.00</span></div>
             <div class="flex justify-between text-stone-600"><span>Incl. GST (<span id="pos-bill-gst-rate">5</span>%)</span><span id="pos-bill-gst">₹0.00</span></div>
             <div class="border-t border-dashed border-stone-300 pt-1.5 flex justify-between font-extrabold text-sm text-stone-900">
@@ -629,7 +629,7 @@
       <div id="owner-table-bookings-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
     </div>
 
-    <!-- Owner Sub-View 2: Menu & Rate Editor -->
+    <!-- Owner Sub-View 2: Menu & Rate Editor (With Item-Wise Parcel Packing Charge) -->
     <div id="owner-panel-menu" class="hidden space-y-4">
       <div class="bg-white p-4 rounded-2xl border border-stone-200 shadow-2xs">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
@@ -637,13 +637,14 @@
             <i data-lucide="plus-circle" class="w-4 h-4 text-orange-600"></i>
             <span>Add New Dish to Menu</span>
           </h3>
-          <span class="text-[11px] font-semibold text-stone-500">Note: All dish prices are inclusive of GST.</span>
+          <span class="text-[11px] font-semibold text-stone-500">Set Dine-In Rate (Incl. GST) & Parcel Packing Charge (₹) per item (₹0 for Dine-In automatically).</span>
         </div>
-        <form onsubmit="addNewMenuItem(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-2.5">
+        <form onsubmit="addNewMenuItem(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-8 gap-2.5">
           <input id="new-item-name" type="text" required placeholder="Dish Name (English)" class="px-3 py-2 text-xs border border-stone-300 rounded-xl outline-none" />
-          <input id="new-item-marathi" type="text" placeholder="Marathi Name (उदा. पुरणपोळी)" class="px-3 py-2 text-xs border border-stone-300 rounded-xl outline-none" />
+          <input id="new-item-marathi" type="text" placeholder="Marathi Name (उदा. भजी प्लेट)" class="px-3 py-2 text-xs border border-stone-300 rounded-xl outline-none" />
           <input id="new-item-category" type="text" required placeholder="Category (e.g., Snacks)" class="px-3 py-2 text-xs border border-stone-300 rounded-xl outline-none" />
-          <input id="new-item-price" type="number" required min="1" placeholder="Price Incl. GST (₹)" class="px-3 py-2 text-xs border border-stone-300 rounded-xl outline-none" />
+          <input id="new-item-price" type="number" required min="1" placeholder="Rate Incl. GST (₹)" class="px-3 py-2 text-xs border border-stone-300 rounded-xl outline-none" />
+          <input id="new-item-packing" type="number" min="0" step="1" placeholder="Parcel Pack (₹)" title="Container/Packing fee only when ordered as Parcel" class="px-3 py-2 text-xs border border-amber-300 bg-amber-50/50 rounded-xl outline-none" />
           <select id="new-item-type" class="px-3 py-2 text-xs border border-stone-300 rounded-xl outline-none bg-white">
             <option value="VEG">Pure Veg</option>
             <option value="NON_VEG">Non-Veg</option>
@@ -651,7 +652,7 @@
           <input id="new-item-variants" type="text" placeholder="Taste Options (e.g., Medium, Spicy)" class="px-3 py-2 text-xs border border-stone-300 rounded-xl outline-none" />
           <div class="flex items-center gap-1.5">
             <label class="flex-1 px-2.5 py-2 text-[11px] font-bold bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-xl cursor-pointer text-center truncate">
-              <span id="new-item-img-label">📷 Dish Photo</span>
+              <span id="new-item-img-label">📷 Photo</span>
               <input id="new-item-img-file" type="file" accept="image/*" onchange="handleNewItemPhotoSelect(event)" class="hidden" />
             </label>
             <button type="submit" class="px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-xs shrink-0">+ Add</button>
@@ -667,7 +668,8 @@
                 <th class="p-3 font-bold">Photo</th>
                 <th class="p-3 font-bold">Dish Name</th>
                 <th class="p-3 font-bold">Category</th>
-                <th class="p-3 font-bold">Price Incl. GST (₹)</th>
+                <th class="p-3 font-bold">Normal Rate (₹)</th>
+                <th class="p-3 font-bold text-amber-900">Parcel Packing (₹)</th>
                 <th class="p-3 font-bold">Taste Options (Comma Separated)</th>
                 <th class="p-3 font-bold">Stock</th>
                 <th class="p-3 font-bold text-right">Action</th>
@@ -1011,7 +1013,7 @@
             <input id="set-free-delivery" type="number" min="0" class="w-full px-3 py-2 border border-stone-300 rounded-xl" />
           </div>
           <div>
-            <label class="block font-bold text-stone-700 mb-1">Packaging Charge / Item (₹)</label>
+            <label class="block font-bold text-stone-700 mb-1">Default Packing Fee / Item (₹) <span class="text-[10px] font-normal text-stone-500">(Fallback if dish packing not set)</span></label>
             <input id="set-packaging-fee" type="number" min="0" class="w-full px-3 py-2 border border-stone-300 rounded-xl" />
           </div>
           <div>
@@ -1700,12 +1702,12 @@
     }
 
     const DEFAULT_MENU = [
-      { id: 'm1', name: 'Kolhapuri Misal Pav Parcel', marathi: 'कोल्हापुरी मिसळ पाव', category: 'Snacks & Farsan', price: 95, type: 'VEG', available: true, variants: ['Medium Spicy', 'Jhanjhanit (Extra Spicy)', 'Less Spicy'], image: '', desc: 'Spicy sprouted moth curry packed separately with farsan, 2 pav, onion & lemon.' },
-      { id: 'm2', name: 'Sabudana Khichdi & Dahi', marathi: 'साबुदाणा खिचडी दही', category: 'Upwas Specials', price: 80, type: 'VEG', available: true, variants: ['With Sweet Curd', 'With Salted Curd'], image: '', desc: 'Roasted peanut & ghee sabudana khichdi served with fresh curd.' },
-      { id: 'm3', name: 'Batata Vada (2 Pcs) & Chutney', marathi: 'बटाटा वडा चटणी', category: 'Snacks & Farsan', price: 45, type: 'VEG', available: true, variants: ['With Dry Garlic Chutney', 'With Green Chutney'], image: '', desc: 'Hot crispy gram-flour potato vadas with dry garlic & green chutney.' },
-      { id: 'm4', name: 'Homemade Puran Poli (2 Pcs)', marathi: 'घरगुती पुरणपोळी', category: 'Maharashtrian Sweets', price: 110, type: 'VEG', available: true, variants: ['With Katachi Amti', 'With Pure Ghee'], image: '', desc: 'Soft chana dal & jaggery stuffed polis packed with pure desi ghee.' },
-      { id: 'm5', name: 'Kothimbir Vadi (6 Pcs)', marathi: 'कोथिंबीर वडी', category: 'Snacks & Farsan', price: 75, type: 'VEG', available: true, variants: ['Crispy Fried', 'Steamed'], image: '', desc: 'Steamed and crisp-fried fresh coriander & besan savory cakes.' },
-      { id: 'm6', name: 'Gavran Chicken Thali Parcel', marathi: 'गावरान चिकन थाळी', category: 'Main Course Meals', price: 240, type: 'NON_VEG', available: true, variants: ['With Bhakri', 'With Chapati'], image: '', desc: 'Sukka chicken, rassa, 2 bhakri/chapati, indrayani rice & solkadhi.' }
+      { id: 'm1', name: 'Kolhapuri Misal Pav Parcel', marathi: 'कोल्हापुरी मिसळ पाव', category: 'Snacks & Farsan', price: 95, packingFee: 10, type: 'VEG', available: true, variants: ['Medium Spicy', 'Jhanjhanit (Extra Spicy)', 'Less Spicy'], image: '', desc: 'Spicy sprouted moth curry packed separately with farsan, 2 pav, onion & lemon.' },
+      { id: 'm2', name: 'Sabudana Khichdi & Dahi', marathi: 'साबुदाणा खिचडी दही', category: 'Upwas Specials', price: 80, packingFee: 5, type: 'VEG', available: true, variants: ['With Sweet Curd', 'With Salted Curd'], image: '', desc: 'Roasted peanut & ghee sabudana khichdi served with fresh curd.' },
+      { id: 'm3', name: 'Batata Vada (2 Pcs) & Chutney', marathi: 'बटाटा वडा चटणी', category: 'Snacks & Farsan', price: 45, packingFee: 5, type: 'VEG', available: true, variants: ['With Dry Garlic Chutney', 'With Green Chutney'], image: '', desc: 'Hot crispy gram-flour potato vadas with dry garlic & green chutney.' },
+      { id: 'm4', name: 'Homemade Puran Poli (2 Pcs)', marathi: 'घरगुती पुरणपोळी', category: 'Maharashtrian Sweets', price: 110, packingFee: 10, type: 'VEG', available: true, variants: ['With Katachi Amti', 'With Pure Ghee'], image: '', desc: 'Soft chana dal & jaggery stuffed polis packed with pure desi ghee.' },
+      { id: 'm5', name: 'Kothimbir Vadi (6 Pcs)', marathi: 'कोथिंबीर वडी', category: 'Snacks & Farsan', price: 75, packingFee: 5, type: 'VEG', available: true, variants: ['Crispy Fried', 'Steamed'], image: '', desc: 'Steamed and crisp-fried fresh coriander & besan savory cakes.' },
+      { id: 'm6', name: 'Gavran Chicken Thali Parcel', marathi: 'गावरान चिकन थाळी', category: 'Main Course Meals', price: 240, packingFee: 20, type: 'NON_VEG', available: true, variants: ['With Bhakri', 'With Chapati'], image: '', desc: 'Sukka chicken, rassa, 2 bhakri/chapati, indrayani rice & solkadhi.' }
     ];
 
     // -------------------------------------------------------------------------
@@ -1942,6 +1944,20 @@
     }
 
     // -------------------------------------------------------------------------
+    // HELPER: RESOLVE ITEM-WISE PACKING CHARGE (₹0 FOR DINE-IN, ITEM FEE FOR PARCEL)
+    // -------------------------------------------------------------------------
+    function getItemParcelPackingFee(menuItemOrCartItem) {
+      const liveItem = menu.find(m => m.id === menuItemOrCartItem.id);
+      if (liveItem && liveItem.packingFee !== undefined && liveItem.packingFee !== null && liveItem.packingFee !== '') {
+        return Math.max(0, Number(liveItem.packingFee));
+      }
+      if (menuItemOrCartItem.packingFee !== undefined && menuItemOrCartItem.packingFee !== null && menuItemOrCartItem.packingFee !== '') {
+        return Math.max(0, Number(menuItemOrCartItem.packingFee));
+      }
+      return Math.max(0, Number(settings.packagingPerItem || 0));
+    }
+
+    // -------------------------------------------------------------------------
     // TOAST & CENTERED VALIDATION ALERT
     // -------------------------------------------------------------------------
     let pendingFocusElementId = null;
@@ -2139,6 +2155,11 @@
           ? `<span class="w-3.5 h-3.5 rounded-xs border border-red-600 flex items-center justify-center"><span class="w-2 h-2 rounded-full bg-red-600"></span></span>`
           : `<span class="w-3.5 h-3.5 rounded-xs border border-emerald-600 flex items-center justify-center"><span class="w-2 h-2 rounded-full bg-emerald-600"></span></span>`;
 
+        const packFee = getItemParcelPackingFee(item);
+        const packBadge = (deliveryMode !== 'DINE_IN' && packFee > 0)
+          ? `<span class="text-[10px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded">+₹${packFee} Parcel Pack</span>`
+          : (deliveryMode === 'DINE_IN' ? `<span class="text-[10px] font-bold text-emerald-700">Dine-In Rate (No Packing)</span>` : '');
+
         const soldOutBanner = !item.available
           ? `<div class="px-2.5 py-1 rounded-lg bg-red-50 border border-red-200 text-red-700 text-[11px] font-extrabold text-center">🚫 SOLD OUT TODAY • आज हा पदार्थ संपला आहे</div>`
           : '';
@@ -2154,6 +2175,7 @@
                 </div>
                 <h4 class="font-extrabold text-xs sm:text-sm text-stone-900 mt-1 leading-snug">${item.name}</h4>
                 ${item.marathi ? `<p class="text-[11px] font-semibold text-orange-700">${item.marathi}</p>` : ''}
+                ${packBadge ? `<div class="mt-1">${packBadge}</div>` : ''}
                 <p class="text-[11px] text-stone-500 line-clamp-2 mt-1">${item.desc || ''}</p>
               </div>
             </div>
@@ -2188,7 +2210,7 @@
       const variant = varSel ? varSel.value : 'Regular';
       const existing = cart.find(c => c.id === itemId && c.variant === variant);
       if (existing) existing.qty += 1;
-      else cart.push({ id: item.id, name: item.name, price: Number(item.price), variant, qty: 1 });
+      else cart.push({ id: item.id, name: item.name, price: Number(item.price), packingFee: getItemParcelPackingFee(item), variant, qty: 1 });
       renderCart();
       showToast(`${item.name} added to cart`, 'success');
     };
@@ -2233,6 +2255,7 @@
         populateDineInTablesDropdown();
         setPaymentMode('COD');
       }
+      renderCustomerMenu();
       renderCart();
     };
 
@@ -2401,7 +2424,10 @@
       const schemeRes = evaluatePromotionalSchemes(subtotal);
       const afterDiscount = Math.max(0, subtotal - schemeRes.discount);
 
-      const packaging = (deliveryMode === 'DINE_IN' || totalItems === 0) ? 0 : totalItems * Number(settings.packagingPerItem || 0);
+      // Item-wise Parcel Packing Fee: ₹0 when Dine-In, Item Packing Fee × Qty when Pickup/Delivery
+      const packaging = (deliveryMode === 'DINE_IN' || totalItems === 0)
+        ? 0
+        : cart.reduce((sum, item) => sum + (getItemParcelPackingFee(item) * item.qty), 0);
 
       let deliveryFee = 0;
       let deliveryZoneId = '';
@@ -2484,26 +2510,33 @@
       if (cart.length === 0) {
         listEl.innerHTML = `<p class="text-xs text-stone-400 text-center py-6">Your parcel cart is empty. Select dishes from the menu.</p>`;
       } else {
-        listEl.innerHTML = cart.map((item, idx) => `
-          <div class="py-2.5 flex items-center justify-between gap-2 text-xs">
-            <div class="min-w-0">
-              <p class="font-extrabold text-stone-900 truncate">${item.name}</p>
-              <p class="text-[11px] text-stone-500">${item.variant} • ₹${item.price} each</p>
-            </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <div class="flex items-center border border-stone-300 rounded-lg overflow-hidden bg-white">
-                <button type="button" onclick="updateCartQty(${idx}, -1)" class="px-2 py-0.5 font-extrabold text-stone-700 hover:bg-stone-100">-</button>
-                <span class="px-2 py-0.5 font-extrabold text-stone-900">${item.qty}</span>
-                <button type="button" onclick="updateCartQty(${idx}, 1)" class="px-2 py-0.5 font-extrabold text-orange-600 hover:bg-orange-50">+</button>
+        listEl.innerHTML = cart.map((item, idx) => {
+          const itemPack = deliveryMode === 'DINE_IN' ? 0 : getItemParcelPackingFee(item);
+          return `
+            <div class="py-2.5 flex items-center justify-between gap-2 text-xs">
+              <div class="min-w-0">
+                <p class="font-extrabold text-stone-900 truncate">${item.name}</p>
+                <p class="text-[11px] text-stone-500">${item.variant} • ₹${item.price}${itemPack > 0 ? ` + ₹${itemPack} pack` : ''}</p>
               </div>
-              <span class="font-extrabold text-stone-900 w-14 text-right">₹${(item.price * item.qty).toFixed(2)}</span>
+              <div class="flex items-center gap-2 shrink-0">
+                <div class="flex items-center border border-stone-300 rounded-lg overflow-hidden bg-white">
+                  <button type="button" onclick="updateCartQty(${idx}, -1)" class="px-2 py-0.5 font-extrabold text-stone-700 hover:bg-stone-100">-</button>
+                  <span class="px-2 py-0.5 font-extrabold text-stone-900">${item.qty}</span>
+                  <button type="button" onclick="updateCartQty(${idx}, 1)" class="px-2 py-0.5 font-extrabold text-orange-600 hover:bg-orange-50">+</button>
+                </div>
+                <span class="font-extrabold text-stone-900 w-14 text-right">₹${(item.price * item.qty).toFixed(2)}</span>
+              </div>
             </div>
-          </div>
-        `).join('');
+          `;
+        }).join('');
       }
 
       const calc = calculateOrderTotals();
       document.getElementById('bill-subtotal').textContent = `₹${calc.subtotal.toFixed(2)}`;
+      const packLabelEl = document.getElementById('bill-packaging-label');
+      if (packLabelEl) {
+        packLabelEl.textContent = deliveryMode === 'DINE_IN' ? 'Parcel Packing (Dine-In Exempt)' : 'Parcel Packing Charges';
+      }
       document.getElementById('bill-packaging').textContent = `₹${calc.packaging.toFixed(2)}`;
       document.getElementById('bill-taxable').textContent = `₹${calc.taxableValue.toFixed(2)}`;
       document.getElementById('bill-gst').textContent = `₹${calc.gstAmount.toFixed(2)}`;
@@ -2655,6 +2688,7 @@
           <p><strong>Mode:</strong> ${modeText}</p>
           ${isFutureOrder ? `<p class="text-orange-700 font-bold">📅 Scheduled For: ${formatDisplayDate(scheduledDate)} at ${scheduledTime}</p>` : ''}
           <p><strong>Address / Location:</strong> ${finalAddress}</p>
+          <p><strong>Parcel Packing:</strong> ₹${calc.packaging.toFixed(2)}</p>
           <p><strong>Grand Total:</strong> <span class="font-extrabold text-orange-600">₹${calc.grandTotal.toFixed(2)}</span></p>
           <p><strong>Pay Online Now:</strong> ₹${calc.payableOnlineNow.toFixed(2)} • <strong>Balance Cash:</strong> ₹${calc.balanceCashLater.toFixed(2)}</p>
         </div>
@@ -3193,7 +3227,7 @@
       (past.items || []).forEach(oldItem => {
         const liveItem = menu.find(m => m.id === oldItem.id && m.available);
         if (liveItem) {
-          cart.push({ id: liveItem.id, name: liveItem.name, price: Number(liveItem.price), variant: oldItem.variant || 'Regular', qty: oldItem.qty });
+          cart.push({ id: liveItem.id, name: liveItem.name, price: Number(liveItem.price), packingFee: getItemParcelPackingFee(liveItem), variant: oldItem.variant || 'Regular', qty: oldItem.qty });
         }
       });
       closeCustomerHistoryModal();
@@ -3468,18 +3502,24 @@
     };
 
     // -------------------------------------------------------------------------
-    // OFFLINE COUNTER POS BILLING
+    // OFFLINE COUNTER POS BILLING (WITH ITEM-WISE PARCEL PACKING SUPPORT)
     // -------------------------------------------------------------------------
     window.renderOwnerPosMenu = function() {
       const q = (document.getElementById('pos-menu-search')?.value || '').toLowerCase().trim();
       const grid = document.getElementById('pos-menu-grid');
       const filtered = menu.filter(m => m.available && (!q || m.name.toLowerCase().includes(q) || (m.marathi || '').toLowerCase().includes(q)));
-      grid.innerHTML = filtered.map(m => `
-        <button type="button" onclick="addToPosCart('${m.id}')" class="p-3 rounded-xl border border-stone-200 hover:border-orange-500 bg-stone-50 hover:bg-orange-50/40 text-left transition space-y-1">
-          <p class="font-extrabold text-xs text-stone-900 line-clamp-1">${m.name}</p>
-          <p class="text-[11px] font-black text-orange-600">₹${m.price}</p>
-        </button>
-      `).join('');
+      grid.innerHTML = filtered.map(m => {
+        const pFee = getItemParcelPackingFee(m);
+        return `
+          <button type="button" onclick="addToPosCart('${m.id}')" class="p-3 rounded-xl border border-stone-200 hover:border-orange-500 bg-stone-50 hover:bg-orange-50/40 text-left transition space-y-1">
+            <p class="font-extrabold text-xs text-stone-900 line-clamp-1">${m.name}</p>
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-black text-orange-600">₹${m.price}</span>
+              ${pFee > 0 ? `<span class="text-[10px] font-bold text-amber-800">+₹${pFee} pack</span>` : ''}
+            </div>
+          </button>
+        `;
+      }).join('');
     };
 
     window.addToPosCart = function(itemId) {
@@ -3487,7 +3527,7 @@
       if (!m) return;
       const ex = posCart.find(c => c.id === itemId);
       if (ex) ex.qty += 1;
-      else posCart.push({ id: m.id, name: m.name, price: Number(m.price), variant: (m.variants && m.variants[0]) || 'Regular', qty: 1 });
+      else posCart.push({ id: m.id, name: m.name, price: Number(m.price), packingFee: getItemParcelPackingFee(m), variant: (m.variants && m.variants[0]) || 'Regular', qty: 1 });
       renderPosCart();
     };
 
@@ -3513,23 +3553,26 @@
     window.renderPosCart = function() {
       const list = document.getElementById('pos-cart-list');
       document.getElementById('pos-bill-gst-rate').textContent = settings.gstRate || 0;
+      const isParcel = document.getElementById('pos-add-packaging')?.checked;
       if (posCart.length === 0) {
         list.innerHTML = `<p class="text-xs text-stone-400 text-center py-6">Tap items on the left to create an instant counter bill.</p>`;
       } else {
-        list.innerHTML = posCart.map((item, i) => `
-          <div class="py-2 flex items-center justify-between text-xs">
-            <span class="font-bold text-stone-800">${item.qty} × ${item.name}</span>
-            <div class="flex items-center gap-2">
-              <button type="button" onclick="posCart[${i}].qty--; if(posCart[${i}].qty<=0) posCart.splice(${i},1); renderPosCart();" class="px-2 py-0.5 bg-stone-200 rounded font-bold">-</button>
-              <span class="font-extrabold">₹${(item.price * item.qty).toFixed(2)}</span>
+        list.innerHTML = posCart.map((item, i) => {
+          const itemPack = isParcel ? getItemParcelPackingFee(item) : 0;
+          return `
+            <div class="py-2 flex items-center justify-between text-xs">
+              <span class="font-bold text-stone-800">${item.qty} × ${item.name}${itemPack > 0 ? ` <span class="text-[10px] text-amber-800">(+₹${itemPack} pack)</span>` : ''}</span>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="posCart[${i}].qty--; if(posCart[${i}].qty<=0) posCart.splice(${i},1); renderPosCart();" class="px-2 py-0.5 bg-stone-200 rounded font-bold">-</button>
+                <span class="font-extrabold">₹${(item.price * item.qty).toFixed(2)}</span>
+              </div>
             </div>
-          </div>
-        `).join('');
+          `;
+        }).join('');
       }
 
       const sub = posCart.reduce((s, i) => s + i.price * i.qty, 0);
-      const count = posCart.reduce((s, i) => s + i.qty, 0);
-      const pack = document.getElementById('pos-add-packaging')?.checked ? count * Number(settings.packagingPerItem || 0) : 0;
+      const pack = isParcel ? posCart.reduce((s, i) => s + (getItemParcelPackingFee(i) * i.qty), 0) : 0;
       const total = Number((sub + pack).toFixed(2));
       const gstRate = Number(settings.gstRate || 0);
       const taxable = gstRate > 0 ? Number((total / (1 + gstRate / 100)).toFixed(2)) : total;
@@ -3547,9 +3590,9 @@
         showToast('कृपया काउंटर बिलासाठी किमान एक पदार्थ निवडा.', 'error');
         return;
       }
+      const isParcel = document.getElementById('pos-add-packaging')?.checked;
       const sub = posCart.reduce((s, i) => s + i.price * i.qty, 0);
-      const count = posCart.reduce((s, i) => s + i.qty, 0);
-      const pack = document.getElementById('pos-add-packaging')?.checked ? count * Number(settings.packagingPerItem || 0) : 0;
+      const pack = isParcel ? posCart.reduce((s, i) => s + (getItemParcelPackingFee(i) * i.qty), 0) : 0;
       const total = Number((sub + pack).toFixed(2));
       const gstRate = Number(settings.gstRate || 0);
       const taxable = gstRate > 0 ? Number((total / (1 + gstRate / 100)).toFixed(2)) : total;
@@ -3563,8 +3606,8 @@
         id: orderId,
         customerName: document.getElementById('pos-cust-name').value.trim() || 'Walk-in Counter',
         customerPhone: document.getElementById('pos-cust-phone').value.replace(/\D/g, '') || '0000000000',
-        deliveryMode: 'PICKUP',
-        address: 'Counter Walk-In',
+        deliveryMode: isParcel ? 'PICKUP' : 'DINE_IN',
+        address: isParcel ? 'Counter Parcel Walk-In' : 'Counter Dine-In',
         paymentMode: posPaymentMode,
         paymentStatus: posPaymentMode === 'CASH' ? 'PAID_CASH' : 'PAID_ONLINE',
         status: sendKot ? 'IN_KITCHEN' : 'DELIVERED',
@@ -3591,7 +3634,7 @@
     };
 
     // -------------------------------------------------------------------------
-    // MENU EDITOR, REPORTS, SETTINGS & SUPER ADMIN OUTLET MANAGEMENT
+    // MENU EDITOR (WITH ITEM-WISE PARCEL PACKING CHARGE), REPORTS & SETTINGS
     // -------------------------------------------------------------------------
     window.handleNewItemPhotoSelect = function(e) {
       const file = e.target.files[0];
@@ -3610,6 +3653,8 @@
       const marathi = document.getElementById('new-item-marathi').value.trim();
       const category = document.getElementById('new-item-category').value.trim();
       const price = Number(document.getElementById('new-item-price').value || 0);
+      const packingInput = document.getElementById('new-item-packing').value;
+      const packingFee = packingInput !== '' ? Math.max(0, Number(packingInput)) : Number(settings.packagingPerItem || 0);
       const type = document.getElementById('new-item-type').value;
       const vars = document.getElementById('new-item-variants').value.split(',').map(v => v.trim()).filter(Boolean);
 
@@ -3619,6 +3664,7 @@
         marathi,
         category,
         price,
+        packingFee,
         type,
         available: true,
         variants: vars.length > 0 ? vars : ['Regular'],
@@ -3627,31 +3673,35 @@
       });
       newItemPhotoBase64 = '';
       e.target.reset();
-      document.getElementById('new-item-img-label').textContent = '📷 Dish Photo';
+      document.getElementById('new-item-img-label').textContent = '📷 Photo';
       persistAllState();
       refreshEntireUI();
-      showToast(`${name} added to menu!`, 'success');
+      showToast(`${name} added to menu (Parcel Packing: ₹${packingFee})!`, 'success');
     };
 
     window.renderOwnerMenuTable = function() {
       const tbody = document.getElementById('owner-menu-tbody');
-      tbody.innerHTML = menu.map((m, idx) => `
-        <tr>
-          <td class="p-3">${m.image ? `<img src="${m.image}" class="w-10 h-10 rounded-lg object-cover" />` : '<span class="text-stone-400">No img</span>'}</td>
-          <td class="p-3 font-bold text-stone-900">${m.name}<br><span class="text-[10px] text-orange-700">${m.marathi || ''}</span></td>
-          <td class="p-3">${m.category}</td>
-          <td class="p-3"><input type="number" value="${m.price}" onchange="menu[${idx}].price=Number(this.value); persistAllState(); refreshEntireUI();" class="w-20 px-2 py-1 border border-stone-300 rounded-lg font-bold" /></td>
-          <td class="p-3"><input type="text" value="${(m.variants || []).join(', ')}" onchange="menu[${idx}].variants=this.value.split(',').map(s=>s.trim()).filter(Boolean); persistAllState(); refreshEntireUI();" class="w-44 px-2 py-1 border border-stone-300 rounded-lg" /></td>
-          <td class="p-3">
-            <button type="button" onclick="menu[${idx}].available=!menu[${idx}].available; persistAllState(); refreshEntireUI();" class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${m.available ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'}">
-              ${m.available ? 'In Stock' : 'Out of Stock'}
-            </button>
-          </td>
-          <td class="p-3 text-right">
-            <button type="button" onclick="menu.splice(${idx},1); persistAllState(); refreshEntireUI();" class="text-red-600 hover:underline font-bold">Delete</button>
-          </td>
-        </tr>
-      `).join('');
+      tbody.innerHTML = menu.map((m, idx) => {
+        const currentPack = getItemParcelPackingFee(m);
+        return `
+          <tr>
+            <td class="p-3">${m.image ? `<img src="${m.image}" class="w-10 h-10 rounded-lg object-cover" />` : '<span class="text-stone-400">No img</span>'}</td>
+            <td class="p-3 font-bold text-stone-900">${m.name}<br><span class="text-[10px] text-orange-700">${m.marathi || ''}</span></td>
+            <td class="p-3">${m.category}</td>
+            <td class="p-3"><input type="number" min="0" value="${m.price}" onchange="menu[${idx}].price=Number(this.value); persistAllState(); refreshEntireUI();" class="w-20 px-2 py-1 border border-stone-300 rounded-lg font-bold" /></td>
+            <td class="p-3"><input type="number" min="0" value="${currentPack}" onchange="menu[${idx}].packingFee=Math.max(0, Number(this.value)); persistAllState(); refreshEntireUI();" class="w-20 px-2 py-1 border border-amber-300 bg-amber-50/50 rounded-lg font-extrabold text-amber-950" /></td>
+            <td class="p-3"><input type="text" value="${(m.variants || []).join(', ')}" onchange="menu[${idx}].variants=this.value.split(',').map(s=>s.trim()).filter(Boolean); persistAllState(); refreshEntireUI();" class="w-40 px-2 py-1 border border-stone-300 rounded-lg" /></td>
+            <td class="p-3">
+              <button type="button" onclick="menu[${idx}].available=!menu[${idx}].available; persistAllState(); refreshEntireUI();" class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${m.available ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'}">
+                ${m.available ? 'In Stock' : 'Out of Stock'}
+              </button>
+            </td>
+            <td class="p-3 text-right">
+              <button type="button" onclick="menu.splice(${idx},1); persistAllState(); refreshEntireUI();" class="text-red-600 hover:underline font-bold">Delete</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
     };
 
     window.renderOwnerReports = function() {
@@ -4669,7 +4719,7 @@
           </tbody>
         </table>
         <div class="space-y-1 text-[11px]">
-          <div class="flex justify-between"><span>Packaging:</span><span>₹${Number(o.packaging || 0).toFixed(2)}</span></div>
+          <div class="flex justify-between"><span>Parcel Packing:</span><span>₹${Number(o.packaging || 0).toFixed(2)}</span></div>
           <div class="flex justify-between"><span>Delivery:</span><span>₹${Number(o.deliveryFee || 0).toFixed(2)}</span></div>
           <div class="flex justify-between text-stone-500"><span>Taxable Value:</span><span>₹${Number(o.taxableValue || o.grandTotal).toFixed(2)}</span></div>
           <div class="flex justify-between text-stone-500"><span>Incl. GST (${o.gstRate || 0}%):</span><span>₹${Number(o.gstAmount || 0).toFixed(2)}</span></div>
