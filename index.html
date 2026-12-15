@@ -128,7 +128,10 @@
           </div>
           <div class="flex flex-col gap-1">
             <span class="text-[10px] font-bold text-amber-300">🔐 Super Admin PIN:</span>
-            <input id="sa-super-admin-pin" type="text" maxlength="10" oninput="updateSuperAdminPin(this.value)" placeholder="9999" class="px-2.5 py-1.5 text-xs bg-stone-900 border border-stone-700 text-amber-300 font-mono font-bold rounded-md outline-none focus:border-amber-400" />
+            <div class="flex gap-1">
+              <input id="sa-super-admin-pin" type="password" maxlength="10" oninput="updateSuperAdminPin(this.value)" placeholder="••••" class="flex-1 min-w-0 px-2.5 py-1.5 text-xs bg-stone-900 border border-stone-700 text-amber-300 font-mono font-bold rounded-md outline-none focus:border-amber-400" />
+              <button type="button" id="btn-toggle-sa-pin" onclick="toggleSuperAdminPinVisibility()" class="px-2 py-1 rounded-md bg-stone-800 hover:bg-stone-700 text-stone-300 text-[10px] font-bold shrink-0">👁️</button>
+            </div>
           </div>
         </div>
 
@@ -1566,10 +1569,13 @@
       }
     };
 
-    window.updatePublishedSiteUrl = function(val) {
-      if (!isSuperAdminAuthenticated) return;
-      publishedSiteUrl = (val || '').trim() || DEFAULT_PUBLISHED_BASE_URL;
-      localStorage.setItem('arekar_published_base_url', publishedSiteUrl);
+    window.toggleSuperAdminPinVisibility = function() {
+      const inp = document.getElementById('sa-super-admin-pin');
+      const btn = document.getElementById('btn-toggle-sa-pin');
+      if (!inp) return;
+      const isHidden = inp.type === 'password';
+      inp.type = isHidden ? 'text' : 'password';
+      if (btn) btn.textContent = isHidden ? '🙈' : '👁️';
     };
 
     window.createNewClientOutlet = function() {
