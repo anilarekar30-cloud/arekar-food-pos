@@ -376,6 +376,24 @@
           </div>
           <div class="grid grid-cols-2 gap-2">
             <select id="pos-order-type" onchange="renderCounterPos()" class="px-3 py-2 rounded-xl border border-stone-200 font-bold bg-white">
+              <option value="PICKUP">Counter Pickup</option>
+              <option value="DINEIN">Dine-In Table</option>
+            </select>
+            <select id="pos-pay-mode" class="px-3 py-2 rounded-xl border border-stone-200 font-bold bg-white">
+              <option value="CASH">Cash Paid</option>
+              <option value="ONLINE_UPI">UPI / QR Paid</option>
+              <option value="CARD">Card Paid</option>
+            </select>
+          </div>
+          <div class="bg-stone-50 p-2.5 rounded-xl space-y-1">
+            <div class="flex justify-between"><span>Subtotal (Incl. GST)</span><span id="pos-bill-sub" class="font-bold">₹0</span></div>
+            <div class="flex justify-between"><span>Parcel Packing</span><span id="pos-bill-pack" class="font-bold">₹0</span></div>
+            <div class="flex justify-between text-sm font-black border-t pt-1"><span>Counter Total</span><span id="pos-bill-grand" class="text-orange-600">₹0</span></div>
+          </div>
+          <button type="button" onclick="submitPosWalkInSale()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold">Generate Walk-In GST Bill</button>
+        </div>
+      </div>
+
       <!-- Owner Tab 3: Menu & Stock (with Bulk CSV Upload, Dish Photos, Enable/Disable Checkbox & Item Packing ₹) -->
       <div id="owner-panel-menu" class="hidden space-y-4">
         <div class="bg-white rounded-3xl border border-stone-200 p-4 space-y-3">
@@ -1481,6 +1499,14 @@
           <div class="flex items-center justify-between font-black text-sm pt-1">
             <span>Total: ₹${o.grand} (${o.paymentMode})</span>
             <div class="flex gap-1.5">
+              ${o.status === 'NEW' ? `<button type="button" onclick="updateOrderStatus('${o.id}', 'PREPARING')" class="px-2.5 py-1 rounded-xl bg-amber-500 text-white text-[11px] font-extrabold">Approve & Kitchen</button>` : ''}
+              ${o.status !== 'READY' && o.status !== 'DELIVERED' ? `<button type="button" onclick="updateOrderStatus('${o.id}', 'READY')" class="px-2.5 py-1 rounded-xl bg-emerald-600 text-white text-[11px] font-extrabold">Mark Ready</button>` : ''}
+              ${o.mode === 'DELIVERY' && o.status !== 'DELIVERED' ? `<button type="button" onclick="updateOrderStatus('${o.id}', 'DELIVERED')" class="px-2.5 py-1 rounded-xl bg-blue-600 text-white text-[11px] font-extrabold">Delivered</button>` : ''}
+            </div>
+          </div>
+        </div>
+      `).join('') : `<p class="text-xs text-stone-400 col-span-full bg-white p-6 rounded-2xl border text-center">No orders yet for ${settings.name}.</p>`;
+
       // 3. Menu with Dish Photo Upload, Enable/Disable Checkbox & Editable Item-Wise Packing Charge
       document.getElementById('owner-menu-list').innerHTML = menu.map(m => {
         const isEnabled = m.enabled !== false;
@@ -1569,6 +1595,91 @@
       if (!m) return;
       const ex = posCart.find(x => x.id === dishId);
       if (ex) ex.qty += 1;
+      else posCart.push({ ...m, qty: 1 });
+      renderCounterPos();
+    };
+
+    window.submitPosWalkInSale = function() {
+      if (!posCart.length) return showToast('Add items to walk-in bill first.', 'error');
+      const orderType = document.getElementById('pos-order-type')?.value || 'PICKUP';
+      const payMode = document.getElementById('pos-pay-mode')?.value || 'CASH';
+      const custName = (document.getElementById('pos-cust-name')?.value || 'Walk-in Customer').trim();
+      const custPhone = (document.getElementById('pos-cust-phone')?.value || '0000000000').trim();
+      const sub = posCart.reduce((s, i) => s + i.price * i.qty, 0);
+      const pack = orderType === 'PICKUP' ? posCart.reduce((s, i) => s + (i.packing || 0) * i.qty, 0) : 0;
+      const grand = sub + pack;
+
+      const posOrder = {
+        id: 'POS-' + Math.floor(100000 + Math.random() * 900000),
+        outletId: currentOutletId,
+        outletName: settings.name,
+        customerName: custName,
+        customerPhone: custPhone,
+        mode: orderType,
+        address: orderType === 'DINEIN' ? 'Walk-In Table' : 'Counter Walk-In',
+        ownContainer: false,
+        items: JSON.parse(JSON.stringify(posCart)),
+        subtotal: sub,
+        discount: 0,
+        packing: pack,
+        delivery: 0,
+        grand,
+        paymentMode: payMode,
+        utr: payMode,
+        status: 'READY',
+        assignedRiderId: '',
+        createdAt: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
+        createdTs: Date.now()
+      };
+
+      orders.unshift(posOrder);
+      persistAllState();
+      posCart = [];
+      renderCounterPos();
+      renderOwnerDashboard();
+      showToast(`Walk-In GST Bill ${posOrder.id} (₹${grand}) generated!`, 'success');
+    };
+
+    window.updateSchemeValuePlaceholder = function() {
+      const type = document.getElementById('sch-type')?.value || 'PERCENT';
+      const valInp = document.getElementById('sch-value');
+      if (!valInp) return;
+      if (type === 'PERCENT') valInp.placeholder = 'Discount % (e.g., 10)';
+      else if (type === 'FLAT_OFF') valInp.placeholder = 'Flat ₹ Off (e.g., 50)';
+      else if (type === 'FREE_GIFT') valInp.placeholder = 'Free Gift Item (e.g., Gulab Jamun)';
+      else if (type === 'FREE_DELIVERY') valInp.placeholder = 'Free Delivery Label (e.g., Free Delivery)';
+      else valInp.placeholder = 'Combo / BOGO Details (e.g., Buy 1 Get 1)';
+    };
+
+    window.renderSchemesPanel = function() {
+      const list = document.getElementById('owner-schemes-list');
+      if (!list) return;
+      list.innerHTML = schemes.length ? schemes.map(s => `
+        <div class="bg-white rounded-2xl border border-stone-200 p-3.5 flex items-center justify-between gap-2 text-xs">
+          <div>
+            <span class="px-2 py-0.5 rounded bg-orange-100 text-orange-800 font-extrabold text-[10px]">${s.type}</span>
+            <h4 class="font-black text-sm text-stone-900 mt-1">${s.title}</h4>
+            <p class="text-stone-500">Min Order: ₹${s.minOrder} • Benefit: <strong>${s.value}</strong></p>
+          </div>
+          <button type="button" onclick="deleteScheme('${s.id}')" class="px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 font-extrabold">Remove</button>
+        </div>
+      `).join('') : '<p class="text-xs text-stone-400 col-span-full bg-white p-4 rounded-2xl border">No active promotional schemes yet. Create one above!</p>';
+    };
+
+    window.addNewScheme = function() {
+      const title = document.getElementById('sch-title')?.value.trim();
+      const minOrder = Number(document.getElementById('sch-min-order')?.value || 0);
+      const type = document.getElementById('sch-type')?.value || 'PERCENT';
+      const value = (document.getElementById('sch-value')?.value || '').trim() || (type === 'FREE_DELIVERY' ? 'Free Delivery' : '');
+      if (!title || !value) return showToast('Enter offer title and offer value.', 'error');
+      schemes.unshift({ id: 'sch_' + Date.now(), title, minOrder, type, value, active: true });
+      persistAllState();
+      document.getElementById('sch-title').value = '';
+      document.getElementById('sch-value').value = '';
+      renderSchemesPanel();
+      showToast('Promotional scheme activated!', 'success');
+    };
+
     window.deleteScheme = function(schId) {
       schemes = schemes.filter(s => s.id !== schId);
       persistAllState();
