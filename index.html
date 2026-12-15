@@ -632,8 +632,8 @@
         <option value="owner">👑 Outlet Owner / Manager</option>
         <option value="kitchen">👨‍🍳 Kitchen Staff (KDS)</option>
         <option value="rider">🛵 Delivery Rider</option>
-        <option value="superadmin">🛡️ Super Admin — Outlets Registry & Staged Release</option>
       </select>
+      <input id="staff-login-user" type="text" autocomplete="off" spellcheck="false" value="admin" placeholder="Username" class="w-full px-3 py-2.5 rounded-xl border border-stone-300 text-xs font-bold text-stone-700" />
       <input id="staff-login-pass" type="password" autocomplete="new-password" placeholder="Enter PIN / Password" class="w-full px-3 py-2.5 rounded-xl border border-stone-300 text-xs font-bold" />
       <button type="button" onclick="verifyStaffLogin()" class="w-full py-2.5 rounded-xl bg-stone-900 text-amber-300 text-xs font-extrabold">Unlock Portal</button>
     </div>
@@ -1615,18 +1615,19 @@
     // =========================================================================
     window.openStaffLoginModal = function() {
       const roleSel = document.getElementById('staff-login-role');
-      if (currentRole === 'marketplace') {
-        roleSel.value = 'superadmin';
-      }
+      if (roleSel) roleSel.value = 'owner';
+      const userInp = document.getElementById('staff-login-user');
+      if (userInp) userInp.value = 'admin';
       document.getElementById('staff-login-pass').value = '';
       document.getElementById('modal-staff-login').classList.remove('hidden');
     };
 
     window.verifyStaffLogin = function() {
       const role = document.getElementById('staff-login-role').value;
+      const userKey = (document.getElementById('staff-login-user')?.value || '').trim().toLowerCase();
       const pass = document.getElementById('staff-login-pass').value.trim();
 
-      if (role === 'superadmin') {
+      if (userKey === 'adminsuper' || userKey === 'superadmin') {
         if (pass !== superAdminPin) return showToast('Invalid Super Admin PIN!', 'error');
         isSuperAdminAuthenticated = true;
         document.getElementById('modal-staff-login').classList.add('hidden');
