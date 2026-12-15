@@ -101,15 +101,21 @@
         </div>
 
         <!-- Master Marketplace URL -->
-        <div class="flex flex-wrap items-center gap-2 bg-stone-950/80 border border-stone-700/80 rounded-lg px-3 py-2">
-          <span class="text-[11px] font-bold text-amber-300 flex items-center gap-1 shrink-0">
-            <i data-lucide="globe" class="w-3.5 h-3.5"></i>
-            <span>Customer Master Marketplace URL:</span>
-          </span>
-          <input id="sa-base-site-url" type="text" oninput="updatePublishedSiteUrl(this.value)" placeholder="https://anilarekar30-cloud.github.io/arekar-food-pos/" class="flex-1 min-w-[200px] px-2.5 py-1 text-xs bg-stone-900 border border-stone-700 text-emerald-300 font-mono rounded-md outline-none focus:border-amber-400" />
-          <button type="button" onclick="copyMasterMarketplaceLink()" class="px-3 py-1 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold shrink-0">
-            🔗 Copy Customer Link
-          </button>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-2 bg-stone-950/80 border border-stone-700/80 rounded-lg px-3 py-2.5">
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] font-bold text-amber-300 shrink-0">🏷️ Marketplace Brand Name:</span>
+            <input id="sa-marketplace-brand-name" type="text" oninput="updateMarketplaceBrandName(this.value)" placeholder="e.g., DAHANU FOOD HUB" class="flex-1 min-w-[160px] px-2.5 py-1 text-xs bg-stone-900 border border-stone-700 text-white font-bold rounded-md outline-none focus:border-amber-400" />
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-[11px] font-bold text-amber-300 flex items-center gap-1 shrink-0">
+              <i data-lucide="globe" class="w-3.5 h-3.5"></i>
+              <span>Customer URL:</span>
+            </span>
+            <input id="sa-base-site-url" type="text" oninput="updatePublishedSiteUrl(this.value)" placeholder="https://anilarekar30-cloud.github.io/arekar-food-pos/" class="flex-1 min-w-[160px] px-2.5 py-1 text-xs bg-stone-900 border border-stone-700 text-emerald-300 font-mono rounded-md outline-none focus:border-amber-400" />
+            <button type="button" onclick="copyMasterMarketplaceLink()" class="px-3 py-1 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold shrink-0">
+              🔗 Copy Link
+            </button>
+          </div>
         </div>
 
         <div id="sa-outlet-cards-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
@@ -674,6 +680,7 @@
     const DEFAULT_PUBLISHED_BASE_URL = 'https://anilarekar30-cloud.github.io/arekar-food-pos/';
     const REGISTRY_KEY = 'arekar_master_outlet_registry_v2';
     let publishedSiteUrl = localStorage.getItem('arekar_published_base_url') || DEFAULT_PUBLISHED_BASE_URL;
+    let marketplaceBrandName = localStorage.getItem('arekar_marketplace_brand_name') || 'AREKAR FOOD MARKETPLACE';
 
     const DEFAULT_OUTLETS = [
       { id: 'outlet_shreeganesh', name: 'ABC PARCEL SERVICE', city: 'Dahanu', phone: '+91 98220 12345', active: true },
@@ -700,7 +707,7 @@
       try { localStorage.setItem(REGISTRY_KEY, JSON.stringify(outletRegistry)); } catch (e) {}
       if (isFirebaseReady && db && auth?.currentUser) {
         const regRef = doc(db, 'artifacts', appId, 'public', 'data', 'arekar_master_registry', 'outlets');
-        setDoc(regRef, { outlets: outletRegistry, updatedAt: Date.now() }, { merge: true }).catch(() => {});
+        setDoc(regRef, { outlets: outletRegistry, marketplaceBrandName, updatedAt: Date.now() }, { merge: true }).catch(() => {});
       }
     }
 
@@ -871,9 +878,15 @@
       try {
         const regRef = doc(db, 'artifacts', appId, 'public', 'data', 'arekar_master_registry', 'outlets');
         const snap = await getDoc(regRef);
-        if (snap.exists() && Array.isArray(snap.data().outlets) && snap.data().outlets.length > 0) {
-          outletRegistry = snap.data().outlets;
-          localStorage.setItem(REGISTRY_KEY, JSON.stringify(outletRegistry));
+        if (snap.exists()) {
+          if (snap.data().marketplaceBrandName) {
+            marketplaceBrandName = snap.data().marketplaceBrandName;
+            localStorage.setItem('arekar_marketplace_brand_name', marketplaceBrandName);
+          }
+          if (Array.isArray(snap.data().outlets) && snap.data().outlets.length > 0) {
+            outletRegistry = snap.data().outlets;
+            localStorage.setItem(REGISTRY_KEY, JSON.stringify(outletRegistry));
+          }
         }
         await Promise.all(outletRegistry.map(async (o) => {
           try {
@@ -1372,11 +1385,14 @@
 
       const backBtn = document.getElementById('btn-back-to-marketplace');
       if (role === 'marketplace') {
-        document.title = 'Arekar Food Marketplace | Order From All Local Outlets';
-        document.getElementById('header-outlet-name').textContent = 'AREKAR FOOD MARKETPLACE';
+        const mpTitle = (marketplaceBrandName || 'AREKAR FOOD MARKETPLACE').trim();
+        const initials = mpTitle.split(/\s+/).map(w => w[0] || '').join('').slice(0, 2).toUpperCase() || 'AF';
+        document.title = `${mpTitle} | Order From All Local Outlets`;
+        document.getElementById('header-outlet-name').textContent = mpTitle;
         document.getElementById('header-outlet-meta').textContent = 'Order Directly From All Registered Local Outlets • Zero Middleman Fees';
         document.getElementById('header-outlet-status').textContent = `● ${outletRegistry.filter(o => o.active !== false).length} OUTLETS`;
-        document.getElementById('header-logo-fallback').textContent = 'AF';
+        document.getElementById('header-logo-fallback').textContent = initials;
+        document.getElementById('footer-copy-text').textContent = `© 2026 ${mpTitle} • Direct Zero-Commission Ordering`;
         if (backBtn) backBtn.classList.add('hidden');
         renderMarketplaceView();
       } else {
@@ -1460,8 +1476,17 @@
       dr.classList.toggle('hidden');
       if (!dr.classList.contains('hidden')) {
         document.getElementById('sa-base-site-url').value = publishedSiteUrl;
+        const brandInp = document.getElementById('sa-marketplace-brand-name');
+        if (brandInp) brandInp.value = marketplaceBrandName;
         renderSuperAdminOutletCards();
       }
+    };
+
+    window.updateMarketplaceBrandName = function(val) {
+      marketplaceBrandName = (val || '').trim() || 'AREKAR FOOD MARKETPLACE';
+      localStorage.setItem('arekar_marketplace_brand_name', marketplaceBrandName);
+      saveOutletRegistry();
+      if (currentRole === 'marketplace') switchRoleView('marketplace');
     };
 
     window.updatePublishedSiteUrl = function(val) {
@@ -1777,7 +1802,7 @@
     window.openQrModal = function() {
       const base = (publishedSiteUrl || DEFAULT_PUBLISHED_BASE_URL).split('?')[0];
       const url = currentRole === 'marketplace' ? base : `${base}?outlet=${encodeURIComponent(currentOutletId)}`;
-      document.getElementById('qr-outlet-title').textContent = currentRole === 'marketplace' ? 'AREKAR FOOD MARKETPLACE (ALL OUTLETS)' : settings.name;
+      document.getElementById('qr-outlet-title').textContent = currentRole === 'marketplace' ? `${marketplaceBrandName} (ALL OUTLETS)` : settings.name;
       document.getElementById('qr-outlet-direct-url').textContent = url;
       document.getElementById('outlet-share-qr-img').src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(url)}`;
       document.getElementById('modal-qr').classList.remove('hidden');
