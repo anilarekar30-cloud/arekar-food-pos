@@ -117,7 +117,7 @@
   <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 space-y-6">
 
     <!-- ========================================================= -->
-    <!-- VIEW 1: ZOMATO-STYLE MULTI-OUTLET MARKETPLACE             -->
+    <!-- VIEW 1: MULTI-OUTLET CUSTOMER MARKETPLACE                 -->
     <!-- ========================================================= -->
     <section id="view-marketplace" class="space-y-6">
       <!-- Hero Search Banner -->
@@ -315,6 +315,7 @@
           <!-- Bill Summary -->
           <div class="bg-stone-50 rounded-2xl p-3 space-y-1 text-xs">
             <div class="flex justify-between text-stone-600"><span>Items Subtotal (Incl. GST)</span><span id="bill-subtotal" class="font-bold">₹0</span></div>
+            <div id="bill-discount-row" class="hidden flex justify-between text-emerald-700 font-bold"><span id="bill-discount-label">🎁 Promo Offer Discount</span><span id="bill-discount">-₹0</span></div>
             <div class="flex justify-between text-stone-600"><span>Parcel Packing Charge</span><span id="bill-packing" class="font-bold">₹0</span></div>
             <div class="flex justify-between text-stone-600"><span>Delivery Charge</span><span id="bill-delivery" class="font-bold">₹0</span></div>
             <div class="flex justify-between text-base font-black text-stone-900 pt-1.5 border-t border-stone-200"><span>Grand Total</span><span id="bill-grand-total" class="text-orange-600">₹0</span></div>
@@ -393,7 +394,7 @@
         </div>
       </div>
 
-      <!-- Owner Tab 3: Menu & Stock -->
+      <!-- Owner Tab 3: Menu & Stock (with Enable/Disable Checkbox & Item Packing ₹) -->
       <div id="owner-panel-menu" class="hidden space-y-4">
         <div class="bg-white rounded-3xl border border-stone-200 p-4 grid grid-cols-1 sm:grid-cols-6 gap-2.5">
           <input id="own-new-dish-name" type="text" placeholder="Dish Name (English)" class="px-3 py-2 rounded-xl border border-stone-200 text-xs" />
@@ -471,7 +472,7 @@
         </div>
       </div>
 
-      <!-- Owner Tab 7: GST Sales Reports, Daily Cashbook & Customer Reviews -->
+      <!-- Owner Tab 7: GST Sales Reports & Daily Cashbook -->
       <div id="owner-panel-reports" class="hidden space-y-4">
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
           <div class="bg-white p-4 rounded-2xl border border-stone-200"><span class="text-stone-400 font-bold">Total Orders</span><p id="rep-total-orders" class="text-2xl font-black text-stone-900 mt-1">0</p></div>
@@ -494,28 +495,6 @@
         <div id="owner-cashbook-history" class="bg-white rounded-3xl border border-stone-200 p-4 space-y-2 text-xs"></div>
       </div>
 
-      <!-- Owner Tab 8: Outlet Settings & GPS -->
-      <div id="owner-panel-settings" class="hidden bg-white rounded-3xl border border-stone-200 p-5 space-y-4">
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-          <div><label class="font-bold">Outlet Name</label><input id="set-outlet-name" type="text" class="w-full mt-1 px-3 py-2 rounded-xl border border-stone-200" /></div>
-          <div><label class="font-bold">Address / Locality</label><input id="set-outlet-address" type="text" class="w-full mt-1 px-3 py-2 rounded-xl border border-stone-200" /></div>
-          <div><label class="font-bold">Phone Number</label><input id="set-outlet-phone" type="text" class="w-full mt-1 px-3 py-2 rounded-xl border border-stone-200" /></div>
-          <!-- Bill Summary -->
-          <div class="bg-stone-50 rounded-2xl p-3 space-y-1 text-xs">
-            <div class="flex justify-between text-stone-600"><span>Items Subtotal (Incl. GST)</span><span id="bill-subtotal" class="font-bold">₹0</span></div>
-            <div id="bill-discount-row" class="hidden flex justify-between text-emerald-700 font-bold"><span id="bill-discount-label">🎁 Promo Offer Discount</span><span id="bill-discount">-₹0</span></div>
-            <div class="flex justify-between text-stone-600"><span>Parcel Packing Charge</span><span id="bill-packing" class="font-bold">₹0</span></div>
-            <div class="flex justify-between text-stone-600"><span>Delivery Charge</span><span id="bill-delivery" class="font-bold">₹0</span></div>
-            <div class="flex justify-between text-base font-black text-stone-900 pt-1.5 border-t border-stone-200"><span>Grand Total</span><span id="bill-grand-total" class="text-orange-600">₹0</span></div>
-          </div>
-
-          <button type="button" onclick="submitCustomerOrder()" class="w-full py-3.5 rounded-2xl bg-orange-600 hover:bg-orange-700 text-white font-black text-sm shadow-sm transition">Place Order & Generate GST Bill →</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ========================================================= -->
-    <!-- VIEW 3: OUTLET OWNER / MANAGER DASHBOARD                  -->
       <!-- Owner Tab 8: Outlet Settings & GPS -->
       <div id="owner-panel-settings" class="hidden bg-white rounded-3xl border border-stone-200 p-5 space-y-4">
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
@@ -656,7 +635,7 @@
     <div class="bg-white rounded-3xl max-w-sm w-full p-5 space-y-3 shadow-xl text-xs">
       <div class="flex items-center justify-between">
         <h3 class="font-black text-base text-stone-900">Book a Dining Table</h3>
-        <button type="button" onclick="closeModal('modal-booking')" class="w-8 h-8 rounded-full bg-stone-100 flex items-center justify-center text-stone-600 font-bold">✕</button>
+        <button type="button" onclick="closeModal('modal-booking')" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 flex items-center justify-center text-stone-600 font-bold">✕</button>
       </div>
       <input id="book-cust-name" type="text" placeholder="Your Full Name" class="w-full px-3 py-2 rounded-xl border border-stone-200" />
       <input id="book-cust-phone" type="tel" maxlength="10" placeholder="Mobile Number" class="w-full px-3 py-2 rounded-xl border border-stone-200" />
@@ -678,11 +657,11 @@
     ];
 
     const DEFAULT_MENU_ITEMS = [
-      { id: 'd1', name: 'Homemade Chapati / Poli (2 Pcs)', marathi: 'घरगुती चपाती / पोळी', category: 'Main Course Meals', price: 30, packing: 5, available: true, img: 'https://images.unsplash.com/photo-1565557623262-b51c2513a641?auto=format&fit=crop&w=600&q=80' },
-      { id: 'd2', name: 'Kolhapuri Misal Pav Parcel', marathi: 'कोल्हापुरी मिसळ पाव', category: 'Snacks & Farsan', price: 95, packing: 10, available: true, img: 'https://images.unsplash.com/photo-1606491956689-2ea866880c84?auto=format&fit=crop&w=600&q=80' },
-      { id: 'd3', name: 'Sabudana Khichdi & Dahi', marathi: 'साबुदाणा खिचडी दही', category: 'Upwas Specials', price: 80, packing: 10, available: true, img: 'https://images.unsplash.com/photo-1589301760014-d929f3979dbc?auto=format&fit=crop&w=600&q=80' },
-      { id: 'd4', name: 'Homemade Puran Poli (2 Pcs)', marathi: 'घरगुती पुरणपोळी', category: 'Maharashtrian Sweets', price: 110, packing: 10, available: true, img: 'https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&w=600&q=80' },
-      { id: 'd5', name: 'Maharashtrian Gharghuti Thali', marathi: 'महाराष्ट्रीयन घरगुती थाळी', category: 'Main Course Meals', price: 160, packing: 15, available: true, img: 'https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=600&q=80' }
+      { id: 'd1', name: 'Homemade Chapati / Poli (2 Pcs)', marathi: 'घरगुती चपाती / पोळी', category: 'Main Course Meals', price: 30, packing: 5, enabled: true, available: true, img: 'https://images.unsplash.com/photo-1565557623262-b51c2513a641?auto=format&fit=crop&w=600&q=80' },
+      { id: 'd2', name: 'Kolhapuri Misal Pav Parcel', marathi: 'कोल्हापुरी मिसळ पाव', category: 'Snacks & Farsan', price: 95, packing: 10, enabled: true, available: true, img: 'https://images.unsplash.com/photo-1606491956689-2ea866880c84?auto=format&fit=crop&w=600&q=80' },
+      { id: 'd3', name: 'Sabudana Khichdi & Dahi', marathi: 'साबुदाणा खिचडी दही', category: 'Upwas Specials', price: 80, packing: 10, enabled: true, available: true, img: 'https://images.unsplash.com/photo-1589301760014-d929f3979dbc?auto=format&fit=crop&w=600&q=80' },
+      { id: 'd4', name: 'Homemade Puran Poli (2 Pcs)', marathi: 'घरगुती पुरणपोळी', category: 'Maharashtrian Sweets', price: 110, packing: 10, enabled: true, available: true, img: 'https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&w=600&q=80' },
+      { id: 'd5', name: 'Maharashtrian Gharghuti Thali', marathi: 'महाराष्ट्रीयन घरगुती थाळी', category: 'Main Course Meals', price: 160, packing: 15, enabled: true, available: true, img: 'https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=600&q=80' }
     ];
 
     let outletRegistry = [];
@@ -964,7 +943,6 @@
       const query = (document.getElementById('marketplace-global-search')?.value || '').trim().toLowerCase();
       const activeOutlets = outletRegistry.filter(o => o.active !== false);
 
-      // Cross-outlet dish matching
       const dishSection = document.getElementById('marketplace-dish-results-section');
       const dishGrid = document.getElementById('marketplace-dish-results-grid');
       const dishCountEl = document.getElementById('marketplace-dish-results-count');
@@ -974,6 +952,7 @@
         activeOutlets.forEach(oMeta => {
           const bundle = getOutletBundleForMarketplace(oMeta);
           (bundle.menu || []).forEach(dish => {
+            if (dish.enabled === false) return;
             const hay = `${dish.name || ''} ${dish.marathi || ''} ${dish.category || ''}`.toLowerCase();
             if (hay.includes(query)) {
               matches.push({ oMeta, settings: bundle.settings, dish });
@@ -1003,7 +982,6 @@
         dishSection.classList.add('hidden');
       }
 
-      // Outlets directory sorted by GPS distance if active
       const outletsGrid = document.getElementById('marketplace-outlets-grid');
       const outletsCount = document.getElementById('marketplace-outlets-count');
       const filteredOutlets = activeOutlets.filter(oMeta => {
@@ -1011,7 +989,7 @@
         const bundle = getOutletBundleForMarketplace(oMeta);
         const oSet = bundle.settings;
         const nameMatch = `${oSet.name || ''} ${oMeta.name || ''} ${oSet.address || ''} ${oMeta.city || ''}`.toLowerCase().includes(query);
-        const dishMatch = (bundle.menu || []).some(m => `${m.name || ''} ${m.marathi || ''} ${m.category || ''}`.toLowerCase().includes(query));
+        const dishMatch = (bundle.menu || []).some(m => m.enabled !== false && `${m.name || ''} ${m.marathi || ''} ${m.category || ''}`.toLowerCase().includes(query));
         return nameMatch || dishMatch;
       }).map(oMeta => {
         const bundle = getOutletBundleForMarketplace(oMeta);
@@ -1028,7 +1006,7 @@
       if (outletsGrid) {
         outletsGrid.innerHTML = filteredOutlets.map(({ oMeta, bundle, lat, lng, distKm }) => {
           const oSet = bundle.settings;
-          const oMenu = bundle.menu || [];
+          const oMenu = (bundle.menu || []).filter(m => m.enabled !== false);
           const isOpen = oSet.isOpen !== false;
           const availCount = oMenu.filter(m => m.available !== false).length;
           const sampleDishes = oMenu.slice(0, 3).map(m => m.name).join(' • ');
@@ -1175,7 +1153,6 @@
       const ownBox = document.getElementById('own-container-box');
       if (ownBox) ownBox.classList.toggle('hidden', settings.allowOwnContainer === false || currentOrderMode !== 'PICKUP');
 
-      // Payment modes dropdown
       const paySel = document.getElementById('cust-payment-mode');
       const opts = [];
       if (settings.allowFullOnline !== false) opts.push('<option value="ONLINE_UPI">💳 Full Online UPI Payment</option>');
@@ -1191,19 +1168,265 @@
 
     function renderCustomerMenu() {
       const q = (document.getElementById('cust-menu-search')?.value || '').trim().toLowerCase();
-      const cats = ['All', ...new Set(menu.map(m => m.category || 'Meals'))];
+      const visibleMenu = menu.filter(m => m.enabled !== false);
+      const cats = ['All', ...new Set(visibleMenu.map(m => m.category || 'Meals'))];
       document.getElementById('cust-category-pills').innerHTML = cats.map(c => `
         <button type="button" onclick="selectedCategory='${c}';renderCustomerMenu()" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold shrink-0 transition ${selectedCategory === c ? 'bg-orange-600 text-white' : 'bg-white border border-stone-200 text-stone-700'}">${c}</button>
       `).join('');
 
-      const filtered = menu.filter(m => {
-        if (m.enabled === false) return false;
+      const filtered = visibleMenu.filter(m => {
         const catOk = selectedCategory === 'All' || m.category === selectedCategory;
         const textOk = !q || `${m.name} ${m.marathi || ''} ${m.category || ''}`.toLowerCase().includes(q);
         return catOk && textOk;
       });
-// ... existing code ... -->
-      // Menu with Enable/Disable Checkbox & Editable Item-Wise Packing Charge
+
+      document.getElementById('cust-menu-grid').innerHTML = filtered.map(d => {
+        const inStock = d.available !== false;
+        return `
+          <div class="bg-white rounded-2xl border border-stone-200 p-3.5 flex flex-col justify-between gap-3 ${!inStock ? 'opacity-60 grayscale' : ''}">
+            <div class="flex gap-3">
+              <img src="${d.img || DEFAULT_MENU_ITEMS[0].img}" alt="${d.name}" class="w-20 h-20 rounded-xl object-cover shrink-0 bg-stone-100" />
+              <div class="min-w-0 flex-1">
+                <span class="text-[10px] font-bold text-orange-600 uppercase">${d.category || 'Meals'}</span>
+                <h4 class="font-black text-sm text-stone-900 leading-snug">${d.name}</h4>
+                <p class="text-[11px] text-stone-500">${d.marathi || ''}</p>
+                <div class="flex items-center gap-2 mt-1">
+                  <span class="font-black text-sm text-stone-900">₹${d.price}</span>
+                  <span class="text-[10px] font-bold text-stone-400">+₹${d.packing || 0} pack</span>
+                </div>
+              </div>
+            </div>
+            <button type="button" ${!inStock ? 'disabled' : ''} onclick="addToCart('${d.id}')" class="w-full py-2 rounded-xl text-xs font-extrabold transition ${inStock ? 'bg-orange-600 hover:bg-orange-700 text-white' : 'bg-stone-200 text-stone-500 cursor-not-allowed'}">
+              ${inStock ? '+ Add to Cart' : 'SOLD OUT TODAY'}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.addToCart = function(dishId) {
+      if (settings.isOpen === false) return showToast('Sorry, this outlet is currently closed.', 'error');
+      const dish = menu.find(m => m.id === dishId);
+      if (!dish || dish.available === false || dish.enabled === false) return;
+      const existing = cart.find(c => c.id === dishId);
+      if (existing) existing.qty += 1;
+      else cart.push({ ...dish, qty: 1 });
+      renderCartItems();
+      showToast(`${dish.name} added to cart`, 'success');
+    };
+
+    window.updateCartQty = function(dishId, delta) {
+      const idx = cart.findIndex(c => c.id === dishId);
+      if (idx === -1) return;
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      renderCartItems();
+    };
+
+    window.setOrderMode = function(mode) {
+      currentOrderMode = mode;
+      ['PICKUP', 'DELIVERY', 'DINEIN'].forEach(m => {
+        const btn = document.getElementById(`mode-btn-${m}`);
+        if (!btn) return;
+        btn.className = m === mode
+          ? 'py-2 px-2 rounded-xl border text-xs font-extrabold bg-orange-50 border-orange-500 text-orange-800'
+          : 'py-2 px-2 rounded-xl border text-xs font-extrabold border-stone-200 text-stone-600';
+      });
+      document.getElementById('own-container-box')?.classList.toggle('hidden', mode !== 'PICKUP' || settings.allowOwnContainer === false);
+      document.getElementById('delivery-address-box')?.classList.toggle('hidden', mode !== 'DELIVERY');
+      document.getElementById('dinein-table-box')?.classList.toggle('hidden', mode !== 'DINEIN');
+      recalculateCartTotals();
+    };
+
+    window.toggleUpiBox = function() {
+      const mode = document.getElementById('cust-payment-mode')?.value || 'COD';
+      const upiBox = document.getElementById('cust-upi-box');
+      if (upiBox) upiBox.classList.toggle('hidden', mode === 'COD');
+      document.getElementById('cust-upi-id-label').textContent = settings.upiId || 'arekarfood@upi';
+    };
+
+    window.copyUpiId = function() {
+      copyTextToClipboard(settings.upiId || 'arekarfood@upi');
+      showToast('UPI ID copied!', 'success');
+    };
+
+    window.useCustomerGpsForDelivery = function() {
+      if (!navigator.geolocation) return showToast('GPS not supported.', 'error');
+      navigator.geolocation.getCurrentPosition((pos) => {
+        const addrEl = document.getElementById('cust-delivery-address');
+        if (addrEl) addrEl.value = `GPS Pin: ${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`;
+        showToast('Current GPS location attached!', 'success');
+      }, () => showToast('Could not fetch GPS location.', 'error'));
+    };
+
+    function getCartTotals() {
+      const subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+      let discount = 0;
+      let appliedScheme = null;
+      const activeSchemes = (schemes || []).filter(s => s.active !== false && subtotal >= Number(s.minOrder || 0));
+      if (activeSchemes.length > 0) {
+        appliedScheme = activeSchemes[0];
+        if (appliedScheme.type === 'PERCENT') {
+          discount = Math.round(subtotal * (Number(appliedScheme.value || 0) / 100));
+        }
+      }
+      const ownContainer = document.getElementById('chk-own-container')?.checked && currentOrderMode === 'PICKUP';
+      const packing = (currentOrderMode === 'DINEIN' || ownContainer)
+        ? 0
+        : cart.reduce((sum, item) => sum + ((item.packing || 0) * item.qty), 0);
+      const delivery = (currentOrderMode === 'DELIVERY' && subtotal > 0 && subtotal < Number(settings.freeDeliveryAbove || 500))
+        ? Number(settings.defaultDeliveryFee || 40)
+        : 0;
+      const grand = Math.max(0, subtotal - discount) + packing + delivery;
+      return { subtotal, discount, appliedScheme, packing, delivery, grand, ownContainer };
+    }
+
+    window.recalculateCartTotals = function() {
+      const { subtotal, discount, appliedScheme, packing, delivery, grand } = getCartTotals();
+      document.getElementById('bill-subtotal').textContent = `₹${subtotal}`;
+      const discRow = document.getElementById('bill-discount-row');
+      if (discRow) {
+        if (discount > 0) {
+          discRow.classList.remove('hidden');
+          document.getElementById('bill-discount-label').textContent = `🎁 ${appliedScheme.title}`;
+          document.getElementById('bill-discount').textContent = `-₹${discount}`;
+        } else {
+          discRow.classList.add('hidden');
+        }
+      }
+      document.getElementById('bill-packing').textContent = `₹${packing}`;
+      document.getElementById('bill-delivery').textContent = `₹${delivery}`;
+      document.getElementById('bill-grand-total').textContent = `₹${grand}`;
+      const deepLink = document.getElementById('upi-deep-link');
+      if (deepLink) {
+        deepLink.href = `upi://pay?pa=${encodeURIComponent(settings.upiId || 'arekarfood@upi')}&pn=${encodeURIComponent(settings.name || 'Food Outlet')}&am=${grand}&cu=INR`;
+      }
+    };
+
+    function renderCartItems() {
+      const listEl = document.getElementById('cart-items-list');
+      const countEl = document.getElementById('cart-item-count');
+      const totalQty = cart.reduce((s, c) => s + c.qty, 0);
+      if (countEl) countEl.textContent = `${totalQty} Items`;
+      if (!cart.length) {
+        listEl.innerHTML = `<p class="text-xs text-stone-400 text-center py-6">Your cart is empty. Add delicious dishes from the menu!</p>`;
+      } else {
+        listEl.innerHTML = cart.map(item => `
+          <div class="flex items-center justify-between gap-2 bg-stone-50 p-2.5 rounded-xl border border-stone-100">
+            <div class="min-w-0">
+              <p class="font-bold text-xs text-stone-900 truncate">${item.name}</p>
+              <p class="text-[11px] text-stone-500">₹${item.price} × ${item.qty} = ₹${item.price * item.qty}</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="updateCartQty('${item.id}', -1)" class="w-6 h-6 rounded-lg bg-white border font-black text-xs">-</button>
+              <span class="text-xs font-extrabold w-4 text-center">${item.qty}</span>
+              <button type="button" onclick="updateCartQty('${item.id}', 1)" class="w-6 h-6 rounded-lg bg-orange-600 text-white font-black text-xs">+</button>
+            </div>
+          </div>
+        `).join('');
+      }
+      recalculateCartTotals();
+    }
+
+    window.submitCustomerOrder = function() {
+      if (!cart.length) return showToast('Please add at least one dish to cart.', 'error');
+      const name = document.getElementById('cust-name').value.trim();
+      const phone = document.getElementById('cust-phone').value.trim();
+      const payMode = document.getElementById('cust-payment-mode').value;
+      const utr = document.getElementById('cust-utr-input').value.trim();
+      const address = document.getElementById('cust-delivery-address').value.trim();
+      const tableNo = document.getElementById('cust-table-select').value;
+
+      if (!name || phone.length < 10) return showToast('Enter your name and 10-digit mobile number.', 'error');
+      if (currentOrderMode === 'DELIVERY' && !address) return showToast('Enter delivery address.', 'error');
+      if (payMode !== 'COD' && utr.length < 6) return showToast('Enter valid UPI Transaction / UTR number.', 'error');
+
+      const totals = getCartTotals();
+      const newOrder = {
+        id: 'ORD-' + Math.floor(100000 + Math.random() * 900000),
+        outletId: currentOutletId,
+        outletName: settings.name,
+        customerName: name,
+        customerPhone: phone,
+        mode: currentOrderMode,
+        address: currentOrderMode === 'DELIVERY' ? address : (currentOrderMode === 'DINEIN' ? tableNo : 'Counter Self-Pickup'),
+        ownContainer: totals.ownContainer,
+        items: JSON.parse(JSON.stringify(cart)),
+        subtotal: totals.subtotal,
+        discount: totals.discount,
+        packing: totals.packing,
+        delivery: totals.delivery,
+        grand: totals.grand,
+        paymentMode: payMode,
+        utr: utr || 'CASH',
+        status: 'NEW',
+        assignedRiderId: '',
+        createdAt: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
+        createdTs: Date.now()
+      };
+
+      orders.unshift(newOrder);
+      persistAllState();
+      cart = [];
+      renderCartItems();
+      showToast(`Order ${newOrder.id} placed! GST Bill ₹${newOrder.grand}`, 'success');
+      document.getElementById('tracker-phone-input').value = phone;
+      openOrderTrackerModal();
+    };
+
+    // =========================================================================
+    // 6. OWNER DASHBOARD, MENU ENABLE/DISABLE + PACKING ₹ & ALL TABS
+    // =========================================================================
+    window.switchOwnerTab = function(tabName) {
+      ['orders', 'counter', 'menu', 'schemes', 'tables', 'riders', 'reports', 'settings'].forEach(t => {
+        document.getElementById(`owner-panel-${t}`)?.classList.add('hidden');
+        const btn = document.getElementById(`own-tab-${t}`);
+        if (btn) {
+          btn.className = t === tabName
+            ? 'px-3.5 py-2 rounded-xl bg-orange-600 text-white text-xs font-extrabold shrink-0'
+            : 'px-3.5 py-2 rounded-xl bg-white border border-stone-200 text-stone-700 text-xs font-extrabold shrink-0';
+        }
+      });
+      document.getElementById(`owner-panel-${tabName}`)?.classList.remove('hidden');
+      if (tabName === 'counter') renderCounterPos();
+      if (tabName === 'schemes') renderSchemesPanel();
+      if (tabName === 'tables') renderTablesPanel();
+      if (tabName === 'riders') renderRidersPanel();
+      if (tabName === 'reports') renderGstReportsPanel();
+    };
+
+    function renderOwnerDashboard() {
+      document.getElementById('owner-outlet-title').textContent = `${settings.name} — Owner POS`;
+      const storeBtn = document.getElementById('btn-owner-store-toggle');
+      if (storeBtn) {
+        storeBtn.textContent = settings.isOpen !== false ? '● Store OPEN' : '● Store CLOSED';
+        storeBtn.className = `px-3 py-1.5 rounded-xl text-white text-xs font-extrabold ${settings.isOpen !== false ? 'bg-emerald-600' : 'bg-red-600'}`;
+      }
+
+      // 1. Live Orders
+      const ordersList = document.getElementById('owner-orders-list');
+      ordersList.innerHTML = orders.length ? orders.map(o => `
+        <div class="bg-white rounded-2xl border border-stone-200 p-4 space-y-2.5 text-xs shadow-2xs">
+          <div class="flex items-center justify-between">
+            <span class="font-black text-sm text-stone-900">${o.id} • ${o.customerName}</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-800 font-extrabold">${o.status}</span>
+          </div>
+          <p class="text-stone-500">📞 ${o.customerPhone} • <strong>${o.mode}</strong> (${o.address})</p>
+          ${o.ownContainer ? '<span class="inline-block px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-extrabold">♻️ Own Container (₹0 Pack)</span>' : ''}
+          <div class="bg-stone-50 p-2.5 rounded-xl space-y-1">
+            ${o.items.map(i => `<div class="flex justify-between"><span>${i.qty}× ${i.name}</span><span>₹${i.price * i.qty}</span></div>`).join('')}
+          </div>
+          <div class="flex items-center justify-between font-black text-sm pt-1">
+            <span>Total: ₹${o.grand} (${o.paymentMode})</span>
+            <div class="flex gap-1.5">
+              ${o.status === 'NEW' ? `<button type="button" onclick="updateOrderStatus('${o.id}', 'PREPARING')" class="px-3 py-1.5 rounded-xl bg-amber-500 text-white text-xs font-extrabold">Send to Kitchen</button>` : ''}
+              ${o.status !== 'DELIVERED' ? `<button type="button" onclick="updateOrderStatus('${o.id}', 'DELIVERED')" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">Complete</button>` : ''}
+            </div>
+          </div>
+        </div>
+      `).join('') : `<p class="text-xs text-stone-400 bg-white p-6 rounded-2xl border col-span-full text-center">No live orders yet for this outlet.</p>`;
+
+      // 3. Menu with Enable/Disable Checkbox & Editable Item-Wise Packing Charge
       document.getElementById('owner-menu-list').innerHTML = menu.map(m => {
         const isEnabled = m.enabled !== false;
         return `
@@ -1230,8 +1453,279 @@
         </div>
       `;}).join('');
 
-      // Populate Settings Inputs
-// ... existing code ... -->
+      // 8. Populate Settings Inputs
+      document.getElementById('set-outlet-name').value = settings.name || '';
+      document.getElementById('set-outlet-address').value = settings.address || '';
+      document.getElementById('set-outlet-phone').value = settings.phone || '';
+      document.getElementById('set-outlet-upi').value = settings.upiId || '';
+      document.getElementById('set-free-del-above').value = settings.freeDeliveryAbove ?? 500;
+      document.getElementById('set-default-del-fee').value = settings.defaultDeliveryFee ?? 40;
+      document.getElementById('set-part-pay-pct').value = settings.partPayPct ?? 30;
+      document.getElementById('set-outlet-lat').value = settings.lat ?? 19.9905;
+      document.getElementById('set-outlet-lng').value = settings.lng ?? 72.7397;
+      document.getElementById('set-allow-own-container').checked = settings.allowOwnContainer !== false;
+      document.getElementById('set-allow-full-online').checked = settings.allowFullOnline !== false;
+      document.getElementById('set-allow-cod').checked = settings.allowCod !== false;
+      document.getElementById('set-allow-part-pay').checked = settings.allowPartPayment !== false;
+    }
+
+    // Counter Walk-In POS
+    window.renderCounterPos = function() {
+      const qGrid = document.getElementById('pos-quick-menu-grid');
+      if (qGrid) {
+        qGrid.innerHTML = menu.filter(m => m.available !== false && m.enabled !== false).map(m => `
+          <button type="button" onclick="addItemToPosCart('${m.id}')" class="p-3 rounded-2xl border border-stone-200 hover:border-orange-500 bg-stone-50 hover:bg-orange-50 text-left transition">
+            <p class="font-black text-xs text-stone-900 truncate">${m.name}</p>
+            <p class="text-[11px] font-extrabold text-orange-600 mt-1">₹${m.price}</p>
+          </button>
+        `).join('');
+      }
+      const cList = document.getElementById('pos-cart-items');
+      const orderType = document.getElementById('pos-order-type')?.value || 'PICKUP';
+      const sub = posCart.reduce((s, i) => s + i.price * i.qty, 0);
+      const pack = orderType === 'PICKUP' ? posCart.reduce((s, i) => s + (i.packing || 0) * i.qty, 0) : 0;
+      if (cList) {
+        cList.innerHTML = posCart.length ? posCart.map(i => `
+          <div class="flex justify-between items-center bg-stone-50 px-2.5 py-1.5 rounded-xl">
+            <span class="font-bold truncate">${i.qty}× ${i.name}</span>
+            <span class="font-black">₹${i.price * i.qty}</span>
+          </div>
+        `).join('') : '<p class="text-stone-400 text-center py-4">Tap items on left to add</p>';
+      }
+      document.getElementById('pos-bill-sub').textContent = `₹${sub}`;
+      document.getElementById('pos-bill-pack').textContent = `₹${pack}`;
+      document.getElementById('pos-bill-grand').textContent = `₹${sub + pack}`;
+    };
+
+    window.addItemToPosCart = function(dishId) {
+      const m = menu.find(x => x.id === dishId);
+      if (!m) return;
+      const ex = posCart.find(x => x.id === dishId);
+      if (ex) ex.qty += 1;
+      else posCart.push({ ...m, qty: 1 });
+      renderCounterPos();
+    };
+
+    window.completeCounterPosSale = function() {
+      if (!posCart.length) return showToast('Add items to Counter POS cart first.', 'error');
+      const orderType = document.getElementById('pos-order-type')?.value || 'PICKUP';
+      const payMethod = document.getElementById('pos-pay-method')?.value || 'CASH';
+      const custName = document.getElementById('pos-cust-name')?.value.trim() || 'Walk-in Customer';
+      const custPhone = document.getElementById('pos-cust-phone')?.value.trim() || '0000000000';
+      const sub = posCart.reduce((s, i) => s + i.price * i.qty, 0);
+      const pack = orderType === 'PICKUP' ? posCart.reduce((s, i) => s + (i.packing || 0) * i.qty, 0) : 0;
+      const ord = {
+        id: 'POS-' + Math.floor(100000 + Math.random() * 900000),
+        outletId: currentOutletId,
+        outletName: settings.name,
+        customerName: custName,
+        customerPhone: custPhone,
+        mode: orderType,
+        address: orderType === 'DINEIN' ? 'Dine-In Table' : 'Counter Walk-In',
+        items: JSON.parse(JSON.stringify(posCart)),
+        subtotal: sub,
+        discount: 0,
+        packing: pack,
+        delivery: 0,
+        grand: sub + pack,
+        paymentMode: payMethod,
+        utr: payMethod,
+        status: 'DELIVERED',
+        createdAt: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
+        createdTs: Date.now()
+      };
+      orders.unshift(ord);
+      posCart = [];
+      persistAllState();
+      renderCounterPos();
+      renderOwnerDashboard();
+      showToast(`Counter Sale ${ord.id} completed (₹${ord.grand})!`, 'success');
+    };
+
+    // Promotional Schemes
+    window.renderSchemesPanel = function() {
+      const list = document.getElementById('owner-schemes-list');
+      if (!list) return;
+      list.innerHTML = schemes.length ? schemes.map(s => `
+        <div class="bg-white rounded-2xl border border-stone-200 p-4 flex items-center justify-between text-xs">
+          <div>
+            <p class="font-black text-sm text-stone-900">🎁 ${s.title}</p>
+            <p class="text-stone-500">Min Order: ₹${s.minOrder} • Benefit: <strong>${s.type === 'PERCENT' ? s.value + '% Discount' : 'Free ' + s.value}</strong></p>
+          </div>
+          <button type="button" onclick="deleteScheme('${s.id}')" class="px-3 py-1.5 rounded-xl bg-red-50 text-red-600 font-extrabold">Remove</button>
+        </div>
+      `).join('') : '<p class="text-xs text-stone-400 bg-white p-4 rounded-2xl border col-span-full">No active schemes yet. Create a discount or free gift offer above!</p>';
+    };
+
+    window.addNewScheme = function() {
+      const title = document.getElementById('sch-title').value.trim();
+      const minOrder = Number(document.getElementById('sch-min-order').value || 0);
+      const type = document.getElementById('sch-type').value;
+      const value = document.getElementById('sch-value').value.trim();
+      if (!title || !value) return showToast('Enter scheme title and offer value.', 'error');
+      schemes.push({ id: 'sch_' + Date.now(), title, minOrder, type, value, active: true });
+      persistAllState();
+      document.getElementById('sch-title').value = '';
+      document.getElementById('sch-value').value = '';
+      renderSchemesPanel();
+      showToast('Promotional Scheme activated!', 'success');
+    };
+
+    window.deleteScheme = function(id) {
+      schemes = schemes.filter(s => s.id !== id);
+      persistAllState();
+      renderSchemesPanel();
+    };
+
+    // Tables & Bookings
+    window.renderTablesPanel = function() {
+      const tGrid = document.getElementById('owner-tables-grid');
+      if (tGrid) {
+        tGrid.innerHTML = diningTables.map(t => `
+          <div class="bg-white rounded-2xl border border-stone-200 p-3.5 text-xs space-y-2">
+            <div class="flex justify-between items-center">
+              <span class="font-black text-stone-900">🪑 ${t.name}</span>
+              <span class="px-2 py-0.5 rounded bg-stone-100 font-bold">${t.seats} Seats</span>
+            </div>
+            <button type="button" onclick="copyTableQrLink('${t.name}')" class="w-full py-1.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 font-extrabold">📲 Copy Table QR Link</button>
+          </div>
+        `).join('');
+      }
+      const bList = document.getElementById('owner-bookings-list');
+      if (bList) {
+        bList.innerHTML = tableBookings.length ? tableBookings.map(b => `
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-stone-50 border">
+            <span><strong>${b.name}</strong> (${b.phone}) • ${b.guests} Guests at ${b.time}</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold">${b.status}</span>
+          </div>
+        `).join('') : '<p class="text-stone-400">No table booking requests yet.</p>';
+      }
+    };
+
+    window.addNewDiningTable = function() {
+      const name = document.getElementById('tbl-new-name').value.trim();
+      const seats = Number(document.getElementById('tbl-new-seats').value || 4);
+      if (!name) return showToast('Enter table name.', 'error');
+      diningTables.push({ id: 't_' + Date.now(), name, seats });
+      persistAllState();
+      document.getElementById('tbl-new-name').value = '';
+      renderTablesPanel();
+      showToast('Dining table added!', 'success');
+    };
+
+    window.copyTableQrLink = function(tableName) {
+      const base = window.location.origin + window.location.pathname;
+      const link = `${base}?outlet=${encodeURIComponent(currentOutletId)}&table=${encodeURIComponent(tableName)}`;
+      copyTextToClipboard(link);
+      showToast(`Table QR link copied for ${tableName}!`, 'success');
+    };
+
+    // Riders & Payout PDF
+    window.renderRidersPanel = function() {
+      const rList = document.getElementById('owner-riders-list');
+      if (rList) {
+        rList.innerHTML = riders.map(r => `
+          <div class="p-3 rounded-2xl bg-stone-50 border border-stone-200 flex items-center justify-between">
+            <div>
+              <p class="font-black text-stone-900">🛵 ${r.name}</p>
+              <p class="text-[11px] text-stone-500">${r.phone} • ${r.vehicle || 'Bike'} • ₹${r.feePerOrder}/del</p>
+            </div>
+            <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-extrabold text-[10px]">ACTIVE</span>
+          </div>
+        `).join('');
+      }
+      const filterSel = document.getElementById('payout-filter-rider');
+      if (filterSel) {
+        filterSel.innerHTML = `<option value="ALL">All Riders</option>` + riders.map(r => `<option value="${r.id}">${r.name}</option>`).join('');
+      }
+      renderRiderPayoutReport();
+    };
+
+    window.addNewDeliveryRider = function() {
+      const name = document.getElementById('rdr-new-name').value.trim();
+      const phone = document.getElementById('rdr-new-phone').value.trim();
+      const vehicle = document.getElementById('rdr-new-vehicle').value.trim();
+      const fee = Number(document.getElementById('rdr-new-fee').value || 35);
+      if (!name || phone.length < 10) return showToast('Enter rider name & 10-digit mobile.', 'error');
+      riders.push({ id: 'rdr_' + Date.now(), name, phone, vehicle, feePerOrder: fee, active: true });
+      persistAllState();
+      document.getElementById('rdr-new-name').value = '';
+      document.getElementById('rdr-new-phone').value = '';
+      document.getElementById('rdr-new-vehicle').value = '';
+      renderRidersPanel();
+      showToast('Delivery rider registered!', 'success');
+    };
+
+    window.renderRiderPayoutReport = function() {
+      const tableEl = document.getElementById('rider-payout-summary-table');
+      if (!tableEl) return;
+      const delOrders = orders.filter(o => o.mode === 'DELIVERY');
+      const rate = riders[0]?.feePerOrder || 35;
+      tableEl.innerHTML = `
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-stone-200 text-stone-500">
+              <th class="py-2">Order ID</th>
+              <th class="py-2">Customer</th>
+              <th class="py-2">Order Amt</th>
+              <th class="py-2">Rider Payout</th>
+              <th class="py-2">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${delOrders.length ? delOrders.map(o => `
+              <tr class="border-b border-stone-100">
+                <td class="py-2 font-mono font-bold">${o.id}</td>
+                <td class="py-2">${o.customerName}</td>
+                <td class="py-2 font-bold">₹${o.grand}</td>
+                <td class="py-2 font-black text-emerald-700">₹${rate}</td>
+                <td class="py-2">${o.status}</td>
+              </tr>
+            `).join('') : '<tr><td colspan="5" class="py-4 text-center text-stone-400">No home delivery orders recorded yet.</td></tr>'}
+          </tbody>
+        </table>
+      `;
+    };
+
+    window.printRiderPayoutPdf = function() {
+      window.print();
+    };
+
+    // GST Reports & Daily Cashbook
+    window.renderGstReportsPanel = function() {
+      const gross = orders.reduce((s, o) => s + Number(o.grand || 0), 0);
+      const gst = Math.round(gross - (gross / 1.05));
+      const cashAmt = orders.filter(o => o.paymentMode === 'COD' || o.paymentMode === 'CASH').reduce((s, o) => s + Number(o.grand || 0), 0);
+      const onlineAmt = gross - cashAmt;
+      document.getElementById('rep-total-orders').textContent = orders.length;
+      document.getElementById('rep-gross-sales').textContent = `₹${gross}`;
+      document.getElementById('rep-gst-amount').textContent = `₹${gst}`;
+      document.getElementById('rep-pay-split').textContent = `₹${cashAmt} / ₹${onlineAmt}`;
+
+      const histEl = document.getElementById('owner-cashbook-history');
+      if (histEl) {
+        histEl.innerHTML = `<h4 class="font-black text-sm">Closed Cashbook Log</h4>` + (closedDaysLog.length ? closedDaysLog.map(c => `
+          <div class="flex justify-between p-2 rounded-xl bg-stone-50 border">
+            <span>📅 ${c.date} (${c.orderCount} Orders)</span>
+            <span class="font-black text-emerald-700">Gross: ₹${c.grossSales} • GST: ₹${c.gstAmount}</span>
+          </div>
+        `).join('') : '<p class="text-stone-400">No closed day logs yet.</p>');
+      }
+    };
+
+    window.exportGstSalesCsv = function() {
+      const rows = [['Order ID', 'Customer', 'Mobile', 'Mode', 'Payment', 'Subtotal', 'Packing', 'Delivery', 'Grand Total']];
+      orders.forEach(o => rows.push([o.id, o.customerName, o.customerPhone, o.mode, o.paymentMode, o.subtotal, o.packing, o.delivery, o.grand]));
+      const csv = rows.map(r => r.join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${currentOutletId}_GST_Sales.csv`;
+      a.click();
+      showToast('GST Sales CSV downloaded!', 'success');
+    };
+
     window.closeDailyCashbook = function() {
       const gross = orders.reduce((s, o) => s + Number(o.grand || 0), 0);
       const gst = Math.round(gross - (gross / 1.05));
@@ -1241,20 +1735,24 @@
       showToast('Daily Cashbook closed & archived!', 'success');
     };
 
-    window.openStaffLoginModal = function() {
-      const userInp = document.getElementById('login-username-input');
-      const pinInp = document.getElementById('login-pin-input');
-      if (userInp) userInp.value = 'admin';
-      if (pinInp) pinInp.value = '';
-      const modal = document.getElementById('modal-login');
-      if (modal) modal.classList.remove('hidden');
+    window.toggleOutletOpenStatus = function() {
+      settings.isOpen = settings.isOpen === false;
+      persistAllState();
+      updateHeaderBranding();
+      renderOwnerDashboard();
     };
 
-    window.closeModal = function(id) {
-      const el = document.getElementById(id);
-      if (el) el.classList.add('hidden');
+    window.updateOrderStatus = function(orderId, nextStatus) {
+      const o = orders.find(x => x.id === orderId);
+      if (!o) return;
+      o.status = nextStatus;
+      persistAllState();
+      renderOwnerDashboard();
+      renderKitchenView();
+      renderRiderView();
+      showToast(`Order ${orderId} updated to ${nextStatus}`, 'success');
     };
-// ... existing code ... -->
+
     window.toggleDishStock = function(dishId) {
       const d = menu.find(x => x.id === dishId);
       if (!d) return;
@@ -1295,4 +1793,264 @@
       renderOwnerDashboard();
       showToast('New dish added to menu!', 'success');
     };
-// ... existing code ... -->
+
+    window.captureShopGpsLocation = function() {
+      if (!navigator.geolocation) return showToast('GPS not supported.', 'error');
+      navigator.geolocation.getCurrentPosition((pos) => {
+        document.getElementById('set-outlet-lat').value = pos.coords.latitude.toFixed(6);
+        document.getElementById('set-outlet-lng').value = pos.coords.longitude.toFixed(6);
+        showToast('Shop GPS coordinates captured! Click Save Outlet Settings.', 'success');
+      }, () => showToast('Location permission denied.', 'error'));
+    };
+
+    window.saveOutletSettings = function() {
+      settings.name = document.getElementById('set-outlet-name').value.trim() || settings.name;
+      settings.address = document.getElementById('set-outlet-address').value.trim();
+      settings.phone = document.getElementById('set-outlet-phone').value.trim();
+      settings.upiId = document.getElementById('set-outlet-upi').value.trim();
+      settings.freeDeliveryAbove = Number(document.getElementById('set-free-del-above').value || 500);
+      settings.defaultDeliveryFee = Number(document.getElementById('set-default-del-fee').value || 40);
+      settings.partPayPct = Number(document.getElementById('set-part-pay-pct').value || 30);
+      settings.lat = Number(document.getElementById('set-outlet-lat').value || 19.9905);
+      settings.lng = Number(document.getElementById('set-outlet-lng').value || 72.7397);
+      settings.allowOwnContainer = document.getElementById('set-allow-own-container').checked;
+      settings.allowFullOnline = document.getElementById('set-allow-full-online').checked;
+      settings.allowCod = document.getElementById('set-allow-cod').checked;
+      settings.allowPartPayment = document.getElementById('set-allow-part-pay').checked;
+
+      const regItem = outletRegistry.find(o => o.id === currentOutletId);
+      if (regItem) {
+        regItem.name = settings.name;
+        regItem.phone = settings.phone;
+        regItem.lat = settings.lat;
+        regItem.lng = settings.lng;
+        saveOutletRegistry();
+      }
+      persistAllState();
+      updateHeaderBranding();
+      showToast('Outlet settings & Google GPS saved!', 'success');
+    };
+
+    // =========================================================================
+    // 7. KITCHEN KDS & RIDER VIEWS
+    // =========================================================================
+    function renderKitchenView() {
+      const active = orders.filter(o => o.status === 'NEW' || o.status === 'PREPARING');
+      document.getElementById('kitchen-orders-grid').innerHTML = active.length ? active.map(o => `
+        <div class="bg-white rounded-2xl border-2 border-amber-400 p-4 space-y-2 text-xs">
+          <div class="flex justify-between font-black text-sm"><span>${o.id}</span><span>${o.mode}</span></div>
+          ${o.ownContainer ? '<p class="text-emerald-700 font-extrabold">♻️ Customer Bringing Own Container</p>' : ''}
+          <ul class="space-y-1 font-bold text-stone-800">${o.items.map(i => `<li>• ${i.qty}× ${i.name}</li>`).join('')}</ul>
+          <button type="button" onclick="updateOrderStatus('${o.id}', 'READY')" class="w-full py-2 rounded-xl bg-emerald-600 text-white font-extrabold">✅ Mark Food Ready</button>
+        </div>
+      `).join('') : '<p class="text-xs text-stone-500 col-span-full bg-white p-6 rounded-2xl border text-center">No active orders in kitchen queue.</p>';
+    }
+
+    function renderRiderView() {
+      const del = orders.filter(o => o.mode === 'DELIVERY' && o.status !== 'DELIVERED');
+      document.getElementById('rider-orders-grid').innerHTML = del.length ? del.map(o => `
+        <div class="bg-white rounded-2xl border border-blue-200 p-4 space-y-2 text-xs">
+          <div class="flex justify-between font-black text-sm"><span>${o.id} • ${o.customerName}</span><span>₹${o.grand}</span></div>
+          <p class="text-stone-600">📍 ${o.address}</p>
+          <p class="text-stone-600">📞 ${o.customerPhone}</p>
+          <button type="button" onclick="updateOrderStatus('${o.id}', 'DELIVERED')" class="w-full py-2 rounded-xl bg-blue-600 text-white font-extrabold">📦 Mark Delivered</button>
+        </div>
+      `).join('') : '<p class="text-xs text-stone-500 col-span-full bg-white p-6 rounded-2xl border text-center">No pending home deliveries.</p>';
+    }
+
+    // =========================================================================
+    // 8. STEALTH SUPER ADMIN & PORTAL LOGIN
+    // =========================================================================
+    window.openStaffLoginModal = function() {
+      const userInp = document.getElementById('login-username-input');
+      const pinInp = document.getElementById('login-pin-input');
+      if (userInp) userInp.value = 'admin';
+      if (pinInp) pinInp.value = '';
+      const modal = document.getElementById('modal-login');
+      if (modal) modal.classList.remove('hidden');
+    };
+
+    window.closeModal = function(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+    };
+
+    window.handlePortalLogin = function() {
+      const role = document.getElementById('login-role-select').value;
+      const username = (document.getElementById('login-username-input').value || '').trim().toLowerCase();
+      const pin = (document.getElementById('login-pin-input').value || '').trim();
+
+      if (username === 'adminsuper' || username === 'superadmin') {
+        if (pin !== superAdminPin) return showToast('Invalid Super Admin PIN.', 'error');
+        closeModal('modal-login');
+        openSuperAdminDrawer();
+        return;
+      }
+
+      if (role === 'owner') {
+        if (pin !== '1234') return showToast('Invalid Owner PIN (Default: 1234)', 'error');
+        closeModal('modal-login');
+        switchRoleView('owner');
+      } else if (role === 'kitchen') {
+        if (pin !== '1111') return showToast('Invalid Kitchen PIN (Default: 1111)', 'error');
+        closeModal('modal-login');
+        switchRoleView('kitchen');
+      } else if (role === 'rider') {
+        if (pin !== '2222') return showToast('Invalid Rider PIN (Default: 2222)', 'error');
+        closeModal('modal-login');
+        switchRoleView('rider');
+      }
+    };
+
+    window.openSuperAdminDrawer = function() {
+      document.getElementById('super-admin-drawer').classList.remove('hidden');
+      document.getElementById('sa-brand-name-input').value = marketplaceBrandName;
+      document.getElementById('sa-hero-title-input').value = marketplaceHeroTitle;
+      document.getElementById('sa-pin-input').value = superAdminPin;
+      renderSuperAdminOutlets();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.closeSuperAdminDrawer = function() {
+      document.getElementById('super-admin-drawer').classList.add('hidden');
+    };
+
+    window.toggleSuperAdminCompact = function() {
+      const body = document.getElementById('super-admin-drawer-body');
+      const btn = document.getElementById('btn-sa-minimize');
+      const hidden = body.classList.toggle('hidden');
+      btn.textContent = hidden ? '🔽 Expand' : '🔼 Minimize';
+    };
+
+    window.toggleSaPinVisibility = function() {
+      const inp = document.getElementById('sa-pin-input');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    };
+
+    window.setFeatureReleaseChannel = function(channel) {
+      featureReleaseChannel = channel;
+      localStorage.setItem('arekar_feature_release_channel', channel);
+      const btnT = document.getElementById('btn-release-testing');
+      const btnA = document.getElementById('btn-release-all');
+      const desc = document.getElementById('sa-release-status-desc');
+      if (channel === 'TESTING') {
+        btnT.className = 'px-3 py-1.5 rounded-xl text-xs font-extrabold bg-amber-400 text-stone-950 transition';
+        btnA.className = 'px-3 py-1.5 rounded-xl text-xs font-extrabold bg-stone-800 text-stone-300 hover:bg-stone-700 transition';
+        desc.textContent = 'Currently testing new features ONLY on 🧪 Testing Outlets. Live outlets remain safe.';
+      } else {
+        btnA.className = 'px-3 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-500 text-stone-950 transition';
+        btnT.className = 'px-3 py-1.5 rounded-xl text-xs font-extrabold bg-stone-800 text-stone-300 hover:bg-stone-700 transition';
+        desc.textContent = '🚀 New features are LIVE across ALL registered outlets.';
+      }
+      showToast(`Release channel switched to ${channel}`, 'success');
+    };
+
+    window.saveSuperAdminBranding = function() {
+      marketplaceBrandName = document.getElementById('sa-brand-name-input').value.trim() || 'DAHANU FOOD MARKET PLACE';
+      marketplaceHeroTitle = document.getElementById('sa-hero-title-input').value.trim() || 'Discover Dishes Across All Over Dahanu.';
+      const newPin = document.getElementById('sa-pin-input').value.trim();
+      if (newPin.length >= 4) superAdminPin = newPin;
+
+      localStorage.setItem('arekar_marketplace_brand_name', marketplaceBrandName);
+      localStorage.setItem('arekar_marketplace_hero_title', marketplaceHeroTitle);
+      localStorage.setItem('arekar_super_admin_pin', superAdminPin);
+      updateHeaderBranding();
+      showToast('Marketplace branding & PIN saved permanently!', 'success');
+    };
+
+    window.createNewOutletFromSuperAdmin = function() {
+      const name = document.getElementById('sa-new-outlet-name').value.trim();
+      const city = document.getElementById('sa-new-outlet-city').value.trim() || 'Dahanu';
+      const phone = document.getElementById('sa-new-outlet-phone').value.trim() || '+91 98220 00000';
+      if (!name) return showToast('Enter new outlet name.', 'error');
+      const slug = 'outlet_' + name.toLowerCase().replace(/[^a-z0-9]+/g, '_') + '_' + Math.floor(1000 + Math.random() * 9000);
+      outletRegistry.push({ id: slug, name: name.toUpperCase(), city, phone, lat: 19.9905, lng: 72.7397, active: true, channel: 'PRODUCTION' });
+      saveOutletRegistry();
+      document.getElementById('sa-new-outlet-name').value = '';
+      renderSuperAdminOutlets();
+      renderMarketplaceView();
+      updateHeaderBranding();
+      showToast(`Outlet "${name}" registered!`, 'success');
+    };
+
+    function renderSuperAdminOutlets() {
+      const list = document.getElementById('sa-outlets-list');
+      if (!list) return;
+      const base = window.location.origin + window.location.pathname;
+      list.innerHTML = outletRegistry.map(o => {
+        const directUrl = `${base}?outlet=${o.id}`;
+        return `
+          <div class="p-3 rounded-2xl bg-stone-900 border border-stone-800 space-y-2">
+            <div class="flex items-center justify-between">
+              <h4 class="font-black text-xs text-white truncate">${o.name}</h4>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${o.channel === 'TESTING' ? 'bg-amber-400/20 text-amber-300' : 'bg-emerald-500/20 text-emerald-300'}">${o.channel || 'PRODUCTION'}</span>
+            </div>
+            <p class="text-[10px] text-stone-400 truncate font-mono">${directUrl}</p>
+            <div class="flex gap-2">
+              <button type="button" onclick="openOutletFromMarketplace('${o.id}')" class="flex-1 py-1.5 rounded-xl bg-orange-600 text-white text-[11px] font-extrabold">Open Outlet</button>
+              <button type="button" onclick="copyTextToClipboard('${directUrl}');showToast('Outlet URL copied!','success')" class="px-3 py-1.5 rounded-xl bg-stone-800 text-stone-200 text-[11px] font-bold">Copy URL</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 9. MODALS: SHARE QR, ORDER TRACKER & TABLE BOOKING
+    // =========================================================================
+    let activeQrUrl = '';
+    window.openShareQrModal = function() {
+      const base = window.location.origin + window.location.pathname;
+      activeQrUrl = currentRole === 'marketplace' ? base : `${base}?outlet=${currentOutletId}`;
+      document.getElementById('qr-modal-title').textContent = currentRole === 'marketplace' ? `Scan to Open ${marketplaceBrandName}` : `Scan to Order from ${settings.name}`;
+      document.getElementById('qr-modal-url-text').textContent = activeQrUrl;
+      document.getElementById('qr-modal-img').src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(activeQrUrl)}`;
+      document.getElementById('modal-qr').classList.remove('hidden');
+    };
+
+    window.copyQrModalLink = function() {
+      copyTextToClipboard(activeQrUrl);
+      showToast('QR Link copied to clipboard!', 'success');
+    };
+
+    window.openOrderTrackerModal = function() {
+      document.getElementById('modal-tracker').classList.remove('hidden');
+      renderTrackedOrders();
+    };
+
+    window.renderTrackedOrders = function() {
+      const ph = (document.getElementById('tracker-phone-input')?.value || '').trim();
+      const matched = ph ? orders.filter(o => o.customerPhone.includes(ph)) : orders.slice(0, 5);
+      document.getElementById('tracker-results-list').innerHTML = matched.length ? matched.map(o => `
+        <div class="p-3 rounded-2xl border border-stone-200 bg-stone-50 space-y-1.5">
+          <div class="flex justify-between font-black"><span>${o.id} (${o.outletName || settings.name})</span><span class="text-orange-600">${o.status}</span></div>
+          <p class="text-stone-600">${o.items.map(i => `${i.qty}× ${i.name}`).join(', ')}</p>
+          <div class="flex justify-between font-extrabold pt-1 border-t"><span>Total Paid: ₹${o.grand}</span><span>${o.createdAt}</span></div>
+        </div>
+      `).join('') : '<p class="text-stone-400 text-center py-4">No orders found for this mobile number.</p>';
+    };
+
+    window.openTableBookingModal = function() {
+      document.getElementById('modal-booking').classList.remove('hidden');
+    };
+
+    window.submitTableBooking = function() {
+      const name = document.getElementById('book-cust-name').value.trim();
+      const phone = document.getElementById('book-cust-phone').value.trim();
+      const guests = document.getElementById('book-guests').value || '4';
+      const time = document.getElementById('book-time').value || '20:00';
+      if (!name || phone.length < 10) return showToast('Enter name and mobile number.', 'error');
+      tableBookings.unshift({ id: 'BK-' + Date.now(), name, phone, guests, time, status: 'CONFIRMED' });
+      persistAllState();
+      closeModal('modal-booking');
+      showToast(`Table reserved for ${guests} guests at ${time}!`, 'success');
+    };
+
+    // =========================================================================
+    // 10. INITIAL BOOTSTRAP
+    // =========================================================================
+    loadOutletState(currentOutletId);
+    switchRoleView(currentRole);
+  </script>
+</body>
+</html>
