@@ -520,7 +520,7 @@
         <div id="owner-cashbook-history" class="bg-white rounded-3xl border border-stone-200 p-4 space-y-2 text-xs"></div>
       </div>
 
-      <!-- Owner Tab 8: Outlet Settings & GPS -->
+      <!-- Owner Tab 8: Outlet Settings, GPS & Local PC/Mobile Backup -->
       <div id="owner-panel-settings" class="hidden bg-white rounded-3xl border border-stone-200 p-5 space-y-4">
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
           <div><label class="font-bold">Outlet Name</label><input id="set-outlet-name" type="text" class="w-full mt-1 px-3 py-2 rounded-xl border border-stone-200" /></div>
@@ -574,6 +574,21 @@
           <label class="flex items-center gap-2"><input id="set-allow-part-pay" type="checkbox" class="w-4 h-4 accent-orange-600" /> Part Payment</label>
         </div>
 
+        <!-- Local PC / Mobile Full Backup & Restore -->
+        <div class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div>
+            <h4 class="font-black text-stone-900">💾 Local PC / Mobile Data Backup & Restore</h4>
+            <p class="text-[11px] text-stone-600">Save a permanent backup file of all your bills, orders, menu & settings to your PC or mobile.</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button type="button" onclick="downloadOutletBackupJson()" class="px-3.5 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-amber-300 font-extrabold">📥 Download Backup (.json)</button>
+            <label class="cursor-pointer px-3.5 py-2 rounded-xl bg-white border border-stone-300 hover:bg-stone-100 text-stone-800 font-extrabold">
+              <span>📤 Restore Backup</span>
+              <input type="file" accept=".json" onchange="restoreOutletBackupJson(this)" class="hidden" />
+            </label>
+          </div>
+        </div>
+
         <button type="button" onclick="saveOutletSettings()" class="px-5 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs">💾 Save Outlet Settings</button>
       </div>
     </section>
@@ -623,14 +638,14 @@
   <!-- MODALS (Login, Share QR, Order Tracker, Table Booking)    -->
   <!-- ========================================================= -->
 
-  <!-- Stealth Portal Login Modal -->
+  <!-- Stealth Portal Login Modal (Supports Enter Key) -->
   <div id="modal-login" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-sm w-full p-5 space-y-4 shadow-xl">
       <div class="flex items-center justify-between">
         <h3 class="font-black text-base text-stone-900">Portal Login</h3>
         <button type="button" onclick="closeModal('modal-login')" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 flex items-center justify-center text-stone-600 font-bold">✕</button>
       </div>
-      <div class="space-y-3 text-xs">
+      <form onsubmit="event.preventDefault(); handlePortalLogin();" class="space-y-3 text-xs">
         <div>
           <label class="font-bold text-stone-600">Select Portal Role</label>
           <select id="login-role-select" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-stone-200 font-extrabold bg-white">
@@ -641,14 +656,14 @@
         </div>
         <div>
           <label class="font-bold text-stone-600">Access ID</label>
-          <input id="login-username-input" type="text" value="admin" class="w-full mt-1 px-3 py-2 rounded-xl border border-stone-200 font-mono font-bold" />
+          <input id="login-username-input" type="text" value="admin" onkeydown="if(event.key==='Enter'){event.preventDefault();handlePortalLogin();}" class="w-full mt-1 px-3 py-2 rounded-xl border border-stone-200 font-mono font-bold" />
         </div>
         <div>
           <label class="font-bold text-stone-600">Password / PIN</label>
-          <input id="login-pin-input" type="password" placeholder="Enter PIN" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-stone-200 font-bold tracking-widest" />
+          <input id="login-pin-input" type="password" placeholder="Enter PIN" onkeydown="if(event.key==='Enter'){event.preventDefault();handlePortalLogin();}" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-stone-200 font-bold tracking-widest" />
         </div>
-        <button type="button" onclick="handlePortalLogin()" class="w-full py-3 rounded-2xl bg-orange-600 hover:bg-orange-700 text-white font-black text-xs">Unlock Portal →</button>
-      </div>
+        <button type="submit" class="w-full py-3 rounded-2xl bg-orange-600 hover:bg-orange-700 text-white font-black text-xs">Unlock Portal →</button>
+      </form>
     </div>
   </div>
 
@@ -988,6 +1003,223 @@
     };
 
     // =========================================================================
+    // 4. MARKETPLACE DIRECTORY, GLOBAL DISH SEARCH, GPS NEAR ME & GOOGLE MAP
+    // =========================================================================
+    window.returnToMarketplace = function() {
+      cart = [];
+      selectedCategory = 'All';
+      switchRoleView('marketplace');
+    };
+
+    window.openOutletFromMarketplace = function(oid, autoAddDishId = '') {
+      loadOutletState(oid);
+      cart = [];
+      selectedCategory = 'All';
+      switchRoleView('customer');
+      if (autoAddDishId) {
+        addToCart(autoAddDishId);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.quickMarketplaceSearch = function(term) {
+      const inp = document.getElementById('marketplace-global-search');
+      if (inp) inp.value = term;
+      renderMarketplaceView();
+    };
+
+    window.clearMarketplaceSearch = function() {
+      const inp = document.getElementById('marketplace-global-search');
+      if (inp) inp.value = '';
+      renderMarketplaceView();
+    };
+
+    window.findNearbyOutletsGps = function() {
+      if (!navigator.geolocation) return showToast('GPS is not supported on this browser.', 'error');
+      const statusEl = document.getElementById('mp-gps-status-text');
+      if (statusEl) statusEl.textContent = '📡 Detecting your GPS location...';
+      navigator.geolocation.getCurrentPosition((pos) => {
+        customerUserCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        if (statusEl) {
+          statusEl.textContent = `✅ Sorted by distance from your GPS (${customerUserCoords.lat.toFixed(4)}, ${customerUserCoords.lng.toFixed(4)})`;
+        }
+        renderMarketplaceView();
+        showToast('Outlets sorted by nearest KM distance!', 'success');
+      }, () => {
+        if (statusEl) statusEl.textContent = '⚠️ Location permission denied. Enable GPS to sort by KM.';
+        showToast('Location permission denied.', 'error');
+      });
+    };
+
+    window.toggleMarketplaceMapView = function(focusOutletId = '') {
+      const box = document.getElementById('marketplace-google-map-box');
+      const lbl = document.getElementById('mp-map-toggle-label');
+      if (!box) return;
+      if (focusOutletId) {
+        selectedMapOutletId = focusOutletId;
+        box.classList.remove('hidden');
+      } else {
+        box.classList.toggle('hidden');
+      }
+      const isOpen = !box.classList.contains('hidden');
+      if (lbl) lbl.textContent = isOpen ? '🗺️ Hide Google Map' : '🗺️ View on Google Map';
+      if (isOpen) renderMarketplaceGoogleMap();
+    };
+
+    window.selectMapOutlet = function(oid) {
+      selectedMapOutletId = oid;
+      renderMarketplaceGoogleMap();
+    };
+
+    function renderMarketplaceGoogleMap() {
+      const activeOutlets = outletRegistry.filter(o => o.active !== false);
+      if (!activeOutlets.length) return;
+      const targetMeta = activeOutlets.find(o => o.id === selectedMapOutletId) || activeOutlets[0];
+      selectedMapOutletId = targetMeta.id;
+      const bundle = getOutletBundleForMarketplace(targetMeta);
+      const lat = Number(bundle.settings.lat ?? targetMeta.lat ?? 19.9905);
+      const lng = Number(bundle.settings.lng ?? targetMeta.lng ?? 72.7397);
+
+      const pillsEl = document.getElementById('mp-map-outlet-pills');
+      if (pillsEl) {
+        pillsEl.innerHTML = activeOutlets.map(o => `
+          <button type="button" onclick="selectMapOutlet('${o.id}')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold shrink-0 transition ${o.id === selectedMapOutletId ? 'bg-orange-600 text-white' : 'bg-stone-100 hover:bg-stone-200 text-stone-700'}">
+            📍 ${o.name}
+          </button>
+        `).join('');
+      }
+
+      const iframe = document.getElementById('mp-google-map-iframe');
+      if (iframe) {
+        iframe.src = `https://maps.google.com/maps?q=${lat},${lng}&z=15&output=embed`;
+      }
+      const infoEl = document.getElementById('mp-selected-map-outlet-info');
+      if (infoEl) {
+        infoEl.textContent = `📍 ${bundle.settings.name || targetMeta.name} — ${bundle.settings.address || targetMeta.city || 'Dahanu'}`;
+      }
+      const extLink = document.getElementById('mp-open-external-gmaps');
+      if (extLink) {
+        extLink.href = `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
+      }
+    }
+
+    function renderMarketplaceView() {
+      const query = (document.getElementById('marketplace-global-search')?.value || '').trim().toLowerCase();
+      const activeOutlets = outletRegistry.filter(o => o.active !== false);
+
+      // Enrich outlets with bundle + optional KM distance
+      const enriched = activeOutlets.map(o => {
+        const bundle = getOutletBundleForMarketplace(o);
+        const lat = Number(bundle.settings.lat ?? o.lat ?? 19.9905);
+        const lng = Number(bundle.settings.lng ?? o.lng ?? 72.7397);
+        const distKm = customerUserCoords ? calculateHaversineKm(customerUserCoords.lat, customerUserCoords.lng, lat, lng) : null;
+        return { meta: o, bundle, distKm };
+      });
+
+      if (customerUserCoords) {
+        enriched.sort((a, b) => (a.distKm ?? 9999) - (b.distKm ?? 9999));
+      }
+
+      // Cross-Outlet Dish Search Results
+      const dishSec = document.getElementById('marketplace-dish-results-section');
+      const dishGrid = document.getElementById('marketplace-dish-results-grid');
+      const dishCount = document.getElementById('marketplace-dish-results-count');
+
+      if (query && dishSec && dishGrid && dishCount) {
+        const matches = [];
+        enriched.forEach(({ meta, bundle, distKm }) => {
+          const visibleDishes = (bundle.menu || []).filter(d => d.enabled !== false && d.available !== false);
+          visibleDishes.forEach(d => {
+            const hay = `${d.name} ${d.marathi || ''} ${d.category || ''} ${bundle.settings.name || meta.name}`.toLowerCase();
+            if (hay.includes(query)) {
+              matches.push({ meta, bundle, dish: d, distKm });
+            }
+          });
+        });
+
+        dishSec.classList.remove('hidden');
+        dishCount.textContent = `${matches.length} found`;
+        dishGrid.innerHTML = matches.length ? matches.map(({ meta, bundle, dish, distKm }) => `
+          <div class="bg-white rounded-2xl border border-stone-200 p-3.5 flex flex-col justify-between gap-3 shadow-2xs">
+            <div class="flex gap-3">
+              <img src="${dish.img || DEFAULT_MENU_ITEMS[0].img}" alt="${dish.name}" class="w-16 h-16 rounded-xl object-cover shrink-0 bg-stone-100" />
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-[10px] font-black text-orange-600 uppercase truncate">🏪 ${bundle.settings.name || meta.name}</span>
+                  ${distKm !== null ? `<span class="text-[10px] font-extrabold text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded shrink-0">${distKm.toFixed(1)} km</span>` : ''}
+                </div>
+                <h4 class="font-black text-sm text-stone-900 truncate mt-0.5">${dish.name}</h4>
+                <p class="text-[11px] text-stone-500 truncate">${dish.marathi || ''}</p>
+                <p class="font-black text-sm text-stone-900 mt-1">₹${dish.price}</p>
+              </div>
+            </div>
+            <button type="button" onclick="openOutletFromMarketplace('${meta.id}', '${dish.id}')" class="w-full py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-extrabold transition">
+              Order From ${bundle.settings.name || meta.name} →
+            </button>
+          </div>
+        `).join('') : `<p class="text-xs text-stone-500 col-span-full bg-white p-5 rounded-2xl border text-center">No dishes matched "${query}". Try searching Chapati, Misal, Puran Poli or Thali.</p>`;
+      } else if (dishSec) {
+        dishSec.classList.add('hidden');
+      }
+
+      // Outlets Directory Grid
+      const outletsCountEl = document.getElementById('marketplace-outlets-count');
+      const outletsGridEl = document.getElementById('marketplace-outlets-grid');
+      if (outletsCountEl) outletsCountEl.textContent = `${enriched.length} Outlets`;
+
+      if (outletsGridEl) {
+        outletsGridEl.innerHTML = enriched.map(({ meta, bundle, distKm }) => {
+          const s = bundle.settings || {};
+          const visibleMenu = (bundle.menu || []).filter(m => m.enabled !== false);
+          const isOpen = s.isOpen !== false;
+          const themeCol = s.themeColor || '#ea580c';
+          const previewNames = visibleMenu.slice(0, 3).map(d => d.name.split('(')[0].trim()).join(' • ');
+
+          return `
+            <div class="bg-white rounded-3xl border border-stone-200 overflow-hidden shadow-2xs hover:shadow-md transition flex flex-col justify-between">
+              <div>
+                <div class="h-32 bg-stone-800 relative overflow-hidden">
+                  <img src="${visibleMenu[0]?.img || DEFAULT_MENU_ITEMS[0].img}" alt="${s.name || meta.name}" class="w-full h-full object-cover opacity-80" />
+                  <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
+                  <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black ${isOpen ? 'bg-emerald-500 text-white' : 'bg-red-600 text-white'}">${isOpen ? '● OPEN NOW' : '● CLOSED'}</span>
+                    ${distKm !== null ? `<span class="px-2.5 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-extrabold">📍 ${distKm.toFixed(1)} km away</span>` : ''}
+                  </div>
+                  <div class="absolute bottom-3 left-3 right-3 flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl text-white font-black text-sm flex items-center justify-center shrink-0 shadow-sm overflow-hidden" style="background-color:${themeCol}">
+                      ${s.logoUrl ? `<img src="${s.logoUrl}" alt="Logo" class="w-full h-full object-cover" />` : (s.name || meta.name || 'FO').slice(0, 2).toUpperCase()}
+                    </div>
+                    <div class="min-w-0 text-white">
+                      <h4 class="font-black text-base truncate">${s.name || meta.name}</h4>
+                      <p class="text-[11px] text-stone-200 truncate">${s.address || meta.city || 'Dahanu'}</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="p-4 space-y-2">
+                  <div class="flex items-center justify-between text-xs font-extrabold">
+                    <span class="text-stone-700">🍽️ ${visibleMenu.length} Dishes Available</span>
+                    <span class="text-emerald-700">Free Del. ₹${s.freeDeliveryAbove || 500}+</span>
+                  </div>
+                  <p class="text-[11px] text-stone-500 line-clamp-2 min-h-[32px]">${previewNames || 'Fresh homemade parcels & meals'}</p>
+                </div>
+              </div>
+
+              <div class="px-4 pb-4 pt-1 flex items-center gap-2">
+                <button type="button" onclick="openOutletFromMarketplace('${meta.id}')" class="flex-1 py-2.5 px-3 rounded-2xl bg-stone-900 hover:bg-orange-600 text-white text-xs font-extrabold transition">
+                  Explore Menu & Order →
+                </button>
+                <button type="button" onclick="toggleMarketplaceMapView('${meta.id}')" class="py-2.5 px-3 rounded-2xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-extrabold" title="View on Google Map">
+                  🗺️ Map
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    // =========================================================================
     // 5. SINGLE OUTLET CUSTOMER STOREFRONT & CART
     // =========================================================================
     function renderCustomerStorefront() {
@@ -1151,12 +1383,8 @@
         }
       }
       document.getElementById('bill-packing').textContent = `₹${packing}`;
-      if (!document.getElementById('marketplace-google-map-box')?.classList.contains('hidden')) {
-        renderMarketplaceGoogleMap();
-      }
-      if (typeof lucide !== 'undefined' && lucide.createIcons) {
-        try { lucide.createIcons(); } catch (e) {}
-      }
+      document.getElementById('bill-delivery').textContent = `₹${delivery}`;
+      document.getElementById('bill-grand-total').textContent = `₹${grand}`;
     };
 
     function renderCartItems() {
@@ -1581,6 +1809,54 @@
       showToast('Logo removed. Click Save Outlet Settings.', 'info');
     };
 
+    window.downloadOutletBackupJson = function() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        outletId: currentOutletId,
+        settings,
+        menu,
+        orders,
+        schemes,
+        riders,
+        diningTables,
+        tableBookings,
+        closedDaysLog
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${currentOutletId}_Full_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      showToast('Full PC/Mobile JSON Backup downloaded!', 'success');
+    };
+
+    window.restoreOutletBackupJson = function(inputEl) {
+      const file = inputEl?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = JSON.parse(String(e.target.result || '{}'));
+          if (data.settings) settings = { ...settings, ...data.settings };
+          if (Array.isArray(data.menu)) menu = data.menu;
+          if (Array.isArray(data.orders)) orders = data.orders;
+          if (Array.isArray(data.schemes)) schemes = data.schemes;
+          if (Array.isArray(data.riders)) riders = data.riders;
+          if (Array.isArray(data.diningTables)) diningTables = data.diningTables;
+          if (Array.isArray(data.tableBookings)) tableBookings = data.tableBookings;
+          if (Array.isArray(data.closedDaysLog)) closedDaysLog = data.closedDaysLog;
+          persistAllState();
+          updateHeaderBranding();
+          renderOwnerDashboard();
+          showToast('Backup restored successfully!', 'success');
+        } catch (err) {
+          showToast('Invalid backup JSON file.', 'error');
+        }
+        inputEl.value = '';
+      };
+      reader.readAsText(file);
+    };
+
     window.saveOutletSettings = function() {
       settings.name = document.getElementById('set-outlet-name').value.trim() || settings.name;
       settings.address = document.getElementById('set-outlet-address').value.trim();
@@ -1898,6 +2174,7 @@
       if (pinInp) pinInp.value = '';
       const modal = document.getElementById('modal-login');
       if (modal) modal.classList.remove('hidden');
+      setTimeout(() => { if (pinInp) pinInp.focus(); }, 50);
     };
 
     window.closeModal = function(id) {
