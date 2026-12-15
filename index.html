@@ -376,35 +376,36 @@
           </div>
           <div class="grid grid-cols-2 gap-2">
             <select id="pos-order-type" onchange="renderCounterPos()" class="px-3 py-2 rounded-xl border border-stone-200 font-bold bg-white">
-              <option value="PICKUP">Counter Parcel</option>
-              <option value="DINEIN">Dine-In Table</option>
-            </select>
-            <select id="pos-pay-method" class="px-3 py-2 rounded-xl border border-stone-200 font-bold bg-white">
-              <option value="CASH">💵 Cash</option>
-              <option value="UPI">📲 UPI QR</option>
-              <option value="CARD">💳 Card</option>
-            </select>
+      <!-- Owner Tab 3: Menu & Stock (with Bulk CSV Upload, Dish Photos, Enable/Disable Checkbox & Item Packing ₹) -->
+      <div id="owner-panel-menu" class="hidden space-y-4">
+        <div class="bg-white rounded-3xl border border-stone-200 p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-stone-100">
+            <div>
+              <h3 class="font-black text-sm text-stone-900">🍽️ Menu Items, Photos, Bulk CSV Upload & Packing Charges</h3>
+              <p class="text-[11px] text-stone-500">Tap any dish photo to upload a real image, toggle Enable/Disable, or bulk upload via CSV.</p>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <button type="button" onclick="downloadSampleMenuCsv()" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-extrabold">📄 Sample CSV</button>
+              <label class="cursor-pointer px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold inline-flex items-center gap-1.5">
+                <span>📤 Bulk Upload Menu CSV</span>
+                <input type="file" accept=".csv" onchange="handleBulkMenuCsvUpload(this)" class="hidden" />
+              </label>
+            </div>
           </div>
-          <div class="bg-stone-50 p-3 rounded-2xl space-y-1">
-            <div class="flex justify-between"><span>Items Total (Incl. 5% GST)</span><span id="pos-bill-sub" class="font-bold">₹0</span></div>
-            <div class="flex justify-between"><span>Packing Fee</span><span id="pos-bill-pack" class="font-bold">₹0</span></div>
-            <div class="flex justify-between text-sm font-black text-orange-600 pt-1 border-t"><span>Payable Amount</span><span id="pos-bill-grand">₹0</span></div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-6 gap-2.5">
+            <input id="own-new-dish-name" type="text" placeholder="Dish Name (English)" class="px-3 py-2 rounded-xl border border-stone-200 text-xs" />
+            <input id="own-new-dish-marathi" type="text" placeholder="मराठी नाव" class="px-3 py-2 rounded-xl border border-stone-200 text-xs" />
+            <input id="own-new-dish-cat" type="text" value="Main Course Meals" placeholder="Category" class="px-3 py-2 rounded-xl border border-stone-200 text-xs" />
+            <input id="own-new-dish-price" type="number" placeholder="Price ₹" class="px-3 py-2 rounded-xl border border-stone-200 text-xs" />
+            <input id="own-new-dish-pack" type="number" value="10" placeholder="Packing ₹" class="px-3 py-2 rounded-xl border border-stone-200 text-xs" />
+            <button type="button" onclick="addNewMenuDish()" class="py-2 px-4 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-extrabold">+ Add Dish</button>
           </div>
-          <button type="button" onclick="completeCounterPosSale()" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black">✅ Complete Counter Sale & Print Receipt</button>
         </div>
+        <div id="owner-menu-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
       </div>
 
-      <!-- Owner Tab 3: Menu & Stock (with Enable/Disable Checkbox & Item Packing ₹) -->
-      <div id="owner-panel-menu" class="hidden space-y-4">
-        <div class="bg-white rounded-3xl border border-stone-200 p-4 grid grid-cols-1 sm:grid-cols-6 gap-2.5">
-          <input id="own-new-dish-name" type="text" placeholder="Dish Name (English)" class="px-3 py-2 rounded-xl border border-stone-200 text-xs" />
-          <input id="own-new-dish-marathi" type="text" placeholder="मराठी नाव" class="px-3 py-2 rounded-xl border border-stone-200 text-xs" />
-          <input id="own-new-dish-cat" type="text" value="Main Course Meals" placeholder="Category" class="px-3 py-2 rounded-xl border border-stone-200 text-xs" />
-          <input id="own-new-dish-price" type="number" placeholder="Price ₹" class="px-3 py-2 rounded-xl border border-stone-200 text-xs" />
-          <input id="own-new-dish-pack" type="number" value="10" placeholder="Packing ₹" class="px-3 py-2 rounded-xl border border-stone-200 text-xs" />
-          <button type="button" onclick="addNewMenuDish()" class="py-2 px-4 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-extrabold">+ Add Dish</button>
-        </div>
-        <!-- Owner Tab 4: Promotional Schemes & Offers -->
+      <!-- Owner Tab 4: Promotional Schemes & Offers -->
       <div id="owner-panel-schemes" class="hidden space-y-4">
         <div class="bg-white rounded-3xl border border-stone-200 p-4 space-y-3 text-xs">
           <h3 class="font-black text-sm text-stone-900">🎁 Create Promotional Scheme / Customer Offer</h3>
@@ -459,12 +460,18 @@
             <h3 class="font-black text-sm text-stone-900">📄 Rider Delivery & Payout Statement</h3>
             <div class="flex flex-wrap items-center gap-2">
               <select id="payout-filter-rider" onchange="renderRiderPayoutReport()" class="px-3 py-1.5 rounded-xl border border-stone-200 font-bold bg-white"></select>
-              <select id="payout-filter-period" onchange="renderRiderPayoutReport()" class="px-3 py-1.5 rounded-xl border border-stone-200 font-bold bg-white">
+              <select id="payout-filter-period" onchange="toggleCustomPayoutDates();renderRiderPayoutReport()" class="px-3 py-1.5 rounded-xl border border-stone-200 font-bold bg-white">
                 <option value="ALL">All Deliveries</option>
                 <option value="TODAY">Today</option>
                 <option value="WEEK">This Week (7 Days)</option>
                 <option value="MONTH">This Month</option>
+                <option value="CUSTOM">Custom Date Range</option>
               </select>
+              <div id="payout-custom-dates-box" class="hidden flex items-center gap-1.5">
+                <input id="payout-date-from" type="date" onchange="renderRiderPayoutReport()" class="px-2 py-1 rounded-xl border border-stone-200 text-xs" />
+                <span>to</span>
+                <input id="payout-date-to" type="date" onchange="renderRiderPayoutReport()" class="px-2 py-1 rounded-xl border border-stone-200 text-xs" />
+              </div>
               <button type="button" onclick="printRiderPayoutPdf()" class="px-3.5 py-1.5 rounded-xl bg-stone-900 text-amber-300 font-extrabold">🖨️ Print / Save Payout PDF</button>
             </div>
           </div>
@@ -1474,26 +1481,26 @@
           <div class="flex items-center justify-between font-black text-sm pt-1">
             <span>Total: ₹${o.grand} (${o.paymentMode})</span>
             <div class="flex gap-1.5">
-              ${o.status === 'NEW' ? `<button type="button" onclick="updateOrderStatus('${o.id}', 'PREPARING')" class="px-3 py-1.5 rounded-xl bg-amber-500 text-white text-xs font-extrabold">Send to Kitchen</button>` : ''}
-              ${o.status !== 'DELIVERED' ? `<button type="button" onclick="updateOrderStatus('${o.id}', 'DELIVERED')" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">Complete</button>` : ''}
-            </div>
-          </div>
-        </div>
-      `).join('') : `<p class="text-xs text-stone-400 bg-white p-6 rounded-2xl border col-span-full text-center">No live orders yet for this outlet.</p>`;
-
-      // 3. Menu with Enable/Disable Checkbox & Editable Item-Wise Packing Charge
+      // 3. Menu with Dish Photo Upload, Enable/Disable Checkbox & Editable Item-Wise Packing Charge
       document.getElementById('owner-menu-list').innerHTML = menu.map(m => {
         const isEnabled = m.enabled !== false;
+        const dishImg = m.img || DEFAULT_MENU_ITEMS[0].img;
         return `
         <div class="bg-white rounded-2xl border ${isEnabled ? 'border-stone-200' : 'border-red-200 bg-red-50/30'} p-3.5 space-y-2.5 text-xs">
-          <div class="flex items-start justify-between gap-2">
-            <label class="flex items-center gap-2 cursor-pointer min-w-0">
-              <input type="checkbox" ${isEnabled ? 'checked' : ''} onchange="toggleDishEnabled('${m.id}', this.checked)" class="w-4 h-4 accent-orange-600 shrink-0" />
+          <div class="flex items-start justify-between gap-2.5">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <input type="checkbox" ${isEnabled ? 'checked' : ''} onchange="toggleDishEnabled('${m.id}', this.checked)" class="w-4 h-4 accent-orange-600 shrink-0 cursor-pointer" title="Enable/Disable Dish" />
+              <label class="relative w-14 h-14 rounded-xl overflow-hidden bg-stone-100 border border-stone-200 shrink-0 cursor-pointer group" title="Click to upload dish photo">
+                <img src="${dishImg}" alt="${m.name}" class="w-full h-full object-cover" />
+                <span class="absolute inset-x-0 bottom-0 bg-black/65 text-white text-[9px] font-bold text-center py-0.5">📷 Photo</span>
+                <input type="file" accept="image/*" onchange="handleDishPhotoUpload('${m.id}', this)" class="hidden" />
+              </label>
               <div class="min-w-0">
                 <p class="font-black text-stone-900 truncate">${m.name}</p>
-                <p class="text-[11px] text-stone-500 truncate">${m.marathi || ''} • ₹${m.price}</p>
+                <p class="text-[11px] text-stone-500 truncate">${m.marathi || ''}</p>
+                <p class="text-[11px] font-extrabold text-orange-600">₹${m.price} • ${m.category || 'Meals'}</p>
               </div>
-            </label>
+            </div>
             <button type="button" onclick="toggleDishStock('${m.id}')" class="px-2.5 py-1 rounded-xl font-extrabold shrink-0 ${m.available !== false ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'}">
               ${m.available !== false ? 'In Stock' : 'Sold Out'}
             </button>
@@ -1562,100 +1569,101 @@
       if (!m) return;
       const ex = posCart.find(x => x.id === dishId);
       if (ex) ex.qty += 1;
-      else posCart.push({ ...m, qty: 1 });
-      renderCounterPos();
-    };
-
-    window.completeCounterPosSale = function() {
-      if (!posCart.length) return showToast('Add items to Counter POS cart first.', 'error');
-      const orderType = document.getElementById('pos-order-type')?.value || 'PICKUP';
-      const payMethod = document.getElementById('pos-pay-method')?.value || 'CASH';
-      const custName = document.getElementById('pos-cust-name')?.value.trim() || 'Walk-in Customer';
-      const custPhone = document.getElementById('pos-cust-phone')?.value.trim() || '0000000000';
-      const sub = posCart.reduce((s, i) => s + i.price * i.qty, 0);
-      const pack = orderType === 'PICKUP' ? posCart.reduce((s, i) => s + (i.packing || 0) * i.qty, 0) : 0;
-      const ord = {
-        id: 'POS-' + Math.floor(100000 + Math.random() * 900000),
-        outletId: currentOutletId,
-        outletName: settings.name,
-        customerName: custName,
-        customerPhone: custPhone,
-        mode: orderType,
-        address: orderType === 'DINEIN' ? 'Dine-In Table' : 'Counter Walk-In',
-        items: JSON.parse(JSON.stringify(posCart)),
-        subtotal: sub,
-        discount: 0,
-        packing: pack,
-        delivery: 0,
-        grand: sub + pack,
-        paymentMode: payMethod,
-        utr: payMethod,
-        status: 'DELIVERED',
-        createdAt: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
-        createdTs: Date.now()
-      };
-      orders.unshift(ord);
-      posCart = [];
+    window.deleteScheme = function(schId) {
+      schemes = schemes.filter(s => s.id !== schId);
       persistAllState();
-      renderCounterPos();
-      renderOwnerDashboard();
-      showToast(`Counter Sale ${ord.id} completed (₹${ord.grand})!`, 'success');
-    };
-
-    // Promotional Schemes
-    const SCHEME_TYPE_LABELS = {
-      PERCENT: 'Percentage Discount (% Off)',
-      FLAT_OFF: 'Flat Cash Discount (₹ Off)',
-      FREE_GIFT: 'Free Gift Dish / Sweet',
-      FREE_DELIVERY: 'Free Home Delivery',
-      BOGO: 'Buy 1 Get 1 / Combo Deal'
-    };
-
-    window.updateSchemeValuePlaceholder = function() {
-      const t = document.getElementById('sch-type')?.value || 'PERCENT';
-      const inp = document.getElementById('sch-value');
-      if (!inp) return;
-      if (t === 'PERCENT') inp.placeholder = 'Discount % (e.g., 10)';
-      else if (t === 'FLAT_OFF') inp.placeholder = 'Flat Discount ₹ (e.g., 50)';
-      else if (t === 'FREE_GIFT') inp.placeholder = 'Free Item Name (e.g., 2 Gulab Jamun)';
-      else if (t === 'FREE_DELIVERY') { inp.value = 'Free Delivery'; inp.placeholder = 'Free Delivery'; }
-      else inp.placeholder = 'Combo / BOGO Details';
-    };
-
-    window.renderSchemesPanel = function() {
-      const list = document.getElementById('owner-schemes-list');
-      if (!list) return;
-      list.innerHTML = schemes.length ? schemes.map(s => {
-        let benefitStr = s.value;
-        if (s.type === 'PERCENT') benefitStr = `${s.value}% Discount`;
-        else if (s.type === 'FLAT_OFF') benefitStr = `Flat ₹${s.value} Off`;
-        else if (s.type === 'FREE_GIFT') benefitStr = `Free ${s.value}`;
-        else if (s.type === 'FREE_DELIVERY') benefitStr = 'Free Home Delivery';
-        return `
-        <div class="bg-white rounded-2xl border border-stone-200 p-4 flex items-center justify-between text-xs">
-          <div>
-            <span class="px-2 py-0.5 rounded bg-orange-50 text-orange-700 text-[10px] font-extrabold">${SCHEME_TYPE_LABELS[s.type] || s.type}</span>
-            <p class="font-black text-sm text-stone-900 mt-1">🎁 ${s.title}</p>
-            <p class="text-stone-500">Min Order: ₹${s.minOrder} • Benefit: <strong>${benefitStr}</strong></p>
-          </div>
-          <button type="button" onclick="deleteScheme('${s.id}')" class="px-3 py-1.5 rounded-xl bg-red-50 text-red-600 font-extrabold">Remove</button>
-        </div>
-      `;}).join('') : '<p class="text-xs text-stone-400 bg-white p-4 rounded-2xl border col-span-full">No active schemes yet. Choose an offer type from the dropdown above!</p>';
-    };
-
-    window.addNewScheme = function() {
-      const title = document.getElementById('sch-title').value.trim();
-      const minOrder = Number(document.getElementById('sch-min-order').value || 0);
-      const type = document.getElementById('sch-type').value;
-      const value = document.getElementById('sch-value').value.trim() || (type === 'FREE_DELIVERY' ? 'Free Delivery' : '');
-      if (!title || !value) return showToast('Enter scheme title and offer value.', 'error');
-      schemes.push({ id: 'sch_' + Date.now(), title, minOrder, type, value, active: true });
-      persistAllState();
-      document.getElementById('sch-title').value = '';
-      document.getElementById('sch-value').value = '';
       renderSchemesPanel();
-      showToast('Promotional Scheme activated!', 'success');
+      showToast('Scheme removed.', 'info');
     };
+
+    window.handleDishPhotoUpload = function(dishId, inputEl) {
+      const file = inputEl?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const maxDim = 400;
+          const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          const dish = menu.find(m => m.id === dishId);
+          if (dish) {
+            dish.img = canvas.toDataURL('image/jpeg', 0.82);
+            persistAllState();
+            renderOwnerDashboard();
+            showToast(`Photo updated for ${dish.name}!`, 'success');
+          }
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.downloadSampleMenuCsv = function() {
+      const sample = [
+        'Dish Name,Marathi Name,Category,Price,Packing Charge',
+        'Vada Pav (2 Pcs),वडा पाव,Snacks & Farsan,40,5',
+        'Paneer Masala Thali,पनीर मसाला थाळी,Main Course Meals,180,15'
+      ].join('\n');
+      const blob = new Blob([sample], { type: 'text/csv' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'Sample_Menu_Upload.csv';
+      a.click();
+      showToast('Sample Menu CSV downloaded!', 'success');
+    };
+
+    window.handleBulkMenuCsvUpload = function(inputEl) {
+      const file = inputEl?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const lines = String(e.target.result || '').split(/\r?\n/).filter(l => l.trim());
+        let added = 0;
+        lines.forEach((line, idx) => {
+          if (idx === 0 && line.toLowerCase().includes('dish name')) return;
+          const cols = line.split(',').map(c => c.trim());
+          const name = cols[0];
+          const marathi = cols[1] || '';
+          const category = cols[2] || 'Main Course Meals';
+          const price = Number(cols[3] || 0);
+          const packing = Math.max(0, Number(cols[4] || 10));
+          if (name && price > 0) {
+            menu.push({
+              id: 'd_' + Date.now() + '_' + idx,
+              name,
+              marathi,
+              category,
+              price,
+              packing,
+              enabled: true,
+              available: true,
+              img: DEFAULT_MENU_ITEMS[0].img
+            });
+            added++;
+          }
+        });
+        if (added > 0) {
+          persistAllState();
+          renderOwnerDashboard();
+          showToast(`${added} dishes imported from CSV!`, 'success');
+        } else {
+          showToast('No valid rows found in CSV.', 'error');
+        }
+        inputEl.value = '';
+      };
+      reader.readAsText(file);
+    };
+
+    window.toggleCustomPayoutDates = function() {
+      const period = document.getElementById('payout-filter-period')?.value || 'ALL';
+      const box = document.getElementById('payout-custom-dates-box');
+      if (box) box.classList.toggle('hidden', period !== 'CUSTOM');
+    };
+
     window.handleOutletLogoUpload = function(inputEl) {
       const file = inputEl?.files?.[0];
       if (!file) return;
@@ -1797,9 +1805,34 @@
     window.renderRiderPayoutReport = function() {
       const tableEl = document.getElementById('rider-payout-summary-table');
       if (!tableEl) return;
-      const delOrders = orders.filter(o => o.mode === 'DELIVERY');
-      const rate = riders[0]?.feePerOrder || 35;
+      const riderFilter = document.getElementById('payout-filter-rider')?.value || 'ALL';
+      const periodFilter = document.getElementById('payout-filter-period')?.value || 'ALL';
+      const fromVal = document.getElementById('payout-date-from')?.value || '';
+      const toVal = document.getElementById('payout-date-to')?.value || '';
+
+      const now = Date.now();
+      const dayMs = 86400000;
+      const delOrders = orders.filter(o => {
+        if (o.mode !== 'DELIVERY') return false;
+        if (riderFilter !== 'ALL' && o.assignedRiderId && o.assignedRiderId !== riderFilter) return false;
+        const ts = Number(o.createdTs || now);
+        if (periodFilter === 'TODAY' && (now - ts) > dayMs) return false;
+        if (periodFilter === 'WEEK' && (now - ts) > (7 * dayMs)) return false;
+        if (periodFilter === 'MONTH' && (now - ts) > (30 * dayMs)) return false;
+        if (periodFilter === 'CUSTOM') {
+          if (fromVal && ts < new Date(fromVal).getTime()) return false;
+          if (toVal && ts > (new Date(toVal).getTime() + dayMs)) return false;
+        }
+        return true;
+      });
+      const selectedRiderObj = riders.find(r => r.id === riderFilter) || riders[0];
+      const rate = Number(selectedRiderObj?.feePerOrder || 35);
+      const totalPayout = delOrders.length * rate;
       tableEl.innerHTML = `
+        <div class="mb-2 flex items-center justify-between bg-stone-50 px-3 py-2 rounded-xl border border-stone-200 font-extrabold">
+          <span>Filtered Deliveries: ${delOrders.length}</span>
+          <span class="text-emerald-700">Total Rider Payout Payable: ₹${totalPayout}</span>
+        </div>
         <table class="w-full text-left border-collapse">
           <thead>
             <tr class="border-b border-stone-200 text-stone-500">
@@ -1819,7 +1852,7 @@
                 <td class="py-2 font-black text-emerald-700">₹${rate}</td>
                 <td class="py-2">${o.status}</td>
               </tr>
-            `).join('') : '<tr><td colspan="5" class="py-4 text-center text-stone-400">No home delivery orders recorded yet.</td></tr>'}
+            `).join('') : '<tr><td colspan="5" class="py-4 text-center text-stone-400">No home delivery orders matched this filter.</td></tr>'}
           </tbody>
         </table>
       `;
