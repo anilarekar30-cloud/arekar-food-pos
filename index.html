@@ -1128,8 +1128,8 @@
       if (query && dishSec && dishGrid && dishCount) {
         const matches = [];
         enriched.forEach(({ meta, bundle, distKm }) => {
-          const visibleDishes = (bundle.menu || []).filter(d => d.enabled !== false && d.available !== false);
-          visibleDishes.forEach(d => {
+          const allDishes = bundle.menu || [];
+          allDishes.forEach(d => {
             const hay = `${d.name} ${d.marathi || ''} ${d.category || ''} ${bundle.settings.name || meta.name}`.toLowerCase();
             if (hay.includes(query)) {
               matches.push({ meta, bundle, dish: d, distKm });
@@ -1139,8 +1139,10 @@
 
         dishSec.classList.remove('hidden');
         dishCount.textContent = `${matches.length} found`;
-        dishGrid.innerHTML = matches.length ? matches.map(({ meta, bundle, dish, distKm }) => `
-          <div class="bg-white rounded-2xl border border-stone-200 p-3.5 flex flex-col justify-between gap-3 shadow-2xs">
+        dishGrid.innerHTML = matches.length ? matches.map(({ meta, bundle, dish, distKm }) => {
+          const isOrderable = dish.enabled !== false && dish.available !== false;
+          return `
+          <div class="bg-white rounded-2xl border border-stone-200 p-3.5 flex flex-col justify-between gap-3 shadow-2xs ${!isOrderable ? 'opacity-50 grayscale' : ''}">
             <div class="flex gap-3">
               <img src="${dish.img || DEFAULT_MENU_ITEMS[0].img}" alt="${dish.name}" class="w-16 h-16 rounded-xl object-cover shrink-0 bg-stone-100" />
               <div class="min-w-0 flex-1">
@@ -1153,11 +1155,11 @@
                 <p class="font-black text-sm text-stone-900 mt-1">₹${dish.price}</p>
               </div>
             </div>
-            <button type="button" onclick="openOutletFromMarketplace('${meta.id}', '${dish.id}')" class="w-full py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-extrabold transition">
-              Order From ${bundle.settings.name || meta.name} →
+            <button type="button" onclick="openOutletFromMarketplace('${meta.id}', '${isOrderable ? dish.id : ''}')" class="w-full py-2 rounded-xl ${isOrderable ? 'bg-orange-600 hover:bg-orange-700 text-white' : 'bg-stone-200 text-stone-600'} text-xs font-extrabold transition">
+              ${isOrderable ? `Order From ${bundle.settings.name || meta.name} →` : `Unavailable Today • View Outlet`}
             </button>
           </div>
-        `).join('') : `<p class="text-xs text-stone-500 col-span-full bg-white p-5 rounded-2xl border text-center">No dishes matched "${query}". Try searching Chapati, Misal, Puran Poli or Thali.</p>`;
+        `;}).join('') : `<p class="text-xs text-stone-500 col-span-full bg-white p-5 rounded-2xl border text-center">No dishes matched "${query}". Try searching Chapati, Misal, Puran Poli or Thali.</p>`;
       } else if (dishSec) {
         dishSec.classList.add('hidden');
       }
@@ -1251,22 +1253,22 @@
 
     function renderCustomerMenu() {
       const q = (document.getElementById('cust-menu-search')?.value || '').trim().toLowerCase();
-      const visibleMenu = menu.filter(m => m.enabled !== false);
-      const cats = ['All', ...new Set(visibleMenu.map(m => m.category || 'Meals'))];
+      const cats = ['All', ...new Set(menu.map(m => m.category || 'Meals'))];
       document.getElementById('cust-category-pills').innerHTML = cats.map(c => `
         <button type="button" onclick="selectedCategory='${c}';renderCustomerMenu()" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold shrink-0 transition ${selectedCategory === c ? 'bg-orange-600 text-white' : 'bg-white border border-stone-200 text-stone-700'}">${c}</button>
       `).join('');
 
-      const filtered = visibleMenu.filter(m => {
+      const filtered = menu.filter(m => {
         const catOk = selectedCategory === 'All' || m.category === selectedCategory;
         const textOk = !q || `${m.name} ${m.marathi || ''} ${m.category || ''}`.toLowerCase().includes(q);
         return catOk && textOk;
       });
 
       document.getElementById('cust-menu-grid').innerHTML = filtered.map(d => {
-        const inStock = d.available !== false;
+        const isOrderable = d.enabled !== false && d.available !== false;
+        const statusLabel = d.enabled === false ? 'CURRENTLY UNAVAILABLE' : 'SOLD OUT TODAY';
         return `
-          <div class="bg-white rounded-2xl border border-stone-200 p-3.5 flex flex-col justify-between gap-3 ${!inStock ? 'opacity-60 grayscale' : ''}">
+          <div class="bg-white rounded-2xl border border-stone-200 p-3.5 flex flex-col justify-between gap-3 transition ${!isOrderable ? 'opacity-50 grayscale bg-stone-50' : ''}">
             <div class="flex gap-3">
               <img src="${d.img || DEFAULT_MENU_ITEMS[0].img}" alt="${d.name}" class="w-20 h-20 rounded-xl object-cover shrink-0 bg-stone-100" />
               <div class="min-w-0 flex-1">
@@ -1279,8 +1281,8 @@
                 </div>
               </div>
             </div>
-            <button type="button" ${!inStock ? 'disabled' : ''} onclick="addToCart('${d.id}')" class="w-full py-2 rounded-xl text-xs font-extrabold transition ${inStock ? 'bg-orange-600 hover:bg-orange-700 text-white' : 'bg-stone-200 text-stone-500 cursor-not-allowed'}">
-              ${inStock ? '+ Add to Cart' : 'SOLD OUT TODAY'}
+            <button type="button" ${!isOrderable ? 'disabled' : ''} onclick="addToCart('${d.id}')" class="w-full py-2 rounded-xl text-xs font-extrabold transition ${isOrderable ? 'bg-orange-600 hover:bg-orange-700 text-white' : 'bg-stone-200 text-stone-600 cursor-not-allowed'}">
+              ${isOrderable ? '+ Add to Cart' : statusLabel}
             </button>
           </div>
         `;
