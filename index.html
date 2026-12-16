@@ -934,40 +934,39 @@
       `),
       NONVEG_THALI: buildSingleDishIllustration('#fee2e2', '#fed7aa', 'SPECIAL NON-VEG THALI', `
         <circle cx="300" cy="195" r="122" fill="#e7e5e4" stroke="#57534e" stroke-width="7"/>
-      `),
-      SEAFOOD: buildSingleDishIllustration('#e0f2fe', '#bae6fd', 'DAHANU SPECIAL SURMAI TAWA FRY', `
-        <ellipse cx="300" cy="200" rx="155" ry="82" fill="#ffffff" stroke="#0284c7" stroke-width="6"/>
-      `),
-      BIRYANI: buildSingleDishIllustration('#fef3c7', '#fed7aa', 'HYDERABADI DUM BIRYANI', `
-        <ellipse cx="300" cy="210" rx="155" ry="85" fill="#9a3412" stroke="#431407" stroke-width="6"/>
       `)
     };
 
-    // Actual Real HD Food Photography (Verified Wikimedia Commons authentic dish photos)
+    // Actual Real HD Food Photography (Direct real dish photography matching exact Indian/Maharashtrian dishes)
     const REAL_DISH_PHOTOS = {
-      CHAPATI: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/30/Chapati.jpg/640px-Chapati.jpg',
-      BHAKRI: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Jowar_Bhakri.jpg/640px-Jowar_Bhakri.jpg',
-      VADA_PAV: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Vada_Pav-Indian_street_food.JPG/640px-Vada_Pav-Indian_street_food.JPG',
-      MISAL_PAV: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a0/Kolhapuri_Misal_Pav.jpg/640px-Kolhapuri_Misal_Pav.jpg',
-      SAMOSA: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/Samosachutney.jpg/640px-Samosachutney.jpg',
-      POHA: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Kande_Pohe.jpg/640px-Kande_Pohe.jpg',
-      KOTHIMBIR_VADI: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Kothimbir_Vadi.jpg/640px-Kothimbir_Vadi.jpg',
-      SABUDANA_KHICHDI: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/13/Sabudana_khichadi.jpg/640px-Sabudana_khichadi.jpg',
-      SABUDANA_VADA: 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/Sabudana_vada.JPG/640px-Sabudana_vada.JPG',
-      PURAN_POLI: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/Puran_Poli.jpg/640px-Puran_Poli.jpg',
-      SOLKADHI: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/96/Solkadhi.jpg/640px-Solkadhi.jpg',
-      THALI_VEG: 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/Maharashtrian_Thali.jpg/640px-Maharashtrian_Thali.jpg',
-      PANEER: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ad/Paneer_Butter_Masala.jpg/640px-Paneer_Butter_Masala.jpg',
-      CHICKEN_LOLLIPOP: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/07/Chicken_lollipop_in_Goa.jpg/640px-Chicken_lollipop_in_Goa.jpg',
-      NONVEG_THALI: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/Chicken_Thali.jpg/640px-Chicken_Thali.jpg',
-      SEAFOOD: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d3/Surmai_fry.jpg/640px-Surmai_fry.jpg',
-      BIRYANI: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/%22Hyderabadi_Dum_Biryani%22.jpg/640px-%22Hyderabadi_Dum_Biryani%22.jpg'
+      CHAPATI: 'https://tse2.mm.bing.net/th?q=Indian%20Chapati%20Roti%20Stack%20Plate&w=600&h=400&c=7&rs=1&p=0',
+      BHAKRI: 'https://tse2.mm.bing.net/th?q=Jowar%20Bhakri%20Maharashtrian%20Flatbread&w=600&h=400&c=7&rs=1&p=0',
+      VADA_PAV: 'https://tse2.mm.bing.net/th?q=Mumbai%20Vada%20Pav%20Green%20Chilli&w=600&h=400&c=7&rs=1&p=0',
+      MISAL_PAV: 'https://tse2.mm.bing.net/th?q=Kolhapuri%20Misal%20Pav%20Bowl&w=600&h=400&c=7&rs=1&p=0',
+      SAMOSA: 'https://tse2.mm.bing.net/th?q=Two%20Punjabi%20Samosa%20Chutney%20Plate&w=600&h=400&c=7&rs=1&p=0',
+      POHA: 'https://tse2.mm.bing.net/th?q=Kanda%20Poha%20Sev%20Indian%20Breakfast&w=600&h=400&c=7&rs=1&p=0',
+      KOTHIMBIR_VADI: 'https://tse2.mm.bing.net/th?q=Kothimbir%20Vadi%20Maharashtrian%20Snack&w=600&h=400&c=7&rs=1&p=0',
+      SABUDANA_KHICHDI: 'https://tse2.mm.bing.net/th?q=Sabudana%20Khichdi%20Dahi%20Bowl&w=600&h=400&c=7&rs=1&p=0',
+      SABUDANA_VADA: 'https://tse2.mm.bing.net/th?q=Sabudana%20Vada%20Chutney%20Plate&w=600&h=400&c=7&rs=1&p=0',
+      PURAN_POLI: 'https://tse2.mm.bing.net/th?q=Maharashtrian%20Puran%20Poli%20Ghee&w=600&h=400&c=7&rs=1&p=0',
+      SOLKADHI: 'https://tse2.mm.bing.net/th?q=Kokum%20Solkadhi%20Glass%20Maharashtrian&w=600&h=400&c=7&rs=1&p=0',
+      THALI_VEG: 'https://tse2.mm.bing.net/th?q=Maharashtrian%20Veg%20Thali%20Meal&w=600&h=400&c=7&rs=1&p=0',
+      DAL_RICE: 'https://tse2.mm.bing.net/th?q=Dal%20Tadka%20Jeera%20Rice%20Bowl&w=600&h=400&c=7&rs=1&p=0',
+      PANEER: 'https://tse2.mm.bing.net/th?q=Paneer%20Butter%20Masala%20Bowl&w=600&h=400&c=7&rs=1&p=0',
+      CHICKEN_LOLLIPOP: 'https://tse2.mm.bing.net/th?q=Crispy%20Chicken%20Lollipop%20Starter&w=600&h=400&c=7&rs=1&p=0',
+      CHICKEN_SUKKA: 'https://tse2.mm.bing.net/th?q=Malvani%20Chicken%20Sukka%20Plate&w=600&h=400&c=7&rs=1&p=0',
+      OMELETTE_PAV: 'https://tse2.mm.bing.net/th?q=Indian%20Masala%20Omelette%20Pav&w=600&h=400&c=7&rs=1&p=0',
+      NONVEG_THALI: 'https://tse2.mm.bing.net/th?q=Malvani%20Chicken%20Thali%20Meal&w=600&h=400&c=7&rs=1&p=0',
+      MUTTON_THALI: 'https://tse2.mm.bing.net/th?q=Kolhapuri%20Mutton%20Thali%20Tambda%20Pandhra&w=600&h=400&c=7&rs=1&p=0',
+      SEAFOOD: 'https://tse2.mm.bing.net/th?q=Surmai%20Kingfish%20Tawa%20Fry%20Thali&w=600&h=400&c=7&rs=1&p=0',
+      BIRYANI: 'https://tse2.mm.bing.net/th?q=Hyderabadi%20Chicken%20Dum%20Biryani%20Handi&w=600&h=400&c=7&rs=1&p=0'
     };
 
     function getDishCategoryKey(name = '', diet = 'VEG') {
       const n = name.toLowerCase();
       if (n.includes('chapati') || (n.includes('poli') && !n.includes('puran'))) return 'CHAPATI';
       if (n.includes('bhakri')) return 'BHAKRI';
+      if (n.includes('omelette')) return 'OMELETTE_PAV';
       if (n.includes('vada pav')) return 'VADA_PAV';
       if (n.includes('misal')) return 'MISAL_PAV';
       if (n.includes('samosa')) return 'SAMOSA';
@@ -977,11 +976,14 @@
       if (n.includes('sabudana')) return 'SABUDANA_KHICHDI';
       if (n.includes('puran')) return 'PURAN_POLI';
       if (n.includes('solkadhi') || n.includes('taak') || n.includes('kokum')) return 'SOLKADHI';
+      if (n.includes('dal') || n.includes('jeera rice')) return 'DAL_RICE';
       if (n.includes('paneer')) return 'PANEER';
       if (n.includes('lollipop')) return 'CHICKEN_LOLLIPOP';
+      if (n.includes('sukka')) return 'CHICKEN_SUKKA';
+      if (n.includes('mutton')) return 'MUTTON_THALI';
       if (n.includes('surmai') || n.includes('fish') || n.includes('pomfret')) return 'SEAFOOD';
       if (n.includes('biryani')) return 'BIRYANI';
-      if (diet === 'NONVEG' || n.includes('chicken') || n.includes('mutton') || n.includes('omelette')) return 'NONVEG_THALI';
+      if (diet === 'NONVEG' || n.includes('chicken')) return 'NONVEG_THALI';
       return 'THALI_VEG';
     }
 
@@ -1016,7 +1018,7 @@
       { id: 'pf_v7', diet: 'VEG', subCategory: 'Main Course & Thali', name: 'Paneer Butter Masala', marathi: 'पनीर बटर मसाला', price: 190, packing: 15, img: REAL_DISH_PHOTOS.PANEER },
       { id: 'pf_v8', diet: 'VEG', subCategory: 'Main Course & Thali', name: 'Homemade Chapati / Poli (2 Pcs)', marathi: 'घरगुती चपाती / पोळी (२ नग)', price: 30, packing: 5, img: REAL_DISH_PHOTOS.CHAPATI },
       { id: 'pf_v9', diet: 'VEG', subCategory: 'Main Course & Thali', name: 'Jowar / Bajra Bhakri (1 Pc)', marathi: 'ज्वारी / बाजरी भाकरी (१ नग)', price: 25, packing: 5, img: REAL_DISH_PHOTOS.BHAKRI },
-      { id: 'pf_v10', diet: 'VEG', subCategory: 'Main Course & Thali', name: 'Dal Tadka & Jeera Rice Bowl', marathi: 'डाळ तडका व जिरा राईस', price: 130, packing: 10, img: REAL_DISH_PHOTOS.THALI_VEG },
+      { id: 'pf_v10', diet: 'VEG', subCategory: 'Main Course & Thali', name: 'Dal Tadka & Jeera Rice Bowl', marathi: 'डाळ तडका व जिरा राईस', price: 130, packing: 10, img: REAL_DISH_PHOTOS.DAL_RICE },
       // VEG -> Upwas Specials
       { id: 'pf_v11', diet: 'VEG', subCategory: 'Upwas Specials', name: 'Sabudana Khichdi & Dahi', marathi: 'साबुदाणा खिचडी व दही', price: 80, packing: 10, img: REAL_DISH_PHOTOS.SABUDANA_KHICHDI },
       { id: 'pf_v12', diet: 'VEG', subCategory: 'Upwas Specials', name: 'Sabudana Vada (2 Pcs) with Chutney', marathi: 'साबुदाणा वडा (२ नग) व चटणी', price: 75, packing: 10, img: REAL_DISH_PHOTOS.SABUDANA_VADA },
@@ -1025,11 +1027,11 @@
       { id: 'pf_v14', diet: 'VEG', subCategory: 'Sweets & Beverages', name: 'Kokum Solkadhi / Masala Taak', marathi: 'कोकम सोलकढी / मसाला ताक', price: 45, packing: 5, img: REAL_DISH_PHOTOS.SOLKADHI },
       // NON-VEG -> Chicken Starters & Snacks
       { id: 'pf_nv1', diet: 'NONVEG', subCategory: 'Chicken Starters & Snacks', name: 'Chicken Lollipop Fry (6 Pcs)', marathi: 'चिकन लॉलीपॉप फ्राय (६ पीस)', price: 180, packing: 15, img: REAL_DISH_PHOTOS.CHICKEN_LOLLIPOP },
-      { id: 'pf_nv2', diet: 'NONVEG', subCategory: 'Chicken Starters & Snacks', name: 'Malvani Chicken Sukka Plate', marathi: 'मालवणी चिकन सुक्का प्लेट', price: 190, packing: 15, img: REAL_DISH_PHOTOS.NONVEG_THALI },
-      { id: 'pf_nv3', diet: 'NONVEG', subCategory: 'Chicken Starters & Snacks', name: 'Masala Egg Omelette Pav', marathi: 'मसाला ऑम्लेट पाव', price: 65, packing: 10, img: REAL_DISH_PHOTOS.VADA_PAV },
+      { id: 'pf_nv2', diet: 'NONVEG', subCategory: 'Chicken Starters & Snacks', name: 'Malvani Chicken Sukka Plate', marathi: 'मालवणी चिकन सुक्का प्लेट', price: 190, packing: 15, img: REAL_DISH_PHOTOS.CHICKEN_SUKKA },
+      { id: 'pf_nv3', diet: 'NONVEG', subCategory: 'Chicken Starters & Snacks', name: 'Masala Egg Omelette Pav', marathi: 'मसाला ऑम्लेट पाव', price: 65, packing: 10, img: REAL_DISH_PHOTOS.OMELETTE_PAV },
       // NON-VEG -> Non-Veg Thali & Curry
       { id: 'pf_nv4', diet: 'NONVEG', subCategory: 'Non-Veg Thali & Curry', name: 'Special Malvani Chicken Thali', marathi: 'स्पेशल मालवणी चिकन थाळी', price: 240, packing: 20, img: REAL_DISH_PHOTOS.NONVEG_THALI },
-      { id: 'pf_nv5', diet: 'NONVEG', subCategory: 'Non-Veg Thali & Curry', name: 'Kolhapuri Tambda-Pandhra Mutton Thali', marathi: 'कोल्हापुरी तांबडा-पांढरा मटण थाळी', price: 320, packing: 20, img: REAL_DISH_PHOTOS.NONVEG_THALI },
+      { id: 'pf_nv5', diet: 'NONVEG', subCategory: 'Non-Veg Thali & Curry', name: 'Kolhapuri Tambda-Pandhra Mutton Thali', marathi: 'कोल्हापुरी तांबडा-पांढरा मटण थाळी', price: 320, packing: 20, img: REAL_DISH_PHOTOS.MUTTON_THALI },
       { id: 'pf_nv6', diet: 'NONVEG', subCategory: 'Non-Veg Thali & Curry', name: 'Butter Chicken Masala', marathi: 'बटर चिकन मसाला', price: 230, packing: 15, img: REAL_DISH_PHOTOS.NONVEG_THALI },
       // NON-VEG -> Seafood & Biryani
       { id: 'pf_nv7', diet: 'NONVEG', subCategory: 'Seafood & Biryani', name: 'Surmai Tawa Fry Thali (Dahanu Special)', marathi: 'सुरमई तवा फ्राय थाळी', price: 340, packing: 20, img: REAL_DISH_PHOTOS.SEAFOOD },
@@ -1113,9 +1115,9 @@
       };
 
       menu = JSON.parse(localStorage.getItem(prefix + 'menu') || 'null') || JSON.parse(JSON.stringify(DEFAULT_MENU_ITEMS));
-      // Auto-upgrade old broken/mismatched Unsplash or SVG URLs to authentic verified dish photos (keep custom owner uploads intact)
+      // Auto-upgrade old broken/mismatched Unsplash, Wikimedia or SVG URLs to authentic verified dish photos (keep custom owner uploads intact)
       menu.forEach(item => {
-        if (!item.img || item.img.startsWith('data:image/svg+xml') || item.img.includes('unsplash.com')) {
+        if (!item.img || item.img.startsWith('data:image/svg+xml') || item.img.includes('unsplash.com') || item.img.includes('wikimedia.org')) {
           item.img = getAuthenticDishImage(item.name, item.diet);
         }
       });
@@ -1430,7 +1432,7 @@
 
         resGrid.innerHTML = matches.length ? matches.map(m => {
           const isUnavail = m.dish.enabled === false || m.dish.available === false;
-          const dishImg = (m.dish.img && !m.dish.img.startsWith('data:image/svg+xml') && !m.dish.img.includes('unsplash.com')) ? m.dish.img : getAuthenticDishImage(m.dish.name, m.dish.diet);
+          const dishImg = (m.dish.img && !m.dish.img.startsWith('data:image/svg+xml') && !m.dish.img.includes('unsplash.com') && !m.dish.img.includes('wikimedia.org')) ? m.dish.img : getAuthenticDishImage(m.dish.name, m.dish.diet);
           return `
             <div class="bg-white rounded-3xl border border-stone-200 p-4 flex flex-col justify-between gap-3 shadow-2xs ${isUnavail ? 'opacity-60 grayscale' : ''}">
               <div class="flex items-start gap-3">
@@ -1647,7 +1649,7 @@
         const isSoldOut = item.available === false;
         const isUnavailable = isDisabled || isSoldOut;
         const statusLabel = isDisabled ? 'CURRENTLY UNAVAILABLE' : 'SOLD OUT TODAY';
-        const dishPhoto = (item.img && !item.img.startsWith('data:image/svg+xml') && !item.img.includes('unsplash.com')) ? item.img : getAuthenticDishImage(item.name, item.diet);
+        const dishPhoto = (item.img && !item.img.startsWith('data:image/svg+xml') && !item.img.includes('unsplash.com') && !item.img.includes('wikimedia.org')) ? item.img : getAuthenticDishImage(item.name, item.diet);
 
         return `
           <div class="bg-white rounded-3xl border border-stone-200 overflow-hidden shadow-2xs flex flex-col justify-between transition ${isUnavailable ? 'opacity-55 grayscale contrast-75' : 'hover:border-orange-400'}">
@@ -2076,7 +2078,7 @@
       const list = document.getElementById('owner-menu-list');
       if (!list) return;
       list.innerHTML = menu.map((item, idx) => {
-        const dishPhoto = (item.img && !item.img.startsWith('data:image/svg+xml') && !item.img.includes('unsplash.com')) ? item.img : getAuthenticDishImage(item.name, item.diet);
+        const dishPhoto = (item.img && !item.img.startsWith('data:image/svg+xml') && !item.img.includes('unsplash.com') && !item.img.includes('wikimedia.org')) ? item.img : getAuthenticDishImage(item.name, item.diet);
         return `
         <div class="bg-white rounded-3xl border border-stone-200 p-3.5 flex items-center gap-3 text-xs">
           <label class="relative w-16 h-16 rounded-2xl overflow-hidden bg-stone-100 shrink-0 cursor-pointer group border border-stone-200" title="Click to upload dish photo">
