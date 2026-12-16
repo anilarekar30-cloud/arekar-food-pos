@@ -26,7 +26,8 @@
           <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
           <span>All Outlets</span>
         </button>
-        <div id="header-brand-avatar" class="w-10 h-10 rounded-xl bg-orange-600 text-white flex items-center justify-center font-black text-base shadow-sm shrink-0">DF</div>
+        <!-- Double-Tap / Double-Click on this Logo Avatar opens Stealth Admin/Owner Login -->
+        <div id="header-brand-avatar" onclick="handleLogoDoubleTap()" class="w-10 h-10 rounded-xl bg-orange-600 text-white flex items-center justify-center font-black text-base shadow-sm shrink-0 overflow-hidden cursor-pointer select-none">DF</div>
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
             <h1 id="header-brand-title" class="font-black text-base sm:text-lg tracking-tight text-stone-900 truncate">DAHANU FOOD MARKET PLACE</h1>
@@ -107,7 +108,7 @@
           <button type="button" onclick="createNewOutletFromSuperAdmin()" class="py-2 px-4 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-extrabold transition">+ Create & Register Outlet</button>
         </div>
 
-        <!-- Registered Outlets List (Tap badge to toggle TESTING / PRODUCTION) -->
+        <!-- Registered Outlets List -->
         <div id="sa-outlets-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
       </div>
     </div>
@@ -120,7 +121,6 @@
     <!-- VIEW 1: MULTI-OUTLET CUSTOMER MARKETPLACE                 -->
     <!-- ========================================================= -->
     <section id="view-marketplace" class="space-y-6">
-      <!-- Hero Search Banner -->
       <div class="rounded-3xl bg-gradient-to-br from-orange-600 via-orange-600 to-amber-600 p-5 sm:p-8 text-white shadow-md space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <span class="px-3 py-1 rounded-full bg-white/15 text-[11px] font-extrabold tracking-wide">🍽️ DIRECT LOCAL FOOD ORDERING • ZERO COMMISSION</span>
@@ -134,14 +134,12 @@
           <p class="text-xs sm:text-sm text-orange-100 mt-1">Search any dish (e.g., <strong>Chapati, Misal, Puran Poli, Thali</strong>) to compare all outlets serving it, or pick your favorite outlet below.</p>
         </div>
 
-        <!-- Global Dish & Outlet Search Input -->
         <div class="relative max-w-3xl">
           <i data-lucide="search" class="w-5 h-5 text-stone-400 absolute left-4 top-1/2 -translate-y-1/2"></i>
           <input id="marketplace-global-search" type="text" oninput="renderMarketplaceView()" placeholder="Search any dish or outlet across all shops (e.g., Chapati, Misal, Vada, Thali)..." class="w-full pl-12 pr-20 py-3.5 rounded-2xl bg-white text-stone-900 placeholder-stone-400 text-sm font-semibold shadow-sm focus:outline-none focus:ring-2 focus:ring-amber-300" />
           <button type="button" onclick="clearMarketplaceSearch()" class="absolute right-3 top-1/2 -translate-y-1/2 px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-extrabold">Clear</button>
         </div>
 
-        <!-- Quick Popular Dish Chips -->
         <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-1">
           <span class="text-[11px] font-bold text-orange-100 shrink-0">Popular:</span>
           <button type="button" onclick="quickMarketplaceSearch('Chapati')" class="px-3 py-1 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-bold shrink-0 transition">🫓 Chapati</button>
@@ -168,7 +166,6 @@
           <span id="mp-gps-status-text" class="text-[11px] font-semibold text-stone-500">Tap "Outlets Near Me" to see exact KM distance from your location.</span>
         </div>
 
-        <!-- Embedded Google Map Drawer -->
         <div id="marketplace-google-map-box" class="hidden space-y-2.5 pt-2 border-t border-stone-100">
           <div id="mp-map-outlet-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar"></div>
           <div class="rounded-2xl overflow-hidden border border-stone-200 bg-stone-100 h-64 sm:h-80 relative">
@@ -209,7 +206,6 @@
     <!-- VIEW 2: SINGLE OUTLET CUSTOMER STOREFRONT                 -->
     <!-- ========================================================= -->
     <section id="view-customer" class="hidden space-y-5">
-      <!-- Outlet Promo Banner -->
       <div class="rounded-3xl bg-gradient-to-r from-orange-600 to-amber-600 p-5 sm:p-6 text-white flex flex-wrap items-center justify-between gap-4 shadow-sm">
         <div class="space-y-1">
           <div class="flex items-center gap-2 text-xs font-bold text-orange-100">
@@ -231,9 +227,7 @@
         </div>
       </div>
 
-      <!-- Menu & Cart 2-Column Layout -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <!-- Left Menu Column -->
         <div class="lg:col-span-8 space-y-4">
           <div class="relative">
             <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
@@ -243,7 +237,6 @@
           <div id="cust-menu-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
         </div>
 
-        <!-- Right Cart & Checkout Column -->
         <div class="lg:col-span-4 bg-white rounded-3xl border border-stone-200 p-4 sm:p-5 shadow-sm space-y-4 sticky top-20">
           <div class="flex items-center justify-between border-b border-stone-100 pb-3">
             <h3 class="font-black text-base flex items-center gap-2">
@@ -257,7 +250,6 @@
             <p class="text-xs text-stone-400 text-center py-6">Your cart is empty. Add delicious dishes from the menu!</p>
           </div>
 
-          <!-- 1. Delivery / Dining Mode -->
           <div class="space-y-2 pt-2 border-t border-stone-100">
             <label class="text-[11px] font-black text-stone-500 uppercase">1. Delivery / Dining Mode</label>
             <div class="grid grid-cols-3 gap-1.5">
@@ -266,19 +258,16 @@
               <button type="button" onclick="setOrderMode('DINEIN')" id="mode-btn-DINEIN" class="py-2 px-2 rounded-xl border text-xs font-extrabold border-stone-200 text-stone-600">Dine-In</button>
             </div>
 
-            <!-- Own Container Option (Pickup Only) -->
             <label id="own-container-box" class="flex items-center gap-2 p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 cursor-pointer">
               <input id="chk-own-container" type="checkbox" onchange="recalculateCartTotals()" class="w-4 h-4 accent-emerald-600" />
               <span class="text-xs font-bold text-emerald-900">♻️ I will bring my own container / डबा (₹0 Packing Fee)</span>
             </label>
 
-            <!-- Delivery Address Box -->
             <div id="delivery-address-box" class="hidden space-y-2">
               <button type="button" onclick="useCustomerGpsForDelivery()" class="w-full py-2 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-800 text-xs font-extrabold">📍 Use My Current GPS Location</button>
               <textarea id="cust-delivery-address" rows="2" placeholder="Enter complete delivery address & landmark..." class="w-full px-3 py-2 rounded-xl border border-stone-200 text-xs"></textarea>
             </div>
 
-            <!-- Dine-In Table Selector -->
             <div id="dinein-table-box" class="hidden">
               <select id="cust-table-select" onchange="recalculateCartTotals()" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-xs font-bold bg-white">
                 <option value="Table 1">Table 1 (AC Family Hall)</option>
@@ -289,7 +278,6 @@
             </div>
           </div>
 
-          <!-- 2. Customer Details & Payment Mode -->
           <div class="space-y-2 pt-2 border-t border-stone-100">
             <label class="text-[11px] font-black text-stone-500 uppercase">2. Customer & Payment</label>
             <div class="grid grid-cols-2 gap-2">
@@ -298,7 +286,6 @@
             </div>
             <select id="cust-payment-mode" onchange="toggleUpiBox()" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-xs font-extrabold bg-white"></select>
 
-            <!-- UPI Quick Payment Box -->
             <div id="cust-upi-box" class="hidden p-3 rounded-2xl bg-indigo-50 border border-indigo-200 space-y-2">
               <div class="flex items-center justify-between text-xs font-extrabold text-indigo-950">
                 <span>Pay via UPI ID:</span>
@@ -312,7 +299,6 @@
             </div>
           </div>
 
-          <!-- Bill Summary -->
           <div class="bg-stone-50 rounded-2xl p-3 space-y-1 text-xs">
             <div class="flex justify-between text-stone-600"><span>Items Subtotal (Incl. GST)</span><span id="bill-subtotal" class="font-bold">₹0</span></div>
             <div id="bill-discount-row" class="hidden flex justify-between text-emerald-700 font-bold"><span id="bill-discount-label">🎁 Promo Offer Discount</span><span id="bill-discount">-₹0</span></div>
@@ -394,7 +380,7 @@
         </div>
       </div>
 
-      <!-- Owner Tab 3: Menu & Stock (with Cross-Outlet Category-Wise Importer, Bulk CSV Upload, Dish Photos, Enable/Disable Checkbox & Item Packing ₹) -->
+      <!-- Owner Tab 3: Menu & Stock -->
       <div id="owner-panel-menu" class="hidden space-y-4">
         <div class="bg-white rounded-3xl border border-stone-200 p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-stone-100">
@@ -414,7 +400,6 @@
             </div>
           </div>
 
-          <!-- Cross-Outlet Category-Wise Menu Catalog Importer & Inline Editor -->
           <div id="cross-outlet-catalog-drawer" class="hidden p-4 rounded-2xl bg-amber-50/80 border border-amber-300 space-y-3 text-xs">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
@@ -464,7 +449,6 @@
 
       <!-- Owner Tab 5: Dine-In Tables, QR & Bookings -->
       <div id="owner-panel-tables" class="hidden space-y-4">
-        <!-- Booking Deposit & Auto-Cancel Rules -->
         <div id="owner-table-deposit-policy-card" class="bg-white rounded-3xl border border-stone-200 p-4 space-y-3 text-xs">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 pb-2">
             <div>
@@ -491,7 +475,6 @@
           </div>
         </div>
 
-        <!-- Visual Floor Seating Designer (Add Custom Table with Zone & Shape) -->
         <div class="bg-white rounded-3xl border border-stone-200 p-4 space-y-2.5 text-xs">
           <h4 class="font-black text-sm text-stone-900">🗺️ Outlet Floor Seating Layout Designer</h4>
           <div class="grid grid-cols-1 sm:grid-cols-5 gap-2.5">
@@ -507,7 +490,6 @@
           </div>
         </div>
 
-        <!-- Live Visual Seating Map Preview for Owner -->
         <div class="bg-white rounded-3xl border border-stone-200 p-4 space-y-3 text-xs">
           <div class="flex items-center justify-between">
             <h4 class="font-black text-sm text-stone-900">🪑 Live Outlet Floor Map & Table QR Codes</h4>
@@ -539,7 +521,6 @@
           <div id="owner-riders-list" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2"></div>
         </div>
 
-        <!-- Rider Payout Filter & PDF Statement -->
         <div class="bg-white rounded-3xl border border-stone-200 p-4 space-y-3 text-xs">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="font-black text-sm text-stone-900">📄 Rider Delivery & Payout Statement</h3>
@@ -587,7 +568,7 @@
         <div id="owner-cashbook-history" class="bg-white rounded-3xl border border-stone-200 p-4 space-y-2 text-xs"></div>
       </div>
 
-      <!-- Owner Tab 8: Outlet Settings, GPS & Local PC/Mobile Backup -->
+      <!-- Owner Tab 8: Outlet Settings, Logo Adjustment, GPS & Local PC/Mobile Backup -->
       <div id="owner-panel-settings" class="hidden bg-white rounded-3xl border border-stone-200 p-5 space-y-4">
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
           <div><label class="font-bold">Outlet Name</label><input id="set-outlet-name" type="text" class="w-full mt-1 px-3 py-2 rounded-xl border border-stone-200" /></div>
@@ -607,17 +588,40 @@
           </div>
         </div>
 
-        <!-- Outlet Logo & Page Heading / Theme Color Controls -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-stone-100 text-xs">
-          <div class="p-3 rounded-2xl bg-stone-50 border border-stone-200 flex items-center gap-3">
-            <img id="set-logo-preview" src="" alt="Outlet Logo" class="w-14 h-14 rounded-xl object-cover bg-orange-100 border border-stone-300 shrink-0" />
-            <div class="space-y-1.5 flex-1">
-              <label class="font-black text-stone-800 block">🖼️ Outlet Logo Image</label>
-              <input id="set-outlet-logo-file" type="file" accept="image/*" onchange="handleOutletLogoUpload(this)" class="text-[11px] text-stone-600 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-extrabold file:bg-orange-600 file:text-white hover:file:bg-orange-700" />
-              <button type="button" onclick="clearOutletLogo()" class="text-[11px] font-bold text-red-600 hover:underline">Remove Logo</button>
+        <!-- Outlet Logo Image + Zoom / X / Y Adjustment Sliders & Theme Color Controls -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-3 border-t border-stone-100 text-xs">
+          <div class="p-3.5 rounded-2xl bg-stone-50 border border-stone-200 space-y-3">
+            <div class="flex items-center gap-3">
+              <div class="w-16 h-16 rounded-xl bg-orange-100 border border-stone-300 shrink-0 overflow-hidden flex items-center justify-center">
+                <img id="set-logo-preview" src="" alt="Outlet Logo" class="w-full h-full object-cover transition-transform" />
+              </div>
+              <div class="space-y-1.5 flex-1 min-w-0">
+                <label class="font-black text-stone-800 block">🖼️ Outlet Logo Image & Fit Adjustment</label>
+                <input id="set-outlet-logo-file" type="file" accept="image/*" onchange="handleOutletLogoUpload(this)" class="w-full text-[11px] text-stone-600 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-extrabold file:bg-orange-600 file:text-white hover:file:bg-orange-700" />
+                <div class="flex items-center gap-3">
+                  <button type="button" onclick="resetOutletLogoAdjustment()" class="text-[11px] font-bold text-blue-600 hover:underline">Reset Fit</button>
+                  <button type="button" onclick="clearOutletLogo()" class="text-[11px] font-bold text-red-600 hover:underline">Remove Logo</button>
+                </div>
+              </div>
+            </div>
+            <!-- Logo Zoom, Left-Right (X), and Up-Down (Y) Adjustment Sliders -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-stone-200/70">
+              <div>
+                <div class="flex justify-between text-[10px] font-bold text-stone-600"><span>🔍 Zoom</span><span id="logo-zoom-val">100%</span></div>
+                <input id="set-logo-zoom" type="range" min="100" max="220" value="100" oninput="previewOutletLogoAdjustment()" class="w-full accent-orange-600 cursor-pointer" />
+              </div>
+              <div>
+                <div class="flex justify-between text-[10px] font-bold text-stone-600"><span>↔️ Left / Right</span><span id="logo-x-val">0px</span></div>
+                <input id="set-logo-x" type="range" min="-30" max="30" value="0" oninput="previewOutletLogoAdjustment()" class="w-full accent-orange-600 cursor-pointer" />
+              </div>
+              <div>
+                <div class="flex justify-between text-[10px] font-bold text-stone-600"><span>↕️ Up / Down</span><span id="logo-y-val">0px</span></div>
+                <input id="set-logo-y" type="range" min="-30" max="30" value="0" oninput="previewOutletLogoAdjustment()" class="w-full accent-orange-600 cursor-pointer" />
+              </div>
             </div>
           </div>
-          <div class="p-3 rounded-2xl bg-stone-50 border border-stone-200 space-y-2">
+
+          <div class="p-3.5 rounded-2xl bg-stone-50 border border-stone-200 space-y-2">
             <label class="font-black text-stone-800 block">🎨 Page Heading & Banner Theme Color</label>
             <div class="flex items-center gap-3">
               <input id="set-outlet-theme-color" type="color" value="#ea580c" class="w-12 h-9 rounded-lg border border-stone-300 cursor-pointer" />
@@ -641,7 +645,6 @@
           <label class="flex items-center gap-2"><input id="set-allow-part-pay" type="checkbox" class="w-4 h-4 accent-orange-600" /> Part Payment</label>
         </div>
 
-        <!-- Local PC / Mobile Full Backup & Restore -->
         <div class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200 flex flex-wrap items-center justify-between gap-3 text-xs">
           <div>
             <h4 class="font-black text-stone-900">💾 Local PC / Mobile Data Backup & Restore</h4>
@@ -690,18 +693,14 @@
 
   </main>
 
-  <!-- Footer with Stealth Portal Login Button -->
+  <!-- Clean Customer-Friendly Footer (No Login Button Visible) -->
   <footer class="bg-white border-t border-stone-200 mt-10">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
-      <p id="footer-brand-copy" class="text-xs font-bold text-stone-500">© 2026 DAHANU FOOD MARKET PLACE • Direct Zero-Commission Ordering</p>
-      <button type="button" onclick="openStaffLoginModal()" class="px-4 py-2 rounded-2xl bg-stone-900 hover:bg-stone-800 text-amber-300 text-xs font-extrabold flex items-center gap-1.5 shadow-2xs transition">
-        <i data-lucide="lock" class="w-3.5 h-3.5"></i>
-        <span>Staff / Owner Portal</span>
-      </button>
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-4 flex flex-wrap items-center justify-center sm:justify-between gap-3">
+      <p id="footer-brand-copy" class="text-xs font-bold text-stone-500 select-none">© 2026 DAHANU FOOD MARKET PLACE • Direct Zero-Commission Ordering</p>
     </div>
   </footer>
 
-  <!-- Stealth Staff / Owner / Super Admin Portal Login Modal -->
+  <!-- Stealth Staff / Owner / Super Admin Portal Login Modal (Opens on Double-Tap on Top-Left Logo) -->
   <div id="modal-login" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-sm w-full p-5 space-y-3.5 shadow-xl text-xs">
       <div class="flex items-center justify-between">
@@ -730,7 +729,6 @@
         <button type="button" onclick="closeModal('modal-booking')" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 flex items-center justify-center text-stone-600 font-bold">✕</button>
       </div>
 
-      <!-- Step 1: Date, Time & Guests -->
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 bg-stone-50 p-3 rounded-2xl border border-stone-200">
         <div>
           <label class="font-bold text-stone-600">Booking Date *</label>
@@ -746,7 +744,6 @@
         </div>
       </div>
 
-      <!-- Step 2: Theater-Style Visual Floor Map -->
       <div class="space-y-2">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <span class="font-black text-stone-800">🗺️ Tap an Available Table to Select:</span>
@@ -760,7 +757,6 @@
         <p id="book-selected-table-label" class="font-extrabold text-orange-700">Selected Table: None</p>
       </div>
 
-      <!-- Step 3: Customer Details & Mandatory Deposit Payment -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
         <input id="book-cust-name" type="text" placeholder="Your Full Name *" class="px-3 py-2 rounded-xl border border-stone-200 font-medium" />
         <input id="book-cust-phone" type="tel" maxlength="10" placeholder="10-Digit Mobile Number *" class="px-3 py-2 rounded-xl border border-stone-200 font-medium" />
@@ -846,7 +842,6 @@
     let superAdminPin = localStorage.getItem('arekar_super_admin_pin') || '9999';
     let featureReleaseChannel = localStorage.getItem('arekar_feature_release_channel') || 'TESTING';
 
-    // Staged Release Gate: Returns true if global rollout is ALL, or if target outlet is marked TESTING
     function isFeatureReleasedForOutlet(oid = currentOutletId) {
       if (featureReleaseChannel === 'ALL') return true;
       const meta = outletRegistry.find(o => o.id === oid);
@@ -909,7 +904,10 @@
         allowPartPayment: true,
         tableBookingDeposit: 200,
         tableBookingGraceMins: 15,
-        requireTableDeposit: true
+        requireTableDeposit: true,
+        logoZoom: 100,
+        logoX: 0,
+        logoY: 0
       };
       try {
         const s = JSON.parse(localStorage.getItem(getOutletStorageKey('settings', oid)) || 'null');
@@ -1022,8 +1020,26 @@
     }
 
     // =========================================================================
-    // 3. VIEW SWITCHER & HEADER BRANDING
+    // 3. VIEW SWITCHER, DOUBLE-TAP LOGO LOGIN & HEADER BRANDING
     // =========================================================================
+    let lastLogoTapTime = 0;
+    window.handleLogoDoubleTap = function() {
+      const now = Date.now();
+      if (now - lastLogoTapTime < 450) {
+        lastLogoTapTime = 0;
+        openStaffLoginModal();
+      } else {
+        lastLogoTapTime = now;
+      }
+    };
+
+    document.addEventListener('keydown', function(e) {
+      if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'l') {
+        e.preventDefault();
+        openStaffLoginModal();
+      }
+    });
+
     function updateHeaderBranding() {
       const titleEl = document.getElementById('header-brand-title');
       const subEl = document.getElementById('header-brand-subtitle');
@@ -1068,7 +1084,10 @@
         if (avEl) {
           avEl.style.backgroundColor = themeCol;
           if (settings.logoUrl) {
-            avEl.innerHTML = `<img src="${settings.logoUrl}" alt="Logo" class="w-full h-full object-cover rounded-xl" />`;
+            const z = (settings.logoZoom || 100) / 100;
+            const lx = settings.logoX || 0;
+            const ly = settings.logoY || 0;
+            avEl.innerHTML = `<img src="${settings.logoUrl}" alt="Logo" style="transform: translate(${lx}px, ${ly}px) scale(${z});" class="w-full h-full object-cover rounded-xl" />`;
           } else {
             avEl.textContent = (settings.name || 'FO').slice(0, 2).toUpperCase();
           }
@@ -1231,7 +1250,6 @@
         enriched.sort((a, b) => (a.distKm ?? 9999) - (b.distKm ?? 9999));
       }
 
-      // Cross-Outlet Dish Search Results
       const dishSec = document.getElementById('marketplace-dish-results-section');
       const dishGrid = document.getElementById('marketplace-dish-results-grid');
       const dishCount = document.getElementById('marketplace-dish-results-count');
@@ -1275,7 +1293,6 @@
         dishSec.classList.add('hidden');
       }
 
-      // Outlets Directory Grid
       const outletsCountEl = document.getElementById('marketplace-outlets-count');
       const outletsGridEl = document.getElementById('marketplace-outlets-grid');
       if (outletsCountEl) outletsCountEl.textContent = `${enriched.length} Outlets`;
@@ -1287,6 +1304,9 @@
           const isOpen = s.isOpen !== false;
           const themeCol = s.themeColor || '#ea580c';
           const previewNames = visibleMenu.slice(0, 3).map(d => d.name.split('(')[0].trim()).join(' • ');
+          const lz = (s.logoZoom || 100) / 100;
+          const lx = s.logoX || 0;
+          const ly = s.logoY || 0;
 
           return `
             <div class="bg-white rounded-3xl border border-stone-200 overflow-hidden shadow-2xs hover:shadow-md transition flex flex-col justify-between">
@@ -1300,7 +1320,7 @@
                   </div>
                   <div class="absolute bottom-3 left-3 right-3 flex items-center gap-2.5">
                     <div class="w-10 h-10 rounded-xl text-white font-black text-sm flex items-center justify-center shrink-0 shadow-sm overflow-hidden" style="background-color:${themeCol}">
-                      ${s.logoUrl ? `<img src="${s.logoUrl}" alt="Logo" class="w-full h-full object-cover" />` : (s.name || meta.name || 'FO').slice(0, 2).toUpperCase()}
+                      ${s.logoUrl ? `<img src="${s.logoUrl}" alt="Logo" style="transform: translate(${lx}px, ${ly}px) scale(${lz});" class="w-full h-full object-cover" />` : (s.name || meta.name || 'FO').slice(0, 2).toUpperCase()}
                     </div>
                     <div class="min-w-0 text-white">
                       <h4 class="font-black text-base truncate">${s.name || meta.name}</h4>
@@ -1346,7 +1366,6 @@
         tblBadge.classList.add('hidden');
       }
 
-      // Apply Staged Release Gate to Customer Table Booking button
       const bookBtn = document.getElementById('btn-cust-book-table');
       if (bookBtn) {
         bookBtn.classList.toggle('hidden', !isFeatureReleasedForOutlet(currentOutletId));
@@ -1478,7 +1497,6 @@
         }
       }
 
-      // Auto-deduct paid table booking deposit for Dine-In orders (when feature is active for outlet)
       let depositCredit = 0;
       let matchedBookingId = '';
       if (currentOrderMode === 'DINEIN' && isFeatureReleasedForOutlet(currentOutletId)) {
@@ -1645,7 +1663,6 @@
         storeBtn.className = `px-3 py-1.5 rounded-xl text-white text-xs font-extrabold ${settings.isOpen !== false ? 'bg-emerald-600' : 'bg-red-600'}`;
       }
 
-      // 1. Live Orders
       const ordersListEl = document.getElementById('owner-orders-list');
       if (ordersListEl) {
         ordersListEl.innerHTML = orders.length ? orders.map(o => `
@@ -1672,7 +1689,6 @@
         `).join('') : `<p class="text-xs text-stone-400 col-span-full bg-white p-6 rounded-2xl border text-center">No orders yet for ${settings.name}.</p>`;
       }
 
-      // 3. Menu with Dish Photo Upload, Enable/Disable Checkbox & Editable Item-Wise Packing Charge
       const menuListEl = document.getElementById('owner-menu-list');
       if (menuListEl) {
         menuListEl.innerHTML = menu.map(m => {
@@ -1709,7 +1725,6 @@
         `;}).join('');
       }
 
-      // 8. Populate Settings Inputs
       document.getElementById('set-outlet-name').value = settings.name || '';
       document.getElementById('set-outlet-address').value = settings.address || '';
       document.getElementById('set-outlet-phone').value = settings.phone || '';
@@ -1720,8 +1735,14 @@
       document.getElementById('set-outlet-lat').value = settings.lat ?? 19.9905;
       document.getElementById('set-outlet-lng').value = settings.lng ?? 72.7397;
       document.getElementById('set-outlet-theme-color').value = settings.themeColor || '#ea580c';
+
       const logoPrev = document.getElementById('set-logo-preview');
       if (logoPrev) logoPrev.src = settings.logoUrl || 'https://placehold.co/100x100/ea580c/ffffff?text=LOGO';
+      document.getElementById('set-logo-zoom').value = settings.logoZoom || 100;
+      document.getElementById('set-logo-x').value = settings.logoX || 0;
+      document.getElementById('set-logo-y').value = settings.logoY || 0;
+      previewOutletLogoAdjustment();
+
       document.getElementById('set-allow-own-container').checked = settings.allowOwnContainer !== false;
       document.getElementById('set-allow-full-online').checked = settings.allowFullOnline !== false;
       document.getElementById('set-allow-cod').checked = settings.allowCod !== false;
@@ -2152,6 +2173,24 @@
       if (box) box.classList.toggle('hidden', period !== 'CUSTOM');
     };
 
+    window.previewOutletLogoAdjustment = function() {
+      const z = Number(document.getElementById('set-logo-zoom')?.value || 100);
+      const x = Number(document.getElementById('set-logo-x')?.value || 0);
+      const y = Number(document.getElementById('set-logo-y')?.value || 0);
+      const prev = document.getElementById('set-logo-preview');
+      if (prev) prev.style.transform = `translate(${x}px, ${y}px) scale(${z / 100})`;
+      if (document.getElementById('logo-zoom-val')) document.getElementById('logo-zoom-val').textContent = `${z}%`;
+      if (document.getElementById('logo-x-val')) document.getElementById('logo-x-val').textContent = `${x}px`;
+      if (document.getElementById('logo-y-val')) document.getElementById('logo-y-val').textContent = `${y}px`;
+    };
+
+    window.resetOutletLogoAdjustment = function() {
+      if (document.getElementById('set-logo-zoom')) document.getElementById('set-logo-zoom').value = 100;
+      if (document.getElementById('set-logo-x')) document.getElementById('set-logo-x').value = 0;
+      if (document.getElementById('set-logo-y')) document.getElementById('set-logo-y').value = 0;
+      previewOutletLogoAdjustment();
+    };
+
     window.handleOutletLogoUpload = function(inputEl) {
       const file = inputEl?.files?.[0];
       if (!file) return;
@@ -2160,15 +2199,16 @@
         const img = new Image();
         img.onload = function() {
           const canvas = document.createElement('canvas');
-          const maxDim = 200;
+          const maxDim = 240;
           const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
           canvas.width = Math.round(img.width * scale);
           canvas.height = Math.round(img.height * scale);
           canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-          settings.logoUrl = canvas.toDataURL('image/png', 0.85);
+          settings.logoUrl = canvas.toDataURL('image/png', 0.88);
           const prev = document.getElementById('set-logo-preview');
           if (prev) prev.src = settings.logoUrl;
-          showToast('Logo uploaded! Click Save Outlet Settings to apply.', 'success');
+          resetOutletLogoAdjustment();
+          showToast('Logo uploaded! Adjust Zoom/Position if needed and Save.', 'success');
         };
         img.src = e.target.result;
       };
@@ -2177,8 +2217,12 @@
 
     window.clearOutletLogo = function() {
       settings.logoUrl = '';
+      settings.logoZoom = 100;
+      settings.logoX = 0;
+      settings.logoY = 0;
       const prev = document.getElementById('set-logo-preview');
       if (prev) prev.src = 'https://placehold.co/100x100/ea580c/ffffff?text=LOGO';
+      resetOutletLogoAdjustment();
       showToast('Logo removed. Click Save Outlet Settings.', 'info');
     };
 
@@ -2241,6 +2285,9 @@
       settings.lat = Number(document.getElementById('set-outlet-lat').value || 19.9905);
       settings.lng = Number(document.getElementById('set-outlet-lng').value || 72.7397);
       settings.themeColor = document.getElementById('set-outlet-theme-color').value || '#ea580c';
+      settings.logoZoom = Number(document.getElementById('set-logo-zoom')?.value || 100);
+      settings.logoX = Number(document.getElementById('set-logo-x')?.value || 0);
+      settings.logoY = Number(document.getElementById('set-logo-y')?.value || 0);
       settings.allowOwnContainer = document.getElementById('set-allow-own-container').checked;
       settings.allowFullOnline = document.getElementById('set-allow-full-online').checked;
       settings.allowCod = document.getElementById('set-allow-cod').checked;
@@ -2256,10 +2303,9 @@
       }
       persistAllState();
       updateHeaderBranding();
-      showToast('Outlet settings, Logo & Theme Color saved!', 'success');
+      showToast('Outlet settings, Logo Fit & Theme Color saved!', 'success');
     };
 
-    // Riders & Payout PDF
     window.renderRidersPanel = function() {
       const rList = document.getElementById('owner-riders-list');
       if (rList) {
@@ -2355,7 +2401,6 @@
       window.print();
     };
 
-    // GST Reports & Daily Cashbook
     window.renderGstReportsPanel = function() {
       const gross = orders.reduce((s, o) => s + Number(o.grand || 0), 0);
       const gst = Math.round(gross - (gross / 1.05));
