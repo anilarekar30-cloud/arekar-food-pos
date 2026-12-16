@@ -64,7 +64,7 @@
             <span class="text-amber-400 text-sm">🛡️</span>
             <h2 class="font-black text-xs sm:text-sm tracking-wide text-amber-400 uppercase">Super Admin Master Registry & Staged Release Control</h2>
           </div>
-          <p class="text-[11px] text-stone-400">Protected Console • Customize Marketplace Branding, Manage Outlets & Test Updates Before Global Rollout.</p>
+          <p class="text-[11px] text-stone-400">Protected Console • Customize Marketplace Branding, Manage Outlets, Billing Caps & Test Updates Before Global Rollout.</p>
         </div>
         <div class="flex items-center gap-2">
           <button type="button" onclick="toggleSuperAdminCompact()" id="btn-sa-minimize" class="px-2.5 py-1.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-bold">🔼 Minimize</button>
@@ -350,6 +350,7 @@
           <h2 id="owner-outlet-title" class="text-lg sm:text-xl font-black mt-1">ABC PARCEL SERVICE — Owner POS</h2>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
+          <span id="owner-wallet-badge" class="hidden px-3 py-1.5 rounded-xl bg-amber-400/20 border border-amber-400/40 text-amber-300 text-xs font-extrabold">💳 Wallet: ₹1000</span>
           <button id="btn-owner-store-toggle" type="button" onclick="toggleOutletOpenStatus()" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">● Store OPEN</button>
           <button type="button" onclick="exitRoleToCustomer()" class="px-3.5 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-extrabold">Exit Owner Mode</button>
         </div>
@@ -863,8 +864,8 @@
     // 1. MASTER REGISTRY, BRANDING & MULTI-OUTLET INITIALIZATION
     // =========================================================================
     const DEFAULT_OUTLETS = [
-      { id: 'outlet_shreeganesh', name: 'ABC PARCEL SERVICE', city: 'Dahanu', phone: '+91 98220 12345', lat: 19.9905, lng: 72.7397, active: true, channel: 'PRODUCTION' },
-      { id: 'outlet_testing_online_orders_9532', name: 'TESTING ONLINE ORDERS', city: 'Dahanu', phone: '+91 98220 54321', lat: 19.9962, lng: 72.7448, active: true, channel: 'TESTING' }
+      { id: 'outlet_shreeganesh', name: 'ABC PARCEL SERVICE', city: 'Dahanu', phone: '+91 98220 12345', lat: 19.9905, lng: 72.7397, active: true, channel: 'PRODUCTION', billingModel: 'COMMISSION', commissionPct: 4, commissionCap: 2499, rechargeEnabled: false, walletBalance: 1000 },
+      { id: 'outlet_testing_online_orders_9532', name: 'TESTING ONLINE ORDERS', city: 'Dahanu', phone: '+91 98220 54321', lat: 19.9962, lng: 72.7448, active: true, channel: 'TESTING', billingModel: 'COMMISSION', commissionPct: 4, commissionCap: 2499, rechargeEnabled: true, walletBalance: 1000 }
     ];
 
     function buildSingleDishIllustration(bg1, bg2, badgeText, artworkSvg) {
@@ -1887,6 +1888,20 @@
       };
 
       orders.unshift(newOrder);
+
+      // Deduct turnover commission from outlet prepaid wallet if Recharge Mode is enabled (Capped at ₹2,499/month)
+      const regMeta = outletRegistry.find(o => o.id === currentOutletId);
+      if (regMeta && regMeta.rechargeEnabled && regMeta.billingModel === 'COMMISSION') {
+        const monthKey = newOrder.date.slice(0, 7);
+        const prevComm = getOutletMonthlyCommissionStats(currentOutletId, monthKey, orders.slice(1)).cappedCommission;
+        const newComm = getOutletMonthlyCommissionStats(currentOutletId, monthKey, orders).cappedCommission;
+        const deltaFee = Math.max(0, newComm - prevComm);
+        if (deltaFee > 0) {
+          regMeta.walletBalance = Number(regMeta.walletBalance || 0) - deltaFee;
+          saveOutletRegistry();
+        }
+      }
+
       persistAllState();
       cart = [];
       renderCartItems();
@@ -1922,6 +1937,17 @@
     // =========================================================================
     function renderOwnerDashboard() {
       document.getElementById('owner-outlet-title').textContent = `${settings.name} — Owner POS`;
+      const regMeta = outletRegistry.find(o => o.id === currentOutletId);
+      const walletBadge = document.getElementById('owner-wallet-badge');
+      if (walletBadge) {
+        if (regMeta && regMeta.rechargeEnabled) {
+          walletBadge.classList.remove('hidden');
+          walletBadge.textContent = `💳 Prepaid Wallet: ₹${Number(regMeta.walletBalance || 0)} (Max Cap ₹${regMeta.commissionCap || 2499}/mo)`;
+        } else {
+          walletBadge.classList.add('hidden');
+        }
+      }
+
       const isStagedEnabled = isFeatureReleasedForOutlet(currentOutletId);
       const importBtn = document.getElementById('btn-owner-import-catalog');
       if (importBtn) importBtn.classList.toggle('hidden', !isStagedEnabled);
@@ -2832,7 +2858,7 @@
     }
 
     // =========================================================================
-    // 8. SUPER ADMIN MASTER REGISTRY & STAGED RELEASE CONTROLLER
+    // 8. SUPER ADMIN MASTER REGISTRY, STAGED RELEASE & COMMISSION BILLING CONTROLLER
     // =========================================================================
     window.openSuperAdminDrawer = function() {
       const drawer = document.getElementById('super-admin-drawer');
@@ -2917,7 +2943,10 @@
       const phone = document.getElementById('sa-new-phone').value.trim() || '+91 98220 00000';
       if (!name) return showToast('Enter new outlet name.', 'error');
       const id = 'outlet_' + name.toLowerCase().replace(/[^a-z0-9]+/g, '_') + '_' + Math.floor(1000 + Math.random() * 9000);
-      outletRegistry.push({ id, name, city, phone, lat: 19.9905, lng: 72.7397, active: true, channel: 'PRODUCTION' });
+      outletRegistry.push({
+        id, name, city, phone, lat: 19.9905, lng: 72.7397, active: true, channel: 'PRODUCTION',
+        billingModel: 'COMMISSION', commissionPct: 4, commissionCap: 2499, rechargeEnabled: false, walletBalance: 1000
+      });
       saveOutletRegistry();
       renderSuperAdminOutlets();
       updateHeaderBranding();
@@ -2925,12 +2954,67 @@
       showToast(`Outlet "${name}" created & registered!`, 'success');
     };
 
+    function getOutletMonthlyCommissionStats(oid, monthPrefix, customOrdersList = null) {
+      const meta = outletRegistry.find(o => o.id === oid) || {};
+      const pct = Number(meta.commissionPct ?? 4);
+      const cap = Number(meta.commissionCap ?? 2499);
+      const oOrders = customOrdersList || JSON.parse(localStorage.getItem(`arekar_pos_${oid}_orders`) || '[]');
+      // Count online customer orders (excluding walk-in POS counter bills) for the month
+      const monthlyOnlineTurnover = oOrders
+        .filter(ord => (ord.date || '').startsWith(monthPrefix) && !String(ord.id || '').startsWith('POS-'))
+        .reduce((sum, ord) => sum + Number(ord.grandTotal || 0), 0);
+      const rawCommission = Math.round((monthlyOnlineTurnover * pct) / 100);
+      const cappedCommission = Math.min(rawCommission, cap);
+      return { monthlyOnlineTurnover, pct, cap, rawCommission, cappedCommission };
+    }
+
+    window.updateOutletBillingConfig = function(oid, field, val) {
+      const item = outletRegistry.find(o => o.id === oid);
+      if (!item) return;
+      if (field === 'billingModel') item.billingModel = val;
+      else if (field === 'commissionPct') item.commissionPct = Math.max(0, Number(val || 0));
+      else if (field === 'commissionCap') item.commissionCap = Math.max(0, Number(val || 2499));
+      saveOutletRegistry();
+      renderSuperAdminOutlets();
+      if (currentRole === 'owner' && currentOutletId === oid) renderOwnerDashboard();
+      showToast(`Billing settings updated for ${item.name}`, 'success');
+    };
+
+    window.toggleOutletRechargeEnabled = function(oid) {
+      const item = outletRegistry.find(o => o.id === oid);
+      if (!item) return;
+      item.rechargeEnabled = !item.rechargeEnabled;
+      if (item.walletBalance === undefined) item.walletBalance = 1000;
+      saveOutletRegistry();
+      renderSuperAdminOutlets();
+      if (currentRole === 'owner' && currentOutletId === oid) renderOwnerDashboard();
+      showToast(`${item.name}: Prepaid Recharge ${item.rechargeEnabled ? 'ENABLED' : 'DISABLED'}`, 'info');
+    };
+
+    window.topUpOutletWallet = function(oid, amount = 1000) {
+      const item = outletRegistry.find(o => o.id === oid);
+      if (!item) return;
+      item.walletBalance = Number(item.walletBalance || 0) + Number(amount);
+      saveOutletRegistry();
+      renderSuperAdminOutlets();
+      if (currentRole === 'owner' && currentOutletId === oid) renderOwnerDashboard();
+      showToast(`Added ₹${amount} recharge to ${item.name} (Balance: ₹${item.walletBalance})`, 'success');
+    };
+
     function renderSuperAdminOutlets() {
       const grid = document.getElementById('sa-outlets-grid');
       if (!grid) return;
       const baseUrl = window.location.href.split('?')[0];
+      const curMonth = new Date().toISOString().slice(0, 7);
       grid.innerHTML = outletRegistry.map(o => {
+        if (!o.billingModel) o.billingModel = 'COMMISSION';
+        if (o.commissionPct === undefined) o.commissionPct = 4;
+        if (o.commissionCap === undefined) o.commissionCap = 2499;
+        if (o.rechargeEnabled === undefined) o.rechargeEnabled = false;
+        if (o.walletBalance === undefined) o.walletBalance = 1000;
+
         const directUrl = `${baseUrl}?outlet=${encodeURIComponent(o.id)}`;
+        const stats = getOutletMonthlyCommissionStats(o.id, curMonth);
         return `
           <div class="p-3 rounded-2xl bg-stone-900 border border-stone-800 space-y-2">
             <div class="flex items-center justify-between gap-2">
@@ -2938,6 +3022,36 @@
               <button type="button" onclick="toggleOutletChannel('${o.id}')" title="Click to toggle Testing / Production" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold cursor-pointer shrink-0 ${o.channel === 'TESTING' ? 'bg-amber-400/20 text-amber-300 border border-amber-400/40' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'}">${o.channel === 'TESTING' ? '🧪 TESTING' : '🚀 PRODUCTION'}</button>
             </div>
             <p class="text-[10px] text-stone-400 truncate font-mono">${directUrl}</p>
+
+            <!-- Outlet Billing Plan, ₹2,499 Max Cap Commission & Prepaid Recharge Toggle -->
+            <div class="p-2 rounded-xl bg-stone-950/90 border border-stone-800 space-y-1.5 text-[10px]">
+              <div class="flex items-center justify-between gap-1.5">
+                <select onchange="updateOutletBillingConfig('${o.id}', 'billingModel', this.value)" class="px-2 py-1 rounded-lg bg-stone-900 border border-stone-700 text-stone-200 font-bold">
+                  <option value="COMMISSION" ${o.billingModel === 'COMMISSION' ? 'selected' : ''}>📊 Turnover % (Max ₹${o.commissionCap})</option>
+                  <option value="FIXED" ${o.billingModel === 'FIXED' ? 'selected' : ''}>🏷️ Fixed Rent (₹999/mo)</option>
+                </select>
+                <button type="button" onclick="toggleOutletRechargeEnabled('${o.id}')" class="px-2 py-1 rounded-lg font-extrabold shrink-0 ${o.rechargeEnabled ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-stone-800 text-stone-400 border border-stone-700'}">
+                  ${o.rechargeEnabled ? '💳 Recharge: ON' : '💳 Recharge: OFF'}
+                </button>
+              </div>
+              ${o.billingModel === 'COMMISSION' ? `
+                <div class="flex items-center justify-between gap-1 text-stone-300">
+                  <span>Rate: <input type="number" min="0" max="30" value="${o.commissionPct}" onchange="updateOutletBillingConfig('${o.id}', 'commissionPct', this.value)" class="w-9 px-1 py-0.5 rounded bg-stone-900 border border-stone-700 text-center font-bold text-white" />%</span>
+                  <span>Max Cap: ₹<input type="number" min="0" value="${o.commissionCap}" onchange="updateOutletBillingConfig('${o.id}', 'commissionCap', this.value)" class="w-14 px-1 py-0.5 rounded bg-stone-900 border border-stone-700 text-center font-bold text-amber-300" /></span>
+                </div>
+                <div class="flex items-center justify-between text-stone-400 pt-0.5 border-t border-stone-800/80">
+                  <span>Month Turnover: <strong class="text-white">₹${stats.monthlyOnlineTurnover}</strong></span>
+                  <span>Due Fee: <strong class="text-amber-300">₹${stats.cappedCommission}</strong></span>
+                </div>
+              ` : `<p class="text-stone-400">Fixed Monthly Subscription: <strong class="text-emerald-300">₹999 / month</strong></p>`}
+              ${o.rechargeEnabled ? `
+                <div class="flex items-center justify-between pt-1 border-t border-stone-800">
+                  <span class="font-bold ${Number(o.walletBalance) < 200 ? 'text-red-400' : 'text-emerald-300'}">Wallet Bal: ₹${o.walletBalance}</span>
+                  <button type="button" onclick="topUpOutletWallet('${o.id}', 1000)" class="px-2 py-0.5 rounded bg-amber-400 text-stone-950 font-black">+ ₹1000 Top-Up</button>
+                </div>
+              ` : ''}
+            </div>
+
             <div class="flex gap-2">
               <button type="button" onclick="openOutletFromMarketplace('${o.id}')" class="flex-1 py-1.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-extrabold">Open Outlet</button>
               <button type="button" onclick="copyTextValue('${directUrl}', 'Outlet URL copied!')" class="px-3 py-1.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-extrabold">Copy URL</button>
