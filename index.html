@@ -1234,11 +1234,11 @@
 
     window.handlePortalLogin = function() {
       const role = document.getElementById('login-role-select')?.value || 'owner';
-      const accessId = (document.getElementById('login-access-id')?.value || '').trim().toLowerCase();
+      const accessId = (document.getElementById('login-access-id')?.value || '').replace(/\s+/g, '').toLowerCase();
       const pin = (document.getElementById('login-pin-input')?.value || '').trim();
 
-      if (accessId === 'adminsuper') {
-        if (pin !== superAdminPin) return showToast('Invalid Super Admin PIN.', 'error');
+      if (accessId === 'adminsuper' || accessId === 'superadmin') {
+        if (pin !== superAdminPin) return showToast('Invalid Super Admin PIN (Default: 9999).', 'error');
         closeModal('modal-login');
         openSuperAdminDrawer();
         showToast('Super Admin Console unlocked!', 'success');
