@@ -867,45 +867,208 @@
       { id: 'outlet_testing_online_orders_9532', name: 'TESTING ONLINE ORDERS', city: 'Dahanu', phone: '+91 98220 54321', lat: 19.9962, lng: 72.7448, active: true, channel: 'TESTING' }
     ];
 
+    function buildSingleDishIllustration(bg1, bg2, badgeText, artworkSvg) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="${bg1}"/>
+            <stop offset="100%" stop-color="${bg2}"/>
+          </linearGradient>
+        </defs>
+        <rect width="600" height="400" fill="url(#g)"/>
+        ${artworkSvg}
+        <rect x="24" y="332" width="552" height="44" rx="14" fill="rgba(28,25,23,0.78)"/>
+        <text x="300" y="360" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="800" fill="#ffffff" text-anchor="middle">${badgeText}</text>
+      </svg>`;
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+    }
+
+    // Authentic single-dish visuals so Chapati shows ONLY Chapati, Bhakri shows ONLY Bhakri, etc.
+    const DISH_ARTWORKS = {
+      CHAPATI: buildSingleDishIllustration('#fef3c7', '#fde68a', 'SOFT HOMEMADE CHAPATI / POLI', `
+        <ellipse cx="300" cy="245" rx="195" ry="52" fill="#d97706" opacity="0.22"/>
+        <ellipse cx="300" cy="215" rx="165" ry="62" fill="#f59e0b" stroke="#b45309" stroke-width="5"/>
+        <ellipse cx="300" cy="198" rx="160" ry="60" fill="#fbbf24" stroke="#b45309" stroke-width="5"/>
+        <ellipse cx="300" cy="180" rx="156" ry="58" fill="#fde047" stroke="#b45309" stroke-width="5"/>
+        <circle cx="245" cy="168" r="11" fill="#92400e" opacity="0.55"/>
+        <circle cx="325" cy="158" r="14" fill="#92400e" opacity="0.5"/>
+        <circle cx="365" cy="185" r="10" fill="#92400e" opacity="0.55"/>
+        <circle cx="275" cy="195" r="13" fill="#92400e" opacity="0.45"/>
+        <circle cx="215" cy="188" r="8" fill="#92400e" opacity="0.5"/>
+      `),
+      BHAKRI: buildSingleDishIllustration('#f5f5f4', '#e7e5e4', 'TRADITIONAL JOWAR / BAJRA BHAKRI', `
+        <ellipse cx="300" cy="242" rx="195" ry="52" fill="#78716c" opacity="0.25"/>
+        <ellipse cx="300" cy="192" rx="168" ry="68" fill="#d6d3d1" stroke="#57534e" stroke-width="6"/>
+        <ellipse cx="300" cy="186" rx="158" ry="62" fill="#e7e5e4" stroke="#78716c" stroke-width="3" stroke-dasharray="10 6"/>
+        <circle cx="240" cy="175" r="12" fill="#44403c" opacity="0.55"/>
+        <circle cx="310" cy="162" r="15" fill="#44403c" opacity="0.5"/>
+        <circle cx="362" cy="192" r="11" fill="#44403c" opacity="0.55"/>
+        <circle cx="270" cy="204" r="13" fill="#44403c" opacity="0.45"/>
+        <circle cx="330" cy="206" r="9" fill="#44403c" opacity="0.5"/>
+      `),
+      VADA_PAV: buildSingleDishIllustration('#ffedd5', '#fed7aa', 'MUMBAI VADA PAV & GREEN CHILLI', `
+        <rect x="175" y="185" width="230" height="72" rx="26" fill="#d97706" stroke="#92400e" stroke-width="5"/>
+        <circle cx="290" cy="185" r="64" fill="#eab308" stroke="#a16207" stroke-width="6"/>
+        <rect x="170" y="112" width="240" height="68" rx="30" fill="#f59e0b" stroke="#92400e" stroke-width="5"/>
+        <path d="M430 225 Q475 190 500 140" stroke="#15803d" stroke-width="14" stroke-linecap="round" fill="none"/>
+        <path d="M430 225 Q475 190 500 140" stroke="#22c55e" stroke-width="7" stroke-linecap="round" fill="none"/>
+      `),
+      MISAL_PAV: buildSingleDishIllustration('#fee2e2', '#fecaca', 'SPICY KOLHAPURI MISAL PAV', `
+        <circle cx="245" cy="195" r="102" fill="#dc2626" stroke="#7f1d1d" stroke-width="7"/>
+        <circle cx="245" cy="195" r="84" fill="#ea580c"/>
+        <circle cx="220" cy="180" r="24" fill="#fde047" opacity="0.85"/>
+        <circle cx="275" cy="205" r="20" fill="#fef08a" opacity="0.85"/>
+        <circle cx="245" cy="200" r="14" fill="#ffffff"/>
+        <rect x="375" y="130" width="95" height="75" rx="20" fill="#f59e0b" stroke="#92400e" stroke-width="5"/>
+        <rect x="375" y="215" width="95" height="75" rx="20" fill="#f59e0b" stroke="#92400e" stroke-width="5"/>
+      `),
+      SAMOSA: buildSingleDishIllustration('#fef3c7', '#fde68a', 'CRISPY PUNJABI SAMOSA & CHUTNEY', `
+        <polygon points="235,105 130,265 340,265" fill="#d97706" stroke="#92400e" stroke-width="6" stroke-linejoin="round"/>
+        <polygon points="375,120 275,275 475,275" fill="#f59e0b" stroke="#92400e" stroke-width="6" stroke-linejoin="round"/>
+        <circle cx="145" cy="255" r="36" fill="#16a34a" stroke="#14532d" stroke-width="4"/>
+      `),
+      POHA: buildSingleDishIllustration('#fef9c3', '#fef08a', 'KANDA POHA WITH SEV & LEMON', `
+        <ellipse cx="300" cy="205" rx="165" ry="90" fill="#ffffff" stroke="#d6d3d1" stroke-width="6"/>
+        <ellipse cx="300" cy="202" rx="135" ry="68" fill="#facc15"/>
+        <circle cx="265" cy="190" r="10" fill="#a16207"/>
+        <circle cx="330" cy="210" r="10" fill="#a16207"/>
+        <circle cx="305" cy="180" r="8" fill="#16a34a"/>
+        <circle cx="395" cy="175" r="26" fill="#fde047" stroke="#ca8a04" stroke-width="4"/>
+      `),
+      KOTHIMBIR_VADI: buildSingleDishIllustration('#dcfce7', '#bbf7d0', 'CRISPY KOTHIMBIR VADI', `
+        <rect x="155" y="135" width="125" height="95" rx="16" fill="#15803d" stroke="#14532d" stroke-width="5"/>
+        <rect x="315" y="135" width="125" height="95" rx="16" fill="#16a34a" stroke="#14532d" stroke-width="5"/>
+        <rect x="235" y="185" width="130" height="95" rx="16" fill="#22c55e" stroke="#14532d" stroke-width="5"/>
+        <circle cx="280" cy="220" r="4" fill="#fef08a"/>
+        <circle cx="320" cy="240" r="4" fill="#fef08a"/>
+      `),
+      SABUDANA_KHICHDI: buildSingleDishIllustration('#f8fafc', '#e2e8f0', 'UPWAS SABUDANA KHICHDI & DAHI', `
+        <ellipse cx="275" cy="205" rx="145" ry="85" fill="#ffffff" stroke="#cbd5e1" stroke-width="6"/>
+        <ellipse cx="275" cy="202" rx="118" ry="64" fill="#f1f5f9"/>
+        <circle cx="240" cy="195" r="12" fill="#d97706"/>
+        <circle cx="310" cy="210" r="12" fill="#d97706"/>
+        <circle cx="280" cy="182" r="8" fill="#16a34a"/>
+        <circle cx="445" cy="185" r="48" fill="#ffffff" stroke="#94a3b8" stroke-width="5"/>
+      `),
+      SABUDANA_VADA: buildSingleDishIllustration('#fef3c7', '#fed7aa', 'CRISPY SABUDANA VADA', `
+        <circle cx="235" cy="195" r="78" fill="#d97706" stroke="#78350f" stroke-width="6"/>
+        <circle cx="365" cy="205" r="78" fill="#ea580c" stroke="#78350f" stroke-width="6"/>
+        <circle cx="220" cy="180" r="7" fill="#fef3c7"/>
+        <circle cx="350" cy="195" r="7" fill="#fef3c7"/>
+      `),
+      PURAN_POLI: buildSingleDishIllustration('#fef3c7', '#fde047', 'SAJUK TUP PURAN POLI', `
+        <circle cx="300" cy="195" r="118" fill="#f59e0b" stroke="#92400e" stroke-width="6"/>
+        <circle cx="300" cy="195" r="95" fill="#fbbf24"/>
+        <circle cx="300" cy="195" r="34" fill="#fef9c3" opacity="0.85"/>
+      `),
+      SOLKADHI: buildSingleDishIllustration('#fce7f3', '#fbcfe8', 'CHILLED KOKUM SOLKADHI', `
+        <polygon points="245,105 355,105 338,285 262,285" fill="#f472b6" stroke="#be185d" stroke-width="6"/>
+        <ellipse cx="300" cy="105" rx="55" ry="14" fill="#f9a8d4" stroke="#be185d" stroke-width="4"/>
+        <circle cx="290" cy="145" r="7" fill="#15803d"/>
+        <circle cx="312" cy="160" r="6" fill="#15803d"/>
+      `),
+      THALI_VEG: buildSingleDishIllustration('#ffedd5', '#fed7aa', 'MAHARASHTRIAN GHARGHUTI VEG THALI', `
+        <circle cx="300" cy="195" r="122" fill="#e7e5e4" stroke="#57534e" stroke-width="7"/>
+        <circle cx="255" cy="150" r="28" fill="#ea580c"/>
+        <circle cx="325" cy="145" r="28" fill="#eab308"/>
+        <circle cx="365" cy="200" r="26" fill="#16a34a"/>
+        <circle cx="245" cy="225" r="42" fill="#fde047" stroke="#b45309" stroke-width="3"/>
+        <circle cx="325" cy="240" r="30" fill="#ffffff"/>
+      `),
+      PANEER: buildSingleDishIllustration('#ffedd5', '#fecaca', 'PANEER BUTTER MASALA', `
+        <ellipse cx="300" cy="205" rx="145" ry="85" fill="#ea580c" stroke="#9a3412" stroke-width="6"/>
+        <rect x="235" y="165" width="38" height="32" rx="6" fill="#fffbeb"/>
+        <rect x="295" y="155" width="38" height="32" rx="6" fill="#fffbeb"/>
+        <rect x="265" y="208" width="38" height="32" rx="6" fill="#fffbeb"/>
+        <rect x="325" y="202" width="38" height="32" rx="6" fill="#fffbeb"/>
+      `),
+      CHICKEN_LOLLIPOP: buildSingleDishIllustration('#fee2e2', '#fecaca', 'CRISPY CHICKEN LOLLIPOP FRY', `
+        <circle cx="235" cy="175" r="45" fill="#b91c1c"/>
+        <rect x="226" y="210" width="18" height="75" rx="8" fill="#fef3c7"/>
+        <circle cx="355" cy="175" r="45" fill="#dc2626"/>
+        <rect x="346" y="210" width="18" height="75" rx="8" fill="#fef3c7"/>
+      `),
+      NONVEG_THALI: buildSingleDishIllustration('#fee2e2', '#fed7aa', 'SPECIAL NON-VEG THALI', `
+        <circle cx="300" cy="195" r="122" fill="#e7e5e4" stroke="#57534e" stroke-width="7"/>
+        <circle cx="255" cy="150" r="30" fill="#991b1b"/>
+        <circle cx="330" cy="148" r="28" fill="#b91c1c"/>
+        <circle cx="245" cy="225" r="42" fill="#e7e5e4" stroke="#78716c" stroke-width="3"/>
+        <circle cx="335" cy="235" r="32" fill="#ffffff"/>
+      `),
+      SEAFOOD: buildSingleDishIllustration('#e0f2fe', '#bae6fd', 'DAHANU SPECIAL SURMAI TAWA FRY', `
+        <ellipse cx="300" cy="200" rx="155" ry="82" fill="#ffffff" stroke="#0284c7" stroke-width="6"/>
+        <ellipse cx="290" cy="195" rx="95" ry="48" fill="#b45309" stroke="#78350f" stroke-width="5"/>
+        <circle cx="290" cy="195" r="18" fill="#fef3c7"/>
+        <circle cx="410" cy="175" r="24" fill="#fde047"/>
+      `),
+      BIRYANI: buildSingleDishIllustration('#fef3c7', '#fed7aa', 'HYDERABADI DUM BIRYANI', `
+        <ellipse cx="300" cy="210" rx="155" ry="85" fill="#9a3412" stroke="#431407" stroke-width="6"/>
+        <ellipse cx="300" cy="195" rx="135" ry="62" fill="#fde047"/>
+        <ellipse cx="285" cy="190" rx="50" ry="22" fill="#ea580c"/>
+        <circle cx="340" cy="185" r="14" fill="#ffffff"/>
+      `)
+    };
+
+    function getAuthenticDishImage(name = '', diet = 'VEG') {
+      const n = name.toLowerCase();
+      if (n.includes('chapati') || (n.includes('poli') && !n.includes('puran'))) return DISH_ARTWORKS.CHAPATI;
+      if (n.includes('bhakri')) return DISH_ARTWORKS.BHAKRI;
+      if (n.includes('vada pav')) return DISH_ARTWORKS.VADA_PAV;
+      if (n.includes('misal')) return DISH_ARTWORKS.MISAL_PAV;
+      if (n.includes('samosa')) return DISH_ARTWORKS.SAMOSA;
+      if (n.includes('poha')) return DISH_ARTWORKS.POHA;
+      if (n.includes('kothimbir')) return DISH_ARTWORKS.KOTHIMBIR_VADI;
+      if (n.includes('sabudana vada')) return DISH_ARTWORKS.SABUDANA_VADA;
+      if (n.includes('sabudana')) return DISH_ARTWORKS.SABUDANA_KHICHDI;
+      if (n.includes('puran')) return DISH_ARTWORKS.PURAN_POLI;
+      if (n.includes('solkadhi') || n.includes('taak') || n.includes('kokum')) return DISH_ARTWORKS.SOLKADHI;
+      if (n.includes('paneer')) return DISH_ARTWORKS.PANEER;
+      if (n.includes('lollipop')) return DISH_ARTWORKS.CHICKEN_LOLLIPOP;
+      if (n.includes('surmai') || n.includes('fish') || n.includes('pomfret')) return DISH_ARTWORKS.SEAFOOD;
+      if (n.includes('biryani')) return DISH_ARTWORKS.BIRYANI;
+      if (diet === 'NONVEG' || n.includes('chicken') || n.includes('mutton') || n.includes('omelette')) return DISH_ARTWORKS.NONVEG_THALI;
+      return DISH_ARTWORKS.THALI_VEG;
+    }
+
     const DEFAULT_MENU_ITEMS = [
-      { id: 'd1', name: 'Homemade Chapati / Poli (2 Pcs)', marathi: 'घरगुती चपाती / पोळी', category: 'Main Course Meals', diet: 'VEG', price: 30, packing: 5, enabled: true, available: true, img: 'https://images.unsplash.com/photo-1565557623262-b51c2513a641?auto=format&fit=crop&w=600&q=80' },
-      { id: 'd2', name: 'Kolhapuri Misal Pav Parcel', marathi: 'कोल्हापुरी मिसळ पाव', category: 'Snacks & Farsan', diet: 'VEG', price: 95, packing: 10, enabled: true, available: true, img: 'https://images.unsplash.com/photo-1606491956689-2ea866880c84?auto=format&fit=crop&w=600&q=80' },
-      { id: 'd3', name: 'Sabudana Khichdi & Dahi', marathi: 'साबुदाणा खिचडी दही', category: 'Upwas Specials', diet: 'VEG', price: 80, packing: 10, enabled: true, available: true, img: 'https://images.unsplash.com/photo-1589301760014-d929f3979dbc?auto=format&fit=crop&w=600&q=80' },
-      { id: 'd4', name: 'Homemade Puran Poli (2 Pcs)', marathi: 'घरगुती पुरणपोळी', category: 'Maharashtrian Sweets', diet: 'VEG', price: 110, packing: 10, enabled: true, available: true, img: 'https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&w=600&q=80' },
-      { id: 'd5', name: 'Maharashtrian Gharghuti Thali', marathi: 'महाराष्ट्रीयन घरगुती थाळी', category: 'Main Course Meals', diet: 'VEG', price: 160, packing: 15, enabled: true, available: true, img: 'https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=600&q=80' }
+      { id: 'd1', name: 'Homemade Chapati / Poli (2 Pcs)', marathi: 'घरगुती चपाती / पोळी', category: 'Main Course Meals', diet: 'VEG', price: 30, packing: 5, enabled: true, available: true, img: DISH_ARTWORKS.CHAPATI },
+      { id: 'd2', name: 'Kolhapuri Misal Pav Parcel', marathi: 'कोल्हापुरी मिसळ पाव', category: 'Snacks & Farsan', diet: 'VEG', price: 95, packing: 10, enabled: true, available: true, img: DISH_ARTWORKS.MISAL_PAV },
+      { id: 'd3', name: 'Sabudana Khichdi & Dahi', marathi: 'साबुदाणा खिचडी दही', category: 'Upwas Specials', diet: 'VEG', price: 80, packing: 10, enabled: true, available: true, img: DISH_ARTWORKS.SABUDANA_KHICHDI },
+      { id: 'd4', name: 'Homemade Puran Poli (2 Pcs)', marathi: 'घरगुती पुरणपोळी', category: 'Maharashtrian Sweets', diet: 'VEG', price: 110, packing: 10, enabled: true, available: true, img: DISH_ARTWORKS.PURAN_POLI },
+      { id: 'd5', name: 'Maharashtrian Gharghuti Thali', marathi: 'महाराष्ट्रीयन घरगुती थाळी', category: 'Main Course Meals', diet: 'VEG', price: 160, packing: 15, enabled: true, available: true, img: DISH_ARTWORKS.THALI_VEG }
     ];
 
-    // Standard Pre-Filled Master Menu Library (Veg & Non-Veg -> Sub-Categories with Verified Photos)
+    const FALLBACK_DISH_IMAGE = DISH_ARTWORKS.THALI_VEG;
     const STANDARD_PREFILLED_MENU_LIBRARY = [
       // VEG -> Snacks & Farsan
-      { id: 'pf_v1', diet: 'VEG', subCategory: 'Snacks & Farsan', name: 'Mumbai Vada Pav (2 Pcs)', marathi: 'मुंबई वडा पाव (२ नग)', price: 40, packing: 5, img: 'https://images.unsplash.com/photo-1606491956689-2ea866880c84?auto=format&fit=crop&w=600&q=80' },
-      { id: 'pf_v2', diet: 'VEG', subCategory: 'Snacks & Farsan', name: 'Kolhapuri Misal Pav', marathi: 'कोल्हापुरी मिसळ पाव', price: 95, packing: 10, img: 'https://images.unsplash.com/photo-1606491956689-2ea866880c84?auto=format&fit=crop&w=600&q=80' },
-      { id: 'pf_v3', diet: 'VEG', subCategory: 'Snacks & Farsan', name: 'Kanda Poha & Sev', marathi: 'कांदा पोहे व शेव', price: 45, packing: 5, img: 'https://images.unsplash.com/photo-1589301760014-d929f3979dbc?auto=format&fit=crop&w=600&q=80' },
-      { id: 'pf_v4', diet: 'VEG', subCategory: 'Snacks & Farsan', name: 'Punjabi Samosa (2 Pcs)', marathi: 'पंजाबी समोसा (२ नग)', price: 40, packing: 5, img: 'https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=600&q=80' },
-      { id: 'pf_v5', diet: 'VEG', subCategory: 'Snacks & Farsan', name: 'Kothimbir Vadi Plate', marathi: 'कोथिंबीर वडी प्लेट', price: 70, packing: 10, img: 'https://images.unsplash.com/photo-1567337710282-00832b415979?auto=format&fit=crop&w=600&q=80' },
+      { id: 'pf_v1', diet: 'VEG', subCategory: 'Snacks & Farsan', name: 'Mumbai Vada Pav (2 Pcs)', marathi: 'मुंबई वडा पाव (२ नग)', price: 40, packing: 5, img: DISH_ARTWORKS.VADA_PAV },
+      { id: 'pf_v2', diet: 'VEG', subCategory: 'Snacks & Farsan', name: 'Kolhapuri Misal Pav', marathi: 'कोल्हापुरी मिसळ पाव', price: 95, packing: 10, img: DISH_ARTWORKS.MISAL_PAV },
+      { id: 'pf_v3', diet: 'VEG', subCategory: 'Snacks & Farsan', name: 'Kanda Poha & Sev', marathi: 'कांदा पोहे व शेव', price: 45, packing: 5, img: DISH_ARTWORKS.POHA },
+      { id: 'pf_v4', diet: 'VEG', subCategory: 'Snacks & Farsan', name: 'Punjabi Samosa (2 Pcs)', marathi: 'पंजाबी समोसा (२ नग)', price: 40, packing: 5, img: DISH_ARTWORKS.SAMOSA },
+      { id: 'pf_v5', diet: 'VEG', subCategory: 'Snacks & Farsan', name: 'Kothimbir Vadi Plate', marathi: 'कोथिंबीर वडी प्लेट', price: 70, packing: 10, img: DISH_ARTWORKS.KOTHIMBIR_VADI },
       // VEG -> Main Course & Thali
-      { id: 'pf_v6', diet: 'VEG', subCategory: 'Main Course & Thali', name: 'Maharashtrian Gharghuti Veg Thali', marathi: 'महाराष्ट्रीयन घरगुती व्हेज थाळी', price: 160, packing: 15, img: 'https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=600&q=80' },
-      { id: 'pf_v7', diet: 'VEG', subCategory: 'Main Course & Thali', name: 'Paneer Butter Masala', marathi: 'पनीर बटर मसाला', price: 190, packing: 15, img: 'https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&w=600&q=80' },
-      { id: 'pf_v8', diet: 'VEG', subCategory: 'Main Course & Thali', name: 'Homemade Chapati / Poli (2 Pcs)', marathi: 'घरगुती चपाती / पोळी (२ नग)', price: 30, packing: 5, img: 'https://images.unsplash.com/photo-1565557623262-b51c2513a641?auto=format&fit=crop&w=600&q=80' },
-      { id: 'pf_v9', diet: 'VEG', subCategory: 'Main Course & Thali', name: 'Jowar / Bajra Bhakri (1 Pc)', marathi: 'ज्वारी / बाजरी भाकरी (१ नग)', price: 25, packing: 5, img: 'https://images.unsplash.com/photo-1565557623262-b51c2513a641?auto=format&fit=crop&w=600&q=80' },
-      { id: 'pf_v10', diet: 'VEG', subCategory: 'Main Course & Thali', name: 'Dal Tadka & Jeera Rice Bowl', marathi: 'डाळ तडका व जिरा राईस', price: 130, packing: 10, img: 'https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=600&q=80' },
+      { id: 'pf_v6', diet: 'VEG', subCategory: 'Main Course & Thali', name: 'Maharashtrian Gharghuti Veg Thali', marathi: 'महाराष्ट्रीयन घरगुती व्हेज थाळी', price: 160, packing: 15, img: DISH_ARTWORKS.THALI_VEG },
+      { id: 'pf_v7', diet: 'VEG', subCategory: 'Main Course & Thali', name: 'Paneer Butter Masala', marathi: 'पनीर बटर मसाला', price: 190, packing: 15, img: DISH_ARTWORKS.PANEER },
+      { id: 'pf_v8', diet: 'VEG', subCategory: 'Main Course & Thali', name: 'Homemade Chapati / Poli (2 Pcs)', marathi: 'घरगुती चपाती / पोळी (२ नग)', price: 30, packing: 5, img: DISH_ARTWORKS.CHAPATI },
+      { id: 'pf_v9', diet: 'VEG', subCategory: 'Main Course & Thali', name: 'Jowar / Bajra Bhakri (1 Pc)', marathi: 'ज्वारी / बाजरी भाकरी (१ नग)', price: 25, packing: 5, img: DISH_ARTWORKS.BHAKRI },
+      { id: 'pf_v10', diet: 'VEG', subCategory: 'Main Course & Thali', name: 'Dal Tadka & Jeera Rice Bowl', marathi: 'डाळ तडका व जिरा राईस', price: 130, packing: 10, img: DISH_ARTWORKS.THALI_VEG },
       // VEG -> Upwas Specials
-      { id: 'pf_v11', diet: 'VEG', subCategory: 'Upwas Specials', name: 'Sabudana Khichdi & Dahi', marathi: 'साबुदाणा खिचडी व दही', price: 80, packing: 10, img: 'https://images.unsplash.com/photo-1589301760014-d929f3979dbc?auto=format&fit=crop&w=600&q=80' },
-      { id: 'pf_v12', diet: 'VEG', subCategory: 'Upwas Specials', name: 'Sabudana Vada (2 Pcs) with Chutney', marathi: 'साबुदाणा वडा (२ नग) व चटणी', price: 75, packing: 10, img: 'https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=600&q=80' },
+      { id: 'pf_v11', diet: 'VEG', subCategory: 'Upwas Specials', name: 'Sabudana Khichdi & Dahi', marathi: 'साबुदाणा खिचडी व दही', price: 80, packing: 10, img: DISH_ARTWORKS.SABUDANA_KHICHDI },
+      { id: 'pf_v12', diet: 'VEG', subCategory: 'Upwas Specials', name: 'Sabudana Vada (2 Pcs) with Chutney', marathi: 'साबुदाणा वडा (२ नग) व चटणी', price: 75, packing: 10, img: DISH_ARTWORKS.SABUDANA_VADA },
       // VEG -> Sweets & Beverages
-      { id: 'pf_v13', diet: 'VEG', subCategory: 'Sweets & Beverages', name: 'Homemade Puran Poli (2 Pcs) with Ghee', marathi: 'साजूक तुपातील पुरणपोळी (२ नग)', price: 110, packing: 10, img: 'https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&w=600&q=80' },
-      { id: 'pf_v14', diet: 'VEG', subCategory: 'Sweets & Beverages', name: 'Kokum Solkadhi / Masala Taak', marathi: 'कोकम सोलकढी / मसाला ताक', price: 45, packing: 5, img: 'https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&w=600&q=80' },
+      { id: 'pf_v13', diet: 'VEG', subCategory: 'Sweets & Beverages', name: 'Homemade Puran Poli (2 Pcs) with Ghee', marathi: 'साजूक तुपातील पुरणपोळी (२ नग)', price: 110, packing: 10, img: DISH_ARTWORKS.PURAN_POLI },
+      { id: 'pf_v14', diet: 'VEG', subCategory: 'Sweets & Beverages', name: 'Kokum Solkadhi / Masala Taak', marathi: 'कोकम सोलकढी / मसाला ताक', price: 45, packing: 5, img: DISH_ARTWORKS.SOLKADHI },
       // NON-VEG -> Chicken Starters & Snacks
-      { id: 'pf_nv1', diet: 'NONVEG', subCategory: 'Chicken Starters & Snacks', name: 'Chicken Lollipop Fry (6 Pcs)', marathi: 'चिकन लॉलीपॉप फ्राय (६ पीस)', price: 180, packing: 15, img: 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=600&q=80' },
-      { id: 'pf_nv2', diet: 'NONVEG', subCategory: 'Chicken Starters & Snacks', name: 'Malvani Chicken Sukka Plate', marathi: 'मालवणी चिकन सुक्का प्लेट', price: 190, packing: 15, img: 'https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?auto=format&fit=crop&w=600&q=80' },
-      { id: 'pf_nv3', diet: 'NONVEG', subCategory: 'Chicken Starters & Snacks', name: 'Masala Egg Omelette Pav', marathi: 'मसाला ऑम्लेट पाव', price: 65, packing: 10, img: 'https://images.unsplash.com/photo-1525351484163-7529414342d8?auto=format&fit=crop&w=600&q=80' },
+      { id: 'pf_nv1', diet: 'NONVEG', subCategory: 'Chicken Starters & Snacks', name: 'Chicken Lollipop Fry (6 Pcs)', marathi: 'चिकन लॉलीपॉप फ्राय (६ पीस)', price: 180, packing: 15, img: DISH_ARTWORKS.CHICKEN_LOLLIPOP },
+      { id: 'pf_nv2', diet: 'NONVEG', subCategory: 'Chicken Starters & Snacks', name: 'Malvani Chicken Sukka Plate', marathi: 'मालवणी चिकन सुक्का प्लेट', price: 190, packing: 15, img: DISH_ARTWORKS.NONVEG_THALI },
+      { id: 'pf_nv3', diet: 'NONVEG', subCategory: 'Chicken Starters & Snacks', name: 'Masala Egg Omelette Pav', marathi: 'मसाला ऑम्लेट पाव', price: 65, packing: 10, img: DISH_ARTWORKS.VADA_PAV },
       // NON-VEG -> Non-Veg Thali & Curry
-      { id: 'pf_nv4', diet: 'NONVEG', subCategory: 'Non-Veg Thali & Curry', name: 'Special Malvani Chicken Thali', marathi: 'स्पेशल मालवणी चिकन थाळी', price: 240, packing: 20, img: 'https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?auto=format&fit=crop&w=600&q=80' },
-      { id: 'pf_nv5', diet: 'NONVEG', subCategory: 'Non-Veg Thali & Curry', name: 'Kolhapuri Tambda-Pandhra Mutton Thali', marathi: 'कोल्हापुरी तांबडा-पांढरा मटण थाळी', price: 320, packing: 20, img: 'https://images.unsplash.com/photo-1545247181-516773cae754?auto=format&fit=crop&w=600&q=80' },
-      { id: 'pf_nv6', diet: 'NONVEG', subCategory: 'Non-Veg Thali & Curry', name: 'Butter Chicken Masala', marathi: 'बटर चिकन मसाला', price: 230, packing: 15, img: 'https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?auto=format&fit=crop&w=600&q=80' },
+      { id: 'pf_nv4', diet: 'NONVEG', subCategory: 'Non-Veg Thali & Curry', name: 'Special Malvani Chicken Thali', marathi: 'स्पेशल मालवणी चिकन थाळी', price: 240, packing: 20, img: DISH_ARTWORKS.NONVEG_THALI },
+      { id: 'pf_nv5', diet: 'NONVEG', subCategory: 'Non-Veg Thali & Curry', name: 'Kolhapuri Tambda-Pandhra Mutton Thali', marathi: 'कोल्हापुरी तांबडा-पांढरा मटण थाळी', price: 320, packing: 20, img: DISH_ARTWORKS.NONVEG_THALI },
+      { id: 'pf_nv6', diet: 'NONVEG', subCategory: 'Non-Veg Thali & Curry', name: 'Butter Chicken Masala', marathi: 'बटर चिकन मसाला', price: 230, packing: 15, img: DISH_ARTWORKS.NONVEG_THALI },
       // NON-VEG -> Seafood & Biryani
-      { id: 'pf_nv7', diet: 'NONVEG', subCategory: 'Seafood & Biryani', name: 'Surmai Tawa Fry Thali (Dahanu Special)', marathi: 'सुरमई तवा फ्राय थाळी', price: 340, packing: 20, img: 'https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=600&q=80' },
-      { id: 'pf_nv8', diet: 'NONVEG', subCategory: 'Seafood & Biryani', name: 'Hyderabadi Chicken Dum Biryani', marathi: 'हैदराबादी चिकन दम बिर्याणी', price: 210, packing: 15, img: 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=600&q=80' }
+      { id: 'pf_nv7', diet: 'NONVEG', subCategory: 'Seafood & Biryani', name: 'Surmai Tawa Fry Thali (Dahanu Special)', marathi: 'सुरमई तवा फ्राय थाळी', price: 340, packing: 20, img: DISH_ARTWORKS.SEAFOOD },
+      { id: 'pf_nv8', diet: 'NONVEG', subCategory: 'Seafood & Biryani', name: 'Hyderabadi Chicken Dum Biryani', marathi: 'हैदराबादी चिकन दम बिर्याणी', price: 210, packing: 15, img: DISH_ARTWORKS.BIRYANI }
     ];
 
     let outletRegistry = JSON.parse(localStorage.getItem('arekar_outlet_registry') || 'null') || JSON.parse(JSON.stringify(DEFAULT_OUTLETS));
@@ -914,7 +1077,6 @@
     let superAdminPin = localStorage.getItem('arekar_super_admin_pin') || '9999';
     let featureReleaseChannel = localStorage.getItem('arekar_feature_release_channel') || 'TESTING';
 
-    // Staged Release Gate: Returns true if global rollout is ALL, or if target outlet is marked TESTING
     function isFeatureReleasedForOutlet(oid = currentOutletId) {
       if (featureReleaseChannel === 'ALL') return true;
       const meta = outletRegistry.find(o => o.id === oid);
@@ -930,16 +1092,10 @@
     let currentRole = hasExplicitOutletInUrl ? 'customer' : 'marketplace';
     let currentOrderMode = 'PICKUP';
     let currentPaymentMethod = 'UPI';
-    let activeCategory = 'ALL';
-    let customerGpsCoords = null;
-    let selectedMapOutletId = outletRegistry[0].id;
+    let selectedCategory = 'ALL';
+    let userGpsCoords = null;
+    let selectedBookingTableId = '';
 
-    // Customer Visual Catalogue State
-    let customerCatalogueDiet = 'VEG';
-    let customerCatalogueSubcat = 'ALL';
-    let activeCatalogueDishFilter = '';
-
-    // Outlet-Scoped State
     let settings = {};
     let menu = [];
     let orders = [];
@@ -949,120 +1105,99 @@
     let riders = [];
     let cart = [];
     let posCart = [];
-    let selectedBookingTableId = '';
     let catalogDraftEdits = {};
     let prefilledCatalogDrafts = {};
     let activePrefilledDiet = 'ALL';
     let activePrefilledSubcat = 'ALL';
+    let customerCatalogueDiet = 'VEG';
+    let customerCatalogueSubcat = 'ALL';
 
-    function storageKey(suffix) {
-      return `arekar_pos_${currentOutletId}_${suffix}`;
+    // =========================================================================
+    // 2. OUTLET STATE PERSISTENCE & STORAGE HELPERS
+    // =========================================================================
+    function saveOutletRegistry() {
+      localStorage.setItem('arekar_outlet_registry', JSON.stringify(outletRegistry));
     }
 
     function loadOutletState(oid) {
       currentOutletId = oid;
-      const meta = outletRegistry.find(o => o.id === oid) || { name: 'ABC PARCEL SERVICE', city: 'Dahanu', phone: '+91 98220 12345', lat: 19.9905, lng: 72.7397 };
-      const savedSettings = JSON.parse(localStorage.getItem(storageKey('settings')) || 'null');
-      settings = Object.assign({
+      const meta = outletRegistry.find(o => o.id === oid) || outletRegistry[0];
+      const prefix = `arekar_pos_${oid}_`;
+
+      settings = JSON.parse(localStorage.getItem(prefix + 'settings') || 'null') || {
         name: meta.name,
-        address: `Main Road, ${meta.city || 'Dahanu'}`,
+        address: `${meta.city || 'Dahanu'} Main Road`,
         phone: meta.phone || '+91 98220 12345',
         upiId: 'arekarfood@upi',
         freeDeliveryAbove: 500,
         defaultDeliveryFee: 40,
         lat: meta.lat || 19.9905,
         lng: meta.lng || 72.7397,
+        themeColor: '#ea580c',
+        logoUrl: '',
+        logoZoom: 100,
+        logoX: 0,
+        logoY: 0,
         isOpen: true,
         allowOwnContainer: true,
         payUpi: true,
         payCod: true,
         payPart: true,
-        ownerPin: '1234',
-        kitchenPin: '1111',
-        logoUrl: '',
-        logoZoom: 100,
-        logoX: 0,
-        logoY: 0,
-        themeColor: '#ea580c',
         tableDepositAmount: 200,
         tableGraceMinutes: 15
-      }, savedSettings || {});
+      };
 
-      menu = JSON.parse(localStorage.getItem(storageKey('menu')) || 'null') || JSON.parse(JSON.stringify(DEFAULT_MENU_ITEMS));
-      orders = JSON.parse(localStorage.getItem(storageKey('orders')) || '[]');
-      schemes = JSON.parse(localStorage.getItem(storageKey('schemes')) || '[]');
-      diningTables = JSON.parse(localStorage.getItem(storageKey('tables')) || 'null') || [
+      menu = JSON.parse(localStorage.getItem(prefix + 'menu') || 'null') || JSON.parse(JSON.stringify(DEFAULT_MENU_ITEMS));
+      // Ensure every dish has a valid single-dish artwork if not custom-uploaded
+      menu.forEach(item => {
+        if (!item.img || !item.img.startsWith('data:')) {
+          item.img = getAuthenticDishImage(item.name, item.diet);
+        }
+      });
+
+      orders = JSON.parse(localStorage.getItem(prefix + 'orders') || '[]');
+      schemes = JSON.parse(localStorage.getItem(prefix + 'schemes') || '[]');
+      diningTables = JSON.parse(localStorage.getItem(prefix + 'tables') || 'null') || [
         { id: 't1', name: 'Table 1', zone: 'Main Hall', shape: 'SQUARE', seats: 4 },
         { id: 't2', name: 'Table 2', zone: 'Main Hall', shape: 'ROUND', seats: 2 },
         { id: 't3', name: 'Table 3', zone: 'AC Family Hall', shape: 'BOOTH', seats: 6 },
         { id: 't4', name: 'Table 4', zone: 'Garden View', shape: 'SQUARE', seats: 4 }
       ];
-      tableBookings = JSON.parse(localStorage.getItem(storageKey('bookings')) || '[]');
-      riders = JSON.parse(localStorage.getItem(storageKey('riders')) || 'null') || [
+      tableBookings = JSON.parse(localStorage.getItem(prefix + 'bookings') || '[]');
+      riders = JSON.parse(localStorage.getItem(prefix + 'riders') || 'null') || [
         { id: 'r1', name: 'Ramesh Patil', phone: '9822011111', pin: '2222', feePerOrder: 35 }
       ];
+      cart = [];
+      posCart = [];
       processAutoCancelledTableBookings(true);
+      updateHeaderBranding();
     }
 
     function persistAllState() {
-      localStorage.setItem(storageKey('settings'), JSON.stringify(settings));
-      localStorage.setItem(storageKey('menu'), JSON.stringify(menu));
-      localStorage.setItem(storageKey('orders'), JSON.stringify(orders));
-      localStorage.setItem(storageKey('schemes'), JSON.stringify(schemes));
-      localStorage.setItem(storageKey('tables'), JSON.stringify(diningTables));
-      localStorage.setItem(storageKey('bookings'), JSON.stringify(tableBookings));
-      localStorage.setItem(storageKey('riders'), JSON.stringify(riders));
-    }
-
-    function saveOutletRegistry() {
-      localStorage.setItem('arekar_outlet_registry', JSON.stringify(outletRegistry));
+      const prefix = `arekar_pos_${currentOutletId}_`;
+      localStorage.setItem(prefix + 'settings', JSON.stringify(settings));
+      localStorage.setItem(prefix + 'menu', JSON.stringify(menu));
+      localStorage.setItem(prefix + 'orders', JSON.stringify(orders));
+      localStorage.setItem(prefix + 'schemes', JSON.stringify(schemes));
+      localStorage.setItem(prefix + 'tables', JSON.stringify(diningTables));
+      localStorage.setItem(prefix + 'bookings', JSON.stringify(tableBookings));
+      localStorage.setItem(prefix + 'riders', JSON.stringify(riders));
     }
 
     // =========================================================================
-    // 2. UI HELPERS, MODALS & ROLE NAVIGATION
+    // 3. HEADER BRANDING, NAVIGATION & STEALTH PORTAL LOGIN
     // =========================================================================
-    function showToast(msg, type = 'info') {
-      const el = document.getElementById('toast-banner');
-      if (!el) return;
-      el.textContent = msg;
-      el.className = `fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl text-xs font-extrabold shadow-lg border transition ${
-        type === 'error' ? 'bg-red-600 text-white border-red-400' :
-        type === 'success' ? 'bg-emerald-700 text-white border-emerald-400' :
-        'bg-stone-900 text-white border-stone-700'
-      }`;
-      el.classList.remove('hidden');
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
-    }
-
-    window.closeModal = function(id) {
-      const el = document.getElementById(id);
-      if (el) el.classList.add('hidden');
-    };
-
-    window.copyTextValue = function(text, successMsg = 'Copied!') {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      document.body.removeChild(ta);
-      showToast(successMsg, 'success');
-    };
-
     function updateHeaderBranding() {
       const backBtn = document.getElementById('btn-back-to-marketplace');
-      const countBadge = document.getElementById('header-outlet-count-badge');
+      const avEl = document.getElementById('header-brand-avatar');
       const titleEl = document.getElementById('header-brand-title');
       const subEl = document.getElementById('header-brand-subtitle');
-      const avEl = document.getElementById('header-brand-avatar');
+      const countBadge = document.getElementById('header-outlet-count-badge');
+
+      if (countBadge) countBadge.textContent = `• ${outletRegistry.length} OUTLETS`;
 
       if (currentRole === 'marketplace') {
         if (backBtn) backBtn.classList.add('hidden');
-        if (countBadge) {
-          countBadge.classList.remove('hidden');
-          countBadge.textContent = `• ${outletRegistry.length} OUTLETS`;
-        }
         if (titleEl) titleEl.textContent = marketplaceBrandName;
         if (subEl) subEl.textContent = 'Order Directly From All Registered Local Outlets • Zero Middleman Fees';
         if (avEl) {
@@ -1074,41 +1209,40 @@
           backBtn.classList.remove('hidden');
           backBtn.classList.add('inline-flex');
         }
-        if (countBadge) countBadge.classList.add('hidden');
-        if (titleEl) titleEl.textContent = settings.name;
-        if (subEl) subEl.textContent = `${settings.address} • ${settings.phone}`;
+        const themeCol = settings.themeColor || '#ea580c';
+        if (titleEl) {
+          titleEl.textContent = settings.name || 'Outlet';
+          titleEl.style.color = themeCol;
+        }
+        if (subEl) subEl.textContent = `${settings.address || 'Dahanu'} • ${settings.phone || ''}`;
         if (avEl) {
-          avEl.style.backgroundColor = settings.themeColor || '#ea580c';
+          avEl.style.backgroundColor = themeCol;
           if (settings.logoUrl) {
             const z = (settings.logoZoom || 100) / 100;
             const lx = settings.logoX || 0;
             const ly = settings.logoY || 0;
-            avEl.innerHTML = `<img src="${settings.logoUrl}" alt="Logo" style="transform: scale(${z}) translate(${lx}px, ${ly}px);" class="w-full h-full object-cover" />`;
+            avEl.innerHTML = `<img src="${settings.logoUrl}" alt="" style="transform: scale(${z}) translate(${lx}px, ${ly}px);" class="w-full h-full object-cover origin-center" />`;
           } else {
-            avEl.innerHTML = (settings.name || 'AF').slice(0, 2).toUpperCase();
+            avEl.innerHTML = (settings.name || 'FO').slice(0, 2).toUpperCase();
           }
         }
       }
-      const fCopy = document.getElementById('footer-copyright-text');
-      if (fCopy) fCopy.textContent = `© 2026 ${marketplaceBrandName} • Direct Zero-Commission Ordering`;
     }
 
-    window.switchRoleView = function(role) {
+    function switchRoleView(role) {
       currentRole = role;
       ['marketplace', 'customer', 'owner', 'kitchen', 'rider'].forEach(v => {
         const el = document.getElementById(`view-${v}`);
-        if (el) el.classList.add('hidden');
+        if (el) el.classList.toggle('hidden', v !== role);
       });
-      const target = document.getElementById(`view-${role}`);
-      if (target) target.classList.remove('hidden');
       updateHeaderBranding();
 
       if (role === 'marketplace') renderMarketplaceView();
-      if (role === 'customer') renderCustomerStorefront();
-      if (role === 'owner') renderOwnerDashboard();
-      if (role === 'kitchen') renderKitchenDashboard();
-      if (role === 'rider') renderRiderDashboard();
-    };
+      else if (role === 'customer') renderCustomerStorefront();
+      else if (role === 'owner') renderOwnerDashboard();
+      else if (role === 'kitchen') renderKitchenDashboard();
+      else if (role === 'rider') renderRiderDashboard();
+    }
 
     window.returnToMarketplace = function() {
       switchRoleView('marketplace');
@@ -1118,97 +1252,123 @@
       switchRoleView('customer');
     };
 
-    // =========================================================================
-    // 3. STEALTH LOGIN MODAL (Triggered by Double-Tap on Top-Left Logo or Ctrl+Shift+L)
-    // =========================================================================
     window.openStaffLoginModal = function() {
-      document.getElementById('login-access-id').value = 'admin';
-      document.getElementById('login-pin-input').value = '';
-      document.getElementById('modal-login').classList.remove('hidden');
-      setTimeout(() => document.getElementById('login-pin-input').focus(), 60);
+      const idInp = document.getElementById('login-access-id');
+      const pinInp = document.getElementById('login-pin-input');
+      if (idInp) idInp.value = 'admin';
+      if (pinInp) pinInp.value = '';
+      document.getElementById('modal-login')?.classList.remove('hidden');
+      setTimeout(() => pinInp?.focus(), 60);
     };
 
-    document.addEventListener('keydown', function(e) {
-      if (e.ctrlKey && e.shiftKey && (e.key === 'L' || e.key === 'l')) {
+    window.closeModal = function(id) {
+      document.getElementById(id)?.classList.add('hidden');
+    };
+
+    window.handlePortalLogin = function() {
+      const role = document.getElementById('login-role-select')?.value || 'owner';
+      const accessId = (document.getElementById('login-access-id')?.value || '').trim().toLowerCase();
+      const pin = (document.getElementById('login-pin-input')?.value || '').trim();
+
+      if (accessId === 'adminsuper') {
+        if (pin !== superAdminPin) return showToast('Invalid Super Admin PIN.', 'error');
+        closeModal('modal-login');
+        openSuperAdminDrawer();
+        showToast('Super Admin Console unlocked!', 'success');
+        return;
+      }
+
+      if (role === 'owner') {
+        if (pin !== '1234') return showToast('Invalid Owner PIN (Default: 1234).', 'error');
+        closeModal('modal-login');
+        switchRoleView('owner');
+        showToast(`Welcome to ${settings.name} Owner POS!`, 'success');
+      } else if (role === 'kitchen') {
+        if (pin !== '1111') return showToast('Invalid Kitchen PIN (Default: 1111).', 'error');
+        closeModal('modal-login');
+        switchRoleView('kitchen');
+        showToast('Kitchen Display (KDS) unlocked!', 'success');
+      } else if (role === 'rider') {
+        const matchedRider = riders.find(r => r.pin === pin);
+        if (!matchedRider && pin !== '2222') return showToast('Invalid Rider PIN (Default: 2222).', 'error');
+        closeModal('modal-login');
+        switchRoleView('rider');
+        showToast('Delivery Rider Portal unlocked!', 'success');
+      }
+    };
+
+    // Keyboard shortcut Ctrl+Shift+L for stealth login
+    document.addEventListener('keydown', e => {
+      if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'l') {
         e.preventDefault();
         openStaffLoginModal();
       }
     });
 
-    window.handlePortalLogin = function() {
-      const role = document.getElementById('login-role-select').value;
-      const accessId = (document.getElementById('login-access-id').value || '').trim().toLowerCase();
-      const pin = (document.getElementById('login-pin-input').value || '').trim();
+    window.showToast = function(msg, type = 'info') {
+      const banner = document.getElementById('toast-banner');
+      if (!banner) return;
+      banner.textContent = msg;
+      banner.className = `fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl text-xs font-extrabold shadow-lg border ${
+        type === 'error' ? 'bg-red-600 text-white border-red-400' :
+        type === 'success' ? 'bg-emerald-600 text-white border-emerald-400' :
+        'bg-stone-900 text-white border-stone-700'
+      }`;
+      banner.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => banner.classList.add('hidden'), 3200);
+    };
 
-      // Stealth Super Admin Check: "adminsuper" or "superadmin" + superAdminPin
-      if (accessId === 'adminsuper' || accessId === 'superadmin') {
-        if (pin !== superAdminPin) {
-          return showToast('Invalid Super Admin PIN!', 'error');
-        }
-        closeModal('modal-login');
-        openSuperAdminDrawer();
-        return showToast('Welcome Super Admin!', 'success');
-      }
-
-      if (role === 'owner') {
-        if (pin !== (settings.ownerPin || '1234')) {
-          return showToast('Invalid Owner Password! (Default: 1234)', 'error');
-        }
-        closeModal('modal-login');
-        switchRoleView('owner');
-        showToast(`Logged in as ${settings.name} Owner`, 'success');
-      } else if (role === 'kitchen') {
-        if (pin !== (settings.kitchenPin || '1111')) {
-          return showToast('Invalid Kitchen PIN! (Default: 1111)', 'error');
-        }
-        closeModal('modal-login');
-        switchRoleView('kitchen');
-        showToast('Kitchen Display (KDS) Unlocked', 'success');
-      } else if (role === 'rider') {
-        const matchedRider = riders.find(r => r.pin === pin);
-        if (!matchedRider && pin !== '2222') {
-          return showToast('Invalid Rider PIN! (Default: 2222)', 'error');
-        }
-        closeModal('modal-login');
-        switchRoleView('rider');
-        showToast('Rider Portal Unlocked', 'success');
+    window.copyTextValue = function(text, successMsg = 'Copied!') {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(successMsg, 'success')).catch(() => fallbackCopy(text, successMsg));
+      } else {
+        fallbackCopy(text, successMsg);
       }
     };
 
+    function fallbackCopy(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast(successMsg, 'success');
+    }
+
     // =========================================================================
-    // 4. MARKETPLACE DIRECTORY, VISUAL CATALOGUE, CROSS-OUTLET SEARCH & GPS MAP
+    // 4. MULTI-OUTLET MARKETPLACE VIEW, VISUAL CATALOGUE, GPS & GOOGLE MAP
     // =========================================================================
-    function calculateHaversineKm(lat1, lon1, lat2, lon2) {
+    function calcKmDistance(lat1, lon1, lat2, lon2) {
       const R = 6371;
       const dLat = (lat2 - lat1) * Math.PI / 180;
       const dLon = (lon2 - lon1) * Math.PI / 180;
-      const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-                Math.sin(dLon / 2) * Math.sin(dLon / 2);
-      return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
     window.quickSearchMarketplace = function(term) {
-      activeCatalogueDishFilter = '';
       const inp = document.getElementById('mp-search-input');
       if (inp) inp.value = term;
       renderMarketplaceView();
     };
 
     window.clearMarketplaceDishResults = function() {
-      activeCatalogueDishFilter = '';
       const inp = document.getElementById('mp-search-input');
       if (inp) inp.value = '';
+      document.getElementById('mp-dish-results-section')?.classList.add('hidden');
       renderMarketplaceView();
     };
 
-    // Visual Order Through Catalogue Drawer (Veg / Non-Veg -> Sub-Category -> Price-Free Dish Selection)
     window.toggleOrderThroughCatalogueDrawer = function() {
       const drawer = document.getElementById('mp-order-catalogue-drawer');
       if (!drawer) return;
       const isOpening = drawer.classList.toggle('hidden') === false;
       if (isOpening) {
-        setCustomerCatalogueDiet(customerCatalogueDiet || 'VEG');
+        customerCatalogueDiet = 'VEG';
+        customerCatalogueSubcat = 'ALL';
+        setCustomerCatalogueDiet('VEG');
       }
     };
 
@@ -1218,394 +1378,276 @@
       const btnVeg = document.getElementById('cat-diet-VEG');
       const btnNonVeg = document.getElementById('cat-diet-NONVEG');
       if (btnVeg && btnNonVeg) {
-        if (diet === 'VEG') {
-          btnVeg.className = 'px-4 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 text-white shadow-2xs transition';
-          btnNonVeg.className = 'px-4 py-2 rounded-xl text-xs font-extrabold bg-white border border-red-300 text-red-800 hover:bg-red-50 transition';
-        } else {
-          btnNonVeg.className = 'px-4 py-2 rounded-xl text-xs font-extrabold bg-red-600 text-white shadow-2xs transition';
-          btnVeg.className = 'px-4 py-2 rounded-xl text-xs font-extrabold bg-white border border-emerald-300 text-emerald-800 hover:bg-emerald-50 transition';
-        }
+        btnVeg.className = diet === 'VEG'
+          ? 'px-4 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 text-white shadow-2xs transition'
+          : 'px-4 py-2 rounded-xl text-xs font-extrabold bg-white border border-emerald-300 text-emerald-800 hover:bg-emerald-50 transition';
+        btnNonVeg.className = diet === 'NONVEG'
+          ? 'px-4 py-2 rounded-xl text-xs font-extrabold bg-red-600 text-white shadow-2xs transition'
+          : 'px-4 py-2 rounded-xl text-xs font-extrabold bg-white border border-red-300 text-red-800 hover:bg-red-50 transition';
       }
-      renderCustomerVisualCatalogue();
+      renderCustomerCatalogueBrowser();
     };
 
-    window.setCustomerCatalogueSubcat = function(subcat) {
-      customerCatalogueSubcat = subcat;
-      renderCustomerVisualCatalogue();
+    window.setCustomerCatalogueSubcat = function(sc) {
+      customerCatalogueSubcat = sc;
+      renderCustomerCatalogueBrowser();
     };
 
-    function getCombinedMasterCatalogueItems() {
-      const mapByName = new Map();
-      // Include standard pre-filled dishes
-      STANDARD_PREFILLED_MENU_LIBRARY.forEach(item => {
-        mapByName.set(item.name.toLowerCase(), {
-          name: item.name,
-          marathi: item.marathi,
-          diet: item.diet,
-          subCategory: item.subCategory,
-          img: item.img
-        });
-      });
-      // Include any unique dishes configured across registered outlets
-      outletRegistry.forEach(o => {
-        const oMenu = JSON.parse(localStorage.getItem(`arekar_pos_${o.id}_menu`) || 'null') || DEFAULT_MENU_ITEMS;
-        oMenu.forEach(item => {
-          const key = item.name.toLowerCase();
-          if (!mapByName.has(key)) {
-            mapByName.set(key, {
-              name: item.name,
-              marathi: item.marathi || '',
-              diet: item.diet || 'VEG',
-              subCategory: item.category || 'Main Course & Thali',
-              img: item.img
-            });
-          }
-        });
-      });
-      return Array.from(mapByName.values());
-    }
-
-    function renderCustomerVisualCatalogue() {
-      const allItems = getCombinedMasterCatalogueItems().filter(i => i.diet === customerCatalogueDiet);
-      const subcats = ['ALL', ...new Set(allItems.map(i => i.subCategory))];
+    function renderCustomerCatalogueBrowser() {
+      const dietItems = STANDARD_PREFILLED_MENU_LIBRARY.filter(i => i.diet === customerCatalogueDiet);
+      const subcats = ['ALL', ...new Set(dietItems.map(i => i.subCategory))];
 
       const pillsEl = document.getElementById('mp-catalogue-subcat-pills');
       if (pillsEl) {
         pillsEl.innerHTML = subcats.map(sc => `
           <button type="button" onclick="setCustomerCatalogueSubcat('${sc}')" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold shrink-0 transition ${customerCatalogueSubcat === sc ? 'bg-stone-900 text-white' : 'bg-stone-100 hover:bg-stone-200 text-stone-700'}">
-            ${sc === 'ALL' ? `All ${customerCatalogueDiet === 'VEG' ? 'Veg' : 'Non-Veg'} Categories` : sc}
+            ${sc === 'ALL' ? 'All Categories' : sc}
           </button>
         `).join('');
       }
 
-      const filtered = allItems.filter(i => customerCatalogueSubcat === 'ALL' || i.subCategory === customerCatalogueSubcat);
-      const grid = document.getElementById('mp-catalogue-dishes-grid');
-      if (!grid) return;
+      const filtered = dietItems.filter(i => customerCatalogueSubcat === 'ALL' || i.subCategory === customerCatalogueSubcat);
+      const gridEl = document.getElementById('mp-catalogue-dishes-grid');
+      if (!gridEl) return;
 
-      // Price-free visual dish cards: customer sees only Photo, English & Marathi Name, Sub-Category
-      grid.innerHTML = filtered.map(dish => {
-        const safeKeyword = dish.name.split('(')[0].trim().replace(/'/g, "\\'");
-        return `
-          <button type="button" onclick="selectCatalogueDishForComparison('${safeKeyword}', '${dish.name.replace(/'/g, "\\'")}')" class="group text-left bg-stone-50 hover:bg-orange-50 rounded-2xl border border-stone-200 hover:border-orange-500 overflow-hidden shadow-2xs transition flex flex-col">
-            <div class="h-28 w-full bg-stone-200 relative overflow-hidden">
-              <img src="${dish.img}" alt="${dish.name}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
-              <span class="absolute top-2 left-2 px-2 py-0.5 rounded-md text-[9px] font-black ${dish.diet === 'VEG' ? 'bg-emerald-600 text-white' : 'bg-red-600 text-white'}">${dish.diet === 'VEG' ? '🟢 VEG' : '🔴 NON-VEG'}</span>
-            </div>
-            <div class="p-2.5 flex-1 flex flex-col justify-between space-y-1">
-              <div>
-                <p class="text-[10px] font-bold text-stone-400 truncate">${dish.subCategory}</p>
-                <h5 class="font-black text-xs text-stone-900 group-hover:text-orange-700 leading-snug line-clamp-2">${dish.name}</h5>
-                <p class="text-[11px] text-stone-500 truncate">${dish.marathi || ''}</p>
+      // Price-free visual dish cards; tapping any dish shows all outlets serving it with their prices
+      gridEl.innerHTML = filtered.map(item => `
+        <button type="button" onclick="selectCatalogueDishForComparison('${item.name.replace(/'/g, "\\'")}')" class="group text-left bg-stone-50 hover:bg-orange-50 rounded-2xl border border-stone-200 hover:border-orange-500 overflow-hidden shadow-2xs transition flex flex-col">
+          <div class="w-full h-28 bg-stone-200 overflow-hidden relative">
+            <img src="${item.img}" alt="" class="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+            <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-black bg-white/95 ${item.diet === 'VEG' ? 'text-emerald-700' : 'text-red-700'}">${item.diet === 'VEG' ? '🟢 VEG' : '🔴 NON-VEG'}</span>
+          </div>
+          <div class="p-2.5 space-y-0.5">
+            <p class="font-black text-sm text-stone-900 line-clamp-1">${item.name}</p>
+            <p class="text-xs font-bold text-stone-600 line-clamp-1">${item.marathi}</p>
+            <p class="text-[11px] font-extrabold text-orange-600 pt-1">Tap to compare outlets →</p>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    window.selectCatalogueDishForComparison = function(dishName) {
+      const cleanTerm = dishName.split('(')[0].trim();
+      const inp = document.getElementById('mp-search-input');
+      if (inp) inp.value = cleanTerm;
+      renderMarketplaceView(cleanTerm, `🏪 Outlets Serving "${dishName}"`);
+      document.getElementById('mp-dish-results-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+
+    function renderMarketplaceView(overrideQuery = null, customHeading = null) {
+      const heroEl = document.getElementById('mp-hero-heading');
+      if (heroEl) heroEl.textContent = marketplaceHeroTitle;
+
+      const query = (overrideQuery !== null ? overrideQuery : (document.getElementById('mp-search-input')?.value || '')).trim().toLowerCase();
+      const resSec = document.getElementById('mp-dish-results-section');
+      const resGrid = document.getElementById('mp-dish-results-grid');
+      const resCount = document.getElementById('mp-dish-results-count');
+      const resTitle = document.getElementById('mp-dish-results-title');
+
+      if (query && resSec && resGrid) {
+        const matches = [];
+        outletRegistry.forEach(o => {
+          const oSettings = JSON.parse(localStorage.getItem(`arekar_pos_${o.id}_settings`) || 'null') || {};
+          const oMenu = JSON.parse(localStorage.getItem(`arekar_pos_${o.id}_menu`) || 'null') || DEFAULT_MENU_ITEMS;
+          const km = (userGpsCoords && o.lat && o.lng) ? calcKmDistance(userGpsCoords.lat, userGpsCoords.lng, o.lat, o.lng).toFixed(1) : null;
+
+          oMenu.forEach(item => {
+            const hay = `${item.name} ${item.marathi || ''} ${item.category || ''} ${o.name}`.toLowerCase();
+            if (hay.includes(query)) {
+              matches.push({ outlet: o, outletSettings: oSettings, dish: item, km });
+            }
+          });
+        });
+
+        resSec.classList.remove('hidden');
+        if (resTitle) resTitle.textContent = customHeading || `🍽️ Matching Dishes Across Outlets for "${query}"`;
+        if (resCount) resCount.textContent = `${matches.length} Found`;
+
+        resGrid.innerHTML = matches.length ? matches.map(m => {
+          const isUnavail = m.dish.enabled === false || m.dish.available === false;
+          const dishImg = m.dish.img && m.dish.img.startsWith('data:') ? m.dish.img : getAuthenticDishImage(m.dish.name, m.dish.diet);
+          return `
+            <div class="bg-white rounded-3xl border border-stone-200 p-4 flex flex-col justify-between gap-3 shadow-2xs ${isUnavail ? 'opacity-60 grayscale' : ''}">
+              <div class="flex items-start gap-3">
+                <img src="${dishImg}" alt="" onerror="this.onerror=null;this.src='${getAuthenticDishImage(m.dish.name, m.dish.diet)}';" class="w-20 h-20 rounded-2xl object-cover shrink-0 bg-stone-100 border border-stone-200" />
+                <div class="min-w-0 flex-1 space-y-1">
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="px-2 py-0.5 rounded-full bg-orange-100 text-orange-800 text-[10px] font-black truncate">🏪 ${m.outlet.name}</span>
+                    ${m.km ? `<span class="text-[10px] font-extrabold text-blue-600 shrink-0">📍 ${m.km} km</span>` : ''}
+                  </div>
+                  <h4 class="font-black text-base text-stone-900 leading-snug">${m.dish.name}</h4>
+                  <p class="text-xs font-bold text-stone-600">${m.dish.marathi || ''}</p>
+                  <p class="text-sm font-black text-emerald-700">₹${m.dish.price} <span class="text-[11px] font-semibold text-stone-500">(+₹${m.dish.packing || 0} Pack)</span></p>
+                </div>
               </div>
-              <span class="inline-block pt-1 text-[11px] font-extrabold text-orange-600">View Outlets & Prices →</span>
+              ${isUnavail
+                ? `<span class="w-full py-2 rounded-xl bg-stone-200 text-stone-600 text-xs font-extrabold text-center">SOLD OUT TODAY</span>`
+                : `<button type="button" onclick="orderMatchedDishFromOutlet('${m.outlet.id}', '${m.dish.id}')" class="w-full py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-extrabold">Order From ${m.outlet.name} →</button>`}
             </div>
-          </button>
+          `;
+        }).join('') : `<p class="col-span-full bg-white rounded-3xl border border-stone-200 p-6 text-center text-xs text-stone-500">No outlets currently have "${query}" listed.</p>`;
+      } else if (resSec) {
+        resSec.classList.add('hidden');
+      }
+
+      // Render All Registered Outlets Directory
+      const badge = document.getElementById('mp-outlets-badge');
+      if (badge) badge.textContent = `${outletRegistry.length} Outlets`;
+
+      const orderedOutlets = [...outletRegistry];
+      if (userGpsCoords) {
+        orderedOutlets.sort((a, b) => calcKmDistance(userGpsCoords.lat, userGpsCoords.lng, a.lat || 19.99, a.lng || 72.73) - calcKmDistance(userGpsCoords.lat, userGpsCoords.lng, b.lat || 19.99, b.lng || 72.73));
+      }
+
+      const grid = document.getElementById('mp-outlets-grid');
+      if (!grid) return;
+      grid.innerHTML = orderedOutlets.map(o => {
+        const oSet = JSON.parse(localStorage.getItem(`arekar_pos_${o.id}_settings`) || 'null') || {};
+        const oMenu = JSON.parse(localStorage.getItem(`arekar_pos_${o.id}_menu`) || 'null') || DEFAULT_MENU_ITEMS;
+        const themeCol = oSet.themeColor || '#ea580c';
+        const km = (userGpsCoords && o.lat && o.lng) ? calcKmDistance(userGpsCoords.lat, userGpsCoords.lng, o.lat, o.lng).toFixed(1) : null;
+        const isOpen = oSet.isOpen !== false;
+
+        return `
+          <div onclick="openOutletFromMarketplace('${o.id}')" class="cursor-pointer group bg-white rounded-3xl border border-stone-200 hover:border-orange-500 p-5 shadow-2xs hover:shadow-md transition flex flex-col justify-between gap-4">
+            <div class="flex items-start gap-3.5">
+              <div style="background-color: ${themeCol};" class="w-14 h-14 rounded-2xl text-white font-black text-lg flex items-center justify-center shrink-0 overflow-hidden shadow-xs">
+                ${oSet.logoUrl ? `<img src="${oSet.logoUrl}" alt="" class="w-full h-full object-cover" />` : o.name.slice(0, 2).toUpperCase()}
+              </div>
+              <div class="min-w-0 flex-1 space-y-1">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${isOpen ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-700'}">${isOpen ? '● OPEN' : '● CLOSED'}</span>
+                  ${km ? `<span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[10px] font-extrabold">📍 ${km} km away</span>` : ''}
+                </div>
+                <h4 class="font-black text-base text-stone-900 group-hover:text-orange-600 transition truncate">${oSet.name || o.name}</h4>
+                <p class="text-xs text-stone-500 truncate">${oSet.address || o.city} • ${oSet.phone || o.phone}</p>
+              </div>
+            </div>
+            <div class="flex items-center justify-between pt-3 border-t border-stone-100 text-xs">
+              <span class="font-bold text-stone-600">🍽️ ${oMenu.length} Menu Dishes</span>
+              <span class="font-black text-orange-600 group-hover:translate-x-0.5 transition">Explore Menu & Order →</span>
+            </div>
+          </div>
         `;
       }).join('');
     }
 
-    window.selectCatalogueDishForComparison = function(keyword, fullDishLabel) {
-      activeCatalogueDishFilter = keyword;
-      const searchInp = document.getElementById('mp-search-input');
-      if (searchInp) searchInp.value = '';
-      renderMarketplaceView(fullDishLabel);
-      const resSec = document.getElementById('mp-dish-results-section');
-      if (resSec) resSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    window.openOutletFromMarketplace = function(oid) {
+      loadOutletState(oid);
+      switchRoleView('customer');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
-    window.openOutletFromMarketplace = function(oid, preselectDishName = '') {
+    window.orderMatchedDishFromOutlet = function(oid, dishId) {
       loadOutletState(oid);
-      cart = [];
-      if (preselectDishName) {
-        const matched = menu.find(m => m.name.toLowerCase().includes(preselectDishName.toLowerCase()) && m.enabled !== false && m.available !== false);
-        if (matched) {
-          cart.push({ id: matched.id, name: matched.name, price: matched.price, packing: matched.packing || 0, qty: 1 });
-        }
-      }
       switchRoleView('customer');
-      if (cart.length) {
-        showToast(`${cart[0].name} added to your cart at ${settings.name}!`, 'success');
-      }
+      addToCart(dishId);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
     window.findNearbyOutletsGps = function() {
       const statusEl = document.getElementById('mp-gps-status-text');
-      if (!navigator.geolocation) {
-        return showToast('GPS is not supported on this browser.', 'error');
-      }
-      if (statusEl) statusEl.textContent = '📡 Detecting your live GPS coordinates...';
+      if (!navigator.geolocation) return showToast('GPS not supported on this browser.', 'error');
+      if (statusEl) statusEl.textContent = 'Detecting your GPS location...';
       navigator.geolocation.getCurrentPosition(
         pos => {
-          customerGpsCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-          if (statusEl) statusEl.textContent = '✅ Sorted by nearest KM distance from your current location!';
+          userGpsCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+          if (statusEl) statusEl.textContent = '✅ Sorted outlets by exact KM distance from your location.';
           renderMarketplaceView();
-          showToast('Outlets sorted by nearest distance!', 'success');
+          showToast('Outlets sorted by nearest KM distance!', 'success');
         },
         () => {
-          if (statusEl) statusEl.textContent = '⚠️ Could not get GPS permission. Showing default outlet list.';
-          showToast('Please allow GPS location permission in your browser.', 'error');
-        },
-        { enableHighAccuracy: true, timeout: 8000 }
+          if (statusEl) statusEl.textContent = 'Location permission denied. Showing all outlets.';
+          showToast('Please enable location permission to sort by KM.', 'error');
+        }
       );
     };
 
-    window.toggleMarketplaceMapView = function(targetOutletId = null) {
-      const container = document.getElementById('mp-google-map-container');
-      if (!container) return;
-      if (targetOutletId) {
-        selectedMapOutletId = targetOutletId;
-        container.classList.remove('hidden');
-      } else {
-        container.classList.toggle('hidden');
-      }
-      if (!container.classList.contains('hidden')) {
-        renderMarketplaceGoogleMap();
+    window.toggleMarketplaceMapView = function() {
+      const box = document.getElementById('mp-google-map-container');
+      if (!box) return;
+      const isOpen = box.classList.toggle('hidden') === false;
+      if (isOpen && outletRegistry.length) {
+        const pills = document.getElementById('mp-map-outlet-pills');
+        if (pills) {
+          pills.innerHTML = outletRegistry.map(o => `
+            <button type="button" onclick="focusOutletOnGoogleMap('${o.id}')" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-orange-600 hover:text-white text-xs font-extrabold shrink-0 transition">📍 ${o.name}</button>
+          `).join('');
+        }
+        focusOutletOnGoogleMap(outletRegistry[0].id);
       }
     };
 
-    function renderMarketplaceGoogleMap() {
-      const pillsEl = document.getElementById('mp-map-outlet-pills');
+    window.focusOutletOnGoogleMap = function(oid) {
+      const o = outletRegistry.find(x => x.id === oid) || outletRegistry[0];
+      if (!o) return;
+      const lat = o.lat || 19.9905;
+      const lng = o.lng || 72.7397;
       const iframe = document.getElementById('mp-google-map-iframe');
-      const labelEl = document.getElementById('mp-map-selected-label');
-      const dirLink = document.getElementById('mp-map-directions-link');
-
-      const chosen = outletRegistry.find(o => o.id === selectedMapOutletId) || outletRegistry[0];
-      const lat = chosen.lat || 19.9905;
-      const lng = chosen.lng || 72.7397;
-
-      if (pillsEl) {
-        pillsEl.innerHTML = outletRegistry.map(o => `
-          <button type="button" onclick="toggleMarketplaceMapView('${o.id}')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold shrink-0 transition ${o.id === chosen.id ? 'bg-orange-600 text-white' : 'bg-stone-100 text-stone-700 hover:bg-stone-200'}">
-            📍 ${o.name}
-          </button>
-        `).join('');
-      }
-      if (iframe) {
-        iframe.src = `https://maps.google.com/maps?q=${lat},${lng}&z=15&output=embed`;
-      }
-      if (labelEl) {
-        labelEl.textContent = `📍 ${chosen.name} (${chosen.city || 'Dahanu'})`;
-      }
-      if (dirLink) {
-        dirLink.href = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
-      }
-    }
-
-    function renderMarketplaceView(catalogueDisplayTitle = '') {
-      const heroEl = document.getElementById('mp-hero-heading');
-      if (heroEl) heroEl.textContent = marketplaceHeroTitle;
-
-      const searchBarQuery = (document.getElementById('mp-search-input')?.value || '').trim().toLowerCase();
-      const effectiveQuery = activeCatalogueDishFilter ? activeCatalogueDishFilter.toLowerCase() : searchBarQuery;
-
-      const dishSec = document.getElementById('mp-dish-results-section');
-      const dishGrid = document.getElementById('mp-dish-results-grid');
-      const dishCount = document.getElementById('mp-dish-results-count');
-      const dishTitleEl = document.getElementById('mp-dish-results-title');
-      const dishSubEl = document.getElementById('mp-dish-results-subtitle');
-
-      // Cross-Outlet Dish Search OR Selected Visual Catalogue Dish Comparison
-      if (effectiveQuery.length > 0) {
-        const matches = [];
-        outletRegistry.forEach(o => {
-          const s = JSON.parse(localStorage.getItem(`arekar_pos_${o.id}_settings`) || 'null') || {};
-          const oMenu = JSON.parse(localStorage.getItem(`arekar_pos_${o.id}_menu`) || 'null') || DEFAULT_MENU_ITEMS;
-          const distKm = customerGpsCoords
-            ? calculateHaversineKm(customerGpsCoords.lat, customerGpsCoords.lng, Number(s.lat || o.lat || 19.9905), Number(s.lng || o.lng || 72.7397))
-            : null;
-          oMenu.forEach(item => {
-            const haystack = activeCatalogueDishFilter
-              ? `${item.name} ${item.marathi || ''}`.toLowerCase()
-              : `${item.name} ${item.marathi || ''} ${item.category} ${o.name}`.toLowerCase();
-            if (haystack.includes(effectiveQuery)) {
-              matches.push({ outlet: o, item, distKm });
-            }
-          });
-        });
-
-        // Sort matching outlets by price ascending so customer sees best prices first
-        matches.sort((a, b) => Number(a.item.price || 0) - Number(b.item.price || 0));
-
-        if (dishSec) dishSec.classList.remove('hidden');
-        if (dishTitleEl) {
-          dishTitleEl.textContent = activeCatalogueDishFilter
-            ? `🍽️ Outlets Serving "${catalogueDisplayTitle || activeCatalogueDishFilter}"`
-            : '🍽️ Matching Dishes Across Outlets';
-        }
-        if (dishSubEl) {
-          dishSubEl.textContent = activeCatalogueDishFilter
-            ? 'Compare prices across outlets below and tap "Order Now →" to add directly to your cart.'
-            : 'Compare outlet rates and tap "Order →" to order from your preferred outlet.';
-        }
-        if (dishCount) dishCount.textContent = `${matches.length} ${matches.length === 1 ? 'Outlet' : 'Outlets'} Found`;
-
-        if (dishGrid) {
-          dishGrid.innerHTML = matches.length ? matches.map(({ outlet, item, distKm }) => {
-            const isOut = item.enabled === false || item.available === false;
-            const safeItemName = item.name.replace(/'/g, "\\'");
-            return `
-              <div class="bg-white rounded-2xl border border-stone-200 p-3.5 flex items-center gap-3 shadow-2xs ${isOut ? 'opacity-55 grayscale' : ''}">
-                <img src="${item.img}" alt="${item.name}" class="w-16 h-16 rounded-xl object-cover shrink-0 bg-stone-100" />
-                <div class="min-w-0 flex-1">
-                  <div class="flex items-center justify-between gap-1">
-                    <span class="text-[10px] font-extrabold text-orange-700 uppercase truncate">🏪 ${outlet.name}</span>
-                    ${distKm !== null ? `<span class="text-[10px] font-bold text-blue-600 shrink-0">${distKm.toFixed(1)} km</span>` : ''}
-                  </div>
-                  <h4 class="font-black text-xs text-stone-900 truncate">${item.name}</h4>
-                  <p class="text-[11px] text-stone-500 truncate">${item.marathi || ''} • Pack ₹${item.packing || 0}</p>
-                  <div class="flex items-center justify-between mt-1.5">
-                    <span class="font-black text-sm text-stone-900">₹${item.price}</span>
-                    ${isOut
-                      ? `<span class="px-2 py-0.5 rounded-lg bg-stone-200 text-stone-600 text-[10px] font-extrabold">SOLD OUT</span>`
-                      : `<button type="button" onclick="openOutletFromMarketplace('${outlet.id}', '${safeItemName}')" class="px-3 py-1 rounded-lg bg-orange-600 hover:bg-orange-500 text-white text-[11px] font-extrabold">Order Now →</button>`
-                    }
-                  </div>
-                </div>
-              </div>
-            `;
-          }).join('') : `<p class="text-xs text-stone-500 col-span-full bg-white p-4 rounded-2xl border">Currently no outlet has "${catalogueDisplayTitle || effectiveQuery}" active on their menu. Try another dish from the catalogue!</p>`;
-        }
-      } else if (dishSec) {
-        dishSec.classList.add('hidden');
-      }
-
-      // Outlets Directory Cards (Sorted by GPS distance if available)
-      const enrichedOutlets = outletRegistry.map(o => {
-        const s = JSON.parse(localStorage.getItem(`arekar_pos_${o.id}_settings`) || 'null') || {};
-        const m = JSON.parse(localStorage.getItem(`arekar_pos_${o.id}_menu`) || 'null') || DEFAULT_MENU_ITEMS;
-        const lat = Number(s.lat || o.lat || 19.9905);
-        const lng = Number(s.lng || o.lng || 72.7397);
-        const distKm = customerGpsCoords ? calculateHaversineKm(customerGpsCoords.lat, customerGpsCoords.lng, lat, lng) : null;
-        return { ...o, settings: s, menu: m, distKm };
-      });
-
-      if (customerGpsCoords) {
-        enrichedOutlets.sort((a, b) => (a.distKm ?? 9999) - (b.distKm ?? 9999));
-      }
-
-      const badge = document.getElementById('mp-outlets-badge');
-      if (badge) badge.textContent = `${enrichedOutlets.length} Outlets`;
-
-      const grid = document.getElementById('mp-outlets-grid');
-      if (grid) {
-        grid.innerHTML = enrichedOutlets.map(o => {
-          const isOpen = o.settings.isOpen !== false;
-          const coverImg = (o.menu[0] && o.menu[0].img) || 'https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=600&q=80';
-          const previewNames = o.menu.slice(0, 3).map(i => i.name.split('(')[0].trim()).join(' • ');
-          const z = (o.settings.logoZoom || 100) / 100;
-          const lx = o.settings.logoX || 0;
-          const ly = o.settings.logoY || 0;
-          const avatarHtml = o.settings.logoUrl
-            ? `<img src="${o.settings.logoUrl}" alt="Logo" style="transform: scale(${z}) translate(${lx}px, ${ly}px);" class="w-full h-full object-cover" />`
-            : `<span class="font-black text-sm text-white">${o.name.slice(0, 2).toUpperCase()}</span>`;
-
-          return `
-            <div class="bg-white rounded-3xl border border-stone-200 overflow-hidden shadow-2xs hover:shadow-md transition flex flex-col">
-              <div class="h-36 bg-stone-900 relative overflow-hidden">
-                <img src="${coverImg}" alt="${o.name}" class="w-full h-full object-cover opacity-65" />
-                <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent"></div>
-                <div class="absolute top-3 right-3 flex items-center gap-1.5">
-                  ${o.distKm !== null ? `<span class="px-2.5 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-extrabold">📍 ${o.distKm.toFixed(1)} km away</span>` : ''}
-                  <span class="px-2.5 py-0.5 rounded-full ${isOpen ? 'bg-emerald-500 text-white' : 'bg-red-500 text-white'} text-[10px] font-extrabold">${isOpen ? '● OPEN NOW' : '● CLOSED'}</span>
-                </div>
-                <div class="absolute bottom-3 left-3 right-3 flex items-center gap-2.5 text-white">
-                  <div style="background-color:${o.settings.themeColor || '#ea580c'}" class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 overflow-hidden border border-white/20">
-                    ${avatarHtml}
-                  </div>
-                  <div class="min-w-0">
-                    <h4 class="font-black text-sm truncate">${o.name}</h4>
-                    <p class="text-[11px] text-stone-300 truncate">${o.settings.address || o.city || 'Dahanu'}</p>
-                  </div>
-                </div>
-              </div>
-              <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
-                <div class="space-y-1.5">
-                  <div class="flex items-center justify-between text-[11px] font-bold text-stone-500">
-                    <span>🍽️ ${o.menu.length} Dishes Available</span>
-                    <span class="text-emerald-700">Free Del. ₹${o.settings.freeDeliveryAbove || 500}+</span>
-                  </div>
-                  <p class="text-xs text-stone-600 line-clamp-2">${previewNames}</p>
-                </div>
-                <div class="flex gap-2">
-                  <button type="button" onclick="openOutletFromMarketplace('${o.id}')" class="flex-1 py-2.5 px-3 rounded-xl bg-stone-900 hover:bg-orange-600 text-white text-xs font-extrabold transition">Explore Menu & Order →</button>
-                  <button type="button" onclick="toggleMarketplaceMapView('${o.id}')" title="View on Map" class="px-3 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-extrabold">🗺️ Map</button>
-                </div>
-              </div>
-            </div>
-          `;
-        }).join('');
-      }
-    }
+      const lbl = document.getElementById('mp-map-selected-label');
+      const dir = document.getElementById('mp-map-directions-link');
+      if (iframe) iframe.src = `https://maps.google.com/maps?q=${lat},${lng}&z=15&output=embed`;
+      if (lbl) lbl.textContent = `📍 ${o.name} (${o.city || 'Dahanu'})`;
+      if (dir) dir.href = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
+    };
 
     // =========================================================================
-    // 5. CUSTOMER STOREFRONT, CART, OFFERS & ORDER SUBMISSION
+    // 5. CUSTOMER STOREFRONT, MENU (DULL SOLD-OUT/DISABLED), CART & CHECKOUT
     // =========================================================================
     function renderCustomerStorefront() {
-      const banner = document.getElementById('cust-outlet-banner');
-      if (banner) banner.style.backgroundColor = '#1c1917';
-      document.getElementById('cust-outlet-name').textContent = settings.name;
-      document.getElementById('cust-outlet-meta').textContent = `${settings.address} • ${settings.phone}`;
-
+      const nameEl = document.getElementById('cust-outlet-name');
+      const metaEl = document.getElementById('cust-outlet-meta');
       const statusPill = document.getElementById('cust-store-status-pill');
+      const bannerEl = document.getElementById('cust-outlet-banner');
+
+      if (nameEl) nameEl.textContent = settings.name || 'Food Outlet';
+      if (metaEl) metaEl.textContent = `${settings.address || 'Dahanu'} • ${settings.phone || ''}`;
+      if (bannerEl && settings.themeColor) {
+        bannerEl.style.borderBottom = `4px solid ${settings.themeColor}`;
+      }
       if (statusPill) {
-        statusPill.textContent = settings.isOpen !== false ? '● OPEN FOR ORDERS' : '● CURRENTLY CLOSED';
-        statusPill.className = settings.isOpen !== false
+        const open = settings.isOpen !== false;
+        statusPill.textContent = open ? '● OPEN FOR ORDERS' : '● CURRENTLY CLOSED';
+        statusPill.className = open
           ? 'px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[11px] font-extrabold'
-          : 'px-2.5 py-0.5 rounded-full bg-red-500/20 text-red-300 text-[11px] font-extrabold';
+          : 'px-2.5 py-0.5 rounded-full bg-red-500/25 text-red-200 text-[11px] font-extrabold';
       }
 
       const tblBadge = document.getElementById('cust-table-badge');
-      if (scannedTableParam) {
+      if (scannedTableParam && tblBadge) {
         tblBadge.textContent = `Table ${scannedTableParam}`;
         tblBadge.classList.remove('hidden');
         setOrderMode('DINEIN');
-      } else {
+      } else if (tblBadge) {
         tblBadge.classList.add('hidden');
       }
 
-      // Staged Release Gate on Customer Table Booking Button
       const bookBtn = document.getElementById('btn-cust-book-table');
       if (bookBtn) {
         bookBtn.classList.toggle('hidden', !isFeatureReleasedForOutlet(currentOutletId));
       }
 
-      // Active Offers Strip
-      const offersStrip = document.getElementById('cust-active-offers-strip');
-      if (offersStrip) {
-        if (schemes.length) {
-          offersStrip.classList.remove('hidden');
-          offersStrip.innerHTML = schemes.map(s => `
-            <span class="px-3 py-1.5 rounded-xl bg-amber-100 border border-amber-300 text-amber-950 text-xs font-extrabold shrink-0">
-              🎁 ${s.title} (Min ₹${s.minOrder})
-            </span>
-          `).join('');
-        } else {
-          offersStrip.classList.add('hidden');
-        }
-      }
-
-      // Populate Table Dropdown
       const tblSel = document.getElementById('cust-table-select');
       if (tblSel) {
         tblSel.innerHTML = diningTables.map(t => `<option value="${t.name}" ${scannedTableParam === t.name ? 'selected' : ''}>🪑 ${t.name} (${t.zone || 'Main Hall'} • ${t.seats} Seats)</option>`).join('');
       }
 
-      // Payment Buttons Visibility
-      document.getElementById('pay-btn-UPI')?.classList.toggle('hidden', settings.payUpi === false);
-      document.getElementById('pay-btn-COD')?.classList.toggle('hidden', settings.payCod === false);
-      document.getElementById('pay-btn-PART')?.classList.toggle('hidden', settings.payPart === false);
-      document.getElementById('cust-upi-id-label').textContent = settings.upiId || 'arekarfood@upi';
+      const upiLbl = document.getElementById('cust-upi-id-label');
+      if (upiLbl) upiLbl.textContent = settings.upiId || 'arekarfood@upi';
 
-      // Category Pills
-      const categories = ['ALL', ...new Set(menu.map(i => i.category))];
-      const catEl = document.getElementById('cust-category-pills');
-      if (catEl) {
-        catEl.innerHTML = categories.map(c => `
-          <button type="button" onclick="activeCategory='${c}';renderCustomerMenu()" class="px-3 py-1.5 rounded-xl text-xs font-extrabold shrink-0 transition ${activeCategory === c ? 'bg-stone-900 text-white' : 'bg-white border border-stone-200 text-stone-700'}">
-            ${c === 'ALL' ? 'All Items' : c}
-          </button>
-        `).join('');
+      // Render Active Offers Strip
+      const offerStrip = document.getElementById('cust-active-offers-strip');
+      if (offerStrip) {
+        if (schemes.length) {
+          offerStrip.classList.remove('hidden');
+          offerStrip.innerHTML = schemes.map(s => `
+            <span class="px-3 py-1.5 rounded-2xl bg-amber-100 border border-amber-300 text-amber-950 text-xs font-extrabold shrink-0">
+              🎁 ${s.title} (Min ₹${s.minOrder})
+            </span>
+          `).join('');
+        } else {
+          offerStrip.classList.add('hidden');
+        }
       }
 
       renderCustomerMenu();
@@ -1614,61 +1656,72 @@
 
     window.renderCustomerMenu = function() {
       const q = (document.getElementById('cust-menu-search')?.value || '').trim().toLowerCase();
-      const filtered = menu.filter(item => {
-        const catOk = activeCategory === 'ALL' || item.category === activeCategory;
-        const qOk = !q || `${item.name} ${item.marathi || ''} ${item.category}`.toLowerCase().includes(q);
+      const cats = ['ALL', ...new Set(menu.map(m => m.category || 'Main Course Meals'))];
+
+      const pillsEl = document.getElementById('cust-category-pills');
+      if (pillsEl) {
+        pillsEl.innerHTML = cats.map(c => `
+          <button type="button" onclick="selectedCategory='${c.replace(/'/g, "\\'")}';renderCustomerMenu()" class="px-3 py-2 rounded-xl text-xs font-extrabold shrink-0 transition ${selectedCategory === c ? 'bg-orange-600 text-white' : 'bg-white border border-stone-200 text-stone-700'}">
+            ${c === 'ALL' ? 'All Items' : c}
+          </button>
+        `).join('');
+      }
+
+      const filtered = menu.filter(m => {
+        const catOk = selectedCategory === 'ALL' || (m.category || 'Main Course Meals') === selectedCategory;
+        const qOk = !q || `${m.name} ${m.marathi || ''} ${m.category || ''}`.toLowerCase().includes(q);
         return catOk && qOk;
       });
 
       const grid = document.getElementById('cust-menu-grid');
       if (!grid) return;
-      grid.innerHTML = filtered.map(item => {
-        const isUnavailable = item.enabled === false || item.available === false;
-        const dietBadge = item.diet === 'NONVEG'
-          ? `<span class="px-1.5 py-0.5 rounded bg-red-100 text-red-800 text-[9px] font-black">🔴 NON-VEG</span>`
-          : `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[9px] font-black">🟢 VEG</span>`;
+
+      // Disabled or Out-of-Stock items stay visible in low intensity / dull grayscale with badge
+      grid.innerHTML = filtered.length ? filtered.map(item => {
+        const isDisabled = item.enabled === false;
+        const isSoldOut = item.available === false;
+        const isUnavailable = isDisabled || isSoldOut;
+        const statusLabel = isDisabled ? 'CURRENTLY UNAVAILABLE' : 'SOLD OUT TODAY';
+        const dishPhoto = item.img && item.img.startsWith('data:') ? item.img : getAuthenticDishImage(item.name, item.diet);
+
         return `
-          <div class="bg-white rounded-3xl border border-stone-200 overflow-hidden shadow-2xs flex flex-col justify-between transition ${isUnavailable ? 'opacity-50 grayscale' : ''}">
+          <div class="bg-white rounded-3xl border border-stone-200 overflow-hidden shadow-2xs flex flex-col justify-between transition ${isUnavailable ? 'opacity-55 grayscale contrast-75' : 'hover:border-orange-400'}">
             <div>
-              <div class="h-36 bg-stone-100 relative overflow-hidden">
-                <img src="${item.img}" alt="${item.name}" class="w-full h-full object-cover" />
-                <div class="absolute top-2.5 left-2.5 flex items-center gap-1">
-                  ${dietBadge}
-                  <span class="px-2 py-0.5 rounded-lg bg-black/65 text-white text-[10px] font-bold">${item.category}</span>
+              <div class="relative w-full h-40 bg-stone-100 overflow-hidden">
+                <img src="${dishPhoto}" alt="" onerror="this.onerror=null;this.src='${getAuthenticDishImage(item.name, item.diet)}';" class="w-full h-full object-cover" />
+                <div class="absolute top-2.5 left-2.5 flex items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-full bg-white/95 text-[10px] font-black shadow-2xs ${item.diet === 'NONVEG' ? 'text-red-700' : 'text-emerald-700'}">${item.diet === 'NONVEG' ? '🔴 NON-VEG' : '🟢 VEG'}</span>
+                  <span class="px-2 py-0.5 rounded-full bg-stone-900/85 text-white text-[10px] font-bold">${item.category}</span>
                 </div>
-                ${isUnavailable ? `<div class="absolute inset-0 bg-black/50 flex items-center justify-center"><span class="px-3 py-1 rounded-xl bg-stone-900 text-white text-[11px] font-black tracking-wide">SOLD OUT / UNAVAILABLE</span></div>` : ''}
+                ${isUnavailable ? `<div class="absolute inset-0 bg-stone-900/45 flex items-center justify-center"><span class="px-3 py-1 rounded-xl bg-stone-950 text-amber-300 text-xs font-black tracking-wide">${statusLabel}</span></div>` : ''}
               </div>
               <div class="p-3.5 space-y-1">
                 <div class="flex items-start justify-between gap-2">
-                  <h4 class="font-black text-sm text-stone-900 leading-snug">${item.name}</h4>
-                  <span class="font-black text-sm text-orange-600 shrink-0">₹${item.price}</span>
+                  <h4 class="font-black text-base text-stone-900 leading-snug">${item.name}</h4>
+                  <span class="font-black text-base text-orange-600 shrink-0">₹${item.price}</span>
                 </div>
-                <p class="text-xs text-stone-500">${item.marathi || ''}</p>
-                <p class="text-[11px] text-stone-400">Parcel Packing: ₹${item.packing || 0}</p>
+                <p class="text-sm font-bold text-stone-600">${item.marathi || ''}</p>
+                <p class="text-[11px] text-stone-400 font-semibold">Parcel Packing: ₹${item.packing || 0}</p>
               </div>
             </div>
             <div class="px-3.5 pb-3.5">
               ${isUnavailable
-                ? `<button type="button" disabled class="w-full py-2 rounded-xl bg-stone-200 text-stone-500 text-xs font-extrabold cursor-not-allowed">Currently Unavailable</button>`
-                : `<button type="button" onclick="addDishToCart('${item.id}')" class="w-full py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-extrabold transition">+ Add to Cart</button>`
-              }
+                ? `<button type="button" disabled class="w-full py-2.5 rounded-2xl bg-stone-200 text-stone-500 text-xs font-extrabold cursor-not-allowed">${statusLabel}</button>`
+                : `<button type="button" onclick="addToCart('${item.id}')" class="w-full py-2.5 rounded-2xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-extrabold shadow-2xs transition">+ Add to Cart</button>`}
             </div>
           </div>
         `;
-      }).join('');
+      }).join('') : `<p class="col-span-full bg-white rounded-3xl border border-stone-200 p-8 text-center text-xs text-stone-500">No dishes matched your search.</p>`;
     };
 
-    window.addDishToCart = function(dishId) {
+    window.addToCart = function(dishId) {
       const dish = menu.find(d => d.id === dishId);
       if (!dish || dish.enabled === false || dish.available === false) return;
       const existing = cart.find(c => c.id === dishId);
-      if (existing) {
-        existing.qty += 1;
-      } else {
-        cart.push({ id: dish.id, name: dish.name, price: dish.price, packing: dish.packing || 0, qty: 1 });
-      }
+      if (existing) existing.qty += 1;
+      else cart.push({ id: dish.id, name: dish.name, price: dish.price, packing: dish.packing || 0, qty: 1 });
       renderCartItems();
-      showToast(`Added ${dish.name}`, 'success');
+      showToast(`${dish.name} added to cart!`, 'success');
     };
 
     window.updateCartQty = function(idx, delta) {
@@ -1679,25 +1732,25 @@
     };
 
     function renderCartItems() {
-      const listEl = document.getElementById('cart-items-list');
+      const list = document.getElementById('cart-items-list');
       const countEl = document.getElementById('cart-item-count');
       const totalQty = cart.reduce((s, i) => s + i.qty, 0);
       if (countEl) countEl.textContent = `${totalQty} Items`;
 
-      if (listEl) {
-        listEl.innerHTML = cart.length ? cart.map((item, idx) => `
+      if (list) {
+        list.innerHTML = cart.length ? cart.map((item, idx) => `
           <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-stone-50 border border-stone-200 text-xs">
-            <div class="min-w-0">
+            <div class="min-w-0 flex-1">
               <p class="font-extrabold text-stone-900 truncate">${item.name}</p>
-              <p class="text-[11px] text-stone-500">₹${item.price} × ${item.qty}</p>
+              <p class="text-[11px] text-stone-500">₹${item.price} × ${item.qty} = <strong>₹${item.price * item.qty}</strong></p>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" onclick="updateCartQty(${idx}, -1)" class="w-6 h-6 rounded-lg bg-white border border-stone-300 font-black">-</button>
+              <button type="button" onclick="updateCartQty(${idx}, -1)" class="w-7 h-7 rounded-xl bg-white border border-stone-300 font-black">−</button>
               <span class="w-5 text-center font-black">${item.qty}</span>
-              <button type="button" onclick="updateCartQty(${idx}, 1)" class="w-6 h-6 rounded-lg bg-orange-600 text-white font-black">+</button>
+              <button type="button" onclick="updateCartQty(${idx}, 1)" class="w-7 h-7 rounded-xl bg-orange-600 text-white font-black">+</button>
             </div>
           </div>
-        `).join('') : `<p class="text-xs text-stone-400 text-center py-6">Your cart is empty. Tap "+ Add to Cart" on any dish.</p>`;
+        `).join('') : `<p class="text-xs text-stone-400 text-center py-4">Your cart is empty. Tap "+ Add to Cart" on any dish.</p>`;
       }
       recalculateCartTotals();
     }
@@ -1730,33 +1783,36 @@
     };
 
     window.detectCustomerDeliveryGps = function() {
-      if (!navigator.geolocation) return showToast('GPS unavailable', 'error');
+      if (!navigator.geolocation) return showToast('GPS not supported.', 'error');
       navigator.geolocation.getCurrentPosition(
         pos => {
-          const dist = calculateHaversineKm(settings.lat || 19.9905, settings.lng || 72.7397, pos.coords.latitude, pos.coords.longitude);
-          const addrEl = document.getElementById('cust-delivery-address');
-          if (addrEl) addrEl.value = `GPS Pin (${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}) — ${dist.toFixed(1)} km from outlet`;
-          showToast(`GPS Location attached (${dist.toFixed(1)} km away)`, 'success');
+          const lat = pos.coords.latitude.toFixed(5);
+          const lng = pos.coords.longitude.toFixed(5);
+          const addrBox = document.getElementById('cust-delivery-address');
+          if (addrBox) addrBox.value = `GPS Pin (${lat}, ${lng}) — https://maps.google.com/?q=${lat},${lng}`;
+          showToast('Current GPS location attached!', 'success');
         },
-        () => showToast('Unable to fetch GPS location', 'error')
+        () => showToast('Unable to detect GPS location.', 'error')
       );
     };
 
     function getCartTotals() {
-      const subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+      const subtotal = cart.reduce((s, i) => s + (i.price * i.qty), 0);
       let discount = 0;
       let appliedScheme = null;
       let freeDeliveryScheme = false;
 
-      const eligible = schemes.filter(s => subtotal >= Number(s.minOrder || 0));
-      if (eligible.length) {
-        appliedScheme = eligible[0];
-        if (appliedScheme.type === 'PERCENT') {
-          discount = Math.round(subtotal * (Number(appliedScheme.value || 0) / 100));
-        } else if (appliedScheme.type === 'FLAT_OFF') {
-          discount = Math.min(subtotal, Number(appliedScheme.value || 0));
-        } else if (appliedScheme.type === 'FREE_DELIVERY') {
-          freeDeliveryScheme = true;
+      if (subtotal > 0 && schemes.length) {
+        const eligible = schemes.filter(s => subtotal >= Number(s.minOrder || 0));
+        if (eligible.length) {
+          appliedScheme = eligible[eligible.length - 1];
+          if (appliedScheme.type === 'PERCENT') {
+            discount = Math.round((subtotal * Number(appliedScheme.value || 0)) / 100);
+          } else if (appliedScheme.type === 'FLAT_OFF') {
+            discount = Math.min(subtotal, Number(appliedScheme.value || 0));
+          } else if (appliedScheme.type === 'FREE_DELIVERY') {
+            freeDeliveryScheme = true;
+          }
         }
       }
 
@@ -1808,66 +1864,74 @@
       document.getElementById('bill-packing').textContent = `₹${packing}`;
       document.getElementById('bill-delivery').textContent = `₹${delivery}`;
       document.getElementById('bill-grand-total').textContent = `₹${grand}`;
+
       const upiLink = document.getElementById('cust-upi-deeplink');
       if (upiLink) {
-        upiLink.href = `upi://pay?pa=${encodeURIComponent(settings.upiId || 'arekarfood@upi')}&pn=${encodeURIComponent(settings.name)}&am=${grand}&cu=INR`;
+        upiLink.href = `upi://pay?pa=${encodeURIComponent(settings.upiId || 'arekarfood@upi')}&pn=${encodeURIComponent(settings.name || 'Food Outlet')}&am=${grand}&cu=INR`;
       }
     };
 
     window.submitCustomerOrder = function() {
+      if (settings.isOpen === false) return showToast('Sorry, this outlet is currently closed for orders.', 'error');
       if (!cart.length) return showToast('Please add at least one dish to your cart.', 'error');
-      const name = (document.getElementById('cust-name').value || '').trim();
-      const phone = (document.getElementById('cust-phone').value || '').trim();
-      if (!name || phone.length < 10) return showToast('Please enter your Name and 10-digit Mobile Number.', 'error');
 
-      const utr = (document.getElementById('cust-utr-input').value || '').trim();
+      const customerName = (document.getElementById('cust-name')?.value || '').trim();
+      const customerPhone = (document.getElementById('cust-phone')?.value || '').trim();
+      const address = (document.getElementById('cust-delivery-address')?.value || '').trim();
+      const tableName = currentOrderMode === 'DINEIN' ? (document.getElementById('cust-table-select')?.value || 'Table 1') : '';
+      const utr = (document.getElementById('cust-utr-input')?.value || '').trim();
+
+      if (!customerName || customerPhone.length < 10) {
+        return showToast('Please enter your Full Name and 10-digit Mobile Number.', 'error');
+      }
+      if (currentOrderMode === 'DELIVERY' && !address) {
+        return showToast('Please enter your Home Delivery address or tap GPS location.', 'error');
+      }
       if (currentPaymentMethod !== 'COD' && utr.length < 6) {
-        return showToast('Please enter your UPI Transaction / UTR reference number.', 'error');
+        return showToast('Please complete UPI payment and enter valid UTR / Ref No.', 'error');
       }
 
       const totals = getCartTotals();
-      const orderObj = {
+      if (totals.matchedBookingId) {
+        const bk = tableBookings.find(b => b.id === totals.matchedBookingId);
+        if (bk) bk.depositStatus = 'ADJUSTED_IN_BILL';
+      }
+
+      const newOrder = {
         id: 'ORD-' + Math.floor(100000 + Math.random() * 900000),
         date: new Date().toISOString().slice(0, 10),
         createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        customerName: name,
-        customerPhone: phone,
+        customerName,
+        customerPhone,
         mode: currentOrderMode,
-        tableName: currentOrderMode === 'DINEIN' ? document.getElementById('cust-table-select').value : '',
-        address: currentOrderMode === 'DELIVERY' ? document.getElementById('cust-delivery-address').value : '',
+        address,
+        tableName,
         ownContainer: totals.ownContainer,
         paymentMethod: currentPaymentMethod,
-        utr: utr || 'CASH',
+        utr: currentPaymentMethod === 'COD' ? 'CASH' : utr,
         items: JSON.parse(JSON.stringify(cart)),
         subtotal: totals.subtotal,
-        discount: totals.discount,
-        depositCredit: totals.depositCredit,
+        discount: totals.discount + totals.depositCredit,
         packing: totals.packing,
         delivery: totals.delivery,
         grandTotal: totals.grand,
         status: 'NEW',
-        riderId: ''
+        riderId: riders[0]?.id || ''
       };
 
-      if (totals.matchedBookingId) {
-        const bk = tableBookings.find(b => b.id === totals.matchedBookingId);
-        if (bk) {
-          bk.depositStatus = 'ADJUSTED_IN_BILL';
-          bk.status = 'COMPLETED';
-        }
-      }
-
-      orders.unshift(orderObj);
+      orders.unshift(newOrder);
       persistAllState();
       cart = [];
       renderCartItems();
-      showToast(`Order #${orderObj.id} placed! Grand Total: ₹${orderObj.grandTotal}`, 'success');
+      showToast(`Order #${newOrder.id} placed successfully! Total: ₹${newOrder.grandTotal}`, 'success');
+      openCustomerOrderTracker(customerPhone);
     };
 
-    window.openCustomerOrderTracker = function() {
-      document.getElementById('tracker-phone-input').value = document.getElementById('cust-phone').value || '';
-      document.getElementById('modal-tracker').classList.remove('hidden');
+    window.openCustomerOrderTracker = function(prefillPhone = '') {
+      const inp = document.getElementById('tracker-phone-input');
+      if (inp && prefillPhone) inp.value = prefillPhone;
       renderCustomerTrackedOrders();
+      document.getElementById('modal-tracker')?.classList.remove('hidden');
     };
 
     window.renderCustomerTrackedOrders = function() {
@@ -1887,22 +1951,15 @@
     };
 
     // =========================================================================
-    // 6. OWNER POS DASHBOARD, PRE-FILLED CATALOG, TABLES, RIDERS & REPORTS
+    // 6. OWNER POS DASHBOARD, COUNTER POS, MENU, OFFERS, TABLES, RIDERS & REPORTS
     // =========================================================================
     function renderOwnerDashboard() {
       document.getElementById('owner-outlet-title').textContent = `${settings.name} — Owner POS`;
       const isStagedEnabled = isFeatureReleasedForOutlet(currentOutletId);
-
-      const prefilledBtn = document.getElementById('btn-owner-prefilled-catalog');
-      if (prefilledBtn) prefilledBtn.classList.toggle('hidden', !isStagedEnabled);
-      const prefilledDrawer = document.getElementById('prefilled-master-catalog-drawer');
-      if (prefilledDrawer && !isStagedEnabled) prefilledDrawer.classList.add('hidden');
-
       const importBtn = document.getElementById('btn-owner-import-catalog');
       if (importBtn) importBtn.classList.toggle('hidden', !isStagedEnabled);
       const importDrawer = document.getElementById('cross-outlet-catalog-drawer');
       if (importDrawer && !isStagedEnabled) importDrawer.classList.add('hidden');
-
       const depPolicyCard = document.getElementById('owner-table-deposit-policy-card');
       if (depPolicyCard) depPolicyCard.classList.toggle('hidden', !isStagedEnabled);
 
@@ -1914,8 +1971,8 @@
           : 'px-3.5 py-2 rounded-xl bg-red-600 text-white text-xs font-extrabold';
       }
 
-      renderOwnerOrders();
-      renderCounterPos();
+      renderOwnerLiveOrders();
+      renderCounterPosMenu();
       renderOwnerMenuList();
       renderSchemesPanel();
       renderTablesAndBookingsPanel();
@@ -1924,87 +1981,72 @@
       populateOwnerSettingsForm();
     }
 
-    window.switchOwnerTab = function(tab) {
+    window.toggleOutletOpenStatus = function() {
+      settings.isOpen = settings.isOpen === false;
+      persistAllState();
+      renderOwnerDashboard();
+      showToast(`Store is now ${settings.isOpen ? 'OPEN' : 'CLOSED'}`, 'info');
+    };
+
+    window.switchOwnerTab = function(tabName) {
       ['orders', 'pos', 'menu', 'schemes', 'tables', 'riders', 'reports', 'settings'].forEach(t => {
-        document.getElementById(`owner-panel-${t}`)?.classList.toggle('hidden', t !== tab);
+        const panel = document.getElementById(`owner-panel-${t}`);
         const btn = document.getElementById(`own-tab-${t}`);
+        if (panel) panel.classList.toggle('hidden', t !== tabName);
         if (btn) {
-          btn.className = t === tab
+          btn.className = t === tabName
             ? 'px-4 py-2 rounded-2xl bg-orange-600 text-white text-xs font-extrabold shrink-0'
             : 'px-4 py-2 rounded-2xl bg-white border border-stone-200 text-stone-700 text-xs font-extrabold shrink-0';
         }
       });
     };
 
-    window.toggleOutletOpenStatus = function() {
-      settings.isOpen = settings.isOpen === false ? true : false;
-      persistAllState();
-      renderOwnerDashboard();
-      showToast(`Store is now ${settings.isOpen ? 'OPEN' : 'CLOSED'}`, 'info');
-    };
-
-    function renderOwnerOrders() {
+    function renderOwnerLiveOrders() {
       const list = document.getElementById('owner-orders-list');
       if (!list) return;
       list.innerHTML = orders.length ? orders.map(o => `
         <div class="bg-white rounded-3xl border border-stone-200 p-4 space-y-2.5 text-xs shadow-2xs">
           <div class="flex items-center justify-between">
-            <span class="font-black text-sm text-stone-900">#${o.id} • ${o.mode} ${o.tableName ? `(${o.tableName})` : ''}</span>
+            <span class="font-black text-sm text-stone-900">#${o.id} • ${o.customerName}</span>
             <span class="px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-800 font-extrabold">${o.status}</span>
           </div>
-          <p class="font-bold text-stone-700">👤 ${o.customerName} (${o.customerPhone}) • ${o.createdAt}</p>
-          ${o.ownContainer ? `<span class="inline-block px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-extrabold">♻️ Own Container (₹0 Packing)</span>` : ''}
-          <p class="text-stone-600">${o.items.map(i => `${i.name} ×${i.qty}`).join(', ')}</p>
-          <div class="flex items-center justify-between pt-2 border-t border-stone-100">
-            <span class="font-black text-sm text-stone-900">₹${o.grandTotal} (${o.paymentMethod})</span>
-            <div class="flex gap-1.5">
-              <button type="button" onclick="updateOrderStatus('${o.id}', 'PREPARING')" class="px-2.5 py-1.5 rounded-xl bg-amber-500 text-stone-950 font-extrabold">Approve</button>
+          <p class="text-stone-500">📞 ${o.customerPhone} • Mode: <strong>${o.mode}</strong> ${o.tableName ? `(${o.tableName})` : ''} • Pay: <strong>${o.paymentMethod}</strong> (UTR: ${o.utr})</p>
+          ${o.ownContainer ? `<span class="inline-block px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-extrabold">♻️ Bringing Own Container</span>` : ''}
+          <ul class="space-y-1 text-stone-700 bg-stone-50 p-2.5 rounded-xl">
+            ${o.items.map(i => `<li>• ${i.name} × ${i.qty} = ₹${i.price * i.qty}</li>`).join('')}
+          </ul>
+          <div class="flex items-center justify-between pt-1">
+            <span class="font-black text-sm text-stone-900">Total: ₹${o.grandTotal}</span>
+            <div class="flex gap-1.5 flex-wrap">
+              <button type="button" onclick="updateOrderStatus('${o.id}', 'PREPARING')" class="px-2.5 py-1.5 rounded-xl bg-amber-500 text-stone-950 font-extrabold">Approve & Kitchen</button>
               <button type="button" onclick="updateOrderStatus('${o.id}', 'READY')" class="px-2.5 py-1.5 rounded-xl bg-blue-600 text-white font-extrabold">Ready</button>
               <button type="button" onclick="updateOrderStatus('${o.id}', 'DELIVERED')" class="px-2.5 py-1.5 rounded-xl bg-emerald-600 text-white font-extrabold">Delivered</button>
             </div>
           </div>
         </div>
-      `).join('') : `<p class="text-xs text-stone-500 bg-white p-6 rounded-3xl border col-span-full text-center">No customer orders yet.</p>`;
+      `).join('') : `<p class="text-xs text-stone-500 bg-white p-6 rounded-3xl border border-stone-200 col-span-full text-center">No orders yet.</p>`;
     }
 
-    window.updateOrderStatus = function(oid, status) {
-      const ord = orders.find(o => o.id === oid);
+    window.updateOrderStatus = function(orderId, newStatus) {
+      const ord = orders.find(o => o.id === orderId);
       if (!ord) return;
-      ord.status = status;
-      if (status === 'DELIVERED' && ord.mode === 'DELIVERY' && !ord.riderId && riders[0]) {
-        ord.riderId = riders[0].id;
-      }
+      ord.status = newStatus;
       persistAllState();
-      renderOwnerDashboard();
-      showToast(`Order #${oid} marked ${status}`, 'success');
+      renderOwnerLiveOrders();
+      showToast(`Order #${orderId} updated to ${newStatus}`, 'success');
     };
 
-    // Counter Walk-In POS
-    function renderCounterPos() {
+    // Counter POS
+    function renderCounterPosMenu() {
       const grid = document.getElementById('pos-quick-menu-grid');
-      if (grid) {
-        grid.innerHTML = menu.filter(m => m.enabled !== false).map(item => `
-          <button type="button" onclick="addItemToPosCart('${item.id}')" class="p-2.5 rounded-2xl border border-stone-200 hover:border-orange-500 text-left space-y-1 transition">
-            <p class="font-extrabold text-xs text-stone-900 truncate">${item.name}</p>
-            <p class="font-black text-xs text-orange-600">₹${item.price}</p>
-          </button>
-        `).join('');
-      }
-      const list = document.getElementById('pos-cart-list');
-      if (list) {
-        list.innerHTML = posCart.length ? posCart.map((item, idx) => `
-          <div class="flex items-center justify-between p-2 rounded-xl bg-stone-50 border">
-            <span class="font-bold truncate">${item.name} ×${item.qty}</span>
-            <div class="flex items-center gap-1.5">
-              <span class="font-black">₹${item.price * item.qty}</span>
-              <button type="button" onclick="posCart.splice(${idx},1);renderCounterPos()" class="text-red-600 font-black">✕</button>
-            </div>
-          </div>
-        `).join('') : `<p class="text-stone-400 text-center py-4">Tap dishes on left to add to walk-in bill.</p>`;
-      }
-      const total = posCart.reduce((s, i) => s + (i.price * i.qty), 0);
-      const totEl = document.getElementById('pos-grand-total');
-      if (totEl) totEl.textContent = `₹${total}`;
+      if (!grid) return;
+      grid.innerHTML = menu.filter(m => m.enabled !== false && m.available !== false).map(m => `
+        <button type="button" onclick="addItemToPosCart('${m.id}')" class="p-3 rounded-2xl border border-stone-200 hover:border-orange-500 bg-stone-50 text-left space-y-1 transition">
+          <p class="font-extrabold text-xs text-stone-900 line-clamp-1">${m.name}</p>
+          <p class="text-xs font-black text-orange-600">₹${m.price}</p>
+        </button>
+      `).join('');
+      renderPosCart();
     }
 
     window.addItemToPosCart = function(dishId) {
@@ -2012,69 +2054,94 @@
       if (!dish) return;
       const ex = posCart.find(c => c.id === dishId);
       if (ex) ex.qty += 1;
-      else posCart.push({ id: dish.id, name: dish.name, price: dish.price, packing: 0, qty: 1 });
-      renderCounterPos();
+      else posCart.push({ id: dish.id, name: dish.name, price: dish.price, packing: dish.packing || 0, qty: 1 });
+      renderPosCart();
     };
 
-    window.submitPosWalkInSale = function() {
-      if (!posCart.length) return showToast('Add items to Counter POS first.', 'error');
+    function renderPosCart() {
+      const list = document.getElementById('pos-cart-list');
+      const totalEl = document.getElementById('pos-grand-total');
       const total = posCart.reduce((s, i) => s + (i.price * i.qty), 0);
+      if (totalEl) totalEl.textContent = `₹${total}`;
+      if (list) {
+        list.innerHTML = posCart.length ? posCart.map((item, idx) => `
+          <div class="flex items-center justify-between p-2 rounded-xl bg-stone-50 border border-stone-200">
+            <span class="font-bold truncate">${item.name} × ${item.qty}</span>
+            <div class="flex items-center gap-1.5">
+              <span class="font-black">₹${item.price * item.qty}</span>
+              <button type="button" onclick="posCart.splice(${idx},1);renderPosCart()" class="text-red-600 font-black px-1">✕</button>
+            </div>
+          </div>
+        `).join('') : `<p class="text-stone-400 text-center py-4">Tap dishes on left to add to counter bill.</p>`;
+      }
+    }
+
+    window.submitPosWalkInSale = function() {
+      if (!posCart.length) return showToast('Add items to counter bill first.', 'error');
+      const subtotal = posCart.reduce((s, i) => s + (i.price * i.qty), 0);
       const orderObj = {
         id: 'POS-' + Math.floor(100000 + Math.random() * 900000),
         date: new Date().toISOString().slice(0, 10),
         createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        customerName: document.getElementById('pos-cust-name').value.trim() || 'Walk-In Guest',
-        customerPhone: document.getElementById('pos-cust-phone').value.trim() || '0000000000',
+        customerName: (document.getElementById('pos-cust-name').value || '').trim() || 'Walk-In Guest',
+        customerPhone: (document.getElementById('pos-cust-phone').value || '').trim() || '9999999999',
         mode: document.getElementById('pos-order-type').value,
         paymentMethod: document.getElementById('pos-pay-mode').value,
+        utr: 'COUNTER',
         items: JSON.parse(JSON.stringify(posCart)),
-        subtotal: total,
+        subtotal,
         discount: 0,
         packing: 0,
         delivery: 0,
-        grandTotal: total,
-        status: 'DELIVERED'
+        grandTotal: subtotal,
+        status: 'DELIVERED',
+        riderId: ''
       };
       orders.unshift(orderObj);
-      posCart = [];
       persistAllState();
-      renderOwnerDashboard();
-      showToast(`Counter Bill #${orderObj.id} (₹${total}) generated!`, 'success');
+      posCart = [];
+      renderPosCart();
+      renderOwnerLiveOrders();
+      renderGstReportsPanel();
+      showToast(`Counter Bill #${orderObj.id} generated (₹${subtotal})!`, 'success');
     };
 
-    // Menu & Stock Management
+    // Owner Menu Management, Dish Photo Upload, Enable/Disable & Packing ₹
     function renderOwnerMenuList() {
       const list = document.getElementById('owner-menu-list');
       if (!list) return;
-      list.innerHTML = menu.map((item, idx) => `
-        <div class="bg-white rounded-3xl border border-stone-200 p-3 flex items-center gap-3 text-xs">
-          <label class="cursor-pointer relative w-16 h-16 rounded-2xl overflow-hidden bg-stone-100 shrink-0 border border-stone-200 group">
-            <img src="${item.img}" alt="${item.name}" class="w-full h-full object-cover" />
-            <span class="absolute inset-x-0 bottom-0 bg-black/70 text-white text-[9px] text-center py-0.5 font-bold">📷 Photo</span>
+      list.innerHTML = menu.map((item, idx) => {
+        const dishPhoto = item.img && item.img.startsWith('data:') ? item.img : getAuthenticDishImage(item.name, item.diet);
+        return `
+        <div class="bg-white rounded-3xl border border-stone-200 p-3.5 flex items-center gap-3 text-xs">
+          <label class="relative w-16 h-16 rounded-2xl overflow-hidden bg-stone-100 shrink-0 cursor-pointer group border border-stone-200" title="Click to upload dish photo">
+            <img src="${dishPhoto}" alt="" onerror="this.onerror=null;this.src='${getAuthenticDishImage(item.name, item.diet)}';" class="w-full h-full object-cover" />
+            <span class="absolute inset-0 bg-black/50 text-white text-[9px] font-extrabold flex items-center justify-center opacity-0 group-hover:opacity-100 transition">📷 Photo</span>
             <input type="file" accept="image/*" onchange="uploadDishPhoto(${idx}, this)" class="hidden" />
           </label>
-          <div class="min-w-0 flex-1 space-y-1">
+          <div class="min-w-0 flex-1 space-y-1.5">
             <div class="flex items-center justify-between gap-2">
-              <h4 class="font-black text-stone-900 truncate">${item.name}</h4>
-              <label class="flex items-center gap-1 font-extrabold text-[11px] text-stone-700 shrink-0 cursor-pointer">
-                <input type="checkbox" ${item.enabled !== false ? 'checked' : ''} onchange="menu[${idx}].enabled=this.checked;persistAllState();renderOwnerMenuList()" class="w-3.5 h-3.5 accent-emerald-600" />
-                <span>Enabled</span>
+              <h4 class="font-black text-sm sm:text-base text-stone-900 truncate">${item.name}</h4>
+              <label class="flex items-center gap-1 font-extrabold text-stone-700 shrink-0 cursor-pointer">
+                <input type="checkbox" ${item.enabled !== false ? 'checked' : ''} onchange="menu[${idx}].enabled=this.checked;persistAllState();renderOwnerMenuList()" class="w-4 h-4 accent-emerald-600" />
+                <span>Enable</span>
               </label>
             </div>
-            <p class="text-[11px] text-stone-500 truncate">${item.marathi || ''} • ${item.category}</p>
-            <div class="flex items-center gap-2 flex-wrap pt-1">
-              <span class="font-black text-orange-600">₹${item.price}</span>
-              <label class="flex items-center gap-1 text-[11px] font-bold text-stone-600">
-                <span>Pack ₹:</span>
-                <input type="number" value="${item.packing || 0}" onchange="menu[${idx}].packing=Number(this.value||0);persistAllState()" class="w-12 px-1.5 py-0.5 rounded border border-stone-300 font-bold" />
+            <p class="text-xs font-bold text-stone-600 truncate">${item.marathi || ''} • ${item.category} (${item.diet === 'NONVEG' ? '🔴 Non-Veg' : '🟢 Veg'})</p>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-black text-orange-600 text-sm">₹${item.price}</span>
+              <label class="flex items-center gap-1 bg-stone-50 px-2 py-1 rounded-lg border border-stone-200">
+                <span class="text-[10px] font-bold text-stone-500">Packing ₹</span>
+                <input type="number" value="${item.packing || 0}" onchange="menu[${idx}].packing=Number(this.value||0);persistAllState();showToast('Packing charge updated!','success')" class="w-12 bg-transparent font-extrabold text-stone-900 focus:outline-none" />
               </label>
-              <button type="button" onclick="menu[${idx}].available=(menu[${idx}].available===false);persistAllState();renderOwnerMenuList()" class="px-2.5 py-0.5 rounded-lg font-extrabold ${item.available !== false ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'}">
+              <button type="button" onclick="menu[${idx}].available=(menu[${idx}].available===false);persistAllState();renderOwnerMenuList()" class="px-2.5 py-1 rounded-lg font-extrabold ${item.available !== false ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-700'}">
                 ${item.available !== false ? '● In Stock' : '● Sold Out'}
               </button>
             </div>
           </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
     }
 
     window.uploadDishPhoto = function(idx, input) {
@@ -2094,7 +2161,7 @@
       const name = document.getElementById('new-dish-name').value.trim();
       const marathi = document.getElementById('new-dish-marathi').value.trim();
       const category = document.getElementById('new-dish-cat').value.trim() || 'Main Course Meals';
-      const diet = document.getElementById('new-dish-diet').value || 'VEG';
+      const diet = document.getElementById('new-dish-diet')?.value || 'VEG';
       const price = Number(document.getElementById('new-dish-price').value || 0);
       const packing = Number(document.getElementById('new-dish-packing').value || 0);
       if (!name || price <= 0) return showToast('Enter dish name and price.', 'error');
@@ -2108,7 +2175,7 @@
         packing,
         enabled: true,
         available: true,
-        img: 'https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=600&q=80'
+        img: getAuthenticDishImage(name, diet)
       });
       persistAllState();
       renderOwnerMenuList();
@@ -2135,17 +2202,19 @@
           const cols = line.split(',');
           if (cols[0] && Number(cols[4] || cols[3])) {
             const hasDietCol = cols.length >= 6;
+            const dishName = cols[0].trim();
+            const dishDiet = hasDietCol ? (cols[3] || 'VEG').trim().toUpperCase() : 'VEG';
             menu.push({
               id: 'csv_' + Date.now() + '_' + idx,
-              name: cols[0].trim(),
+              name: dishName,
               marathi: (cols[1] || '').trim(),
               category: (cols[2] || 'Main Course Meals').trim(),
-              diet: hasDietCol ? (cols[3] || 'VEG').trim().toUpperCase() : 'VEG',
+              diet: dishDiet,
               price: Number(hasDietCol ? cols[4] : cols[3]) || 50,
               packing: Number(hasDietCol ? cols[5] : cols[4]) || 10,
               enabled: true,
               available: true,
-              img: 'https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=600&q=80'
+              img: getAuthenticDishImage(dishName, dishDiet)
             });
             added++;
           }
