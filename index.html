@@ -107,7 +107,7 @@
           <button type="button" onclick="createNewOutletFromSuperAdmin()" class="py-2 px-4 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-extrabold transition">+ Create & Register Outlet</button>
         </div>
 
-        <!-- Registered Outlets List -->
+        <!-- Registered Outlets List (Tap badge to toggle TESTING / PRODUCTION) -->
         <div id="sa-outlets-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
       </div>
     </div>
@@ -153,7 +153,7 @@
       </div>
 
       <!-- Near Me GPS & Interactive Google Map Explorer Bar -->
-      <div class="bg-white rounded-2xl border border-stone-200 p-3.5 shadow-2xs space-y-3">
+      <div id="mp-gps-map-explorer-bar" class="bg-white rounded-2xl border border-stone-200 p-3.5 shadow-2xs space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2 flex-wrap">
             <button id="btn-mp-near-me" type="button" onclick="findNearbyOutletsGps()" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-2xs transition">
@@ -280,10 +280,10 @@
 
             <!-- Dine-In Table Selector -->
             <div id="dinein-table-box" class="hidden">
-              <select id="cust-table-select" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-xs font-bold bg-white">
-                <option value="Table 1">Table 1 (Family AC)</option>
-                <option value="Table 2">Table 2 (Garden View)</option>
-                <option value="Table 3">Table 3 (Main Hall)</option>
+              <select id="cust-table-select" onchange="recalculateCartTotals()" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-xs font-bold bg-white">
+                <option value="Table 1">Table 1 (AC Family Hall)</option>
+                <option value="Table 2">Table 2 (AC Family Hall)</option>
+                <option value="Table 3">Table 3 (Garden View)</option>
                 <option value="Table 4">Table 4 (Main Hall)</option>
               </select>
             </div>
@@ -294,7 +294,7 @@
             <label class="text-[11px] font-black text-stone-500 uppercase">2. Customer & Payment</label>
             <div class="grid grid-cols-2 gap-2">
               <input id="cust-name" type="text" placeholder="Your Full Name *" class="px-3 py-2 rounded-xl border border-stone-200 text-xs font-medium" />
-              <input id="cust-phone" type="tel" maxlength="10" placeholder="10-Digit Mobile *" class="px-3 py-2 rounded-xl border border-stone-200 text-xs font-medium" />
+              <input id="cust-phone" type="tel" maxlength="10" oninput="recalculateCartTotals()" placeholder="10-Digit Mobile *" class="px-3 py-2 rounded-xl border border-stone-200 text-xs font-medium" />
             </div>
             <select id="cust-payment-mode" onchange="toggleUpiBox()" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-xs font-extrabold bg-white"></select>
 
@@ -394,7 +394,7 @@
         </div>
       </div>
 
-      <!-- Owner Tab 3: Menu & Stock (with Bulk CSV Upload, Dish Photos, Enable/Disable Checkbox & Item Packing ₹) -->
+      <!-- Owner Tab 3: Menu & Stock (with Cross-Outlet Category-Wise Importer, Bulk CSV Upload, Dish Photos, Enable/Disable Checkbox & Item Packing ₹) -->
       <div id="owner-panel-menu" class="hidden space-y-4">
         <div class="bg-white rounded-3xl border border-stone-200 p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-stone-100">
@@ -403,12 +403,30 @@
               <p class="text-[11px] text-stone-500">Tap any dish photo to upload a real image, toggle Enable/Disable, or bulk upload via CSV.</p>
             </div>
             <div class="flex items-center gap-2 flex-wrap">
+              <button id="btn-owner-import-catalog" type="button" onclick="toggleCrossOutletCatalogDrawer()" class="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-stone-950 text-xs font-extrabold inline-flex items-center gap-1.5 shadow-2xs">
+                <span>📥 Import From Other Outlets</span>
+              </button>
               <button type="button" onclick="downloadSampleMenuCsv()" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-extrabold">📄 Sample CSV</button>
               <label class="cursor-pointer px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold inline-flex items-center gap-1.5">
                 <span>📤 Bulk Upload Menu CSV</span>
                 <input type="file" accept=".csv" onchange="handleBulkMenuCsvUpload(this)" class="hidden" />
               </label>
             </div>
+          </div>
+
+          <!-- Cross-Outlet Category-Wise Menu Catalog Importer & Inline Editor -->
+          <div id="cross-outlet-catalog-drawer" class="hidden p-4 rounded-2xl bg-amber-50/80 border border-amber-300 space-y-3 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h4 class="font-black text-sm text-stone-900">🏪 Category-Wise Master Dish Catalog (From Other Outlets)</h4>
+                <p class="text-[11px] text-stone-600">Select dishes from other outlets, edit Name / Price ₹ / Packing ₹ if needed, and import into your menu.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="importSelectedCatalogDishes()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold">+ Add Selected Dishes to My Menu</button>
+                <button type="button" onclick="toggleCrossOutletCatalogDrawer()" class="px-2.5 py-1.5 rounded-xl bg-white border border-stone-300 text-stone-700 font-bold">✕ Close</button>
+              </div>
+            </div>
+            <div id="cross-outlet-catalog-list" class="space-y-3 max-h-96 overflow-y-auto pr-1"></div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-6 gap-2.5">
@@ -446,15 +464,64 @@
 
       <!-- Owner Tab 5: Dine-In Tables, QR & Bookings -->
       <div id="owner-panel-tables" class="hidden space-y-4">
-        <div class="bg-white rounded-3xl border border-stone-200 p-4 flex flex-wrap items-center gap-2.5 text-xs">
-          <input id="tbl-new-name" type="text" placeholder="Table Name (e.g., Table 5 - Terrace)" class="flex-1 min-w-[180px] px-3 py-2 rounded-xl border border-stone-200" />
-          <input id="tbl-new-seats" type="number" value="4" min="1" placeholder="Seats" class="w-24 px-3 py-2 rounded-xl border border-stone-200" />
-          <button type="button" onclick="addNewDiningTable()" class="px-4 py-2 rounded-xl bg-orange-600 text-white font-extrabold">+ Add Dining Table</button>
+        <!-- Booking Deposit & Auto-Cancel Rules -->
+        <div id="owner-table-deposit-policy-card" class="bg-white rounded-3xl border border-stone-200 p-4 space-y-3 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 pb-2">
+            <div>
+              <h3 class="font-black text-sm text-stone-900">🎟️ Table Booking Deposit & Auto-Cancel Policy</h3>
+              <p class="text-[11px] text-stone-500">Compulsory advance deposit is auto-deducted from the customer's Dine-In bill, or forfeited if no-show after grace time.</p>
+            </div>
+            <button type="button" onclick="saveTableBookingPolicy()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold">💾 Save Booking Rules</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="font-bold text-stone-700">Compulsory Table Deposit ₹</label>
+              <input id="tbl-policy-deposit" type="number" min="0" value="200" class="w-full mt-1 px-3 py-2 rounded-xl border border-stone-200 font-extrabold" />
+            </div>
+            <div>
+              <label class="font-bold text-stone-700">Auto-Cancel Grace Time (Minutes)</label>
+              <input id="tbl-policy-grace" type="number" min="1" value="15" class="w-full mt-1 px-3 py-2 rounded-xl border border-stone-200 font-extrabold" />
+            </div>
+            <div class="flex items-end">
+              <label class="flex items-center gap-2 p-2.5 rounded-xl bg-amber-50 border border-amber-200 w-full font-bold text-amber-950">
+                <input id="tbl-policy-require-deposit" type="checkbox" checked class="w-4 h-4 accent-orange-600" />
+                <span>Require Mandatory Deposit for Booking</span>
+              </label>
+            </div>
+          </div>
         </div>
-        <div id="owner-tables-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
-        <div class="bg-white rounded-3xl border border-stone-200 p-4 space-y-2 text-xs">
-          <h4 class="font-black text-sm">📅 Advance Table Booking Requests</h4>
-          <div id="owner-bookings-list" class="space-y-2"></div>
+
+        <!-- Visual Floor Seating Designer (Add Custom Table with Zone & Shape) -->
+        <div class="bg-white rounded-3xl border border-stone-200 p-4 space-y-2.5 text-xs">
+          <h4 class="font-black text-sm text-stone-900">🗺️ Outlet Floor Seating Layout Designer</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-5 gap-2.5">
+            <input id="tbl-new-name" type="text" placeholder="Table Name (e.g., T-5)" class="px-3 py-2 rounded-xl border border-stone-200" />
+            <input id="tbl-new-zone" type="text" value="Main Hall" placeholder="Section / Zone (e.g., AC Hall, Garden)" class="px-3 py-2 rounded-xl border border-stone-200" />
+            <select id="tbl-new-shape" class="px-3 py-2 rounded-xl border border-stone-200 font-bold bg-white">
+              <option value="SQUARE">🟩 Square Table</option>
+              <option value="ROUND">⚪ Round Table</option>
+              <option value="FAMILY">▭ Long Family Booth</option>
+            </select>
+            <input id="tbl-new-seats" type="number" value="4" min="1" placeholder="Seats Capacity" class="px-3 py-2 rounded-xl border border-stone-200" />
+            <button type="button" onclick="addNewDiningTable()" class="px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-extrabold">+ Add to Floor Map</button>
+          </div>
+        </div>
+
+        <!-- Live Visual Seating Map Preview for Owner -->
+        <div class="bg-white rounded-3xl border border-stone-200 p-4 space-y-3 text-xs">
+          <div class="flex items-center justify-between">
+            <h4 class="font-black text-sm text-stone-900">🪑 Live Outlet Floor Map & Table QR Codes</h4>
+            <span class="text-[11px] font-bold text-stone-500">🟢 Available • 🔴 Booked / Occupied</span>
+          </div>
+          <div id="owner-tables-grid" class="space-y-4"></div>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-stone-200 p-4 space-y-2.5 text-xs">
+          <div class="flex items-center justify-between">
+            <h4 class="font-black text-sm">📅 Table Bookings, Deposit Ledger & Auto-Cancel Monitor</h4>
+            <button type="button" onclick="processExpiredTableBookings();renderTablesPanel();" class="px-3 py-1 rounded-xl bg-stone-100 hover:bg-stone-200 font-bold">🔄 Refresh Timers</button>
+          </div>
+          <div id="owner-bookings-list" class="space-y-2.5"></div>
         </div>
       </div>
 
@@ -604,7 +671,7 @@
         </div>
         <button type="button" onclick="switchRoleView(hasExplicitOutletInUrl ? 'customer' : 'marketplace')" class="px-3 py-1.5 rounded-xl bg-amber-900 text-white text-xs font-extrabold">Exit KDS</button>
       </div>
-      <div id="kitchen-orders-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+      <div id="kitchen-orders-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </section>
 
     <!-- ========================================================= -->
@@ -613,8 +680,8 @@
     <section id="view-rider" class="hidden space-y-4">
       <div class="bg-blue-950 text-blue-100 rounded-3xl p-4 flex items-center justify-between">
         <div>
-          <h2 class="font-black text-lg">🛵 Delivery Rider Dispatch Portal</h2>
-          <p class="text-xs text-blue-300">Active home deliveries & cash collection</p>
+          <h2 class="font-black text-lg">🛵 Delivery Rider Portal</h2>
+          <p class="text-xs text-blue-300">Assigned home deliveries & navigation</p>
         </div>
         <button type="button" onclick="switchRoleView(hasExplicitOutletInUrl ? 'customer' : 'marketplace')" class="px-3 py-1.5 rounded-xl bg-blue-900 text-white text-xs font-extrabold">Exit Rider Mode</button>
       </div>
@@ -623,47 +690,95 @@
 
   </main>
 
-  <!-- Footer with Stealth Staff / Owner Portal Button -->
+  <!-- Footer with Stealth Portal Login Button -->
   <footer class="bg-white border-t border-stone-200 mt-10">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3 text-xs text-stone-500">
-      <span id="footer-brand-copy">© 2026 DAHANU FOOD MARKET PLACE • Direct Zero-Commission Ordering</span>
-      <button type="button" onclick="openStaffLoginModal()" class="px-3.5 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-amber-300 font-extrabold flex items-center gap-1.5 transition">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+      <p id="footer-brand-copy" class="text-xs font-bold text-stone-500">© 2026 DAHANU FOOD MARKET PLACE • Direct Zero-Commission Ordering</p>
+      <button type="button" onclick="openStaffLoginModal()" class="px-4 py-2 rounded-2xl bg-stone-900 hover:bg-stone-800 text-amber-300 text-xs font-extrabold flex items-center gap-1.5 shadow-2xs transition">
         <i data-lucide="lock" class="w-3.5 h-3.5"></i>
         <span>Staff / Owner Portal</span>
       </button>
     </div>
   </footer>
 
-  <!-- ========================================================= -->
-  <!-- MODALS (Login, Share QR, Order Tracker, Table Booking)    -->
-  <!-- ========================================================= -->
-
-  <!-- Stealth Portal Login Modal (Supports Enter Key) -->
+  <!-- Stealth Staff / Owner / Super Admin Portal Login Modal -->
   <div id="modal-login" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-sm w-full p-5 space-y-4 shadow-xl">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-5 space-y-3.5 shadow-xl text-xs">
       <div class="flex items-center justify-between">
         <h3 class="font-black text-base text-stone-900">Portal Login</h3>
         <button type="button" onclick="closeModal('modal-login')" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 flex items-center justify-center text-stone-600 font-bold">✕</button>
       </div>
-      <form onsubmit="event.preventDefault(); handlePortalLogin();" class="space-y-3 text-xs">
+      <select id="login-role-select" onkeydown="if(event.key==='Enter') handlePortalLogin()" class="w-full px-3 py-2.5 rounded-xl border border-stone-200 font-extrabold bg-white">
+        <option value="owner">👑 Outlet Owner / Manager</option>
+        <option value="kitchen">👨‍🍳 Kitchen Staff (KDS)</option>
+        <option value="rider">🛵 Delivery Rider</option>
+      </select>
+      <input id="login-username-input" type="text" value="admin" placeholder="Access ID" onkeydown="if(event.key==='Enter') handlePortalLogin()" class="w-full px-3 py-2.5 rounded-xl border border-stone-200 font-mono font-bold bg-stone-50" />
+      <input id="login-pin-input" type="password" placeholder="Enter PIN / Password" onkeydown="if(event.key==='Enter') handlePortalLogin()" class="w-full px-3 py-2.5 rounded-xl border border-stone-200 font-bold tracking-widest" />
+      <button type="button" onclick="handlePortalLogin()" class="w-full py-3 rounded-2xl bg-orange-600 hover:bg-orange-700 text-white font-black text-xs shadow-sm">Unlock Portal</button>
+    </div>
+  </div>
+
+  <!-- Table Booking Modal (Theater-Style Seating Map + Compulsory Deposit + Auto-Cancel Timer) -->
+  <div id="modal-booking" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-5 space-y-4 shadow-xl text-xs max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-stone-100 pb-3">
         <div>
-          <label class="font-bold text-stone-600">Select Portal Role</label>
-          <select id="login-role-select" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-stone-200 font-extrabold bg-white">
-            <option value="owner">👑 Outlet Owner / Manager</option>
-            <option value="kitchen">👨‍🍳 Kitchen Staff (KDS)</option>
-            <option value="rider">🛵 Delivery Rider</option>
-          </select>
+          <h3 class="font-black text-base text-stone-900">🪑 Select Table on Floor Map & Reserve</h3>
+          <p id="book-policy-banner" class="text-[11px] text-amber-800 font-bold mt-0.5">Compulsory Deposit ₹200 (Auto-deducted from your Dine-In food bill)</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-booking')" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 flex items-center justify-center text-stone-600 font-bold">✕</button>
+      </div>
+
+      <!-- Step 1: Date, Time & Guests -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 bg-stone-50 p-3 rounded-2xl border border-stone-200">
+        <div>
+          <label class="font-bold text-stone-600">Booking Date *</label>
+          <input id="book-date" type="date" onchange="renderCustomerVisualSeatMap()" class="w-full mt-1 px-3 py-2 rounded-xl border border-stone-200 bg-white font-bold" />
         </div>
         <div>
-          <label class="font-bold text-stone-600">Access ID</label>
-          <input id="login-username-input" type="text" value="admin" onkeydown="if(event.key==='Enter'){event.preventDefault();handlePortalLogin();}" class="w-full mt-1 px-3 py-2 rounded-xl border border-stone-200 font-mono font-bold" />
+          <label class="font-bold text-stone-600">Arrival Time *</label>
+          <input id="book-time" type="time" value="20:00" onchange="renderCustomerVisualSeatMap()" class="w-full mt-1 px-3 py-2 rounded-xl border border-stone-200 bg-white font-bold" />
         </div>
         <div>
-          <label class="font-bold text-stone-600">Password / PIN</label>
-          <input id="login-pin-input" type="password" placeholder="Enter PIN" onkeydown="if(event.key==='Enter'){event.preventDefault();handlePortalLogin();}" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-stone-200 font-bold tracking-widest" />
+          <label class="font-bold text-stone-600">Number of Guests *</label>
+          <input id="book-guests" type="number" value="4" min="1" max="20" class="w-full mt-1 px-3 py-2 rounded-xl border border-stone-200 bg-white font-bold" />
         </div>
-        <button type="submit" class="w-full py-3 rounded-2xl bg-orange-600 hover:bg-orange-700 text-white font-black text-xs">Unlock Portal →</button>
-      </form>
+      </div>
+
+      <!-- Step 2: Theater-Style Visual Floor Map -->
+      <div class="space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="font-black text-stone-800">🗺️ Tap an Available Table to Select:</span>
+          <div class="flex items-center gap-3 text-[11px] font-bold">
+            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-emerald-100 border border-emerald-500 inline-block"></span> Available</span>
+            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-orange-600 inline-block"></span> Selected</span>
+            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-red-100 border border-red-400 inline-block"></span> Booked</span>
+          </div>
+        </div>
+        <div id="cust-visual-seat-map" class="p-3.5 rounded-2xl bg-stone-100/80 border border-stone-200 space-y-3"></div>
+        <p id="book-selected-table-label" class="font-extrabold text-orange-700">Selected Table: None</p>
+      </div>
+
+      <!-- Step 3: Customer Details & Mandatory Deposit Payment -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <input id="book-cust-name" type="text" placeholder="Your Full Name *" class="px-3 py-2 rounded-xl border border-stone-200 font-medium" />
+        <input id="book-cust-phone" type="tel" maxlength="10" placeholder="10-Digit Mobile Number *" class="px-3 py-2 rounded-xl border border-stone-200 font-medium" />
+      </div>
+
+      <div id="book-deposit-payment-box" class="p-3.5 rounded-2xl bg-indigo-50 border border-indigo-200 space-y-2">
+        <div class="flex items-center justify-between font-black text-indigo-950">
+          <span>💳 Mandatory Booking Deposit: <span id="book-deposit-amt-label" class="text-orange-600 text-sm">₹200</span></span>
+          <span class="font-mono text-[11px] bg-white px-2 py-0.5 rounded border" id="book-upi-id-label">arekarfood@upi</span>
+        </div>
+        <p id="book-grace-warning-text" class="text-[11px] text-indigo-900">⚠️ Note: Your table will be held for <strong>15 minutes</strong> past your selected time. If you do not arrive within 15 mins, the booking auto-cancels and the deposit is non-refundable. On arrival, ₹200 is 100% adjusted in your food bill!</p>
+        <div class="grid grid-cols-2 gap-2">
+          <a id="book-upi-deep-link" href="upi://pay" class="py-2 px-3 rounded-xl bg-indigo-600 text-white text-center font-extrabold">📲 Pay Deposit via UPI App</a>
+          <input id="book-deposit-utr" type="text" placeholder="Enter 12-Digit UPI UTR No. *" class="px-3 py-2 rounded-xl border border-indigo-300 bg-white font-mono font-bold" />
+        </div>
+      </div>
+
+      <button type="button" onclick="submitTableBooking()" class="w-full py-3 rounded-2xl bg-orange-600 hover:bg-orange-700 text-white font-black text-sm shadow-sm">Confirm Table & Pay Deposit →</button>
     </div>
   </div>
 
@@ -694,23 +809,6 @@
         <button type="button" onclick="renderTrackedOrders()" class="px-4 py-2 rounded-xl bg-orange-600 text-white text-xs font-extrabold">Search</button>
       </div>
       <div id="tracker-results-list" class="space-y-3 text-xs"></div>
-    </div>
-  </div>
-
-  <!-- Table Booking Modal -->
-  <div id="modal-booking" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-sm w-full p-5 space-y-3 shadow-xl text-xs">
-      <div class="flex items-center justify-between">
-        <h3 class="font-black text-base text-stone-900">Book a Dining Table</h3>
-        <button type="button" onclick="closeModal('modal-booking')" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 flex items-center justify-center text-stone-600 font-bold">✕</button>
-      </div>
-      <input id="book-cust-name" type="text" placeholder="Your Full Name" class="w-full px-3 py-2 rounded-xl border border-stone-200" />
-      <input id="book-cust-phone" type="tel" maxlength="10" placeholder="Mobile Number" class="w-full px-3 py-2 rounded-xl border border-stone-200" />
-      <div class="grid grid-cols-2 gap-2">
-        <input id="book-guests" type="number" value="4" min="1" placeholder="Guests" class="px-3 py-2 rounded-xl border border-stone-200" />
-        <input id="book-time" type="time" value="20:00" class="px-3 py-2 rounded-xl border border-stone-200" />
-      </div>
-      <button type="button" onclick="submitTableBooking()" class="w-full py-3 rounded-2xl bg-orange-600 text-white font-black">Confirm Table Request</button>
     </div>
   </div>
 
@@ -748,6 +846,13 @@
     let superAdminPin = localStorage.getItem('arekar_super_admin_pin') || '9999';
     let featureReleaseChannel = localStorage.getItem('arekar_feature_release_channel') || 'TESTING';
 
+    // Staged Release Gate: Returns true if global rollout is ALL, or if target outlet is marked TESTING
+    function isFeatureReleasedForOutlet(oid = currentOutletId) {
+      if (featureReleaseChannel === 'ALL') return true;
+      const meta = outletRegistry.find(o => o.id === oid);
+      return Boolean(meta && meta.channel === 'TESTING');
+    }
+
     const urlParams = new URLSearchParams(window.location.search);
     const explicitOutletParam = (urlParams.get('outlet') || '').trim();
     const hasExplicitOutletInUrl = Boolean(explicitOutletParam);
@@ -777,6 +882,8 @@
     let cart = [];
     let selectedCategory = 'All';
     let currentOrderMode = 'PICKUP';
+    let selectedBookingTableId = '';
+    let catalogDraftEdits = {};
 
     function getOutletStorageKey(suffix, oid = currentOutletId) {
       return `arekar_pos_${oid}_${suffix}`;
@@ -799,7 +906,10 @@
         allowOwnContainer: true,
         allowFullOnline: true,
         allowCod: true,
-        allowPartPayment: true
+        allowPartPayment: true,
+        tableBookingDeposit: 200,
+        tableBookingGraceMins: 15,
+        requireTableDeposit: true
       };
       try {
         const s = JSON.parse(localStorage.getItem(getOutletStorageKey('settings', oid)) || 'null');
@@ -831,10 +941,10 @@
       try {
         const tb = JSON.parse(localStorage.getItem(getOutletStorageKey('tables', oid)) || 'null');
         diningTables = Array.isArray(tb) && tb.length ? tb : [
-          { id: 't1', name: 'Table 1 (Family AC)', seats: 4 },
-          { id: 't2', name: 'Table 2 (Garden View)', seats: 4 },
-          { id: 't3', name: 'Table 3 (Main Hall)', seats: 6 },
-          { id: 't4', name: 'Table 4 (Main Hall)', seats: 2 }
+          { id: 't1', name: 'Table 1', zone: 'AC Family Hall', shape: 'SQUARE', seats: 4 },
+          { id: 't2', name: 'Table 2', zone: 'AC Family Hall', shape: 'ROUND', seats: 2 },
+          { id: 't3', name: 'Table 3', zone: 'Garden View', shape: 'FAMILY', seats: 6 },
+          { id: 't4', name: 'Table 4', zone: 'Main Hall', shape: 'SQUARE', seats: 4 }
         ];
       } catch (e) { diningTables = []; }
 
@@ -842,6 +952,8 @@
         const bk = JSON.parse(localStorage.getItem(getOutletStorageKey('bookings', oid)) || '[]');
         tableBookings = Array.isArray(bk) ? bk : [];
       } catch (e) { tableBookings = []; }
+
+      processExpiredTableBookings();
 
       try {
         const cd = JSON.parse(localStorage.getItem(getOutletStorageKey('closedDays', oid)) || '[]');
@@ -1107,7 +1219,6 @@
       const query = (document.getElementById('marketplace-global-search')?.value || '').trim().toLowerCase();
       const activeOutlets = outletRegistry.filter(o => o.active !== false);
 
-      // Enrich outlets with bundle + optional KM distance
       const enriched = activeOutlets.map(o => {
         const bundle = getOutletBundleForMarketplace(o);
         const lat = Number(bundle.settings.lat ?? o.lat ?? 19.9905);
@@ -1235,6 +1346,12 @@
         tblBadge.classList.add('hidden');
       }
 
+      // Apply Staged Release Gate to Customer Table Booking button
+      const bookBtn = document.getElementById('btn-cust-book-table');
+      if (bookBtn) {
+        bookBtn.classList.toggle('hidden', !isFeatureReleasedForOutlet(currentOutletId));
+      }
+
       const ownBox = document.getElementById('own-container-box');
       if (ownBox) ownBox.classList.toggle('hidden', settings.allowOwnContainer === false || currentOrderMode !== 'PICKUP');
 
@@ -1360,6 +1477,24 @@
           freeDeliveryScheme = true;
         }
       }
+
+      // Auto-deduct paid table booking deposit for Dine-In orders (when feature is active for outlet)
+      let depositCredit = 0;
+      let matchedBookingId = '';
+      if (currentOrderMode === 'DINEIN' && isFeatureReleasedForOutlet(currentOutletId)) {
+        const custPhone = (document.getElementById('cust-phone')?.value || '').trim();
+        const selTable = (document.getElementById('cust-table-select')?.value || '').trim();
+        const paidBk = tableBookings.find(b =>
+          b.depositStatus === 'PAID' &&
+          (b.status === 'CONFIRMED' || b.status === 'ARRIVED') &&
+          ((custPhone.length >= 10 && b.phone === custPhone) || (selTable && b.tableName === selTable))
+        );
+        if (paidBk && Number(paidBk.depositAmount || 0) > 0) {
+          depositCredit = Math.min(Math.max(0, subtotal - discount), Number(paidBk.depositAmount));
+          matchedBookingId = paidBk.id;
+        }
+      }
+
       const ownContainer = document.getElementById('chk-own-container')?.checked && currentOrderMode === 'PICKUP';
       const packing = (currentOrderMode === 'DINEIN' || ownContainer)
         ? 0
@@ -1367,16 +1502,20 @@
       const delivery = (currentOrderMode === 'DELIVERY' && subtotal > 0 && !freeDeliveryScheme && subtotal < Number(settings.freeDeliveryAbove || 500))
         ? Number(settings.defaultDeliveryFee || 40)
         : 0;
-      const grand = Math.max(0, subtotal - discount) + packing + delivery;
-      return { subtotal, discount, appliedScheme, packing, delivery, grand, ownContainer };
+      const grand = Math.max(0, subtotal - discount - depositCredit) + packing + delivery;
+      return { subtotal, discount, appliedScheme, depositCredit, matchedBookingId, packing, delivery, grand, ownContainer };
     }
 
     window.recalculateCartTotals = function() {
-      const { subtotal, discount, appliedScheme, packing, delivery, grand } = getCartTotals();
+      const { subtotal, discount, appliedScheme, depositCredit, packing, delivery, grand } = getCartTotals();
       document.getElementById('bill-subtotal').textContent = `₹${subtotal}`;
       const discRow = document.getElementById('bill-discount-row');
       if (discRow) {
-        if (appliedScheme) {
+        if (depositCredit > 0) {
+          discRow.classList.remove('hidden');
+          document.getElementById('bill-discount-label').textContent = `🪑 Table Deposit Adjusted${appliedScheme ? ' + Promo' : ''}`;
+          document.getElementById('bill-discount').textContent = `-₹${discount + depositCredit}`;
+        } else if (appliedScheme) {
           discRow.classList.remove('hidden');
           document.getElementById('bill-discount-label').textContent = `🎁 ${appliedScheme.title}`;
           document.getElementById('bill-discount').textContent = discount > 0 ? `-₹${discount}` : (appliedScheme.type === 'FREE_DELIVERY' ? 'FREE DELIVERY' : `FREE: ${appliedScheme.value}`);
@@ -1404,7 +1543,7 @@
               <p class="text-[11px] text-stone-500">₹${item.price} × ${item.qty} = ₹${item.price * item.qty}</p>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" onclick="updateCartQty('${item.id}', -1)" class="w-6 h-6 rounded-lg bg-white border font-black text-xs">-</button>
+              <button type="button" onclick="updateCartQty('${item.id}', -1)" class="w-6 h-6 rounded-lg bg-white border border-stone-300 font-black text-xs">-</button>
               <span class="text-xs font-extrabold w-4 text-center">${item.qty}</span>
               <button type="button" onclick="updateCartQty('${item.id}', 1)" class="w-6 h-6 rounded-lg bg-orange-600 text-white font-black text-xs">+</button>
             </div>
@@ -1428,6 +1567,14 @@
       if (payMode !== 'COD' && utr.length < 6) return showToast('Enter valid UPI Transaction / UTR number.', 'error');
 
       const totals = getCartTotals();
+      if (totals.matchedBookingId) {
+        const bkObj = tableBookings.find(b => b.id === totals.matchedBookingId);
+        if (bkObj) {
+          bkObj.depositStatus = 'ADJUSTED_IN_BILL';
+          bkObj.status = 'COMPLETED';
+        }
+      }
+
       const newOrder = {
         id: 'ORD-' + Math.floor(100000 + Math.random() * 900000),
         outletId: currentOutletId,
@@ -1440,6 +1587,7 @@
         items: JSON.parse(JSON.stringify(cart)),
         subtotal: totals.subtotal,
         discount: totals.discount,
+        depositAdjusted: totals.depositCredit,
         packing: totals.packing,
         delivery: totals.delivery,
         grand: totals.grand,
@@ -1483,6 +1631,14 @@
 
     function renderOwnerDashboard() {
       document.getElementById('owner-outlet-title').textContent = `${settings.name} — Owner POS`;
+      const isStagedEnabled = isFeatureReleasedForOutlet(currentOutletId);
+      const importBtn = document.getElementById('btn-owner-import-catalog');
+      if (importBtn) importBtn.classList.toggle('hidden', !isStagedEnabled);
+      const importDrawer = document.getElementById('cross-outlet-catalog-drawer');
+      if (importDrawer && !isStagedEnabled) importDrawer.classList.add('hidden');
+      const depPolicyCard = document.getElementById('owner-table-deposit-policy-card');
+      if (depPolicyCard) depPolicyCard.classList.toggle('hidden', !isStagedEnabled);
+
       const storeBtn = document.getElementById('btn-owner-store-toggle');
       if (storeBtn) {
         storeBtn.textContent = settings.isOpen !== false ? '● Store OPEN' : '● Store CLOSED';
@@ -1490,62 +1646,68 @@
       }
 
       // 1. Live Orders
-      const ordersList = document.getElementById('owner-orders-list');
-      ordersList.innerHTML = orders.length ? orders.map(o => `
-        <div class="bg-white rounded-2xl border border-stone-200 p-4 space-y-2.5 text-xs shadow-2xs">
-          <div class="flex items-center justify-between">
-            <span class="font-black text-sm text-stone-900">${o.id} • ${o.customerName}</span>
-            <span class="px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-800 font-extrabold">${o.status}</span>
-          </div>
-          <p class="text-stone-500">📞 ${o.customerPhone} • <strong>${o.mode}</strong> (${o.address})</p>
-          ${o.ownContainer ? '<span class="inline-block px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-extrabold">♻️ Own Container (₹0 Pack)</span>' : ''}
-          <div class="bg-stone-50 p-2.5 rounded-xl space-y-1">
-            ${o.items.map(i => `<div class="flex justify-between"><span>${i.qty}× ${i.name}</span><span>₹${i.price * i.qty}</span></div>`).join('')}
-          </div>
-          <div class="flex items-center justify-between font-black text-sm pt-1">
-            <span>Total: ₹${o.grand} (${o.paymentMode})</span>
-            <div class="flex gap-1.5">
-              ${o.status === 'NEW' ? `<button type="button" onclick="updateOrderStatus('${o.id}', 'PREPARING')" class="px-2.5 py-1 rounded-xl bg-amber-500 text-white text-[11px] font-extrabold">Approve & Kitchen</button>` : ''}
-              ${o.status !== 'READY' && o.status !== 'DELIVERED' ? `<button type="button" onclick="updateOrderStatus('${o.id}', 'READY')" class="px-2.5 py-1 rounded-xl bg-emerald-600 text-white text-[11px] font-extrabold">Mark Ready</button>` : ''}
-              ${o.mode === 'DELIVERY' && o.status !== 'DELIVERED' ? `<button type="button" onclick="updateOrderStatus('${o.id}', 'DELIVERED')" class="px-2.5 py-1 rounded-xl bg-blue-600 text-white text-[11px] font-extrabold">Delivered</button>` : ''}
+      const ordersListEl = document.getElementById('owner-orders-list');
+      if (ordersListEl) {
+        ordersListEl.innerHTML = orders.length ? orders.map(o => `
+          <div class="bg-white rounded-2xl border border-stone-200 p-4 space-y-2.5 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-black text-sm text-stone-900">${o.id} • ${o.customerName}</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-800 font-extrabold">${o.status}</span>
             </div>
-          </div>
-        </div>
-      `).join('') : `<p class="text-xs text-stone-400 col-span-full bg-white p-6 rounded-2xl border text-center">No orders yet for ${settings.name}.</p>`;
-
-      // 3. Menu with Dish Photo Upload, Enable/Disable Checkbox & Editable Item-Wise Packing Charge
-      document.getElementById('owner-menu-list').innerHTML = menu.map(m => {
-        const isEnabled = m.enabled !== false;
-        const dishImg = m.img || DEFAULT_MENU_ITEMS[0].img;
-        return `
-        <div class="bg-white rounded-2xl border ${isEnabled ? 'border-stone-200' : 'border-red-200 bg-red-50/30'} p-3.5 space-y-2.5 text-xs">
-          <div class="flex items-start justify-between gap-2.5">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <input type="checkbox" ${isEnabled ? 'checked' : ''} onchange="toggleDishEnabled('${m.id}', this.checked)" class="w-4 h-4 accent-orange-600 shrink-0 cursor-pointer" title="Enable/Disable Dish" />
-              <label class="relative w-14 h-14 rounded-xl overflow-hidden bg-stone-100 border border-stone-200 shrink-0 cursor-pointer group" title="Click to upload dish photo">
-                <img src="${dishImg}" alt="${m.name}" class="w-full h-full object-cover" />
-                <span class="absolute inset-x-0 bottom-0 bg-black/65 text-white text-[9px] font-bold text-center py-0.5">📷 Photo</span>
-                <input type="file" accept="image/*" onchange="handleDishPhotoUpload('${m.id}', this)" class="hidden" />
-              </label>
-              <div class="min-w-0">
-                <p class="font-black text-stone-900 truncate">${m.name}</p>
-                <p class="text-[11px] text-stone-500 truncate">${m.marathi || ''}</p>
-                <p class="text-[11px] font-extrabold text-orange-600">₹${m.price} • ${m.category || 'Meals'}</p>
+            <p class="text-stone-500">📞 ${o.customerPhone} • <strong>${o.mode}</strong> (${o.address})</p>
+            ${o.ownContainer ? '<span class="inline-block px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-extrabold">♻️ Own Container (₹0 Pack)</span>' : ''}
+            ${o.depositAdjusted > 0 ? `<span class="inline-block px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 font-extrabold">🪑 Deposit Adjusted: -₹${o.depositAdjusted}</span>` : ''}
+            <div class="bg-stone-50 p-2.5 rounded-xl space-y-1">
+              ${o.items.map(i => `<div class="flex justify-between"><span>${i.qty}× ${i.name}</span><span>₹${i.price * i.qty}</span></div>`).join('')}
+            </div>
+            <div class="flex items-center justify-between font-black text-sm pt-1">
+              <span>Total: ₹${o.grand} (${o.paymentMode})</span>
+              <div class="flex gap-1.5">
+                ${o.status === 'NEW' ? `<button type="button" onclick="updateOrderStatus('${o.id}', 'PREPARING')" class="px-2.5 py-1 rounded-xl bg-amber-500 text-white text-[11px] font-extrabold">Approve & Kitchen</button>` : ''}
+                ${o.status !== 'READY' && o.status !== 'DELIVERED' ? `<button type="button" onclick="updateOrderStatus('${o.id}', 'READY')" class="px-2.5 py-1 rounded-xl bg-emerald-600 text-white text-[11px] font-extrabold">Mark Ready</button>` : ''}
+                ${o.mode === 'DELIVERY' && o.status !== 'DELIVERED' ? `<button type="button" onclick="updateOrderStatus('${o.id}', 'DELIVERED')" class="px-2.5 py-1 rounded-xl bg-blue-600 text-white text-[11px] font-extrabold">Delivered</button>` : ''}
               </div>
             </div>
-            <button type="button" onclick="toggleDishStock('${m.id}')" class="px-2.5 py-1 rounded-xl font-extrabold shrink-0 ${m.available !== false ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'}">
-              ${m.available !== false ? 'In Stock' : 'Sold Out'}
-            </button>
           </div>
-          <div class="flex items-center justify-between gap-2 pt-2 border-t border-stone-100">
-            <span class="text-[11px] font-bold text-stone-500">${isEnabled ? '✅ Active on Menu' : '🚫 Disabled'}</span>
-            <div class="flex items-center gap-1.5">
-              <span class="text-[11px] font-bold text-stone-600">Packing ₹:</span>
-              <input type="number" min="0" value="${m.packing || 0}" onchange="updateDishPackingCharge('${m.id}', this.value)" class="w-16 px-2 py-1 rounded-lg border border-stone-300 font-extrabold text-right bg-stone-50" />
+        `).join('') : `<p class="text-xs text-stone-400 col-span-full bg-white p-6 rounded-2xl border text-center">No orders yet for ${settings.name}.</p>`;
+      }
+
+      // 3. Menu with Dish Photo Upload, Enable/Disable Checkbox & Editable Item-Wise Packing Charge
+      const menuListEl = document.getElementById('owner-menu-list');
+      if (menuListEl) {
+        menuListEl.innerHTML = menu.map(m => {
+          const isEnabled = m.enabled !== false;
+          const dishImg = m.img || DEFAULT_MENU_ITEMS[0].img;
+          return `
+          <div class="bg-white rounded-2xl border ${isEnabled ? 'border-stone-200' : 'border-red-200 bg-red-50/30'} p-3.5 space-y-2.5 text-xs">
+            <div class="flex items-start justify-between gap-2.5">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <input type="checkbox" ${isEnabled ? 'checked' : ''} onchange="toggleDishEnabled('${m.id}', this.checked)" class="w-4 h-4 accent-orange-600 shrink-0 cursor-pointer" title="Enable/Disable Dish" />
+                <label class="relative w-14 h-14 rounded-xl overflow-hidden bg-stone-100 border border-stone-200 shrink-0 cursor-pointer group" title="Click to upload dish photo">
+                  <img src="${dishImg}" alt="${m.name}" class="w-full h-full object-cover" />
+                  <span class="absolute inset-x-0 bottom-0 bg-black/65 text-white text-[9px] font-bold text-center py-0.5">📷 Photo</span>
+                  <input type="file" accept="image/*" onchange="handleDishPhotoUpload('${m.id}', this)" class="hidden" />
+                </label>
+                <div class="min-w-0">
+                  <p class="font-black text-stone-900 truncate">${m.name}</p>
+                  <p class="text-[11px] text-stone-500 truncate">${m.marathi || ''}</p>
+                  <p class="text-[11px] font-extrabold text-orange-600">₹${m.price} • ${m.category || 'Meals'}</p>
+                </div>
+              </div>
+              <button type="button" onclick="toggleDishStock('${m.id}')" class="px-2.5 py-1 rounded-xl font-extrabold shrink-0 ${m.available !== false ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'}">
+                ${m.available !== false ? 'In Stock' : 'Sold Out'}
+              </button>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-stone-100">
+              <span class="text-[11px] font-bold text-stone-500">${isEnabled ? '✅ Active on Menu' : '🚫 Disabled'}</span>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] font-bold text-stone-600">Packing ₹:</span>
+                <input type="number" min="0" value="${m.packing || 0}" onchange="updateDishPackingCharge('${m.id}', this.value)" class="w-16 px-2 py-1 rounded-lg border border-stone-300 font-extrabold text-right bg-stone-50" />
+              </div>
             </div>
           </div>
-        </div>
-      `;}).join('');
+        `;}).join('');
+      }
 
       // 8. Populate Settings Inputs
       document.getElementById('set-outlet-name').value = settings.name || '';
@@ -1557,43 +1719,44 @@
       document.getElementById('set-part-pay-pct').value = settings.partPayPct ?? 30;
       document.getElementById('set-outlet-lat').value = settings.lat ?? 19.9905;
       document.getElementById('set-outlet-lng').value = settings.lng ?? 72.7397;
+      document.getElementById('set-outlet-theme-color').value = settings.themeColor || '#ea580c';
+      const logoPrev = document.getElementById('set-logo-preview');
+      if (logoPrev) logoPrev.src = settings.logoUrl || 'https://placehold.co/100x100/ea580c/ffffff?text=LOGO';
       document.getElementById('set-allow-own-container').checked = settings.allowOwnContainer !== false;
       document.getElementById('set-allow-full-online').checked = settings.allowFullOnline !== false;
       document.getElementById('set-allow-cod').checked = settings.allowCod !== false;
       document.getElementById('set-allow-part-pay').checked = settings.allowPartPayment !== false;
-      document.getElementById('set-outlet-theme-color').value = settings.themeColor || '#ea580c';
-      const logoPrev = document.getElementById('set-logo-preview');
-      if (logoPrev) {
-        logoPrev.src = settings.logoUrl || 'https://placehold.co/100x100/ea580c/ffffff?text=LOGO';
-      }
     }
 
-    // Counter Walk-In POS
     window.renderCounterPos = function() {
-      const qGrid = document.getElementById('pos-quick-menu-grid');
-      if (qGrid) {
-        qGrid.innerHTML = menu.filter(m => m.available !== false && m.enabled !== false).map(m => `
-          <button type="button" onclick="addItemToPosCart('${m.id}')" class="p-3 rounded-2xl border border-stone-200 hover:border-orange-500 bg-stone-50 hover:bg-orange-50 text-left transition">
-            <p class="font-black text-xs text-stone-900 truncate">${m.name}</p>
-            <p class="text-[11px] font-extrabold text-orange-600 mt-1">₹${m.price}</p>
+      const grid = document.getElementById('pos-quick-menu-grid');
+      if (grid) {
+        grid.innerHTML = menu.filter(m => m.enabled !== false && m.available !== false).map(m => `
+          <button type="button" onclick="addItemToPosCart('${m.id}')" class="p-2.5 rounded-2xl border border-stone-200 hover:border-orange-500 bg-stone-50 text-left space-y-1 transition">
+            <p class="font-extrabold text-xs text-stone-900 truncate">${m.name}</p>
+            <p class="text-[11px] font-black text-orange-600">₹${m.price}</p>
           </button>
         `).join('');
       }
-      const cList = document.getElementById('pos-cart-items');
+      const list = document.getElementById('pos-cart-items');
       const orderType = document.getElementById('pos-order-type')?.value || 'PICKUP';
-      const sub = posCart.reduce((s, i) => s + i.price * i.qty, 0);
-      const pack = orderType === 'PICKUP' ? posCart.reduce((s, i) => s + (i.packing || 0) * i.qty, 0) : 0;
-      if (cList) {
-        cList.innerHTML = posCart.length ? posCart.map(i => `
+      const sub = posCart.reduce((s, i) => s + (i.price * i.qty), 0);
+      const pack = orderType === 'DINEIN' ? 0 : posCart.reduce((s, i) => s + ((i.packing || 0) * i.qty), 0);
+      const grand = sub + pack;
+      if (list) {
+        list.innerHTML = posCart.length ? posCart.map((i, idx) => `
           <div class="flex justify-between items-center bg-stone-50 px-2.5 py-1.5 rounded-xl">
             <span class="font-bold truncate">${i.qty}× ${i.name}</span>
-            <span class="font-black">₹${i.price * i.qty}</span>
+            <div class="flex items-center gap-1.5">
+              <span class="font-black">₹${i.price * i.qty}</span>
+              <button type="button" onclick="posCart.splice(${idx},1);renderCounterPos()" class="text-red-500 font-black">✕</button>
+            </div>
           </div>
-        `).join('') : '<p class="text-stone-400 text-center py-4">Tap items on left to add</p>';
+        `).join('') : '<p class="text-stone-400 text-center py-4">Tap dishes on the left to add to walk-in bill.</p>';
       }
-      document.getElementById('pos-bill-sub').textContent = `₹${sub}`;
-      document.getElementById('pos-bill-pack').textContent = `₹${pack}`;
-      document.getElementById('pos-bill-grand').textContent = `₹${sub + pack}`;
+      if (document.getElementById('pos-bill-sub')) document.getElementById('pos-bill-sub').textContent = `₹${sub}`;
+      if (document.getElementById('pos-bill-pack')) document.getElementById('pos-bill-pack').textContent = `₹${pack}`;
+      if (document.getElementById('pos-bill-grand')) document.getElementById('pos-bill-grand').textContent = `₹${grand}`;
     };
 
     window.addItemToPosCart = function(dishId) {
@@ -1606,13 +1769,13 @@
     };
 
     window.submitPosWalkInSale = function() {
-      if (!posCart.length) return showToast('Add items to walk-in bill first.', 'error');
+      if (!posCart.length) return showToast('Add items to walk-in cart first.', 'error');
+      const custName = (document.getElementById('pos-cust-name')?.value || '').trim() || 'Walk-in Customer';
+      const custPhone = (document.getElementById('pos-cust-phone')?.value || '').trim() || '0000000000';
       const orderType = document.getElementById('pos-order-type')?.value || 'PICKUP';
       const payMode = document.getElementById('pos-pay-mode')?.value || 'CASH';
-      const custName = (document.getElementById('pos-cust-name')?.value || 'Walk-in Customer').trim();
-      const custPhone = (document.getElementById('pos-cust-phone')?.value || '0000000000').trim();
-      const sub = posCart.reduce((s, i) => s + i.price * i.qty, 0);
-      const pack = orderType === 'PICKUP' ? posCart.reduce((s, i) => s + (i.packing || 0) * i.qty, 0) : 0;
+      const sub = posCart.reduce((s, i) => s + (i.price * i.qty), 0);
+      const pack = orderType === 'DINEIN' ? 0 : posCart.reduce((s, i) => s + ((i.packing || 0) * i.qty), 0);
       const grand = sub + pack;
 
       const posOrder = {
@@ -1622,7 +1785,7 @@
         customerName: custName,
         customerPhone: custPhone,
         mode: orderType,
-        address: orderType === 'DINEIN' ? 'Walk-In Table' : 'Counter Walk-In',
+        address: orderType === 'DINEIN' ? 'Dine-In Table' : 'Walk-In Counter',
         ownContainer: false,
         items: JSON.parse(JSON.stringify(posCart)),
         subtotal: sub,
@@ -1749,30 +1912,238 @@
           const price = Number(cols[3] || 0);
           const packing = Math.max(0, Number(cols[4] || 10));
           if (name && price > 0) {
-            menu.push({
-              id: 'd_' + Date.now() + '_' + idx,
-              name,
-              marathi,
-              category,
-              price,
-              packing,
-              enabled: true,
-              available: true,
-              img: DEFAULT_MENU_ITEMS[0].img
-            });
+            menu.push({ id: 'd_' + Date.now() + '_' + idx, name, marathi, category, price, packing, enabled: true, available: true, img: DEFAULT_MENU_ITEMS[0].img });
             added++;
           }
         });
-        if (added > 0) {
-          persistAllState();
-          renderOwnerDashboard();
-          showToast(`${added} dishes imported from CSV!`, 'success');
-        } else {
-          showToast('No valid rows found in CSV.', 'error');
-        }
+        persistAllState();
+        renderOwnerDashboard();
+        showToast(`${added} dishes uploaded from CSV!`, 'success');
         inputEl.value = '';
       };
       reader.readAsText(file);
+    };
+
+    window.toggleCrossOutletCatalogDrawer = function() {
+      const drawer = document.getElementById('cross-outlet-catalog-drawer');
+      if (!drawer) return;
+      const isOpening = drawer.classList.toggle('hidden') === false;
+      if (isOpening) renderCrossOutletCatalog();
+    };
+
+    function renderCrossOutletCatalog() {
+      const container = document.getElementById('cross-outlet-catalog-list');
+      if (!container) return;
+      catalogDraftEdits = {};
+      const byCategory = {};
+      const seenKeys = new Set();
+
+      outletRegistry.forEach(oMeta => {
+        const bundle = getOutletBundleForMarketplace(oMeta);
+        (bundle.menu || []).forEach((dish, idx) => {
+          const uniqueKey = `${oMeta.id}__${dish.id || idx}`;
+          if (seenKeys.has(uniqueKey)) return;
+          seenKeys.add(uniqueKey);
+          const cat = (dish.category || 'Main Course Meals').trim();
+          if (!byCategory[cat]) byCategory[cat] = [];
+          catalogDraftEdits[uniqueKey] = {
+            selected: false,
+            sourceOutlet: bundle.settings?.name || oMeta.name,
+            name: dish.name,
+            marathi: dish.marathi || '',
+            category: cat,
+            price: Number(dish.price || 0),
+            packing: Number(dish.packing || 10),
+            img: dish.img || DEFAULT_MENU_ITEMS[0].img
+          };
+          byCategory[cat].push({ key: uniqueKey, item: catalogDraftEdits[uniqueKey] });
+        });
+      });
+
+      const categories = Object.keys(byCategory);
+      if (!categories.length) {
+        container.innerHTML = `<p class="text-stone-500 text-center py-4">No dishes available in other outlets yet.</p>`;
+        return;
+      }
+
+      container.innerHTML = categories.map(cat => `
+        <div class="bg-white rounded-2xl border border-stone-200 p-3 space-y-2">
+          <div class="flex items-center justify-between border-b border-stone-100 pb-1.5">
+            <span class="font-black text-xs text-orange-700 uppercase">📂 ${cat} (${byCategory[cat].length} items)</span>
+          </div>
+          <div class="space-y-2">
+            ${byCategory[cat].map(({ key, item }) => `
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-stone-50 p-2 rounded-xl border border-stone-100">
+                <div class="sm:col-span-4 flex items-center gap-2 min-w-0">
+                  <input type="checkbox" onchange="catalogDraftEdits['${key}'].selected=this.checked" class="w-4 h-4 accent-emerald-600 shrink-0 cursor-pointer" />
+                  <img src="${item.img}" alt="${item.name}" class="w-9 h-9 rounded-lg object-cover shrink-0" />
+                  <div class="min-w-0 flex-1">
+                    <input type="text" value="${item.name.replace(/"/g, '&quot;')}" onchange="catalogDraftEdits['${key}'].name=this.value" class="w-full px-2 py-1 rounded-lg border border-stone-200 bg-white font-bold text-xs" />
+                    <span class="text-[10px] text-stone-400 block truncate">From: ${item.sourceOutlet}</span>
+                  </div>
+                </div>
+                <div class="sm:col-span-3">
+                  <input type="text" value="${(item.marathi || '').replace(/"/g, '&quot;')}" placeholder="मराठी नाव" onchange="catalogDraftEdits['${key}'].marathi=this.value" class="w-full px-2 py-1 rounded-lg border border-stone-200 bg-white text-xs" />
+                </div>
+                <div class="sm:col-span-2 flex items-center gap-1">
+                  <span class="text-[10px] font-bold text-stone-500">₹</span>
+                  <input type="number" min="1" value="${item.price}" onchange="catalogDraftEdits['${key}'].price=Number(this.value||0)" class="w-full px-2 py-1 rounded-lg border border-stone-200 bg-white font-extrabold text-xs" title="Rate ₹" />
+                </div>
+                <div class="sm:col-span-3 flex items-center gap-1">
+                  <span class="text-[10px] font-bold text-stone-500">Pack ₹</span>
+                  <input type="number" min="0" value="${item.packing}" onchange="catalogDraftEdits['${key}'].packing=Number(this.value||0)" class="w-full px-2 py-1 rounded-lg border border-stone-200 bg-white font-bold text-xs" title="Packing Charge ₹" />
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.importSelectedCatalogDishes = function() {
+      const chosen = Object.values(catalogDraftEdits).filter(d => d.selected && d.name.trim() && d.price > 0);
+      if (!chosen.length) return showToast('Please tick at least one dish to import.', 'error');
+      chosen.forEach((d, idx) => {
+        menu.push({
+          id: 'd_' + Date.now() + '_' + idx,
+          name: d.name.trim(),
+          marathi: d.marathi.trim(),
+          category: d.category,
+          price: d.price,
+          packing: Math.max(0, d.packing),
+          enabled: true,
+          available: true,
+          img: d.img
+        });
+      });
+      persistAllState();
+      renderOwnerDashboard();
+      toggleCrossOutletCatalogDrawer();
+      showToast(`${chosen.length} edited dishes added to your outlet menu!`, 'success');
+    };
+
+    // Tables, Theater-Style Seating Map & Deposit Auto-Cancel Engine
+    function processExpiredTableBookings() {
+      const graceMins = Number(settings.tableBookingGraceMins || 15);
+      const now = Date.now();
+      let changed = false;
+      tableBookings.forEach(b => {
+        if (b.status === 'CONFIRMED' && b.date && b.time) {
+          const slotMs = new Date(`${b.date}T${b.time}`).getTime();
+          if (!isNaN(slotMs) && now > (slotMs + graceMins * 60000)) {
+            b.status = 'AUTO-CANCELLED';
+            if (b.depositStatus === 'PAID') b.depositStatus = 'FORFEITED_NO_SHOW';
+            changed = true;
+          }
+        }
+      });
+      if (changed) persistAllState();
+    }
+
+    window.saveTableBookingPolicy = function() {
+      settings.tableBookingDeposit = Math.max(0, Number(document.getElementById('tbl-policy-deposit')?.value || 0));
+      settings.tableBookingGraceMins = Math.max(1, Number(document.getElementById('tbl-policy-grace')?.value || 15));
+      settings.requireTableDeposit = Boolean(document.getElementById('tbl-policy-require-deposit')?.checked);
+      persistAllState();
+      showToast(`Booking Deposit ₹${settings.tableBookingDeposit} & ${settings.tableBookingGraceMins} min auto-cancel saved!`, 'success');
+    };
+
+    window.updateBookingDepositAction = function(bkId, action) {
+      const b = tableBookings.find(x => x.id === bkId);
+      if (!b) return;
+      if (action === 'ARRIVED') {
+        b.status = 'ARRIVED';
+        showToast(`${b.name} marked Arrived! Deposit ₹${b.depositAmount} ready for bill deduction.`, 'success');
+      } else if (action === 'REFUND') {
+        b.depositStatus = 'REFUNDED_BY_OWNER';
+        if (b.status === 'CONFIRMED') b.status = 'CANCELLED';
+        showToast(`Deposit ₹${b.depositAmount} marked Refunded to ${b.name}.`, 'info');
+      } else if (action === 'FORFEIT') {
+        b.depositStatus = 'FORFEITED_NO_SHOW';
+        if (b.status === 'CONFIRMED') b.status = 'CANCELLED';
+        showToast(`Deposit ₹${b.depositAmount} forfeited (No-Show).`, 'error');
+      }
+      persistAllState();
+      renderTablesPanel();
+    };
+
+    window.renderTablesPanel = function() {
+      processExpiredTableBookings();
+      const depInp = document.getElementById('tbl-policy-deposit');
+      const graceInp = document.getElementById('tbl-policy-grace');
+      const reqChk = document.getElementById('tbl-policy-require-deposit');
+      if (depInp) depInp.value = settings.tableBookingDeposit ?? 200;
+      if (graceInp) graceInp.value = settings.tableBookingGraceMins ?? 15;
+      if (reqChk) reqChk.checked = settings.requireTableDeposit !== false;
+
+      const tGrid = document.getElementById('owner-tables-grid');
+      if (tGrid) {
+        const zones = [...new Set(diningTables.map(t => t.zone || 'Main Hall'))];
+        tGrid.innerHTML = zones.map(zone => {
+          const zoneTables = diningTables.filter(t => (t.zone || 'Main Hall') === zone);
+          return `
+            <div class="p-3 rounded-2xl bg-stone-50 border border-stone-200 space-y-2.5">
+              <div class="text-[11px] font-black uppercase tracking-wider text-stone-500">📍 ${zone}</div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                ${zoneTables.map(t => {
+                  const activeBk = tableBookings.find(b => b.tableName === t.name && (b.status === 'CONFIRMED' || b.status === 'ARRIVED'));
+                  const shapeClass = t.shape === 'ROUND' ? 'rounded-full' : (t.shape === 'FAMILY' ? 'rounded-2xl col-span-2' : 'rounded-2xl');
+                  return `
+                    <div class="bg-white border-2 ${activeBk ? 'border-red-400 bg-red-50/40' : 'border-emerald-400'} ${shapeClass} p-3 text-center space-y-1.5 shadow-2xs">
+                      <span class="px-2 py-0.5 rounded-full text-[9px] font-black ${activeBk ? 'bg-red-100 text-red-800' : 'bg-emerald-100 text-emerald-800'}">${activeBk ? '● BOOKED' : '● AVAILABLE'}</span>
+                      <p class="font-black text-sm text-stone-900">🪑 ${t.name}</p>
+                      <p class="text-[10px] font-bold text-stone-500">${t.seats} Seats • ${t.shape || 'SQUARE'}</p>
+                      ${activeBk ? `<p class="text-[10px] font-extrabold text-red-700 truncate">${activeBk.name} (${activeBk.time})</p>` : ''}
+                      <button type="button" onclick="copyTableQrLink('${t.name}')" class="w-full py-1 px-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 font-extrabold text-[10px]">📲 Table QR</button>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const bList = document.getElementById('owner-bookings-list');
+      if (bList) {
+        bList.innerHTML = tableBookings.length ? tableBookings.map(b => `
+          <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-stone-50 border border-stone-200">
+            <div class="space-y-0.5">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-black text-sm text-stone-900">${b.name} (${b.phone})</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${b.status === 'CONFIRMED' || b.status === 'ARRIVED' ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'}">${b.status}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-100 text-indigo-800">Deposit ₹${b.depositAmount || 0}: ${b.depositStatus || 'PAID'}</span>
+              </div>
+              <p class="text-stone-600">🪑 <strong>${b.tableName || 'Any Table'}</strong> • 👥 ${b.guests} Guests • 📅 ${b.date || 'Today'} at <strong>${b.time}</strong> (UTR: ${b.utr || 'N/A'})</p>
+            </div>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              ${b.status === 'CONFIRMED' ? `<button type="button" onclick="updateBookingDepositAction('${b.id}', 'ARRIVED')" class="px-2.5 py-1.5 rounded-xl bg-emerald-600 text-white font-extrabold">✅ Mark Arrived</button>` : ''}
+              <button type="button" onclick="updateBookingDepositAction('${b.id}', 'REFUND')" class="px-2.5 py-1.5 rounded-xl bg-blue-100 hover:bg-blue-200 text-blue-900 font-extrabold">💸 Refund Deposit</button>
+              <button type="button" onclick="updateBookingDepositAction('${b.id}', 'FORFEIT')" class="px-2.5 py-1.5 rounded-xl bg-red-100 hover:bg-red-200 text-red-900 font-extrabold">🚫 Forfeit Deposit</button>
+            </div>
+          </div>
+        `).join('') : '<p class="text-stone-400">No table booking requests yet.</p>';
+      }
+    };
+
+    window.addNewDiningTable = function() {
+      const name = document.getElementById('tbl-new-name').value.trim();
+      const zone = document.getElementById('tbl-new-zone')?.value.trim() || 'Main Hall';
+      const shape = document.getElementById('tbl-new-shape')?.value || 'SQUARE';
+      const seats = Number(document.getElementById('tbl-new-seats').value || 4);
+      if (!name) return showToast('Enter table name.', 'error');
+      diningTables.push({ id: 't_' + Date.now(), name, zone, shape, seats });
+      persistAllState();
+      document.getElementById('tbl-new-name').value = '';
+      renderTablesPanel();
+      showToast('Dining table added to Floor Map!', 'success');
+    };
+
+    window.copyTableQrLink = function(tableName) {
+      const base = window.location.origin + window.location.pathname;
+      const link = `${base}?outlet=${encodeURIComponent(currentOutletId)}&table=${encodeURIComponent(tableName)}`;
+      copyTextToClipboard(link);
+      showToast(`Table QR link copied for ${tableName}!`, 'success');
     };
 
     window.toggleCustomPayoutDates = function() {
@@ -1886,49 +2257,6 @@
       persistAllState();
       updateHeaderBranding();
       showToast('Outlet settings, Logo & Theme Color saved!', 'success');
-    };
-
-    // Tables & Bookings
-    window.renderTablesPanel = function() {
-      const tGrid = document.getElementById('owner-tables-grid');
-      if (tGrid) {
-        tGrid.innerHTML = diningTables.map(t => `
-          <div class="bg-white rounded-2xl border border-stone-200 p-3.5 text-xs space-y-2">
-            <div class="flex justify-between items-center">
-              <span class="font-black text-stone-900">🪑 ${t.name}</span>
-              <span class="px-2 py-0.5 rounded bg-stone-100 font-bold">${t.seats} Seats</span>
-            </div>
-            <button type="button" onclick="copyTableQrLink('${t.name}')" class="w-full py-1.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 font-extrabold">📲 Copy Table QR Link</button>
-          </div>
-        `).join('');
-      }
-      const bList = document.getElementById('owner-bookings-list');
-      if (bList) {
-        bList.innerHTML = tableBookings.length ? tableBookings.map(b => `
-          <div class="flex items-center justify-between p-2.5 rounded-xl bg-stone-50 border">
-            <span><strong>${b.name}</strong> (${b.phone}) • ${b.guests} Guests at ${b.time}</span>
-            <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold">${b.status}</span>
-          </div>
-        `).join('') : '<p class="text-stone-400">No table booking requests yet.</p>';
-      }
-    };
-
-    window.addNewDiningTable = function() {
-      const name = document.getElementById('tbl-new-name').value.trim();
-      const seats = Number(document.getElementById('tbl-new-seats').value || 4);
-      if (!name) return showToast('Enter table name.', 'error');
-      diningTables.push({ id: 't_' + Date.now(), name, seats });
-      persistAllState();
-      document.getElementById('tbl-new-name').value = '';
-      renderTablesPanel();
-      showToast('Dining table added!', 'success');
-    };
-
-    window.copyTableQrLink = function(tableName) {
-      const base = window.location.origin + window.location.pathname;
-      const link = `${base}?outlet=${encodeURIComponent(currentOutletId)}&table=${encodeURIComponent(tableName)}`;
-      copyTextToClipboard(link);
-      showToast(`Table QR link copied for ${tableName}!`, 'success');
     };
 
     // Riders & Payout PDF
@@ -2216,6 +2544,7 @@
       document.getElementById('sa-brand-name-input').value = marketplaceBrandName;
       document.getElementById('sa-hero-title-input').value = marketplaceHeroTitle;
       document.getElementById('sa-pin-input').value = superAdminPin;
+      setFeatureReleaseChannel(featureReleaseChannel, true);
       renderSuperAdminOutlets();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     };
@@ -2236,7 +2565,7 @@
       inp.type = inp.type === 'password' ? 'text' : 'password';
     };
 
-    window.setFeatureReleaseChannel = function(channel) {
+    window.setFeatureReleaseChannel = function(channel, silent = false) {
       featureReleaseChannel = channel;
       localStorage.setItem('arekar_feature_release_channel', channel);
       const btnT = document.getElementById('btn-release-testing');
@@ -2251,7 +2580,20 @@
         btnT.className = 'px-3 py-1.5 rounded-xl text-xs font-extrabold bg-stone-800 text-stone-300 hover:bg-stone-700 transition';
         desc.textContent = '🚀 New features are LIVE across ALL registered outlets.';
       }
-      showToast(`Release channel switched to ${channel}`, 'success');
+      if (currentRole === 'customer') renderCustomerStorefront();
+      if (currentRole === 'owner') renderOwnerDashboard();
+      if (!silent) showToast(`Release channel switched to ${channel}`, 'success');
+    };
+
+    window.toggleOutletChannel = function(oid) {
+      const item = outletRegistry.find(o => o.id === oid);
+      if (!item) return;
+      item.channel = item.channel === 'TESTING' ? 'PRODUCTION' : 'TESTING';
+      saveOutletRegistry();
+      renderSuperAdminOutlets();
+      if (currentRole === 'customer') renderCustomerStorefront();
+      if (currentRole === 'owner') renderOwnerDashboard();
+      showToast(`${item.name} switched to ${item.channel}`, 'info');
     };
 
     window.saveSuperAdminBranding = function() {
@@ -2292,7 +2634,7 @@
           <div class="p-3 rounded-2xl bg-stone-900 border border-stone-800 space-y-2">
             <div class="flex items-center justify-between">
               <h4 class="font-black text-xs text-white truncate">${o.name}</h4>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${o.channel === 'TESTING' ? 'bg-amber-400/20 text-amber-300' : 'bg-emerald-500/20 text-emerald-300'}">${o.channel || 'PRODUCTION'}</span>
+              <button type="button" onclick="toggleOutletChannel('${o.id}')" title="Click to toggle Testing / Production" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold cursor-pointer ${o.channel === 'TESTING' ? 'bg-amber-400/20 text-amber-300 border border-amber-400/40' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'}">${o.channel === 'TESTING' ? '🧪 TESTING' : '🚀 PRODUCTION'}</button>
             </div>
             <p class="text-[10px] text-stone-400 truncate font-mono">${directUrl}</p>
             <div class="flex gap-2">
@@ -2340,19 +2682,112 @@
     };
 
     window.openTableBookingModal = function() {
+      processExpiredTableBookings();
+      selectedBookingTableId = '';
+      const dateInp = document.getElementById('book-date');
+      if (dateInp && !dateInp.value) {
+        dateInp.value = new Date().toISOString().slice(0, 10);
+      }
+      const depAmt = settings.requireTableDeposit !== false ? Number(settings.tableBookingDeposit ?? 200) : 0;
+      const graceMins = Number(settings.tableBookingGraceMins ?? 15);
+      document.getElementById('book-policy-banner').textContent = depAmt > 0
+        ? `Compulsory Deposit ₹${depAmt} (100% adjusted in your Dine-In food bill)`
+        : `No advance deposit required • Table held for ${graceMins} mins`;
+      document.getElementById('book-deposit-amt-label').textContent = `₹${depAmt}`;
+      document.getElementById('book-upi-id-label').textContent = settings.upiId || 'arekarfood@upi';
+      document.getElementById('book-grace-warning-text').innerHTML = `⚠️ Note: Your table will be held for <strong>${graceMins} minutes</strong> past your selected time. If you do not arrive within ${graceMins} mins, the booking auto-cancels and the deposit of ₹${depAmt} is non-refundable. On arrival, ₹${depAmt} is 100% deducted from your food bill!`;
+      document.getElementById('book-deposit-payment-box').classList.toggle('hidden', depAmt <= 0);
+      document.getElementById('book-selected-table-label').textContent = 'Selected Table: None';
+      renderCustomerVisualSeatMap();
       document.getElementById('modal-booking').classList.remove('hidden');
+    };
+
+    window.selectBookingTableOnMap = function(tableId) {
+      selectedBookingTableId = tableId;
+      const tbl = diningTables.find(t => t.id === tableId);
+      document.getElementById('book-selected-table-label').textContent = tbl
+        ? `Selected Table: 🪑 ${tbl.name} (${tbl.zone || 'Main Hall'} • ${tbl.seats} Seats)`
+        : 'Selected Table: None';
+      renderCustomerVisualSeatMap();
+    };
+
+    window.renderCustomerVisualSeatMap = function() {
+      const mapEl = document.getElementById('cust-visual-seat-map');
+      if (!mapEl) return;
+      const selDate = document.getElementById('book-date')?.value || new Date().toISOString().slice(0, 10);
+      const selTime = document.getElementById('book-time')?.value || '20:00';
+      const zones = [...new Set(diningTables.map(t => t.zone || 'Main Hall'))];
+
+      mapEl.innerHTML = zones.map(zone => {
+        const zTables = diningTables.filter(t => (t.zone || 'Main Hall') === zone);
+        return `
+          <div class="space-y-1.5">
+            <div class="text-[10px] font-black uppercase tracking-wider text-stone-500">📍 ${zone}</div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              ${zTables.map(t => {
+                const isBooked = tableBookings.some(b =>
+                  b.tableName === t.name &&
+                  b.date === selDate &&
+                  (b.status === 'CONFIRMED' || b.status === 'ARRIVED') &&
+                  Math.abs(new Date(`${selDate}T${b.time}`).getTime() - new Date(`${selDate}T${selTime}`).getTime()) < 5400000
+                );
+                const isSelected = selectedBookingTableId === t.id;
+                const shapeCls = t.shape === 'ROUND' ? 'rounded-full' : (t.shape === 'FAMILY' ? 'rounded-2xl col-span-2' : 'rounded-2xl');
+                const stateCls = isBooked
+                  ? 'bg-red-100 border-red-400 text-red-800 cursor-not-allowed opacity-75'
+                  : isSelected
+                    ? 'bg-orange-600 border-orange-700 text-white shadow-md scale-[1.02]'
+                    : 'bg-emerald-50 hover:bg-emerald-100 border-emerald-500 text-emerald-950 cursor-pointer';
+                return `
+                  <button type="button" ${isBooked ? 'disabled' : ''} onclick="selectBookingTableOnMap('${t.id}')" class="border-2 ${shapeCls} ${stateCls} p-3 text-center transition">
+                    <p class="font-black text-xs">🪑 ${t.name}</p>
+                    <p class="text-[10px] font-bold opacity-85">${t.seats} Seats</p>
+                    <span class="inline-block mt-1 px-1.5 py-0.5 rounded text-[9px] font-black ${isBooked ? 'bg-red-200 text-red-900' : isSelected ? 'bg-white/20 text-white' : 'bg-emerald-200 text-emerald-900'}">${isBooked ? 'BOOKED' : isSelected ? 'SELECTED' : 'AVAILABLE'}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
     };
 
     window.submitTableBooking = function() {
       const name = document.getElementById('book-cust-name').value.trim();
       const phone = document.getElementById('book-cust-phone').value.trim();
-      const guests = document.getElementById('book-guests').value || '4';
+      const date = document.getElementById('book-date').value;
       const time = document.getElementById('book-time').value || '20:00';
-      if (!name || phone.length < 10) return showToast('Enter name and mobile number.', 'error');
-      tableBookings.unshift({ id: 'BK-' + Date.now(), name, phone, guests, time, status: 'CONFIRMED' });
+      const guests = document.getElementById('book-guests').value || '4';
+      const utr = (document.getElementById('book-deposit-utr')?.value || '').trim();
+      const tbl = diningTables.find(t => t.id === selectedBookingTableId);
+
+      if (!tbl) return showToast('Please select an available table from the floor map.', 'error');
+      if (!name || phone.length < 10) return showToast('Enter your name and 10-digit mobile number.', 'error');
+      if (!date || !time) return showToast('Select booking date and time.', 'error');
+
+      const depAmt = settings.requireTableDeposit !== false ? Number(settings.tableBookingDeposit ?? 200) : 0;
+      if (depAmt > 0 && utr.length < 6) {
+        return showToast(`Please pay ₹${depAmt} deposit via UPI and enter valid UTR number.`, 'error');
+      }
+
+      tableBookings.unshift({
+        id: 'BK-' + Math.floor(100000 + Math.random() * 900000),
+        tableId: tbl.id,
+        tableName: tbl.name,
+        name,
+        phone,
+        date,
+        time,
+        guests,
+        depositAmount: depAmt,
+        depositStatus: depAmt > 0 ? 'PAID' : 'NONE',
+        utr: utr || 'NO_DEPOSIT',
+        status: 'CONFIRMED',
+        createdTs: Date.now()
+      });
       persistAllState();
       closeModal('modal-booking');
-      showToast(`Table reserved for ${guests} guests at ${time}!`, 'success');
+      showToast(`Table ${tbl.name} reserved for ${date} at ${time}! Deposit ₹${depAmt} will auto-deduct from your bill.`, 'success');
     };
 
     // =========================================================================
