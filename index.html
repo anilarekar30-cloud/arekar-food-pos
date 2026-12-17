@@ -948,28 +948,72 @@
 
     const FALLBACK_DISH_IMAGE = REAL_DISH_PHOTOS.THALI_VEG;
     const STANDARD_PREFILLED_MENU_LIBRARY = [
-      { id: 'pf_v1', diet: 'VEG', subCategory: 'Snacks & Farsan', name: 'Mumbai Vada Pav (1 Pc)', marathi: 'मुंबई वडा पाव (१ नग)', price: 22, packing: 5, img: REAL_DISH_PHOTOS.VADA_PAV },
-      { id: 'pf_v2', diet: 'VEG', subCategory: 'Snacks & Farsan', name: 'Kolhapuri Misal Pav', marathi: 'कोल्हापुरी मिसळ पाव', price: 95, packing: 10, img: REAL_DISH_PHOTOS.MISAL_PAV },
-      { id: 'pf_v3', diet: 'VEG', subCategory: 'Snacks & Farsan', name: 'Kanda Poha & Sev', marathi: 'कांदा पोहे व शेव', price: 45, packing: 5, img: REAL_DISH_PHOTOS.POHA },
-      { id: 'pf_v4', diet: 'VEG', subCategory: 'Snacks & Farsan', name: 'Punjabi Samosa (2 Pcs)', marathi: 'पंजाबी समोसा (२ नग)', price: 40, packing: 5, img: REAL_DISH_PHOTOS.SAMOSA },
-      { id: 'pf_v5', diet: 'VEG', subCategory: 'Snacks & Farsan', name: 'Kothimbir Vadi Plate', marathi: 'कोथिंबीर वडी प्लेट', price: 70, packing: 10, img: REAL_DISH_PHOTOS.KOTHIMBIR_VADI },
-      { id: 'pf_v6', diet: 'VEG', subCategory: 'Main Course & Thali', name: 'Maharashtrian Gharghuti Veg Thali', marathi: 'महाराष्ट्रीयन घरगुती व्हेज थाळी', price: 160, packing: 15, img: REAL_DISH_PHOTOS.THALI_VEG },
-      { id: 'pf_v7', diet: 'VEG', subCategory: 'Main Course & Thali', name: 'Paneer Butter Masala', marathi: 'पनीर बटर मसाला', price: 190, packing: 15, img: REAL_DISH_PHOTOS.PANEER },
-      { id: 'pf_v8', diet: 'VEG', subCategory: 'Main Course & Thali', name: 'Homemade Chapati / Poli (2 Pcs)', marathi: 'घरगुती चपाती / पोळी (२ नग)', price: 30, packing: 5, img: REAL_DISH_PHOTOS.CHAPATI },
-      { id: 'pf_v9', diet: 'VEG', subCategory: 'Main Course & Thali', name: 'Jowar / Bajra Bhakri (1 Pc)', marathi: 'ज्वारी / बाजरी भाकरी (१ नग)', price: 25, packing: 5, img: REAL_DISH_PHOTOS.BHAKRI },
-      { id: 'pf_v10', diet: 'VEG', subCategory: 'Main Course & Thali', name: 'Dal Tadka & Jeera Rice Bowl', marathi: 'डाळ तडका व जिरा राईस', price: 130, packing: 10, img: REAL_DISH_PHOTOS.DAL_RICE },
-      { id: 'pf_v11', diet: 'VEG', subCategory: 'Upwas Specials', name: 'Sabudana Khichdi & Dahi', marathi: 'साबुदाणा खिचडी व दही', price: 80, packing: 10, img: REAL_DISH_PHOTOS.SABUDANA_KHICHDI },
-      { id: 'pf_v12', diet: 'VEG', subCategory: 'Upwas Specials', name: 'Sabudana Vada (2 Pcs) with Chutney', marathi: 'साबुदाणा वडा (२ नग) व चटणी', price: 75, packing: 10, img: REAL_DISH_PHOTOS.SABUDANA_VADA },
-      { id: 'pf_v13', diet: 'VEG', subCategory: 'Sweets & Beverages', name: 'Homemade Puran Poli (2 Pcs) with Ghee', marathi: 'साजूक तुपातील पुरणपोळी (२ नग)', price: 110, packing: 10, img: REAL_DISH_PHOTOS.PURAN_POLI },
-      { id: 'pf_v14', diet: 'VEG', subCategory: 'Sweets & Beverages', name: 'Kokum Solkadhi / Masala Taak', marathi: 'कोकम सोलकढी / मसाला ताक', price: 45, packing: 5, img: REAL_DISH_PHOTOS.SOLKADHI },
-      { id: 'pf_nv1', diet: 'NONVEG', subCategory: 'Chicken Starters & Snacks', name: 'Chicken Lollipop Fry (6 Pcs)', marathi: 'चिकन लॉलीपॉप फ्राय (६ पीस)', price: 180, packing: 15, img: REAL_DISH_PHOTOS.CHICKEN_LOLLIPOP },
-      { id: 'pf_nv2', diet: 'NONVEG', subCategory: 'Chicken Starters & Snacks', name: 'Malvani Chicken Sukka Plate', marathi: 'मालवणी चिकन सुक्का प्लेट', price: 190, packing: 15, img: REAL_DISH_PHOTOS.CHICKEN_SUKKA },
-      { id: 'pf_nv3', diet: 'NONVEG', subCategory: 'Chicken Starters & Snacks', name: 'Masala Egg Omelette Pav', marathi: 'मसाला ऑम्लेट पाव', price: 65, packing: 10, img: REAL_DISH_PHOTOS.OMELETTE_PAV },
-      { id: 'pf_nv4', diet: 'NONVEG', subCategory: 'Non-Veg Thali & Curry', name: 'Special Malvani Chicken Thali', marathi: 'स्पेशल मालवणी चिकन थाळी', price: 240, packing: 20, img: REAL_DISH_PHOTOS.NONVEG_THALI },
-      { id: 'pf_nv5', diet: 'NONVEG', subCategory: 'Non-Veg Thali & Curry', name: 'Kolhapuri Tambda-Pandhra Mutton Thali', marathi: 'कोल्हापुरी तांबडा-पांढरा मटण थाळी', price: 320, packing: 20, img: REAL_DISH_PHOTOS.MUTTON_THALI },
-      { id: 'pf_nv6', diet: 'NONVEG', subCategory: 'Non-Veg Thali & Curry', name: 'Butter Chicken Masala', marathi: 'बटर चिकन मसाला', price: 230, packing: 15, img: REAL_DISH_PHOTOS.NONVEG_THALI },
-      { id: 'pf_nv7', diet: 'NONVEG', subCategory: 'Seafood & Biryani', name: 'Surmai Tawa Fry Thali (Dahanu Special)', marathi: 'सुरमई तवा फ्राय थाळी', price: 340, packing: 20, img: REAL_DISH_PHOTOS.SEAFOOD },
-      { id: 'pf_nv8', diet: 'NONVEG', subCategory: 'Seafood & Biryani', name: 'Hyderabadi Chicken Dum Biryani', marathi: 'हैदराबादी चिकन दम बिर्याणी', price: 210, packing: 15, img: REAL_DISH_PHOTOS.BIRYANI }
+      // --- FAST FOOD ITEMS ---
+      { id: 'pf_ff1', diet: 'VEG', category: 'Fast Food Items', subCategory: 'Street Fast Food', name: 'Mumbai Vada Pav (2 Pcs)', marathi: 'मुंबई वडा पाव', price: 40, packing: 5, img: 'https://tse2.mm.bing.net/th?q=Mumbai%20Vada%20Pav%20full%20plate&w=600&h=400&c=7&rs=1&p=0' },
+      { id: 'pf_ff2', diet: 'VEG', category: 'Fast Food Items', subCategory: 'Street Fast Food', name: 'Kolhapuri Misal Pav', marathi: 'कोल्हापुरी मिसळ पाव', price: 95, packing: 10, img: 'https://tse2.mm.bing.net/th?q=Kolhapuri%20Misal%20Pav%20full%20plate&w=600&h=400&c=7&rs=1&p=0' },
+      { id: 'pf_ff3', diet: 'VEG', category: 'Fast Food Items', subCategory: 'Street Fast Food', name: 'Butter Pav Bhaji Full Plate', marathi: 'बटर पाव भाजी', price: 110, packing: 10, img: 'https://tse2.mm.bing.net/th?q=Butter%20Pav%20Bhaji%20full%20plate&w=600&h=400&c=7&rs=1&p=0' },
+      { id: 'pf_ff4', diet: 'VEG', category: 'Fast Food Items', subCategory: 'Street Fast Food', name: 'Punjabi Samosa (2 Pcs)', marathi: 'पंजाबी समोसा', price: 40, packing: 5, img: 'https://tse2.mm.bing.net/th?q=Punjabi%20Samosa%20chutney%20full%20plate&w=600&h=400&c=7&rs=1&p=0' },
+      { id: 'pf_ff5', diet: 'VEG', category: 'Fast Food Items', subCategory: 'Street Fast Food', name: 'Kanda Bhaji / Pakoda Plate', marathi: 'कांदा भजी प्लेट', price: 50, packing: 5, img: 'https://tse2.mm.bing.net/th?q=Kanda%20Bhaji%20Pakoda%20full%20plate&w=600&h=400&c=7&rs=1&p=0' },
+      { id: 'pf_ff6', diet: 'VEG', category: 'Fast Food Items', subCategory: 'Street Fast Food', name: 'Bread Patties (2 Pcs)', marathi: 'ब्रेड पॅटीस', price: 45, packing: 5, img: 'https://tse2.mm.bing.net/th?q=Indian%20Bread%20Pakora%20Patties%20full%20plate&w=600&h=400&c=7&rs=1&p=0' },
+      { id: 'pf_ff7', diet: 'VEG', category: 'Fast Food Items', subCategory: 'Street Fast Food', name: 'Kanda Poha & Sev', marathi: 'कांदा पोहे व शेव', price: 45, packing: 5, img: 'https://tse2.mm.bing.net/th?q=Kanda%20Poha%20Sev%20full%20plate&w=600&h=400&c=7&rs=1&p=0' },
+      { id: 'pf_ff8', diet: 'VEG', category: 'Fast Food Items', subCategory: 'Street Fast Food', name: 'Kothimbir Vadi Plate', marathi: 'कोथिंबीर वडी', price: 70, packing: 10, img: 'https://tse2.mm.bing.net/th?q=Kothimbir%20Vadi%20full%20plate&w=600&h=400&c=7&rs=1&p=0' },
+      { id: 'pf_ff9', diet: 'VEG', category: 'Fast Food Items', subCategory: 'Street Fast Food', name: 'Sabudana Khichdi & Dahi', marathi: 'साबुदाणा खिचडी दही', price: 80, packing: 10, img: 'https://tse2.mm.bing.net/th?q=Sabudana%20Khichdi%20Dahi%20full%20plate&w=600&h=400&c=7&rs=1&p=0' },
+      { id: 'pf_ff10', diet: 'VEG', category: 'Fast Food Items', subCategory: 'Street Fast Food', name: 'Sabudana Vada (2 Pcs)', marathi: 'साबुदाणा वडा', price: 75, packing: 10, img: 'https://tse2.mm.bing.net/th?q=Sabudana%20Vada%20chutney%20full%20plate&w=600&h=400&c=7&rs=1&p=0' },
+      { id: 'pf_ff11', diet: 'VEG', category: 'Fast Food Items', subCategory: 'Burgers, Pizza & Wraps', name: 'Veg Cheese Grilled Sandwich', marathi: 'व्हेज चीज ग्रिल्ड सँडविच', price: 110, packing: 10, img: 'https://tse2.mm.bing.net/th?q=Veg%20Cheese%20Grilled%20Sandwich%20full%20plate&w=600&h=400&c=7&rs=1&p=0' },
+      { id: 'pf_ff12', diet: 'VEG', category: 'Fast Food Items', subCategory: 'Burgers, Pizza & Wraps', name: 'Veg Aloo Tikki Burger', marathi: 'व्हेज बर्गर', price: 70, packing: 10, img: 'https://tse2.mm.bing.net/th?q=Veg%20Aloo%20Tikki%20Burger%20full%20plate&w=600&h=400&c=7&rs=1&p=0' },
+      { id: 'pf_ff13', diet: 'VEG', category: 'Fast Food Items', subCategory: 'Burgers, Pizza & Wraps', name: 'Margherita Cheese Pizza (8 inch)', marathi: 'मार्गरिटा पिझ्झा', price: 180, packing: 15, img: 'https://tse2.mm.bing.net/th?q=Margherita%20Cheese%20Pizza%20full%20plate&w=600&h=400&c=7&rs=1&p=0' },
+      { id: 'pf_ff14', diet: 'VEG', category: 'Fast Food Items', subCategory: 'Burgers, Pizza & Wraps', name: 'Crispy French Fries Full Plate', marathi: 'फ्रेंच फ्राईज', price: 85, packing: 10, img: 'https://tse2.mm.bing.net/th?q=Crispy%20French%20Fries%20full%20plate&w=600&h=400&c=7&rs=1&p=0' },
+      { id: 'pf_ff15', diet: 'VEG', category: 'Fast Food Items', subCategory: 'South Indian Fast Food', name: 'Masala Dosa Full Plate', marathi: 'मसाला डोसा', price: 90, packing: 10, img: 'https://tse2.mm.bing.net/th?q=Masala%20Dosa%20sambar%20chutney%20full%20plate&w=600&h=400&c=7&rs=1&p=0' },
+      { id: 'pf_ff16', diet: 'VEG', category: 'Fast Food Items', subCategory: 'South Indian Fast Food', name: 'Idli Sambar Chutney (3 Pcs)', marathi: 'इडली सांबार', price: 60, packing: 10, img: 'https://tse2.mm.bing.net/th?q=Idli%20Sambar%20chutney%20full%20plate&w=600&h=400&c=7&rs=1&p=0' },
+      { id: 'pf_ff17', diet: 'VEG', category: 'Fast Food Items', subCategory: 'South Indian Fast Food', name: 'Medu Vada Sambar (2 Pcs)', marathi: 'मेदू वडा सांबार', price: 65, packing: 10, img: 'https://tse2.mm.bing.net/th?q=Medu%20Vada%20Sambar%20full%20plate&w=600&h=400&c=7&rs=1&p=0' },
+
+      // --- CHINESE ITEMS ---
+      { id: 'pf_ch1', diet: 'VEG', category: 'Chinese Items', subCategory: 'Veg Chinese', name: 'Veg Hakka Noodles Full Plate', marathi: 'व्हेज हक्का नूडल्स', price: 130, packing: 15, img: 'https://tse2.mm.bing.net/th?q=Veg%20Hakka%20Noodles%20full%20plate&w=600&h=400&c=7&rs=1&p=0' },
+      { id: 'pf_ch2', diet: 'VEG', category: 'Chinese Items', subCategory: 'Veg Chinese', name: 'Veg Schezwan Fried Rice', marathi: 'व्हेज शेजवान फ्राईड राईस', price: 140, packing: 15, img: 'https://tse2.mm.bing.net/th?q=Veg%20Schezwan%20Fried%20Rice%20full%20plate&w=600&h=400&c=7&rs=1&p=0' },
+      { id: 'pf_ch3', diet: 'VEG', category: 'Chinese Items', subCategory: 'Veg Chinese', name: 'Veg Manchurian Dry / Gravy', marathi: 'व्हेज मंचुरियन', price: 140, packing: 15, img: 'https://tse2.mm.bing.net/th?q=Veg%20Manchurian%20full%20plate&w=600&h=400&c=7&rs=1&p=0' },
+      { id: 'pf_ch4', diet: 'VEG', category: 'Chinese Items', subCategory: 'Veg Chinese', name: 'Paneer Chilli Full Plate', marathi: 'पनीर चिली', price: 170, packing: 15, img: 'https://tse2.mm.bing.net/th?q=Paneer%20Chilli%20full%20plate&w=600&h=400&c=7&rs=1&p=0' },
+      { id: 'pf_ch5', diet: 'VEG', category: 'Chinese Items', subCategory: 'Veg Chinese', name: 'Veg Triple Schezwan Rice', marathi: 'व्हेज ट्रिपल राईस', price: 170, packing: 15, img: 'https://tse2.mm.bing.net/th?q=Veg%20Triple%20Schezwan%20Rice%20full%20plate&w=600&h=400&c=7&rs=1&p=0' },
+      { id: 'pf_ch6', diet: 'VEG', category: 'Chinese Items', subCategory: 'Veg Chinese', name: 'Veg Manchow Soup', marathi: 'व्हेज मंचाव सूप', price: 85, packing: 10, img: 'https://tse2.mm.bing.net/th?q=Veg%20Manchow%20Soup%20bowl%20full%20plate&w=600&h=400&c=7&rs=1&p=0' },
+      { id: 'pf_ch7', diet: 'NONVEG', category: 'Chinese Items', subCategory: 'Non-Veg Chinese', name: 'Chicken Hakka Noodles Full Plate', marathi: 'चिकन हक्का नूडल्स', price: 160, packing: 15, img: 'https://tse2.mm.bing.net/th?q=Chicken%20Hakka%20Noodles%20full%20plate&w=600&h=400&c=7&rs=1&p=0' },
+      { id: 'pf_ch8', diet: 'NONVEG', category: 'Chinese Items', subCategory: 'Non-Veg Chinese', name: 'Chicken Schezwan Fried Rice', marathi: 'चिकन शेजवान फ्राईड राईस', price: 170, packing: 15, img: 'https://tse2.mm.bing.net/th?q=Chicken%20Schezwan%20Fried%20Rice%20full%20plate&w=600&h=400&c=7&rs=1&p=0' },
+      { id: 'pf_ch9', diet: 'NONVEG', category: 'Chinese Items', subCategory: 'Non-Veg Chinese', name: 'Chicken Chilli Dry / Gravy', marathi: 'चिकन चिली', price: 185, packing: 15, img: 'https://tse2.mm.bing.net/th?q=Chicken%20Chilli%20full%20plate&w=600&h=400&c=7&rs=1&p=0' },
+      { id: 'pf_ch10', diet: 'NONVEG', category: 'Chinese Items', subCategory: 'Non-Veg Chinese', name: 'Chicken Lollipop Fry (6 Pcs)', marathi: 'चिकन लॉलीपॉप', price: 180, packing: 15, img: 'https://tse2.mm.bing.net/th?q=Chicken%20Lollipop%20Fry%20full%20plate&w=600&h=400&c=7&rs=1&p=0' },
+      { id: 'pf_ch11', diet: 'NONVEG', category: 'Chinese Items', subCategory: 'Non-Veg Chinese', name: 'Chicken Triple Schezwan Rice', marathi: 'चिकन ट्रिपल राईस', price: 200, packing: 15, img: 'https://tse2.mm.bing.net/th?q=Chicken%20Triple%20Schezwan%20Rice%20full%20plate&w=600&h=400&c=7&rs=1&p=0' },
+      { id: 'pf_ch12', diet: 'NONVEG', category: 'Chinese Items', subCategory: 'Non-Veg Chinese', name: 'Egg Fried Rice Full Plate', marathi: 'एग फ्राईड राईस', price: 130, packing: 15, img: 'https://tse2.mm.bing.net/th?q=Egg%20Fried%20Rice%20full%20plate&w=600&h=400&c=7&rs=1&p=0' },
+
+      // --- RESTAURANT ITEMS ---
+      { id: 'pf_rs1', diet: 'VEG', category: 'Restaurant Items', subCategory: 'Veg Main Course & Thali', name: 'Maharashtrian Gharghuti Veg Thali', marathi: 'महाराष्ट्रीयन व्हेज थाळी', price: 160, packing: 15, img: 'https://tse2.mm.bing.net/th?q=Maharashtrian%20Veg%20Thali%20full%20plate&w=600&h=400&c=7&rs=1&p=0' },
+      { id: 'pf_rs2', diet: 'VEG', category: 'Restaurant Items', subCategory: 'Veg Main Course & Thali', name: 'Paneer Butter Masala Full Plate', marathi: 'पनीर बटर मसाला', price: 190, packing: 15, img: 'https://tse2.mm.bing.net/th?q=Paneer%20Butter%20Masala%20full%20plate&w=600&h=400&c=7&rs=1&p=0' },
+      { id: 'pf_rs3', diet: 'VEG', category: 'Restaurant Items', subCategory: 'Veg Main Course & Thali', name: 'Veg Kolhapuri Full Plate', marathi: 'व्हेज कोल्हापुरी', price: 170, packing: 15, img: 'https://tse2.mm.bing.net/th?q=Veg%20Kolhapuri%20curry%20full%20plate&w=600&h=400&c=7&rs=1&p=0' },
+      { id: 'pf_rs4', diet: 'VEG', category: 'Restaurant Items', subCategory: 'Veg Main Course & Thali', name: 'Dal Tadka & Jeera Rice Bowl', marathi: 'डाळ तडका व जिरा राईस', price: 130, packing: 10, img: 'https://tse2.mm.bing.net/th?q=Dal%20Tadka%20Jeera%20Rice%20full%20plate&w=600&h=400&c=7&rs=1&p=0' },
+      { id: 'pf_rs5', diet: 'VEG', category: 'Restaurant Items', subCategory: 'Breads & Rice', name: 'Homemade Chapati / Poli (2 Pcs)', marathi: 'घरगुती चपाती / पोळी', price: 30, packing: 5, img: 'https://tse2.mm.bing.net/th?q=Indian%20Chapati%20Roti%20full%20plate&w=600&h=400&c=7&rs=1&p=0' },
+      { id: 'pf_rs6', diet: 'VEG', category: 'Restaurant Items', subCategory: 'Breads & Rice', name: 'Jowar / Bajra Bhakri (1 Pc)', marathi: 'ज्वारी / बाजरी भाकरी', price: 25, packing: 5, img: 'https://tse2.mm.bing.net/th?q=Jowar%20Bhakri%20full%20plate&w=600&h=400&c=7&rs=1&p=0' },
+      { id: 'pf_rs7', diet: 'VEG', category: 'Restaurant Items', subCategory: 'Breads & Rice', name: 'Butter Naan / Roti', marathi: 'बटर नान / रोटी', price: 40, packing: 5, img: 'https://tse2.mm.bing.net/th?q=Butter%20Naan%20Roti%20full%20plate&w=600&h=400&c=7&rs=1&p=0' },
+      { id: 'pf_rs8', diet: 'VEG', category: 'Restaurant Items', subCategory: 'Biryani & Seafood', name: 'Veg Dum Biryani Full Plate', marathi: 'व्हेज दम बिर्याणी', price: 160, packing: 15, img: 'https://tse2.mm.bing.net/th?q=Veg%20Dum%20Biryani%20full%20plate&w=600&h=400&c=7&rs=1&p=0' },
+      { id: 'pf_rs9', diet: 'NONVEG', category: 'Restaurant Items', subCategory: 'Non-Veg Thali & Curry', name: 'Special Malvani Chicken Thali', marathi: 'स्पेशल मालवणी चिकन थाळी', price: 240, packing: 20, img: 'https://tse2.mm.bing.net/th?q=Malvani%20Chicken%20Thali%20full%20plate&w=600&h=400&c=7&rs=1&p=0' },
+      { id: 'pf_rs10', diet: 'NONVEG', category: 'Restaurant Items', subCategory: 'Non-Veg Thali & Curry', name: 'Kolhapuri Mutton Thali', marathi: 'कोल्हापुरी मटण थाळी', price: 320, packing: 20, img: 'https://tse2.mm.bing.net/th?q=Kolhapuri%20Mutton%20Thali%20full%20plate&w=600&h=400&c=7&rs=1&p=0' },
+      { id: 'pf_rs11', diet: 'NONVEG', category: 'Restaurant Items', subCategory: 'Non-Veg Thali & Curry', name: 'Butter Chicken Masala Full Plate', marathi: 'बटर चिकन मसाला', price: 230, packing: 15, img: 'https://tse2.mm.bing.net/th?q=Butter%20Chicken%20Masala%20full%20plate&w=600&h=400&c=7&rs=1&p=0' },
+      { id: 'pf_rs12', diet: 'NONVEG', category: 'Restaurant Items', subCategory: 'Non-Veg Thali & Curry', name: 'Malvani Chicken Sukka Plate', marathi: 'मालवणी चिकन सुक्का', price: 190, packing: 15, img: 'https://tse2.mm.bing.net/th?q=Malvani%20Chicken%20Sukka%20full%20plate&w=600&h=400&c=7&rs=1&p=0' },
+      { id: 'pf_rs13', diet: 'NONVEG', category: 'Restaurant Items', subCategory: 'Non-Veg Thali & Curry', name: 'Masala Egg Omelette Pav', marathi: 'मसाला ऑम्लेट पाव', price: 65, packing: 10, img: 'https://tse2.mm.bing.net/th?q=Masala%20Omelette%20Pav%20full%20plate&w=600&h=400&c=7&rs=1&p=0' },
+      { id: 'pf_rs14', diet: 'NONVEG', category: 'Restaurant Items', subCategory: 'Biryani & Seafood', name: 'Hyderabadi Chicken Dum Biryani', marathi: 'हैदराबादी चिकन बिर्याणी', price: 210, packing: 15, img: 'https://tse2.mm.bing.net/th?q=Hyderabadi%20Chicken%20Dum%20Biryani%20full%20plate&w=600&h=400&c=7&rs=1&p=0' },
+      { id: 'pf_rs15', diet: 'NONVEG', category: 'Restaurant Items', subCategory: 'Biryani & Seafood', name: 'Surmai Tawa Fry Thali', marathi: 'सुरमई तवा फ्राय थाळी', price: 340, packing: 20, img: 'https://tse2.mm.bing.net/th?q=Surmai%20Tawa%20Fry%20Thali%20full%20plate&w=600&h=400&c=7&rs=1&p=0' },
+      { id: 'pf_rs16', diet: 'NONVEG', category: 'Restaurant Items', subCategory: 'Biryani & Seafood', name: 'Prawns / Kolambi Masala Plate', marathi: 'कोळंबी मसाला प्लेट', price: 280, packing: 20, img: 'https://tse2.mm.bing.net/th?q=Prawns%20Kolambi%20Masala%20full%20plate&w=600&h=400&c=7&rs=1&p=0' },
+
+      // --- GHARGHUTI PADARTH (HOMEMADE) ---
+      { id: 'pf_gh1', diet: 'VEG', category: 'Gharghuti Padarth (Homemade)', subCategory: 'Ladoo & Sweets', name: 'Methi Ladoo (250g / 500g Box)', marathi: 'मेथीचे लाडू', price: 220, packing: 10, img: 'https://tse2.mm.bing.net/th?q=Methi%20Ladoo%20Indian%20sweet%20full%20plate&w=600&h=400&c=7&rs=1&p=0' },
+      { id: 'pf_gh2', diet: 'VEG', category: 'Gharghuti Padarth (Homemade)', subCategory: 'Ladoo & Sweets', name: 'Rava Ladoo (6 Pcs Plate)', marathi: 'रव्याचे लाडू', price: 120, packing: 10, img: 'https://tse2.mm.bing.net/th?q=Rava%20Ladoo%20full%20plate&w=600&h=400&c=7&rs=1&p=0' },
+      { id: 'pf_gh3', diet: 'VEG', category: 'Gharghuti Padarth (Homemade)', subCategory: 'Ladoo & Sweets', name: 'Besan Ladoo (6 Pcs Plate)', marathi: 'बेसनाचे लाडू', price: 130, packing: 10, img: 'https://tse2.mm.bing.net/th?q=Besan%20Ladoo%20full%20plate&w=600&h=400&c=7&rs=1&p=0' },
+      { id: 'pf_gh4', diet: 'VEG', category: 'Gharghuti Padarth (Homemade)', subCategory: 'Ladoo & Sweets', name: 'Gul Papdi / Sukhdi Full Plate', marathi: 'गुळपापडी / सुखडी', price: 140, packing: 10, img: 'https://tse2.mm.bing.net/th?q=Gul%20Papdi%20Sukhdi%20full%20plate&w=600&h=400&c=7&rs=1&p=0' },
+      { id: 'pf_gh5', diet: 'VEG', category: 'Gharghuti Padarth (Homemade)', subCategory: 'Ladoo & Sweets', name: 'Shengdana Ladoo (6 Pcs)', marathi: 'शेंगदाणा लाडू', price: 90, packing: 5, img: 'https://tse2.mm.bing.net/th?q=Shengdana%20Peanut%20Ladoo%20full%20plate&w=600&h=400&c=7&rs=1&p=0' },
+      { id: 'pf_gh6', diet: 'VEG', category: 'Gharghuti Padarth (Homemade)', subCategory: 'Ladoo & Sweets', name: 'Ukadiche Modak (5 Pcs)', marathi: 'उकडीचे मोदक', price: 160, packing: 10, img: 'https://tse2.mm.bing.net/th?q=Ukadiche%20Modak%20full%20plate&w=600&h=400&c=7&rs=1&p=0' },
+      { id: 'pf_gh7', diet: 'VEG', category: 'Gharghuti Padarth (Homemade)', subCategory: 'Thepla & Poli', name: 'Homemade Puran Poli (2 Pcs)', marathi: 'घरगुती पुरणपोळी', price: 110, packing: 10, img: 'https://tse2.mm.bing.net/th?q=Maharashtrian%20Puran%20Poli%20full%20plate&w=600&h=400&c=7&rs=1&p=0' },
+      { id: 'pf_gh8', diet: 'VEG', category: 'Gharghuti Padarth (Homemade)', subCategory: 'Thepla & Poli', name: 'Methi Thepla (4 Pcs) with Chutney', marathi: 'मेथी थेपला', price: 100, packing: 10, img: 'https://tse2.mm.bing.net/th?q=Methi%20Thepla%20chutney%20full%20plate&w=600&h=400&c=7&rs=1&p=0' },
+      { id: 'pf_gh9', diet: 'VEG', category: 'Gharghuti Padarth (Homemade)', subCategory: 'Thepla & Poli', name: 'Thalipeeth with Dahi & Loni', marathi: 'थालीपीठ व दही', price: 95, packing: 10, img: 'https://tse2.mm.bing.net/th?q=Maharashtrian%20Thalipeeth%20full%20plate&w=600&h=400&c=7&rs=1&p=0' },
+      { id: 'pf_gh10', diet: 'VEG', category: 'Gharghuti Padarth (Homemade)', subCategory: 'Faral & Snacks', name: 'Bhajnichi Chakli (250g Pack)', marathi: 'भाजणीची चकली', price: 110, packing: 10, img: 'https://tse2.mm.bing.net/th?q=Bhajnichi%20Chakli%20full%20plate&w=600&h=400&c=7&rs=1&p=0' },
+      { id: 'pf_gh11', diet: 'VEG', category: 'Gharghuti Padarth (Homemade)', subCategory: 'Faral & Snacks', name: 'Poha Chivda / Chiwda (250g)', marathi: 'पातळ पोह्याचा चिवडा', price: 95, packing: 10, img: 'https://tse2.mm.bing.net/th?q=Patal%20Poha%20Chivda%20full%20plate&w=600&h=400&c=7&rs=1&p=0' },
+      { id: 'pf_gh12', diet: 'VEG', category: 'Gharghuti Padarth (Homemade)', subCategory: 'Faral & Snacks', name: 'Shankarpali Sweet / Salty (250g)', marathi: 'शंकरपाळी', price: 100, packing: 10, img: 'https://tse2.mm.bing.net/th?q=Shankarpali%20snack%20full%20plate&w=600&h=400&c=7&rs=1&p=0' },
+      { id: 'pf_gh13', diet: 'VEG', category: 'Gharghuti Padarth (Homemade)', subCategory: 'Faral & Snacks', name: 'Karanji (4 Pcs Plate)', marathi: 'करंजी', price: 110, packing: 10, img: 'https://tse2.mm.bing.net/th?q=Maharashtrian%20Karanji%20Gujiya%20full%20plate&w=600&h=400&c=7&rs=1&p=0' },
+      { id: 'pf_gh14', diet: 'VEG', category: 'Gharghuti Padarth (Homemade)', subCategory: 'Faral & Snacks', name: 'Kokum Solkadhi / Masala Taak', marathi: 'कोकम सोलकढी / ताक', price: 45, packing: 5, img: 'https://tse2.mm.bing.net/th?q=Kokum%20Solkadhi%20glass%20full%20plate&w=600&h=400&c=7&rs=1&p=0' }
     ];
 
     let outletRegistry = JSON.parse(localStorage.getItem('arekar_outlet_registry') || 'null') || JSON.parse(JSON.stringify(DEFAULT_OUTLETS));
@@ -1318,8 +1362,8 @@
 
       gridEl.innerHTML = filtered.map(item => `
         <button type="button" onclick="selectCatalogueDishForComparison('${item.name.replace(/'/g, "\\'")}')" class="group text-left bg-stone-50 hover:bg-orange-50 rounded-2xl border border-stone-200 hover:border-orange-500 overflow-hidden shadow-2xs transition flex flex-col">
-          <div class="w-full h-28 bg-stone-200 overflow-hidden relative">
-            <img src="${item.img}" alt="" onerror="this.onerror=null;this.src='${getAuthenticDishFallback(item.name, item.diet)}';" class="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+          <div class="w-full h-28 bg-stone-50 overflow-hidden relative">
+            <img src="${item.img}" alt="" onerror="this.onerror=null;this.src='${getAuthenticDishFallback(item.name, item.diet)}';" class="w-full h-full object-contain bg-stone-50 p-1 group-hover:scale-105 transition-transform" />
             <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-black bg-white/95 ${item.diet === 'VEG' ? 'text-emerald-700' : 'text-red-700'}">${item.diet === 'VEG' ? '🟢 VEG' : '🔴 NON-VEG'}</span>
           </div>
           <div class="p-2.5 space-y-0.5">
@@ -1374,7 +1418,7 @@
           return `
             <div class="bg-white rounded-3xl border border-stone-200 p-4 flex flex-col justify-between gap-3 shadow-2xs ${isUnavail ? 'opacity-60 grayscale' : ''}">
               <div class="flex items-start gap-3">
-                <img src="${dishImg}" alt="" onerror="this.onerror=null;this.src='${getAuthenticDishFallback(m.dish.name, m.dish.diet)}';" class="w-20 h-20 rounded-2xl object-cover shrink-0 bg-stone-100 border border-stone-200" />
+                <img src="${dishImg}" alt="" onerror="this.onerror=null;this.src='${getAuthenticDishFallback(m.dish.name, m.dish.diet)}';" class="w-20 h-20 rounded-2xl object-contain bg-stone-50 p-1 shrink-0 border border-stone-200" />
                 <div class="min-w-0 flex-1 space-y-1">
                   <div class="flex items-center justify-between gap-1">
                     <span class="px-2 py-0.5 rounded-full bg-orange-100 text-orange-800 text-[10px] font-black truncate">🏪 ${m.outlet.name}</span>
@@ -1610,8 +1654,8 @@
         return `
           <div class="bg-white rounded-3xl border border-stone-200 overflow-hidden shadow-2xs flex flex-col justify-between transition ${isUnavailable ? 'opacity-55 grayscale contrast-75' : 'hover:border-orange-400'}">
             <div>
-              <div class="relative w-full h-40 bg-stone-100 overflow-hidden">
-                <img src="${dishPhoto}" alt="" onerror="this.onerror=null;this.src='${getAuthenticDishFallback(item.name, item.diet)}';" class="w-full h-full object-cover" />
+              <div class="relative w-full h-40 bg-stone-50 overflow-hidden">
+                <img src="${dishPhoto}" alt="" onerror="this.onerror=null;this.src='${getAuthenticDishFallback(item.name, item.diet)}';" class="w-full h-full object-contain bg-stone-50 p-1" />
                 <div class="absolute top-2.5 left-2.5 flex items-center gap-1.5">
                   <span class="px-2 py-0.5 rounded-full bg-white/95 text-[10px] font-black shadow-2xs ${item.diet === 'NONVEG' ? 'text-red-700' : 'text-emerald-700'}">${item.diet === 'NONVEG' ? '🔴 NON-VEG' : '🟢 VEG'}</span>
                   <span class="px-2 py-0.5 rounded-full bg-stone-900/85 text-white text-[10px] font-bold">${item.category}</span>
@@ -2022,8 +2066,8 @@
         const dishPhoto = (item.img && !item.img.startsWith('data:image/svg+xml') && !item.img.includes('unsplash.com') && !item.img.includes('wikimedia.org')) ? item.img : getAuthenticDishImage(item.name, item.diet);
         return `
         <div class="bg-white rounded-3xl border border-stone-200 p-3.5 flex items-center gap-3 text-xs">
-          <label class="relative w-16 h-16 rounded-2xl overflow-hidden bg-stone-100 shrink-0 cursor-pointer group border border-stone-200" title="Click to upload dish photo">
-            <img src="${dishPhoto}" alt="" onerror="this.onerror=null;this.src='${getAuthenticDishFallback(item.name, item.diet)}';" class="w-full h-full object-cover" />
+          <label class="relative w-16 h-16 rounded-2xl overflow-hidden bg-stone-50 shrink-0 cursor-pointer group border border-stone-200" title="Click to upload dish photo">
+            <img src="${dishPhoto}" alt="" onerror="this.onerror=null;this.src='${getAuthenticDishFallback(item.name, item.diet)}';" class="w-full h-full object-contain bg-stone-50 p-1" />
             <span class="absolute inset-0 bg-black/50 text-white text-[9px] font-extrabold flex items-center justify-center opacity-0 group-hover:opacity-100 transition">📷 Photo</span>
             <input type="file" accept="image/*" onchange="uploadDishPhoto(${idx}, this)" class="hidden" />
           </label>
@@ -2175,7 +2219,7 @@
       listEl.innerHTML = finalItems.length ? finalItems.map(item => `
         <div class="bg-white rounded-2xl border ${item.selected ? 'border-emerald-500 ring-1 ring-emerald-400' : 'border-stone-200'} p-2.5 flex items-center gap-2.5">
           <input type="checkbox" ${item.selected ? 'checked' : ''} onchange="prefilledCatalogDrafts['${item.id}'].selected=this.checked;renderPrefilledMasterCatalog()" class="w-4 h-4 accent-emerald-600 shrink-0 cursor-pointer" />
-          <img src="${item.img}" alt="" onerror="this.onerror=null;this.src='${getAuthenticDishFallback(item.name, item.diet)}';" class="w-14 h-14 rounded-xl object-cover shrink-0 bg-stone-100 border border-stone-200" />
+          <img src="${item.img}" alt="" onerror="this.onerror=null;this.src='${getAuthenticDishFallback(item.name, item.diet)}';" class="w-14 h-14 rounded-xl object-contain bg-stone-50 p-1 shrink-0 border border-stone-200" />
           <div class="min-w-0 flex-1 space-y-1">
             <div class="flex items-center gap-1.5 flex-wrap"><span class="px-1.5 py-0.5 rounded text-[9px] font-black ${item.diet === 'VEG' ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'}">${item.diet === 'VEG' ? '🟢 VEG' : '🔴 NON-VEG'}</span><span class="text-[10px] font-bold text-stone-500 truncate">${item.subCategory}</span></div>
             <p class="font-black text-xs text-stone-900 truncate">${item.name}</p>
