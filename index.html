@@ -464,6 +464,7 @@
             <select id="sch-type" onchange="updateSchemeValuePlaceholder()" class="px-3 py-2 rounded-xl border border-stone-200 font-bold">
               <option value="PERCENT">Percentage Discount (% Off)</option>
               <option value="FLAT_OFF">Flat Cash Discount (₹ Off)</option>
+              <option value="ITEM_COMBO">Buy Item → Discount on 2nd Item (₹ / %)</option>
               <option value="FREE_GIFT">Free Gift Dish / Sweet</option>
               <option value="FREE_DELIVERY">Free Home Delivery</option>
               <option value="BOGO">Buy 1 Get 1 / Combo Deal</option>
@@ -472,6 +473,29 @@
             <input id="sch-min-order" type="number" value="300" placeholder="Min Order ₹" class="px-3 py-2 rounded-xl border border-stone-200" />
             <input id="sch-value" type="text" placeholder="Discount % (e.g., 10)" class="px-3 py-2 rounded-xl border border-stone-200" />
             <button type="button" onclick="addNewScheme()" class="px-4 py-2 rounded-xl bg-orange-600 text-white font-extrabold">+ Launch Offer</button>
+          </div>
+
+          <!-- Item Combo Discount Fields -->
+          <div id="sch-combo-fields" class="hidden grid grid-cols-1 sm:grid-cols-4 gap-2 p-3 rounded-2xl bg-amber-50 border border-amber-200">
+            <div>
+              <label class="block font-bold text-stone-600 mb-1">१) हा पदार्थ घेतल्यावर (Buy Item)</label>
+              <select id="sch-buy-item" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white font-bold"></select>
+            </div>
+            <div>
+              <label class="block font-bold text-stone-600 mb-1">२) या पदार्थावर सूट (Get Discount On)</label>
+              <select id="sch-target-item" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white font-bold"></select>
+            </div>
+            <div>
+              <label class="block font-bold text-stone-600 mb-1">सूट प्रकार (₹ किंवा %)</label>
+              <select id="sch-combo-disc-type" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white font-bold">
+                <option value="FLAT">अमुक ₹ कमी (Flat ₹ Off)</option>
+                <option value="PERCENT">अमुक % कमी (% Off)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-stone-600 mb-1">सूट रक्कम / टक्केवारी</label>
+              <input id="sch-combo-disc-val" type="number" min="1" placeholder="उदा. 20 किंवा 15" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white font-bold" />
+            </div>
           </div>
         </div>
         <div id="owner-schemes-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
@@ -1546,7 +1570,7 @@
       if (offerStrip) {
         if (schemes.length) {
           offerStrip.classList.remove('hidden');
-          offerStrip.innerHTML = schemes.map(s => `<span class="px-3 py-1.5 rounded-2xl bg-amber-100 border border-amber-300 text-amber-950 text-xs font-extrabold shrink-0">🎁 ${s.title} (Min ₹${s.minOrder})</span>`).join('');
+          offerStrip.innerHTML = schemes.map(s => `<span class="px-3 py-1.5 rounded-2xl bg-amber-100 border border-amber-300 text-amber-950 text-xs font-extrabold shrink-0">🎁 ${s.title}${s.minOrder ? ` (Min ₹${s.minOrder})` : ''}</span>`).join('');
         } else offerStrip.classList.add('hidden');
       }
 
@@ -1699,12 +1723,33 @@
       let discount = 0, appliedScheme = null, freeDeliveryScheme = false;
 
       if (subtotal > 0 && schemes.length) {
-        const eligible = schemes.filter(s => subtotal >= Number(s.minOrder || 0));
-        if (eligible.length) {
-          appliedScheme = eligible[eligible.length - 1];
-          if (appliedScheme.type === 'PERCENT') discount = Math.round((subtotal * Number(appliedScheme.value || 0)) / 100);
-          else if (appliedScheme.type === 'FLAT_OFF') discount = Math.min(subtotal, Number(appliedScheme.value || 0));
-          else if (appliedScheme.type === 'FREE_DELIVERY') freeDeliveryScheme = true;
+        const comboScheme = schemes.find(s => {
+          if (s.type !== 'ITEM_COMBO') return false;
+          if (subtotal < Number(s.minOrder || 0)) return false;
+          const hasBuy = cart.find(c => c.id === s.buyItemId);
+          const hasTarget = cart.find(c => c.id === s.targetItemId);
+          if (!hasBuy || !hasTarget) return false;
+          if (s.buyItemId === s.targetItemId && hasBuy.qty < 2) return false;
+          return true;
+        });
+
+        if (comboScheme) {
+          appliedScheme = comboScheme;
+          const targetInCart = cart.find(c => c.id === comboScheme.targetItemId);
+          const targetPrice = targetInCart ? targetInCart.price : 0;
+          if (comboScheme.comboDiscType === 'PERCENT') {
+            discount = Math.round((targetPrice * Number(comboScheme.comboDiscVal || 0)) / 100);
+          } else {
+            discount = Math.min(targetPrice, Number(comboScheme.comboDiscVal || 0));
+          }
+        } else {
+          const eligible = schemes.filter(s => s.type !== 'ITEM_COMBO' && subtotal >= Number(s.minOrder || 0));
+          if (eligible.length) {
+            appliedScheme = eligible[eligible.length - 1];
+            if (appliedScheme.type === 'PERCENT') discount = Math.round((subtotal * Number(appliedScheme.value || 0)) / 100);
+            else if (appliedScheme.type === 'FLAT_OFF') discount = Math.min(subtotal, Number(appliedScheme.value || 0));
+            else if (appliedScheme.type === 'FREE_DELIVERY') freeDeliveryScheme = true;
+          }
         }
       }
 
@@ -2219,12 +2264,29 @@
     window.updateSchemeValuePlaceholder = function() {
       const t = document.getElementById('sch-type').value;
       const inp = document.getElementById('sch-value');
+      const comboBox = document.getElementById('sch-combo-fields');
       if (!inp) return;
-      if (t === 'PERCENT') inp.placeholder = 'Discount % (e.g., 10)';
-      else if (t === 'FLAT_OFF') inp.placeholder = 'Flat Discount ₹ (e.g., 50)';
-      else if (t === 'FREE_GIFT') inp.placeholder = 'Free Dish Name (e.g., Gulab Jamun)';
-      else if (t === 'FREE_DELIVERY') inp.placeholder = 'FREE DELIVERY';
-      else inp.placeholder = 'Combo / BOGO Details';
+
+      if (t === 'ITEM_COMBO') {
+        inp.placeholder = 'Auto from below';
+        inp.disabled = true;
+        if (comboBox) {
+          comboBox.classList.remove('hidden');
+          const opts = menu.map(m => `<option value="${m.id}">${m.name} (₹${m.price})</option>`).join('');
+          const buySel = document.getElementById('sch-buy-item');
+          const targetSel = document.getElementById('sch-target-item');
+          if (buySel) buySel.innerHTML = opts;
+          if (targetSel) targetSel.innerHTML = opts;
+        }
+      } else {
+        inp.disabled = false;
+        if (comboBox) comboBox.classList.add('hidden');
+        if (t === 'PERCENT') inp.placeholder = 'Discount % (e.g., 10)';
+        else if (t === 'FLAT_OFF') inp.placeholder = 'Flat Discount ₹ (e.g., 50)';
+        else if (t === 'FREE_GIFT') inp.placeholder = 'Free Dish Name (e.g., Gulab Jamun)';
+        else if (t === 'FREE_DELIVERY') inp.placeholder = 'FREE DELIVERY';
+        else inp.placeholder = 'Combo / BOGO Details';
+      }
     };
 
     window.addNewScheme = function() {
@@ -2233,7 +2295,34 @@
       const minOrder = Number(document.getElementById('sch-min-order').value || 0);
       const value = document.getElementById('sch-value').value.trim();
       if (!title) return showToast('Enter offer title.', 'error');
-      schemes.push({ id: 'sch_' + Date.now(), type, title, minOrder, value });
+
+      if (type === 'ITEM_COMBO') {
+        const buyItemId = document.getElementById('sch-buy-item')?.value || '';
+        const targetItemId = document.getElementById('sch-target-item')?.value || '';
+        const comboDiscType = document.getElementById('sch-combo-disc-type')?.value || 'FLAT';
+        const comboDiscVal = Number(document.getElementById('sch-combo-disc-val')?.value || 0);
+        if (!buyItemId || !targetItemId || comboDiscVal <= 0) {
+          return showToast('कृपया दोन्ही पदार्थ आणि सूट रक्कम/% निवडा.', 'error');
+        }
+        const buyName = menu.find(m => m.id === buyItemId)?.name || 'Item';
+        const targetName = menu.find(m => m.id === targetItemId)?.name || 'Item';
+        schemes.push({
+          id: 'sch_' + Date.now(),
+          type,
+          title,
+          minOrder,
+          buyItemId,
+          targetItemId,
+          buyItemName: buyName,
+          targetItemName: targetName,
+          comboDiscType,
+          comboDiscVal,
+          value: comboDiscType === 'PERCENT' ? `${comboDiscVal}% Off on ${targetName}` : `₹${comboDiscVal} Off on ${targetName}`
+        });
+      } else {
+        schemes.push({ id: 'sch_' + Date.now(), type, title, minOrder, value });
+      }
+
       persistAllState();
       renderSchemesPanel();
       showToast('Promotional offer launched!', 'success');
@@ -2244,7 +2333,15 @@
       if (!list) return;
       list.innerHTML = schemes.length ? schemes.map((s, idx) => `
         <div class="bg-white rounded-3xl border border-stone-200 p-4 flex items-center justify-between text-xs">
-          <div><span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-extrabold text-[10px]">${s.type}</span><h4 class="font-black text-sm text-stone-900 mt-1">${s.title}</h4><p class="text-stone-500">Min Order: ₹${s.minOrder} • Benefit: ${s.value || 'Free Delivery'}</p></div>
+          <div>
+            <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-extrabold text-[10px]">${s.type === 'ITEM_COMBO' ? 'ITEM COMBO' : s.type}</span>
+            <h4 class="font-black text-sm text-stone-900 mt-1">${s.title}</h4>
+            <p class="text-stone-500">
+              ${s.type === 'ITEM_COMBO'
+                ? `Buy <strong>${s.buyItemName}</strong> → <strong>${s.comboDiscType === 'PERCENT' ? s.comboDiscVal + '%' : '₹' + s.comboDiscVal} Off</strong> on <strong>${s.targetItemName}</strong>`
+                : `Min Order: ₹${s.minOrder} • Benefit: ${s.value || 'Free Delivery'}`}
+            </p>
+          </div>
           <button type="button" onclick="schemes.splice(${idx},1);persistAllState();renderSchemesPanel()" class="px-3 py-1.5 rounded-xl bg-red-50 text-red-600 font-extrabold">Remove</button>
         </div>
       `).join('') : `<p class="text-xs text-stone-500 bg-white p-6 rounded-3xl border col-span-full text-center">No active offers yet.</p>`;
