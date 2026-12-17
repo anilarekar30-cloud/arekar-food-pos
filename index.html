@@ -38,7 +38,7 @@
             <span id="header-outlet-count-badge" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold shrink-0">• 2 OUTLETS</span>
             <span id="header-sync-badge" class="px-2 py-0.5 rounded-full bg-stone-100 text-stone-600 text-[10px] font-bold shrink-0">• Local Mode</span>
           </div>
-          <p id="header-brand-subtitle" class="text-[11px] text-stone-500 truncate">Order Directly From All Registered Local Outlets • Zero Middleman Fees</p>
+          <p id="header-brand-subtitle" class="text-[11px] text-stone-500 truncate">Order Directly From All Registered Local Outlets</p>
         </div>
       </div>
 
@@ -126,86 +126,65 @@
   </section>
 
   <!-- MAIN CONTENT CONTAINER -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 space-y-6">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 space-y-4">
 
     <!-- VIEW 1: MULTI-OUTLET MARKETPLACE HOME -->
-    <div id="view-marketplace" class="space-y-6">
-      <!-- Hero Search Banner -->
-      <div class="rounded-3xl bg-gradient-to-br from-orange-600 via-orange-600 to-amber-700 text-white p-5 sm:p-8 shadow-md relative overflow-hidden">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <span class="px-3 py-1 rounded-full bg-white/15 backdrop-blur-xs text-[11px] font-extrabold tracking-wide uppercase">🍽️ Direct Local Food Ordering • Zero Commission</span>
-          <button type="button" onclick="openQrShareModal()" class="px-3 py-1.5 rounded-xl bg-black/25 hover:bg-black/35 text-white text-xs font-bold transition">🔗 Share Marketplace Link</button>
+    <div id="view-marketplace" class="space-y-3.5">
+      <!-- Compact Hero Search Banner (Quick Action Buttons Pulled Inside for Minimal Height) -->
+      <div class="rounded-2xl bg-gradient-to-r from-orange-600 via-orange-600 to-amber-600 text-white px-4 py-3 sm:px-5 sm:py-3.5 shadow-sm space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="mp-hero-heading" class="text-base sm:text-xl font-black tracking-tight">Discover Dishes Across All Over Dahanu.</h2>
+          <p id="mp-gps-status-text" class="text-[10px] text-amber-100 font-semibold hidden md:block">Browse Veg/Non-Veg Catalogue or sort outlets by KM.</p>
         </div>
-        <h2 id="mp-hero-heading" class="text-2xl sm:text-4xl font-black tracking-tight mb-1.5">Discover Dishes Across All Over Dahanu.</h2>
-        <p class="text-xs sm:text-sm text-orange-100 mb-4 max-w-2xl">Search any dish (e.g., <strong>Chapati, Misal, Puran Poli, Thali</strong>) to compare all outlets serving it, or pick your favorite outlet below.</p>
 
         <!-- Cross-Outlet Search Input -->
-        <div class="relative max-w-3xl">
-          <input id="mp-search-input" type="text" oninput="renderMarketplaceView()" placeholder="Search any dish or outlet across all shops (e.g., Chapati, Misal, Vada, Thali)..." class="w-full pl-4 pr-20 py-3.5 rounded-2xl bg-white text-stone-900 placeholder-stone-400 text-xs sm:text-sm font-semibold shadow-sm focus:outline-none focus:ring-2 focus:ring-amber-300" />
-          <button type="button" onclick="document.getElementById('mp-search-input').value='';renderMarketplaceView()" class="absolute right-2 top-1/2 -translate-y-1/2 px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-extrabold">Clear</button>
+        <div class="relative w-full">
+          <input id="mp-search-input" type="text" oninput="renderMarketplaceView()" placeholder="Search any dish or outlet across all shops (e.g., Chapati, Misal, Vada, Thali)..." class="w-full pl-3.5 pr-16 py-2 rounded-xl bg-white text-stone-900 placeholder-stone-400 text-xs sm:text-sm font-semibold shadow-sm focus:outline-none focus:ring-2 focus:ring-amber-300" />
+          <button type="button" onclick="document.getElementById('mp-search-input').value='';renderMarketplaceView()" class="absolute right-1.5 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-extrabold">Clear</button>
         </div>
 
-        <!-- Quick Popular Tags -->
-        <div class="flex items-center gap-2 flex-wrap mt-3 text-xs">
-          <span class="text-orange-100 font-semibold">Popular:</span>
-          <button type="button" onclick="quickSearchMarketplace('Chapati')" class="px-2.5 py-1 rounded-xl bg-white/15 hover:bg-white/25 font-bold">🫓 Chapati</button>
-          <button type="button" onclick="quickSearchMarketplace('Misal')" class="px-2.5 py-1 rounded-xl bg-white/15 hover:bg-white/25 font-bold">🍲 Misal Pav</button>
-          <button type="button" onclick="quickSearchMarketplace('Puran Poli')" class="px-2.5 py-1 rounded-xl bg-white/15 hover:bg-white/25 font-bold">🫓 Puran Poli</button>
-          <button type="button" onclick="quickSearchMarketplace('Sabudana')" class="px-2.5 py-1 rounded-xl bg-white/15 hover:bg-white/25 font-bold">🥣 Sabudana</button>
-          <button type="button" onclick="quickSearchMarketplace('Thali')" class="px-2.5 py-1 rounded-xl bg-white/15 hover:bg-white/25 font-bold">🍱 Thali</button>
+        <!-- Quick Action Row Pulled Up Inside Hero Banner -->
+        <div id="mp-gps-map-explorer-bar" class="flex flex-wrap items-center gap-2 pt-0.5">
+          <button id="btn-mp-order-catalogue" type="button" onclick="toggleOrderThroughCatalogueDrawer()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-2xs transition">
+            <span>📖 Order Through Catalogue</span>
+          </button>
+          <button id="btn-mp-near-me" type="button" onclick="findNearbyOutletsGps()" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-2xs transition">
+            <span>📍 Outlets Near Me</span>
+          </button>
+          <button id="btn-mp-toggle-map" type="button" onclick="toggleMarketplaceMapView()" class="px-3 py-1.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-2xs transition">
+            <span>🗺️ Google Map</span>
+          </button>
         </div>
       </div>
 
-      <!-- Near Me GPS, Order Through Catalogue & Interactive Google Map Explorer Bar -->
-      <div id="mp-gps-map-explorer-bar" class="bg-white rounded-2xl border border-stone-200 p-3.5 shadow-2xs space-y-3">
+      <!-- Expandable Visual Food Catalogue Explorer Drawer -->
+      <div id="mp-order-catalogue-drawer" class="hidden bg-white rounded-2xl border border-stone-200 p-3.5 shadow-2xs space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2 flex-wrap">
-            <button id="btn-mp-order-catalogue" type="button" onclick="toggleOrderThroughCatalogueDrawer()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-2xs transition">
-              <span>📖 Order Through Catalogue</span>
-            </button>
-            <button id="btn-mp-near-me" type="button" onclick="findNearbyOutletsGps()" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-2xs transition">
-              <span>📍 Outlets Near Me (Sort by KM)</span>
-            </button>
-            <button id="btn-mp-toggle-map" type="button" onclick="toggleMarketplaceMapView()" class="px-3.5 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-2xs transition">
-              <span>🗺️ View on Google Map</span>
-            </button>
+          <div>
+            <h4 class="font-black text-sm text-stone-900">📖 Visual Food Catalogue — Pick Any Dish to Compare Outlets & Prices</h4>
+            <p class="text-[11px] text-stone-500">Step 1: Choose Pure Veg or Non-Veg • Step 2: Select Sub-Category & tap a dish photo to see outlets serving it.</p>
           </div>
-          <p id="mp-gps-status-text" class="text-[11px] text-stone-500 font-medium">Browse Veg/Non-Veg Catalogue or tap "Outlets Near Me" for KM distance.</p>
+          <button type="button" onclick="toggleOrderThroughCatalogueDrawer()" class="px-3 py-1 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-extrabold">✕ Close Catalogue</button>
         </div>
 
-        <!-- Visual Food Catalogue Explorer (Veg / Non-Veg -> Sub-Category -> Price-Free Dish Cards -> Outlet Price Comparison) -->
-        <div id="mp-order-catalogue-drawer" class="hidden pt-3 border-t border-stone-200 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h4 class="font-black text-sm text-stone-900">📖 Visual Food Catalogue — Pick Any Dish to Compare Outlets & Prices</h4>
-              <p class="text-[11px] text-stone-500">Step 1: Choose Pure Veg or Non-Veg • Step 2: Select Sub-Category & tap a dish photo to see outlets serving it.</p>
-            </div>
-            <button type="button" onclick="toggleOrderThroughCatalogueDrawer()" class="px-3 py-1 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-extrabold">✕ Close Catalogue</button>
-          </div>
-
-          <!-- Level 1: Veg vs Non-Veg Selection -->
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" id="cat-diet-VEG" onclick="setCustomerCatalogueDiet('VEG')" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 text-white shadow-2xs transition">🟢 Pure Veg</button>
-            <button type="button" id="cat-diet-NONVEG" onclick="setCustomerCatalogueDiet('NONVEG')" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-white border border-red-300 text-red-800 hover:bg-red-50 transition">🔴 Non-Veg</button>
-          </div>
-
-          <!-- Level 2: Sub-Category Tabs -->
-          <div id="mp-catalogue-subcat-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"></div>
-
-          <!-- Level 3: Price-Free Visual Dish Cards Grid -->
-          <div id="mp-catalogue-dishes-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3"></div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="cat-diet-VEG" onclick="setCustomerCatalogueDiet('VEG')" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 text-white shadow-2xs transition">🟢 Pure Veg</button>
+          <button type="button" id="cat-diet-NONVEG" onclick="setCustomerCatalogueDiet('NONVEG')" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-white border border-red-300 text-red-800 hover:bg-red-50 transition">🔴 Non-Veg</button>
         </div>
 
-        <!-- Embedded Interactive Google Map Container -->
-        <div id="mp-google-map-container" class="hidden space-y-2.5 pt-2 border-t border-stone-100">
-          <div id="mp-map-outlet-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
-          <div class="w-full h-72 sm:h-80 rounded-2xl overflow-hidden border border-stone-200 bg-stone-100">
-            <iframe id="mp-google-map-iframe" class="w-full h-full border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src=""></iframe>
-          </div>
-          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span id="mp-map-selected-label" class="font-bold text-stone-700">Showing Outlet Location on Google Maps</span>
-            <a id="mp-map-directions-link" href="#" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold">🧭 Open Directions in Google Maps App</a>
-          </div>
+        <div id="mp-catalogue-subcat-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"></div>
+        <div id="mp-catalogue-dishes-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3"></div>
+      </div>
+
+      <!-- Embedded Interactive Google Map Container -->
+      <div id="mp-google-map-container" class="hidden bg-white rounded-2xl border border-stone-200 p-3.5 shadow-2xs space-y-2.5">
+        <div id="mp-map-outlet-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+        <div class="w-full h-72 sm:h-80 rounded-2xl overflow-hidden border border-stone-200 bg-stone-100">
+          <iframe id="mp-google-map-iframe" class="w-full h-full border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src=""></iframe>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span id="mp-map-selected-label" class="font-bold text-stone-700">Showing Outlet Location on Google Maps</span>
+          <a id="mp-map-directions-link" href="#" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold">🧭 Open Directions in Google Maps App</a>
         </div>
       </div>
 
@@ -224,22 +203,31 @@
         <div id="mp-dish-results-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
       </div>
 
-      <!-- All Registered Outlets Directory -->
-      <div class="space-y-3">
-        <div class="flex items-center justify-between">
+      <!-- All Registered Outlets Directory (Slim Compact Rows + Auto Diet Badge) -->
+      <div class="space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 class="font-black text-base sm:text-lg text-stone-900 flex items-center gap-1.5">🏪 All Registered Outlets</h3>
-            <p class="text-xs text-stone-500">Tap any outlet to browse its full menu, parcel options, home delivery & dine-in tables.</p>
+            <h3 class="font-black text-sm sm:text-base text-stone-900 flex items-center gap-1.5">🏪 All Registered Outlets</h3>
           </div>
-          <span id="mp-outlets-badge" class="px-3 py-1 rounded-full bg-stone-900 text-white text-xs font-extrabold">2 Outlets</span>
+          <span id="mp-outlets-badge" class="px-2.5 py-0.5 rounded-full bg-stone-900 text-white text-[11px] font-extrabold">2 Outlets</span>
         </div>
-        <div id="mp-outlets-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+        <!-- Smart Outlet Filters to prevent crowding when outlets grow -->
+        <div id="mp-outlet-filter-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+
+        <div id="mp-outlets-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+
+        <!-- Show More Outlets Pagination Button -->
+        <div id="mp-show-more-wrap" class="hidden text-center pt-1">
+          <button type="button" onclick="loadMoreMarketplaceOutlets()" class="px-5 py-2 rounded-xl bg-white border border-stone-300 hover:border-orange-500 text-stone-800 text-xs font-extrabold shadow-2xs transition">
+            Show More Outlets ↓
+          </button>
+        </div>
       </div>
     </div>
 
     <!-- VIEW 2: CUSTOMER OUTLET ORDERING STOREFRONT -->
     <div id="view-customer" class="hidden space-y-5">
-      <!-- Outlet Storefront Banner -->
       <div id="cust-outlet-banner" class="rounded-3xl bg-stone-900 text-white p-4 sm:p-6 flex flex-wrap items-center justify-between gap-4 shadow-sm">
         <div class="space-y-1">
           <div class="flex items-center gap-2 flex-wrap">
@@ -255,12 +243,9 @@
         </div>
       </div>
 
-      <!-- Active Promotional Offers Strip -->
       <div id="cust-active-offers-strip" class="hidden flex items-center gap-2 overflow-x-auto no-scrollbar"></div>
 
-      <!-- Main 2-Column Layout: Menu on Left, Cart & Checkout on Right -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <!-- Left 7 Cols: Search, Category Pills & Dishes -->
         <div class="lg:col-span-7 space-y-4">
           <div class="flex flex-col sm:flex-row gap-2">
             <input id="cust-menu-search" type="text" oninput="renderCustomerMenu()" placeholder="Search menu in English or मराठी..." class="flex-1 px-4 py-2.5 rounded-2xl bg-white border border-stone-200 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-orange-500" />
@@ -269,7 +254,6 @@
           <div id="cust-menu-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
         </div>
 
-        <!-- Right 5 Cols: Cart & Checkout Card -->
         <div class="lg:col-span-5 bg-white rounded-3xl border border-stone-200 p-4 sm:p-5 shadow-xs space-y-4 sticky top-20">
           <div class="flex items-center justify-between border-b border-stone-100 pb-3">
             <h3 class="font-black text-base text-stone-900 flex items-center gap-2">🛒 Your Order Cart</h3>
@@ -278,7 +262,6 @@
 
           <div id="cart-items-list" class="space-y-2.5 max-h-64 overflow-y-auto pr-1"></div>
 
-          <!-- 1. Delivery / Dining Mode -->
           <div class="space-y-2 pt-2 border-t border-stone-100">
             <p class="text-[11px] font-black text-stone-500 uppercase tracking-wider">1. Delivery / Dining Mode</p>
             <div class="grid grid-cols-3 gap-2">
@@ -287,13 +270,11 @@
               <button id="mode-btn-DINEIN" type="button" onclick="setOrderMode('DINEIN')" class="py-2 px-2 rounded-xl border border-stone-200 bg-white text-stone-700 text-xs font-extrabold">🍽️ Dine-In (Table)</button>
             </div>
 
-            <!-- Own Container Option -->
             <label id="own-container-box" class="flex items-center gap-2 p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-900 cursor-pointer">
               <input id="chk-own-container" type="checkbox" onchange="recalculateCartTotals()" class="w-4 h-4 accent-emerald-600 rounded" />
               <span>♻️ I will bring my own container / डबा (₹0 Packing Fee)</span>
             </label>
 
-            <!-- Delivery Address Box -->
             <div id="delivery-address-box" class="hidden space-y-2 p-3 rounded-2xl bg-stone-50 border border-stone-200">
               <button type="button" onclick="detectCustomerDeliveryGps()" class="w-full py-2 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold flex items-center justify-center gap-1.5">
                 <span>📍 Deliver at My Current GPS Location</span>
@@ -301,13 +282,11 @@
               <textarea id="cust-delivery-address" rows="2" placeholder="Enter complete flat/house no., building, landmark & area..." class="w-full px-3 py-2 rounded-xl border border-stone-200 text-xs bg-white"></textarea>
             </div>
 
-            <!-- Dine-In Table Selector -->
             <div id="dinein-table-box" class="hidden">
               <select id="cust-table-select" onchange="recalculateCartTotals()" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-xs font-bold bg-white"></select>
             </div>
           </div>
 
-          <!-- 2. Customer Details & Payment Mode -->
           <div class="space-y-2 pt-2 border-t border-stone-100">
             <p class="text-[11px] font-black text-stone-500 uppercase tracking-wider">2. Customer & Payment Details</p>
             <div class="grid grid-cols-2 gap-2">
@@ -328,7 +307,6 @@
             </div>
           </div>
 
-          <!-- 3. Bill Summary -->
           <div class="p-3 rounded-2xl bg-stone-900 text-white space-y-1.5 text-xs">
             <div class="flex justify-between text-stone-300"><span>Item Subtotal (Incl. GST)</span><span id="bill-subtotal">₹0</span></div>
             <div id="bill-discount-row" class="hidden flex justify-between text-emerald-400 font-bold"><span id="bill-discount-label">🎁 Offer / Deposit Credit</span><span id="bill-discount">-₹0</span></div>
@@ -356,7 +334,6 @@
         </div>
       </div>
 
-      <!-- Owner Navigation Tabs -->
       <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
         <button id="own-tab-orders" type="button" onclick="switchOwnerTab('orders')" class="px-4 py-2 rounded-2xl bg-orange-600 text-white text-xs font-extrabold shrink-0">📦 Live Orders</button>
         <button id="own-tab-pos" type="button" onclick="switchOwnerTab('pos')" class="px-4 py-2 rounded-2xl bg-white border border-stone-200 text-stone-700 text-xs font-extrabold shrink-0">🧾 Counter Walk-In POS</button>
@@ -368,12 +345,10 @@
         <button id="own-tab-settings" type="button" onclick="switchOwnerTab('settings')" class="px-4 py-2 rounded-2xl bg-white border border-stone-200 text-stone-700 text-xs font-extrabold shrink-0">⚙️ Settings & GPS</button>
       </div>
 
-      <!-- Owner Tab 1: Live Orders -->
       <div id="owner-panel-orders" class="space-y-3">
         <div id="owner-orders-list" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
       </div>
 
-      <!-- Owner Tab 2: Counter Walk-In POS -->
       <div id="owner-panel-pos" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div class="lg:col-span-7 bg-white rounded-3xl border border-stone-200 p-4 space-y-3">
           <h3 class="font-black text-sm text-stone-900">🧾 Quick Counter Walk-In Billing</h3>
@@ -405,7 +380,6 @@
         </div>
       </div>
 
-      <!-- Owner Tab 3: Menu & Stock -->
       <div id="owner-panel-menu" class="hidden space-y-4">
         <div class="bg-white rounded-3xl border border-stone-200 p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-stone-100">
@@ -428,7 +402,6 @@
             </div>
           </div>
 
-          <!-- Standard Pre-Filled Master Menu Catalog (Veg / Non-Veg -> Sub-Categories with Verified Photos) -->
           <div id="prefilled-master-catalog-drawer" class="hidden p-4 rounded-2xl bg-emerald-50/80 border border-emerald-300 space-y-3 text-xs">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-200 pb-2.5">
               <div>
@@ -441,7 +414,6 @@
               </div>
             </div>
 
-            <!-- Level 1: Veg / Non-Veg Filter Tabs -->
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2">
                 <button type="button" id="pf-diet-ALL" onclick="setPrefilledDietFilter('ALL')" class="px-3.5 py-1.5 rounded-xl font-extrabold bg-stone-900 text-white">All Items</button>
@@ -451,14 +423,10 @@
               <input id="pf-search-input" type="text" oninput="renderPrefilledMasterCatalog()" placeholder="Search pre-filled dishes (e.g., Vada Pav, Chicken Thali, Misal)..." class="px-3 py-1.5 rounded-xl border border-stone-300 bg-white text-xs w-full sm:w-64" />
             </div>
 
-            <!-- Level 2: Sub-Category Pills -->
             <div id="prefilled-subcat-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1"></div>
-
-            <!-- Pre-Filled Dishes Grid -->
             <div id="prefilled-master-catalog-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 max-h-96 overflow-y-auto pr-1"></div>
           </div>
 
-          <!-- Cross-Outlet Category-Wise Master Dish Importer Drawer -->
           <div id="cross-outlet-catalog-drawer" class="hidden p-4 rounded-2xl bg-amber-50/80 border border-amber-300 space-y-3 text-xs">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-200 pb-2">
               <div>
@@ -473,7 +441,6 @@
             <div id="cross-outlet-catalog-list" class="space-y-3 max-h-96 overflow-y-auto pr-1"></div>
           </div>
 
-          <!-- Add New Dish Form -->
           <div class="grid grid-cols-1 sm:grid-cols-7 gap-2 text-xs">
             <input id="new-dish-name" type="text" placeholder="Dish Name (English) *" class="px-3 py-2 rounded-xl border border-stone-200" />
             <input id="new-dish-marathi" type="text" placeholder="मराठी नाव" class="px-3 py-2 rounded-xl border border-stone-200" />
@@ -490,7 +457,6 @@
         <div id="owner-menu-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
       </div>
 
-      <!-- Owner Tab 4: Promotional Schemes & Offers -->
       <div id="owner-panel-schemes" class="hidden space-y-4">
         <div class="bg-white rounded-3xl border border-stone-200 p-4 space-y-3 text-xs">
           <h3 class="font-black text-sm text-stone-900">🎁 Promotional Schemes & Customer Offers</h3>
@@ -511,9 +477,7 @@
         <div id="owner-schemes-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
       </div>
 
-      <!-- Owner Tab 5: Dine-In Tables, QR & Bookings -->
       <div id="owner-panel-tables" class="hidden space-y-4">
-        <!-- Booking Deposit & Auto-Cancel Rules -->
         <div id="owner-table-deposit-policy-card" class="bg-white rounded-3xl border border-stone-200 p-4 space-y-3 text-xs">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 pb-2">
             <div>
@@ -537,7 +501,6 @@
           </div>
         </div>
 
-        <!-- Add Table / Seating Layout Designer -->
         <div class="bg-white rounded-3xl border border-stone-200 p-4 space-y-3 text-xs">
           <h3 class="font-black text-sm text-stone-900">🪑 Seating Floor Layout Designer & Scan-to-Order QR</h3>
           <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
@@ -559,7 +522,6 @@
         </div>
       </div>
 
-      <!-- Owner Tab 6: Riders & Payout PDF Reports -->
       <div id="owner-panel-riders" class="hidden space-y-4">
         <div class="bg-white rounded-3xl border border-stone-200 p-4 space-y-3 text-xs">
           <h3 class="font-black text-sm text-stone-900">🛵 Register Delivery Rider</h3>
@@ -572,7 +534,6 @@
           </div>
         </div>
 
-        <!-- Payout Filter & PDF Print Bar -->
         <div class="bg-white rounded-3xl border border-stone-200 p-4 space-y-3 text-xs">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="font-black text-sm text-stone-900">📄 Rider Payout Statement & PDF Export</h3>
@@ -594,7 +555,6 @@
         </div>
       </div>
 
-      <!-- Owner Tab 7: GST Reports & Cashbook -->
       <div id="owner-panel-reports" class="hidden space-y-4">
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div class="bg-white rounded-3xl border border-stone-200 p-4">
@@ -622,7 +582,6 @@
         </div>
       </div>
 
-      <!-- Owner Tab 8: Settings, Logo Adjustment, GPS & Local Backup -->
       <div id="owner-panel-settings" class="hidden space-y-4">
         <div class="bg-white rounded-3xl border border-stone-200 p-5 space-y-4 text-xs">
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -637,7 +596,6 @@
             <div class="flex items-end"><button type="button" onclick="pinCurrentShopGps()" class="w-full py-2 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold">📍 Pin Shop GPS Location</button></div>
           </div>
 
-          <!-- Outlet Logo Upload, Zoom/X/Y Adjustment & Theme Color -->
           <div class="grid grid-cols-1 md:grid-cols-12 gap-3 p-3.5 rounded-2xl bg-stone-50 border border-stone-200 items-center">
             <div class="md:col-span-5 flex items-center gap-3">
               <div class="w-16 h-16 rounded-2xl border border-stone-300 bg-white overflow-hidden relative shrink-0">
@@ -652,7 +610,6 @@
               </div>
             </div>
 
-            <!-- Logo Zoom, X & Y Position Sliders -->
             <div class="md:col-span-5 space-y-1.5 bg-white p-2.5 rounded-xl border border-stone-200">
               <div class="flex items-center justify-between">
                 <span class="font-extrabold text-stone-700 text-[11px]">🎯 Logo Fit & Position</span>
@@ -728,10 +685,10 @@
 
   </main>
 
-  <!-- FOOTER (Clean copyright bar; Login opens via double-tap on Top-Left Brand Logo or Ctrl+Shift+L) -->
+  <!-- FOOTER -->
   <footer class="border-t border-stone-200 bg-white mt-10 no-print">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-2 text-xs text-stone-500">
-      <p id="footer-copyright-text" ondblclick="openStaffLoginModal()" class="select-none cursor-default">© 2026 DAHANU FOOD MARKET PLACE • Direct Zero-Commission Ordering</p>
+      <p id="footer-copyright-text" ondblclick="openStaffLoginModal()" class="select-none cursor-default">© 2026 DAHANU FOOD MARKET PLACE • Direct Local Food Ordering</p>
       <span class="text-[11px] text-stone-400">Powered by Arekar Digital POS</span>
     </div>
   </footer>
@@ -757,7 +714,6 @@
           </select>
         </div>
 
-        <!-- Stealth Access ID box (defaults to "admin"; typing "super" after "admin" unlocks Super Admin) -->
         <div>
           <label class="block font-bold text-stone-500 mb-1">Access ID</label>
           <input id="login-access-id" type="text" value="admin" onkeydown="if(event.key==='Enter') handlePortalLogin()" class="w-full px-3 py-2.5 rounded-xl border border-stone-300 font-bold bg-stone-50" />
@@ -812,7 +768,6 @@
         <button type="button" onclick="closeModal('modal-booking')" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 flex items-center justify-center text-stone-600 font-bold shrink-0">✕</button>
       </div>
 
-      <!-- Step 1: Date, Time & Guests -->
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 bg-stone-50 p-3 rounded-2xl border border-stone-200">
         <div>
           <label class="block font-bold text-stone-600 mb-1">Booking Date *</label>
@@ -828,7 +783,6 @@
         </div>
       </div>
 
-      <!-- Step 2: Theater-Style Visual Seating Floor Map -->
       <div class="space-y-2">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <p class="font-black text-stone-800">1. Tap an Available Table on the Floor Map:</p>
@@ -841,7 +795,6 @@
         <div id="theater-floor-map-container" class="p-3.5 rounded-2xl bg-stone-900 text-white space-y-3 border border-stone-800"></div>
       </div>
 
-      <!-- Step 3: Guest Details & Mandatory Deposit Payment -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
         <input id="book-cust-name" type="text" placeholder="Your Full Name *" class="px-3 py-2.5 rounded-xl border border-stone-300 font-medium" />
         <input id="book-cust-phone" type="tel" maxlength="10" placeholder="10-Digit Mobile Number *" class="px-3 py-2.5 rounded-xl border border-stone-300 font-medium" />
@@ -884,61 +837,24 @@
       return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
     }
 
-    // Authentic single-dish visuals so Chapati shows ONLY Chapati, Bhakri shows ONLY Bhakri, etc.
     const DISH_ARTWORKS = {
-      CHAPATI: buildSingleDishIllustration('#fef3c7', '#fde68a', 'SOFT HOMEMADE CHAPATI / POLI', `
-        <ellipse cx="300" cy="245" rx="195" ry="52" fill="#d97706" opacity="0.22"/>
-        <ellipse cx="300" cy="215" rx="165" ry="62" fill="#f59e0b" stroke="#b45309" stroke-width="5"/>
-        <ellipse cx="300" cy="198" rx="160" ry="60" fill="#fbbf24" stroke="#b45309" stroke-width="5"/>
-        <ellipse cx="300" cy="180" rx="156" ry="58" fill="#fde047" stroke="#b45309" stroke-width="5"/>
-      `),
-      BHAKRI: buildSingleDishIllustration('#f5f5f4', '#e7e5e4', 'TRADITIONAL JOWAR / BAJRA BHAKRI', `
-        <ellipse cx="300" cy="192" rx="168" ry="68" fill="#d6d3d1" stroke="#57534e" stroke-width="6"/>
-      `),
-      VADA_PAV: buildSingleDishIllustration('#ffedd5', '#fed7aa', 'MUMBAI VADA PAV & GREEN CHILLI', `
-        <rect x="175" y="185" width="230" height="72" rx="26" fill="#d97706" stroke="#92400e" stroke-width="5"/>
-        <circle cx="290" cy="185" r="64" fill="#eab308" stroke="#a16207" stroke-width="6"/>
-      `),
-      MISAL_PAV: buildSingleDishIllustration('#fee2e2', '#fecaca', 'SPICY KOLHAPURI MISAL PAV', `
-        <circle cx="245" cy="195" r="102" fill="#dc2626" stroke="#7f1d1d" stroke-width="7"/>
-      `),
-      SAMOSA: buildSingleDishIllustration('#fef3c7', '#fde68a', 'CRISPY PUNJABI SAMOSA & CHUTNEY', `
-        <polygon points="235,105 130,265 340,265" fill="#d97706" stroke="#92400e" stroke-width="6" stroke-linejoin="round"/>
-        <polygon points="375,120 275,275 475,275" fill="#f59e0b" stroke="#92400e" stroke-width="6" stroke-linejoin="round"/>
-      `),
-      POHA: buildSingleDishIllustration('#fef9c3', '#fef08a', 'KANDA POHA WITH SEV & LEMON', `
-        <ellipse cx="300" cy="205" rx="165" ry="90" fill="#ffffff" stroke="#d6d3d1" stroke-width="6"/>
-      `),
-      KOTHIMBIR_VADI: buildSingleDishIllustration('#dcfce7', '#bbf7d0', 'CRISPY KOTHIMBIR VADI', `
-        <rect x="155" y="135" width="125" height="95" rx="16" fill="#15803d" stroke="#14532d" stroke-width="5"/>
-      `),
-      SABUDANA_KHICHDI: buildSingleDishIllustration('#f8fafc', '#e2e8f0', 'UPWAS SABUDANA KHICHDI & DAHI', `
-        <ellipse cx="275" cy="205" rx="145" ry="85" fill="#ffffff" stroke="#cbd5e1" stroke-width="6"/>
-      `),
-      SABUDANA_VADA: buildSingleDishIllustration('#fef3c7', '#fed7aa', 'CRISPY SABUDANA VADA', `
-        <circle cx="235" cy="195" r="78" fill="#d97706" stroke="#78350f" stroke-width="6"/>
-      `),
-      PURAN_POLI: buildSingleDishIllustration('#fef3c7', '#fde047', 'SAJUK TUP PURAN POLI', `
-        <circle cx="300" cy="195" r="118" fill="#f59e0b" stroke="#92400e" stroke-width="6"/>
-      `),
-      SOLKADHI: buildSingleDishIllustration('#fce7f3', '#fbcfe8', 'CHILLED KOKUM SOLKADHI', `
-        <polygon points="245,105 355,105 338,285 262,285" fill="#f472b6" stroke="#be185d" stroke-width="6"/>
-      `),
-      THALI_VEG: buildSingleDishIllustration('#ffedd5', '#fed7aa', 'MAHARASHTRIAN GHARGHUTI VEG THALI', `
-        <circle cx="300" cy="195" r="122" fill="#e7e5e4" stroke="#57534e" stroke-width="7"/>
-      `),
-      PANEER: buildSingleDishIllustration('#ffedd5', '#fecaca', 'PANEER BUTTER MASALA', `
-        <ellipse cx="300" cy="205" rx="145" ry="85" fill="#ea580c" stroke="#9a3412" stroke-width="6"/>
-      `),
-      CHICKEN_LOLLIPOP: buildSingleDishIllustration('#fee2e2', '#fecaca', 'CRISPY CHICKEN LOLLIPOP FRY', `
-        <circle cx="235" cy="175" r="45" fill="#b91c1c"/>
-      `),
-      NONVEG_THALI: buildSingleDishIllustration('#fee2e2', '#fed7aa', 'SPECIAL NON-VEG THALI', `
-        <circle cx="300" cy="195" r="122" fill="#e7e5e4" stroke="#57534e" stroke-width="7"/>
-      `)
+      CHAPATI: buildSingleDishIllustration('#fef3c7', '#fde68a', 'SOFT HOMEMADE CHAPATI / POLI', `<ellipse cx="300" cy="245" rx="195" ry="52" fill="#d97706" opacity="0.22"/><ellipse cx="300" cy="215" rx="165" ry="62" fill="#f59e0b" stroke="#b45309" stroke-width="5"/><ellipse cx="300" cy="198" rx="160" ry="60" fill="#fbbf24" stroke="#b45309" stroke-width="5"/><ellipse cx="300" cy="180" rx="156" ry="58" fill="#fde047" stroke="#b45309" stroke-width="5"/>`),
+      BHAKRI: buildSingleDishIllustration('#f5f5f4', '#e7e5e4', 'TRADITIONAL JOWAR / BAJRA BHAKRI', `<ellipse cx="300" cy="192" rx="168" ry="68" fill="#d6d3d1" stroke="#57534e" stroke-width="6"/>`),
+      VADA_PAV: buildSingleDishIllustration('#ffedd5', '#fed7aa', 'MUMBAI VADA PAV & GREEN CHILLI', `<rect x="175" y="185" width="230" height="72" rx="26" fill="#d97706" stroke="#92400e" stroke-width="5"/><circle cx="290" cy="185" r="64" fill="#eab308" stroke="#a16207" stroke-width="6"/>`),
+      MISAL_PAV: buildSingleDishIllustration('#fee2e2', '#fecaca', 'SPICY KOLHAPURI MISAL PAV', `<circle cx="245" cy="195" r="102" fill="#dc2626" stroke="#7f1d1d" stroke-width="7"/>`),
+      SAMOSA: buildSingleDishIllustration('#fef3c7', '#fde68a', 'CRISPY PUNJABI SAMOSA & CHUTNEY', `<polygon points="235,105 130,265 340,265" fill="#d97706" stroke="#92400e" stroke-width="6" stroke-linejoin="round"/><polygon points="375,120 275,275 475,275" fill="#f59e0b" stroke="#92400e" stroke-width="6" stroke-linejoin="round"/>`),
+      POHA: buildSingleDishIllustration('#fef9c3', '#fef08a', 'KANDA POHA WITH SEV & LEMON', `<ellipse cx="300" cy="205" rx="165" ry="90" fill="#ffffff" stroke="#d6d3d1" stroke-width="6"/>`),
+      KOTHIMBIR_VADI: buildSingleDishIllustration('#dcfce7', '#bbf7d0', 'CRISPY KOTHIMBIR VADI', `<rect x="155" y="135" width="125" height="95" rx="16" fill="#15803d" stroke="#14532d" stroke-width="5"/>`),
+      SABUDANA_KHICHDI: buildSingleDishIllustration('#f8fafc', '#e2e8f0', 'UPWAS SABUDANA KHICHDI & DAHI', `<ellipse cx="275" cy="205" rx="145" ry="85" fill="#ffffff" stroke="#cbd5e1" stroke-width="6"/>`),
+      SABUDANA_VADA: buildSingleDishIllustration('#fef3c7', '#fed7aa', 'CRISPY SABUDANA VADA', `<circle cx="235" cy="195" r="78" fill="#d97706" stroke="#78350f" stroke-width="6"/>`),
+      PURAN_POLI: buildSingleDishIllustration('#fef3c7', '#fde047', 'SAJUK TUP PURAN POLI', `<circle cx="300" cy="195" r="118" fill="#f59e0b" stroke="#92400e" stroke-width="6"/>`),
+      SOLKADHI: buildSingleDishIllustration('#fce7f3', '#fbcfe8', 'CHILLED KOKUM SOLKADHI', `<polygon points="245,105 355,105 338,285 262,285" fill="#f472b6" stroke="#be185d" stroke-width="6"/>`),
+      THALI_VEG: buildSingleDishIllustration('#ffedd5', '#fed7aa', 'MAHARASHTRIAN GHARGHUTI VEG THALI', `<circle cx="300" cy="195" r="122" fill="#e7e5e4" stroke="#57534e" stroke-width="7"/>`),
+      PANEER: buildSingleDishIllustration('#ffedd5', '#fecaca', 'PANEER BUTTER MASALA', `<ellipse cx="300" cy="205" rx="145" ry="85" fill="#ea580c" stroke="#9a3412" stroke-width="6"/>`),
+      CHICKEN_LOLLIPOP: buildSingleDishIllustration('#fee2e2', '#fecaca', 'CRISPY CHICKEN LOLLIPOP FRY', `<circle cx="235" cy="175" r="45" fill="#b91c1c"/>`),
+      NONVEG_THALI: buildSingleDishIllustration('#fee2e2', '#fed7aa', 'SPECIAL NON-VEG THALI', `<circle cx="300" cy="195" r="122" fill="#e7e5e4" stroke="#57534e" stroke-width="7"/>`)
     };
 
-    // Actual Real HD Food Photography (Direct real dish photography matching exact Indian/Maharashtrian dishes)
     const REAL_DISH_PHOTOS = {
       CHAPATI: 'https://tse2.mm.bing.net/th?q=Indian%20Chapati%20Roti%20Stack%20Plate&w=600&h=400&c=7&rs=1&p=0',
       BHAKRI: 'https://tse2.mm.bing.net/th?q=Jowar%20Bhakri%20Maharashtrian%20Flatbread&w=600&h=400&c=7&rs=1&p=0',
@@ -1008,33 +924,26 @@
 
     const FALLBACK_DISH_IMAGE = REAL_DISH_PHOTOS.THALI_VEG;
     const STANDARD_PREFILLED_MENU_LIBRARY = [
-      // VEG -> Snacks & Farsan
       { id: 'pf_v1', diet: 'VEG', subCategory: 'Snacks & Farsan', name: 'Mumbai Vada Pav (1 Pc)', marathi: 'मुंबई वडा पाव (१ नग)', price: 22, packing: 5, img: REAL_DISH_PHOTOS.VADA_PAV },
       { id: 'pf_v2', diet: 'VEG', subCategory: 'Snacks & Farsan', name: 'Kolhapuri Misal Pav', marathi: 'कोल्हापुरी मिसळ पाव', price: 95, packing: 10, img: REAL_DISH_PHOTOS.MISAL_PAV },
       { id: 'pf_v3', diet: 'VEG', subCategory: 'Snacks & Farsan', name: 'Kanda Poha & Sev', marathi: 'कांदा पोहे व शेव', price: 45, packing: 5, img: REAL_DISH_PHOTOS.POHA },
       { id: 'pf_v4', diet: 'VEG', subCategory: 'Snacks & Farsan', name: 'Punjabi Samosa (2 Pcs)', marathi: 'पंजाबी समोसा (२ नग)', price: 40, packing: 5, img: REAL_DISH_PHOTOS.SAMOSA },
       { id: 'pf_v5', diet: 'VEG', subCategory: 'Snacks & Farsan', name: 'Kothimbir Vadi Plate', marathi: 'कोथिंबीर वडी प्लेट', price: 70, packing: 10, img: REAL_DISH_PHOTOS.KOTHIMBIR_VADI },
-      // VEG -> Main Course & Thali
       { id: 'pf_v6', diet: 'VEG', subCategory: 'Main Course & Thali', name: 'Maharashtrian Gharghuti Veg Thali', marathi: 'महाराष्ट्रीयन घरगुती व्हेज थाळी', price: 160, packing: 15, img: REAL_DISH_PHOTOS.THALI_VEG },
       { id: 'pf_v7', diet: 'VEG', subCategory: 'Main Course & Thali', name: 'Paneer Butter Masala', marathi: 'पनीर बटर मसाला', price: 190, packing: 15, img: REAL_DISH_PHOTOS.PANEER },
       { id: 'pf_v8', diet: 'VEG', subCategory: 'Main Course & Thali', name: 'Homemade Chapati / Poli (2 Pcs)', marathi: 'घरगुती चपाती / पोळी (२ नग)', price: 30, packing: 5, img: REAL_DISH_PHOTOS.CHAPATI },
       { id: 'pf_v9', diet: 'VEG', subCategory: 'Main Course & Thali', name: 'Jowar / Bajra Bhakri (1 Pc)', marathi: 'ज्वारी / बाजरी भाकरी (१ नग)', price: 25, packing: 5, img: REAL_DISH_PHOTOS.BHAKRI },
       { id: 'pf_v10', diet: 'VEG', subCategory: 'Main Course & Thali', name: 'Dal Tadka & Jeera Rice Bowl', marathi: 'डाळ तडका व जिरा राईस', price: 130, packing: 10, img: REAL_DISH_PHOTOS.DAL_RICE },
-      // VEG -> Upwas Specials
       { id: 'pf_v11', diet: 'VEG', subCategory: 'Upwas Specials', name: 'Sabudana Khichdi & Dahi', marathi: 'साबुदाणा खिचडी व दही', price: 80, packing: 10, img: REAL_DISH_PHOTOS.SABUDANA_KHICHDI },
       { id: 'pf_v12', diet: 'VEG', subCategory: 'Upwas Specials', name: 'Sabudana Vada (2 Pcs) with Chutney', marathi: 'साबुदाणा वडा (२ नग) व चटणी', price: 75, packing: 10, img: REAL_DISH_PHOTOS.SABUDANA_VADA },
-      // VEG -> Sweets & Beverages
       { id: 'pf_v13', diet: 'VEG', subCategory: 'Sweets & Beverages', name: 'Homemade Puran Poli (2 Pcs) with Ghee', marathi: 'साजूक तुपातील पुरणपोळी (२ नग)', price: 110, packing: 10, img: REAL_DISH_PHOTOS.PURAN_POLI },
       { id: 'pf_v14', diet: 'VEG', subCategory: 'Sweets & Beverages', name: 'Kokum Solkadhi / Masala Taak', marathi: 'कोकम सोलकढी / मसाला ताक', price: 45, packing: 5, img: REAL_DISH_PHOTOS.SOLKADHI },
-      // NON-VEG -> Chicken Starters & Snacks
       { id: 'pf_nv1', diet: 'NONVEG', subCategory: 'Chicken Starters & Snacks', name: 'Chicken Lollipop Fry (6 Pcs)', marathi: 'चिकन लॉलीपॉप फ्राय (६ पीस)', price: 180, packing: 15, img: REAL_DISH_PHOTOS.CHICKEN_LOLLIPOP },
       { id: 'pf_nv2', diet: 'NONVEG', subCategory: 'Chicken Starters & Snacks', name: 'Malvani Chicken Sukka Plate', marathi: 'मालवणी चिकन सुक्का प्लेट', price: 190, packing: 15, img: REAL_DISH_PHOTOS.CHICKEN_SUKKA },
       { id: 'pf_nv3', diet: 'NONVEG', subCategory: 'Chicken Starters & Snacks', name: 'Masala Egg Omelette Pav', marathi: 'मसाला ऑम्लेट पाव', price: 65, packing: 10, img: REAL_DISH_PHOTOS.OMELETTE_PAV },
-      // NON-VEG -> Non-Veg Thali & Curry
       { id: 'pf_nv4', diet: 'NONVEG', subCategory: 'Non-Veg Thali & Curry', name: 'Special Malvani Chicken Thali', marathi: 'स्पेशल मालवणी चिकन थाळी', price: 240, packing: 20, img: REAL_DISH_PHOTOS.NONVEG_THALI },
       { id: 'pf_nv5', diet: 'NONVEG', subCategory: 'Non-Veg Thali & Curry', name: 'Kolhapuri Tambda-Pandhra Mutton Thali', marathi: 'कोल्हापुरी तांबडा-पांढरा मटण थाळी', price: 320, packing: 20, img: REAL_DISH_PHOTOS.MUTTON_THALI },
       { id: 'pf_nv6', diet: 'NONVEG', subCategory: 'Non-Veg Thali & Curry', name: 'Butter Chicken Masala', marathi: 'बटर चिकन मसाला', price: 230, packing: 15, img: REAL_DISH_PHOTOS.NONVEG_THALI },
-      // NON-VEG -> Seafood & Biryani
       { id: 'pf_nv7', diet: 'NONVEG', subCategory: 'Seafood & Biryani', name: 'Surmai Tawa Fry Thali (Dahanu Special)', marathi: 'सुरमई तवा फ्राय थाळी', price: 340, packing: 20, img: REAL_DISH_PHOTOS.SEAFOOD },
       { id: 'pf_nv8', diet: 'NONVEG', subCategory: 'Seafood & Biryani', name: 'Hyderabadi Chicken Dum Biryani', marathi: 'हैदराबादी चिकन दम बिर्याणी', price: 210, packing: 15, img: REAL_DISH_PHOTOS.BIRYANI }
     ];
@@ -1063,6 +972,8 @@
     let selectedCategory = 'ALL';
     let userGpsCoords = null;
     let selectedBookingTableId = '';
+    let mpOutletFilter = 'ALL';
+    let mpVisibleOutletLimit = 6;
 
     let settings = {};
     let menu = [];
@@ -1116,7 +1027,6 @@
       };
 
       menu = JSON.parse(localStorage.getItem(prefix + 'menu') || 'null') || JSON.parse(JSON.stringify(DEFAULT_MENU_ITEMS));
-      // Auto-upgrade old broken/mismatched Unsplash, Wikimedia or SVG URLs to authentic verified dish photos (keep custom owner uploads intact)
       menu.forEach(item => {
         if (!item.img || item.img.startsWith('data:image/svg+xml') || item.img.includes('unsplash.com') || item.img.includes('wikimedia.org')) {
           item.img = getAuthenticDishImage(item.name, item.diet);
@@ -1167,7 +1077,7 @@
       if (currentRole === 'marketplace') {
         if (backBtn) backBtn.classList.add('hidden');
         if (titleEl) titleEl.textContent = marketplaceBrandName;
-        if (subEl) subEl.textContent = 'Order Directly From All Registered Local Outlets • Zero Middleman Fees';
+        if (subEl) subEl.textContent = 'Order Directly From All Registered Local Outlets';
         if (avEl) {
           avEl.style.backgroundColor = '#ea580c';
           avEl.innerHTML = marketplaceBrandName.slice(0, 2).toUpperCase();
@@ -1265,7 +1175,6 @@
       }
     };
 
-    // Keyboard shortcut Ctrl+Shift+L for stealth login
     document.addEventListener('keydown', e => {
       if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'l') {
         e.preventDefault();
@@ -1306,7 +1215,7 @@
     }
 
     // =========================================================================
-    // 4. MULTI-OUTLET MARKETPLACE VIEW, VISUAL CATALOGUE, GPS & GOOGLE MAP
+    // 4. MULTI-OUTLET MARKETPLACE VIEW, FILTERS, PAGINATION & CATALOGUE
     // =========================================================================
     function calcKmDistance(lat1, lon1, lat2, lon2) {
       const R = 6371;
@@ -1316,9 +1225,14 @@
       return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
-    window.quickSearchMarketplace = function(term) {
-      const inp = document.getElementById('mp-search-input');
-      if (inp) inp.value = term;
+    window.setMarketplaceOutletFilter = function(val) {
+      mpOutletFilter = val;
+      mpVisibleOutletLimit = 6;
+      renderMarketplaceView();
+    };
+
+    window.loadMoreMarketplaceOutlets = function() {
+      mpVisibleOutletLimit += 6;
       renderMarketplaceView();
     };
 
@@ -1378,7 +1292,6 @@
       const gridEl = document.getElementById('mp-catalogue-dishes-grid');
       if (!gridEl) return;
 
-      // Price-free visual dish cards; tapping any dish shows all outlets serving it with their prices
       gridEl.innerHTML = filtered.map(item => `
         <button type="button" onclick="selectCatalogueDishForComparison('${item.name.replace(/'/g, "\\'")}')" class="group text-left bg-stone-50 hover:bg-orange-50 rounded-2xl border border-stone-200 hover:border-orange-500 overflow-hidden shadow-2xs transition flex flex-col">
           <div class="w-full h-28 bg-stone-200 overflow-hidden relative">
@@ -1458,46 +1371,80 @@
         resSec.classList.add('hidden');
       }
 
-      // Render All Registered Outlets Directory
-      const badge = document.getElementById('mp-outlets-badge');
-      if (badge) badge.textContent = `${outletRegistry.length} Outlets`;
-
-      const orderedOutlets = [...outletRegistry];
-      if (userGpsCoords) {
-        orderedOutlets.sort((a, b) => calcKmDistance(userGpsCoords.lat, userGpsCoords.lng, a.lat || 19.99, a.lng || 72.73) - calcKmDistance(userGpsCoords.lat, userGpsCoords.lng, b.lat || 19.99, b.lng || 72.73));
+      // Build Locality + Open Now Filter Bar
+      const cities = [...new Set(outletRegistry.map(o => (o.city || 'Dahanu').trim()).filter(Boolean))];
+      const filterBar = document.getElementById('mp-outlet-filter-bar');
+      if (filterBar) {
+        const filters = [
+          { id: 'ALL', label: `All (${outletRegistry.length})` },
+          { id: 'OPEN_NOW', label: '🟢 Open Now' },
+          ...cities.map(c => ({ id: `CITY:${c}`, label: `📍 ${c}` }))
+        ];
+        filterBar.innerHTML = filters.map(f => `
+          <button type="button" onclick="setMarketplaceOutletFilter('${f.id.replace(/'/g, "\\'")}')" class="px-3 py-1 rounded-full text-xs font-extrabold shrink-0 transition ${mpOutletFilter === f.id ? 'bg-stone-900 text-white' : 'bg-white border border-stone-200 text-stone-700 hover:border-orange-400'}">
+            ${f.label}
+          </button>
+        `).join('');
       }
+
+      // Filter & Sort Outlets
+      let filteredOutlets = outletRegistry.filter(o => {
+        const oSet = JSON.parse(localStorage.getItem(`arekar_pos_${o.id}_settings`) || 'null') || {};
+        if (mpOutletFilter === 'OPEN_NOW') return oSet.isOpen !== false;
+        if (mpOutletFilter.startsWith('CITY:')) return (o.city || 'Dahanu').trim() === mpOutletFilter.slice(5);
+        return true;
+      });
+
+      if (userGpsCoords) {
+        filteredOutlets.sort((a, b) => calcKmDistance(userGpsCoords.lat, userGpsCoords.lng, a.lat || 19.99, a.lng || 72.73) - calcKmDistance(userGpsCoords.lat, userGpsCoords.lng, b.lat || 19.99, b.lng || 72.73));
+      }
+
+      const badge = document.getElementById('mp-outlets-badge');
+      if (badge) badge.textContent = `${filteredOutlets.length} Outlets`;
+
+      const visibleOutlets = filteredOutlets.slice(0, mpVisibleOutletLimit);
+      const moreWrap = document.getElementById('mp-show-more-wrap');
+      if (moreWrap) moreWrap.classList.toggle('hidden', filteredOutlets.length <= mpVisibleOutletLimit);
 
       const grid = document.getElementById('mp-outlets-grid');
       if (!grid) return;
-      grid.innerHTML = orderedOutlets.map(o => {
+      grid.innerHTML = visibleOutlets.length ? visibleOutlets.map(o => {
         const oSet = JSON.parse(localStorage.getItem(`arekar_pos_${o.id}_settings`) || 'null') || {};
         const oMenu = JSON.parse(localStorage.getItem(`arekar_pos_${o.id}_menu`) || 'null') || DEFAULT_MENU_ITEMS;
         const themeCol = oSet.themeColor || '#ea580c';
         const km = (userGpsCoords && o.lat && o.lng) ? calcKmDistance(userGpsCoords.lat, userGpsCoords.lng, o.lat, o.lng).toFixed(1) : null;
         const isOpen = oSet.isOpen !== false;
+        const hasVeg = oMenu.some(m => (m.diet || 'VEG') === 'VEG');
+        const hasNonVeg = oMenu.some(m => (m.diet || 'VEG') === 'NONVEG');
+        const dietLabel = (hasVeg && hasNonVeg)
+          ? '🟡 Veg & Non-Veg'
+          : (hasNonVeg ? '🔴 Pure Non-Veg' : '🟢 Pure Veg');
+        const dietClass = (hasVeg && hasNonVeg)
+          ? 'bg-amber-50 text-amber-800 border border-amber-200'
+          : (hasNonVeg ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200');
 
         return `
-          <div onclick="openOutletFromMarketplace('${o.id}')" class="cursor-pointer group bg-white rounded-3xl border border-stone-200 hover:border-orange-500 p-5 shadow-2xs hover:shadow-md transition flex flex-col justify-between gap-4">
-            <div class="flex items-start gap-3.5">
-              <div style="background-color: ${themeCol};" class="w-14 h-14 rounded-2xl text-white font-black text-lg flex items-center justify-center shrink-0 overflow-hidden shadow-xs">
-                ${oSet.logoUrl ? `<img src="${oSet.logoUrl}" alt="" class="w-full h-full object-cover" />` : o.name.slice(0, 2).toUpperCase()}
+          <div onclick="openOutletFromMarketplace('${o.id}')" class="cursor-pointer group bg-white rounded-2xl border border-stone-200 hover:border-orange-500 px-3 py-2.5 shadow-2xs hover:shadow-sm transition flex items-center gap-2.5">
+            <div style="background-color: ${themeCol};" class="w-10 h-10 rounded-xl text-white font-black text-xs flex items-center justify-center shrink-0 overflow-hidden shadow-2xs">
+              ${oSet.logoUrl ? `<img src="${oSet.logoUrl}" alt="" class="w-full h-full object-cover" />` : o.name.slice(0, 2).toUpperCase()}
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <h4 class="font-black text-xs sm:text-sm text-stone-900 group-hover:text-orange-600 transition truncate">${oSet.name || o.name}</h4>
+                <span class="px-1.5 py-0.5 rounded-full text-[9px] font-extrabold shrink-0 ${dietClass}">${dietLabel}</span>
               </div>
-              <div class="min-w-0 flex-1 space-y-1">
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${isOpen ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-700'}">${isOpen ? '● OPEN' : '● CLOSED'}</span>
-                  ${km ? `<span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[10px] font-extrabold">📍 ${km} km away</span>` : ''}
-                </div>
-                <h4 class="font-black text-base text-stone-900 group-hover:text-orange-600 transition truncate">${oSet.name || o.name}</h4>
-                <p class="text-xs text-stone-500 truncate">${oSet.address || o.city} • ${oSet.phone || o.phone}</p>
+              <div class="flex items-center gap-1.5 text-[10px] text-stone-500 mt-0.5 flex-wrap">
+                <span class="font-extrabold ${isOpen ? 'text-emerald-700' : 'text-red-600'}">${isOpen ? '● OPEN' : '● CLOSED'}</span>
+                <span>•</span>
+                <span>🍽️ ${oMenu.length}</span>
+                ${km ? `<span>• 📍 ${km} km</span>` : ''}
+                <span class="truncate">• ${oSet.address || o.city}</span>
               </div>
             </div>
-            <div class="flex items-center justify-between pt-3 border-t border-stone-100 text-xs">
-              <span class="font-bold text-stone-600">🍽️ ${oMenu.length} Menu Dishes</span>
-              <span class="font-black text-orange-600 group-hover:translate-x-0.5 transition">Explore Menu & Order →</span>
-            </div>
+            <span class="text-xs font-black text-orange-600 shrink-0 group-hover:translate-x-0.5 transition">Menu →</span>
           </div>
         `;
-      }).join('');
+      }).join('') : `<p class="col-span-full bg-white rounded-2xl border border-stone-200 p-6 text-center text-xs text-stone-500">No outlets found for this filter.</p>`;
     }
 
     window.openOutletFromMarketplace = function(oid) {
@@ -1520,12 +1467,12 @@
       navigator.geolocation.getCurrentPosition(
         pos => {
           userGpsCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-          if (statusEl) statusEl.textContent = '✅ Sorted outlets by exact KM distance from your location.';
+          if (statusEl) statusEl.textContent = '✅ Sorted outlets by exact KM distance.';
           renderMarketplaceView();
           showToast('Outlets sorted by nearest KM distance!', 'success');
         },
         () => {
-          if (statusEl) statusEl.textContent = 'Location permission denied. Showing all outlets.';
+          if (statusEl) statusEl.textContent = 'Location permission denied.';
           showToast('Please enable location permission to sort by KM.', 'error');
         }
       );
@@ -1560,7 +1507,7 @@
     };
 
     // =========================================================================
-    // 5. CUSTOMER STOREFRONT, MENU (DULL SOLD-OUT/DISABLED), CART & CHECKOUT
+    // 5. CUSTOMER STOREFRONT, MENU, CART & CHECKOUT
     // =========================================================================
     function renderCustomerStorefront() {
       const nameEl = document.getElementById('cust-outlet-name');
@@ -1570,9 +1517,7 @@
 
       if (nameEl) nameEl.textContent = settings.name || 'Food Outlet';
       if (metaEl) metaEl.textContent = `${settings.address || 'Dahanu'} • ${settings.phone || ''}`;
-      if (bannerEl && settings.themeColor) {
-        bannerEl.style.borderBottom = `4px solid ${settings.themeColor}`;
-      }
+      if (bannerEl && settings.themeColor) bannerEl.style.borderBottom = `4px solid ${settings.themeColor}`;
       if (statusPill) {
         const open = settings.isOpen !== false;
         statusPill.textContent = open ? '● OPEN FOR ORDERS' : '● CURRENTLY CLOSED';
@@ -1586,36 +1531,23 @@
         tblBadge.textContent = `Table ${scannedTableParam}`;
         tblBadge.classList.remove('hidden');
         setOrderMode('DINEIN');
-      } else if (tblBadge) {
-        tblBadge.classList.add('hidden');
-      }
+      } else if (tblBadge) tblBadge.classList.add('hidden');
 
       const bookBtn = document.getElementById('btn-cust-book-table');
-      if (bookBtn) {
-        bookBtn.classList.toggle('hidden', !isFeatureReleasedForOutlet(currentOutletId));
-      }
+      if (bookBtn) bookBtn.classList.toggle('hidden', !isFeatureReleasedForOutlet(currentOutletId));
 
       const tblSel = document.getElementById('cust-table-select');
-      if (tblSel) {
-        tblSel.innerHTML = diningTables.map(t => `<option value="${t.name}" ${scannedTableParam === t.name ? 'selected' : ''}>🪑 ${t.name} (${t.zone || 'Main Hall'} • ${t.seats} Seats)</option>`).join('');
-      }
+      if (tblSel) tblSel.innerHTML = diningTables.map(t => `<option value="${t.name}" ${scannedTableParam === t.name ? 'selected' : ''}>🪑 ${t.name} (${t.zone || 'Main Hall'} • ${t.seats} Seats)</option>`).join('');
 
       const upiLbl = document.getElementById('cust-upi-id-label');
       if (upiLbl) upiLbl.textContent = settings.upiId || 'arekarfood@upi';
 
-      // Render Active Offers Strip
       const offerStrip = document.getElementById('cust-active-offers-strip');
       if (offerStrip) {
         if (schemes.length) {
           offerStrip.classList.remove('hidden');
-          offerStrip.innerHTML = schemes.map(s => `
-            <span class="px-3 py-1.5 rounded-2xl bg-amber-100 border border-amber-300 text-amber-950 text-xs font-extrabold shrink-0">
-              🎁 ${s.title} (Min ₹${s.minOrder})
-            </span>
-          `).join('');
-        } else {
-          offerStrip.classList.add('hidden');
-        }
+          offerStrip.innerHTML = schemes.map(s => `<span class="px-3 py-1.5 rounded-2xl bg-amber-100 border border-amber-300 text-amber-950 text-xs font-extrabold shrink-0">🎁 ${s.title} (Min ₹${s.minOrder})</span>`).join('');
+        } else offerStrip.classList.add('hidden');
       }
 
       renderCustomerMenu();
@@ -1644,7 +1576,6 @@
       const grid = document.getElementById('cust-menu-grid');
       if (!grid) return;
 
-      // Disabled or Out-of-Stock items stay visible in low intensity / dull grayscale with badge
       grid.innerHTML = filtered.length ? filtered.map(item => {
         const isDisabled = item.enabled === false;
         const isSoldOut = item.available === false;
@@ -1704,7 +1635,6 @@
       const countEl = document.getElementById('cart-item-count');
       const totalQty = cart.reduce((s, i) => s + i.qty, 0);
       if (countEl) countEl.textContent = `${totalQty} Items`;
-
       if (list) {
         list.innerHTML = cart.length ? cart.map((item, idx) => `
           <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-stone-50 border border-stone-200 text-xs">
@@ -1766,27 +1696,19 @@
 
     function getCartTotals() {
       const subtotal = cart.reduce((s, i) => s + (i.price * i.qty), 0);
-      let discount = 0;
-      let appliedScheme = null;
-      let freeDeliveryScheme = false;
+      let discount = 0, appliedScheme = null, freeDeliveryScheme = false;
 
       if (subtotal > 0 && schemes.length) {
         const eligible = schemes.filter(s => subtotal >= Number(s.minOrder || 0));
         if (eligible.length) {
           appliedScheme = eligible[eligible.length - 1];
-          if (appliedScheme.type === 'PERCENT') {
-            discount = Math.round((subtotal * Number(appliedScheme.value || 0)) / 100);
-          } else if (appliedScheme.type === 'FLAT_OFF') {
-            discount = Math.min(subtotal, Number(appliedScheme.value || 0));
-          } else if (appliedScheme.type === 'FREE_DELIVERY') {
-            freeDeliveryScheme = true;
-          }
+          if (appliedScheme.type === 'PERCENT') discount = Math.round((subtotal * Number(appliedScheme.value || 0)) / 100);
+          else if (appliedScheme.type === 'FLAT_OFF') discount = Math.min(subtotal, Number(appliedScheme.value || 0));
+          else if (appliedScheme.type === 'FREE_DELIVERY') freeDeliveryScheme = true;
         }
       }
 
-      // Auto-deduct paid table booking deposit for Dine-In orders
-      let depositCredit = 0;
-      let matchedBookingId = '';
+      let depositCredit = 0, matchedBookingId = '';
       if (currentOrderMode === 'DINEIN' && isFeatureReleasedForOutlet(currentOutletId)) {
         const custPhone = (document.getElementById('cust-phone')?.value || '').trim();
         const selTable = (document.getElementById('cust-table-select')?.value || '').trim();
@@ -1802,12 +1724,8 @@
       }
 
       const ownContainer = document.getElementById('chk-own-container')?.checked && currentOrderMode === 'PICKUP';
-      const packing = (currentOrderMode === 'DINEIN' || ownContainer)
-        ? 0
-        : cart.reduce((sum, item) => sum + ((item.packing || 0) * item.qty), 0);
-      const delivery = (currentOrderMode === 'DELIVERY' && subtotal > 0 && !freeDeliveryScheme && subtotal < Number(settings.freeDeliveryAbove || 500))
-        ? Number(settings.defaultDeliveryFee || 40)
-        : 0;
+      const packing = (currentOrderMode === 'DINEIN' || ownContainer) ? 0 : cart.reduce((sum, item) => sum + ((item.packing || 0) * item.qty), 0);
+      const delivery = (currentOrderMode === 'DELIVERY' && subtotal > 0 && !freeDeliveryScheme && subtotal < Number(settings.freeDeliveryAbove || 500)) ? Number(settings.defaultDeliveryFee || 40) : 0;
       const grand = Math.max(0, subtotal - discount - depositCredit) + packing + delivery;
       return { subtotal, discount, appliedScheme, depositCredit, matchedBookingId, packing, delivery, grand, ownContainer };
     }
@@ -1825,18 +1743,13 @@
           discRow.classList.remove('hidden');
           document.getElementById('bill-discount-label').textContent = `🎁 ${appliedScheme.title}`;
           document.getElementById('bill-discount').textContent = discount > 0 ? `-₹${discount}` : (appliedScheme.type === 'FREE_DELIVERY' ? 'FREE DELIVERY' : `FREE: ${appliedScheme.value}`);
-        } else {
-          discRow.classList.add('hidden');
-        }
+        } else discRow.classList.add('hidden');
       }
       document.getElementById('bill-packing').textContent = `₹${packing}`;
       document.getElementById('bill-delivery').textContent = `₹${delivery}`;
       document.getElementById('bill-grand-total').textContent = `₹${grand}`;
-
       const upiLink = document.getElementById('cust-upi-deeplink');
-      if (upiLink) {
-        upiLink.href = `upi://pay?pa=${encodeURIComponent(settings.upiId || 'arekarfood@upi')}&pn=${encodeURIComponent(settings.name || 'Food Outlet')}&am=${grand}&cu=INR`;
-      }
+      if (upiLink) upiLink.href = `upi://pay?pa=${encodeURIComponent(settings.upiId || 'arekarfood@upi')}&pn=${encodeURIComponent(settings.name || 'Food Outlet')}&am=${grand}&cu=INR`;
     };
 
     window.submitCustomerOrder = function() {
@@ -1849,15 +1762,9 @@
       const tableName = currentOrderMode === 'DINEIN' ? (document.getElementById('cust-table-select')?.value || 'Table 1') : '';
       const utr = (document.getElementById('cust-utr-input')?.value || '').trim();
 
-      if (!customerName || customerPhone.length < 10) {
-        return showToast('Please enter your Full Name and 10-digit Mobile Number.', 'error');
-      }
-      if (currentOrderMode === 'DELIVERY' && !address) {
-        return showToast('Please enter your Home Delivery address or tap GPS location.', 'error');
-      }
-      if (currentPaymentMethod !== 'COD' && utr.length < 6) {
-        return showToast('Please complete UPI payment and enter valid UTR / Ref No.', 'error');
-      }
+      if (!customerName || customerPhone.length < 10) return showToast('Please enter your Full Name and 10-digit Mobile Number.', 'error');
+      if (currentOrderMode === 'DELIVERY' && !address) return showToast('Please enter your Home Delivery address or tap GPS location.', 'error');
+      if (currentPaymentMethod !== 'COD' && utr.length < 6) return showToast('Please complete UPI payment and enter valid UTR / Ref No.', 'error');
 
       const totals = getCartTotals();
       if (totals.matchedBookingId) {
@@ -1869,27 +1776,17 @@
         id: 'ORD-' + Math.floor(100000 + Math.random() * 900000),
         date: new Date().toISOString().slice(0, 10),
         createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        customerName,
-        customerPhone,
-        mode: currentOrderMode,
-        address,
-        tableName,
-        ownContainer: totals.ownContainer,
-        paymentMethod: currentPaymentMethod,
+        customerName, customerPhone, mode: currentOrderMode, address, tableName,
+        ownContainer: totals.ownContainer, paymentMethod: currentPaymentMethod,
         utr: currentPaymentMethod === 'COD' ? 'CASH' : utr,
         items: JSON.parse(JSON.stringify(cart)),
-        subtotal: totals.subtotal,
-        discount: totals.discount + totals.depositCredit,
-        packing: totals.packing,
-        delivery: totals.delivery,
-        grandTotal: totals.grand,
-        status: 'NEW',
-        riderId: riders[0]?.id || ''
+        subtotal: totals.subtotal, discount: totals.discount + totals.depositCredit,
+        packing: totals.packing, delivery: totals.delivery, grandTotal: totals.grand,
+        status: 'NEW', riderId: riders[0]?.id || ''
       };
 
       orders.unshift(newOrder);
 
-      // Deduct turnover commission from outlet prepaid wallet if Recharge Mode is enabled (Capped at ₹2,499/month)
       const regMeta = outletRegistry.find(o => o.id === currentOutletId);
       if (regMeta && regMeta.rechargeEnabled && regMeta.billingModel === 'COMMISSION') {
         const monthKey = newOrder.date.slice(0, 7);
@@ -1922,10 +1819,7 @@
       const matched = orders.filter(o => !phone || o.customerPhone.includes(phone));
       list.innerHTML = matched.length ? matched.map(o => `
         <div class="p-3 rounded-2xl bg-stone-50 border border-stone-200 space-y-1">
-          <div class="flex justify-between font-black">
-            <span>#${o.id} (${o.mode})</span>
-            <span class="text-orange-600">${o.status}</span>
-          </div>
+          <div class="flex justify-between font-black"><span>#${o.id} (${o.mode})</span><span class="text-orange-600">${o.status}</span></div>
           <p class="text-stone-600">${o.items.map(i => `${i.name} ×${i.qty}`).join(', ')}</p>
           <p class="font-extrabold text-stone-900">Paid: ₹${o.grandTotal} • ${o.paymentMethod}</p>
         </div>
@@ -1933,7 +1827,7 @@
     };
 
     // =========================================================================
-    // 6. OWNER POS DASHBOARD, COUNTER POS, MENU, OFFERS, TABLES, RIDERS & REPORTS
+    // 6. OWNER POS DASHBOARD
     // =========================================================================
     function renderOwnerDashboard() {
       document.getElementById('owner-outlet-title').textContent = `${settings.name} — Owner POS`;
@@ -1943,9 +1837,7 @@
         if (regMeta && regMeta.rechargeEnabled) {
           walletBadge.classList.remove('hidden');
           walletBadge.textContent = `💳 Prepaid Wallet: ₹${Number(regMeta.walletBalance || 0)} (Max Cap ₹${regMeta.commissionCap || 2499}/mo)`;
-        } else {
-          walletBadge.classList.add('hidden');
-        }
+        } else walletBadge.classList.add('hidden');
       }
 
       const isStagedEnabled = isFeatureReleasedForOutlet(currentOutletId);
@@ -1959,9 +1851,7 @@
       const storeBtn = document.getElementById('btn-owner-store-toggle');
       if (storeBtn) {
         storeBtn.textContent = settings.isOpen !== false ? '● Store OPEN' : '● Store CLOSED';
-        storeBtn.className = settings.isOpen !== false
-          ? 'px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold'
-          : 'px-3.5 py-2 rounded-xl bg-red-600 text-white text-xs font-extrabold';
+        storeBtn.className = settings.isOpen !== false ? 'px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold' : 'px-3.5 py-2 rounded-xl bg-red-600 text-white text-xs font-extrabold';
       }
 
       renderOwnerLiveOrders();
@@ -1986,11 +1876,7 @@
         const panel = document.getElementById(`owner-panel-${t}`);
         const btn = document.getElementById(`own-tab-${t}`);
         if (panel) panel.classList.toggle('hidden', t !== tabName);
-        if (btn) {
-          btn.className = t === tabName
-            ? 'px-4 py-2 rounded-2xl bg-orange-600 text-white text-xs font-extrabold shrink-0'
-            : 'px-4 py-2 rounded-2xl bg-white border border-stone-200 text-stone-700 text-xs font-extrabold shrink-0';
-        }
+        if (btn) btn.className = t === tabName ? 'px-4 py-2 rounded-2xl bg-orange-600 text-white text-xs font-extrabold shrink-0' : 'px-4 py-2 rounded-2xl bg-white border border-stone-200 text-stone-700 text-xs font-extrabold shrink-0';
       });
     };
 
@@ -1999,15 +1885,10 @@
       if (!list) return;
       list.innerHTML = orders.length ? orders.map(o => `
         <div class="bg-white rounded-3xl border border-stone-200 p-4 space-y-2.5 text-xs shadow-2xs">
-          <div class="flex items-center justify-between">
-            <span class="font-black text-sm text-stone-900">#${o.id} • ${o.customerName}</span>
-            <span class="px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-800 font-extrabold">${o.status}</span>
-          </div>
+          <div class="flex items-center justify-between"><span class="font-black text-sm text-stone-900">#${o.id} • ${o.customerName}</span><span class="px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-800 font-extrabold">${o.status}</span></div>
           <p class="text-stone-500">📞 ${o.customerPhone} • Mode: <strong>${o.mode}</strong> ${o.tableName ? `(${o.tableName})` : ''} • Pay: <strong>${o.paymentMethod}</strong> (UTR: ${o.utr})</p>
           ${o.ownContainer ? `<span class="inline-block px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-extrabold">♻️ Bringing Own Container</span>` : ''}
-          <ul class="space-y-1 text-stone-700 bg-stone-50 p-2.5 rounded-xl">
-            ${o.items.map(i => `<li>• ${i.name} × ${i.qty} = ₹${i.price * i.qty}</li>`).join('')}
-          </ul>
+          <ul class="space-y-1 text-stone-700 bg-stone-50 p-2.5 rounded-xl">${o.items.map(i => `<li>• ${i.name} × ${i.qty} = ₹${i.price * i.qty}</li>`).join('')}</ul>
           <div class="flex items-center justify-between pt-1">
             <span class="font-black text-sm text-stone-900">Total: ₹${o.grandTotal}</span>
             <div class="flex gap-1.5 flex-wrap">
@@ -2029,7 +1910,6 @@
       showToast(`Order #${orderId} updated to ${newStatus}`, 'success');
     };
 
-    // Counter POS
     function renderCounterPosMenu() {
       const grid = document.getElementById('pos-quick-menu-grid');
       if (!grid) return;
@@ -2060,10 +1940,7 @@
         list.innerHTML = posCart.length ? posCart.map((item, idx) => `
           <div class="flex items-center justify-between p-2 rounded-xl bg-stone-50 border border-stone-200">
             <span class="font-bold truncate">${item.name} × ${item.qty}</span>
-            <div class="flex items-center gap-1.5">
-              <span class="font-black">₹${item.price * item.qty}</span>
-              <button type="button" onclick="posCart.splice(${idx},1);renderPosCart()" class="text-red-600 font-black px-1">✕</button>
-            </div>
+            <div class="flex items-center gap-1.5"><span class="font-black">₹${item.price * item.qty}</span><button type="button" onclick="posCart.splice(${idx},1);renderPosCart()" class="text-red-600 font-black px-1">✕</button></div>
           </div>
         `).join('') : `<p class="text-stone-400 text-center py-4">Tap dishes on left to add to counter bill.</p>`;
       }
@@ -2080,15 +1957,9 @@
         customerPhone: (document.getElementById('pos-cust-phone').value || '').trim() || '9999999999',
         mode: document.getElementById('pos-order-type').value,
         paymentMethod: document.getElementById('pos-pay-mode').value,
-        utr: 'COUNTER',
-        items: JSON.parse(JSON.stringify(posCart)),
-        subtotal,
-        discount: 0,
-        packing: 0,
-        delivery: 0,
-        grandTotal: subtotal,
-        status: 'DELIVERED',
-        riderId: ''
+        utr: 'COUNTER', items: JSON.parse(JSON.stringify(posCart)),
+        subtotal, discount: 0, packing: 0, delivery: 0, grandTotal: subtotal,
+        status: 'DELIVERED', riderId: ''
       };
       orders.unshift(orderObj);
       persistAllState();
@@ -2099,7 +1970,6 @@
       showToast(`Counter Bill #${orderObj.id} generated (₹${subtotal})!`, 'success');
     };
 
-    // Owner Menu Management, Dish Photo Upload, Enable/Disable & Packing ₹
     function renderOwnerMenuList() {
       const list = document.getElementById('owner-menu-list');
       if (!list) return;
@@ -2158,18 +2028,7 @@
       const price = Number(document.getElementById('new-dish-price').value || 0);
       const packing = Number(document.getElementById('new-dish-packing').value || 0);
       if (!name || price <= 0) return showToast('Enter dish name and price.', 'error');
-      menu.push({
-        id: 'd_' + Date.now(),
-        name,
-        marathi,
-        category,
-        diet,
-        price,
-        packing,
-        enabled: true,
-        available: true,
-        img: getAuthenticDishImage(name, diet)
-      });
+      menu.push({ id: 'd_' + Date.now(), name, marathi, category, diet, price, packing, enabled: true, available: true, img: getAuthenticDishImage(name, diet) });
       persistAllState();
       renderOwnerMenuList();
       showToast(`${name} added to menu!`, 'success');
@@ -2198,16 +2057,11 @@
             const dishName = cols[0].trim();
             const dishDiet = hasDietCol ? (cols[3] || 'VEG').trim().toUpperCase() : 'VEG';
             menu.push({
-              id: 'csv_' + Date.now() + '_' + idx,
-              name: dishName,
-              marathi: (cols[1] || '').trim(),
-              category: (cols[2] || 'Main Course Meals').trim(),
-              diet: dishDiet,
+              id: 'csv_' + Date.now() + '_' + idx, name: dishName, marathi: (cols[1] || '').trim(),
+              category: (cols[2] || 'Main Course Meals').trim(), diet: dishDiet,
               price: Number(hasDietCol ? cols[4] : cols[3]) || 50,
               packing: Number(hasDietCol ? cols[5] : cols[4]) || 10,
-              enabled: true,
-              available: true,
-              img: getAuthenticDishImage(dishName, dishDiet)
+              enabled: true, available: true, img: getAuthenticDishImage(dishName, dishDiet)
             });
             added++;
           }
@@ -2219,20 +2073,10 @@
       reader.readAsText(file);
     };
 
-    // Standard Pre-Filled Master Menu Catalog (Veg / Non-Veg -> Sub-Categories with Verified Photos)
     function initPrefilledDraftsIfNeeded() {
       if (Object.keys(prefilledCatalogDrafts).length) return;
       STANDARD_PREFILLED_MENU_LIBRARY.forEach(item => {
-        prefilledCatalogDrafts[item.id] = {
-          selected: false,
-          diet: item.diet,
-          subCategory: item.subCategory,
-          name: item.name,
-          marathi: item.marathi,
-          price: item.price,
-          packing: item.packing,
-          img: item.img
-        };
+        prefilledCatalogDrafts[item.id] = { selected: false, diet: item.diet, subCategory: item.subCategory, name: item.name, marathi: item.marathi, price: item.price, packing: item.packing, img: item.img };
       });
     }
 
@@ -2254,15 +2098,9 @@
       ['ALL', 'VEG', 'NONVEG'].forEach(d => {
         const btn = document.getElementById(`pf-diet-${d}`);
         if (!btn) return;
-        if (d === diet) {
-          btn.className = d === 'VEG'
-            ? 'px-3.5 py-1.5 rounded-xl font-extrabold bg-emerald-600 text-white'
-            : d === 'NONVEG'
-              ? 'px-3.5 py-1.5 rounded-xl font-extrabold bg-red-600 text-white'
-              : 'px-3.5 py-1.5 rounded-xl font-extrabold bg-stone-900 text-white';
-        } else {
-          btn.className = 'px-3.5 py-1.5 rounded-xl font-extrabold bg-white border border-stone-300 text-stone-700';
-        }
+        btn.className = d === diet
+          ? (d === 'VEG' ? 'px-3.5 py-1.5 rounded-xl font-extrabold bg-emerald-600 text-white' : d === 'NONVEG' ? 'px-3.5 py-1.5 rounded-xl font-extrabold bg-red-600 text-white' : 'px-3.5 py-1.5 rounded-xl font-extrabold bg-stone-900 text-white')
+          : 'px-3.5 py-1.5 rounded-xl font-extrabold bg-white border border-stone-300 text-stone-700';
       });
       renderPrefilledMasterCatalog();
     };
@@ -2276,25 +2114,17 @@
       initPrefilledDraftsIfNeeded();
       const q = (document.getElementById('pf-search-input')?.value || '').trim().toLowerCase();
       const allDrafts = Object.entries(prefilledCatalogDrafts).map(([id, d]) => ({ id, ...d }));
-
       const dietFiltered = allDrafts.filter(d => activePrefilledDiet === 'ALL' || d.diet === activePrefilledDiet);
       const subcats = ['ALL', ...new Set(dietFiltered.map(d => d.subCategory))];
 
       const pillsEl = document.getElementById('prefilled-subcat-pills');
       if (pillsEl) {
         pillsEl.innerHTML = subcats.map(sc => `
-          <button type="button" onclick="setPrefilledSubcatFilter('${sc}')" class="px-3 py-1 rounded-full text-[11px] font-extrabold shrink-0 transition ${activePrefilledSubcat === sc ? 'bg-orange-600 text-white' : 'bg-white border border-stone-300 text-stone-700 hover:bg-stone-100'}">
-            ${sc === 'ALL' ? 'All Sub-Categories' : sc}
-          </button>
+          <button type="button" onclick="setPrefilledSubcatFilter('${sc}')" class="px-3 py-1 rounded-full text-[11px] font-extrabold shrink-0 transition ${activePrefilledSubcat === sc ? 'bg-orange-600 text-white' : 'bg-white border border-stone-300 text-stone-700 hover:bg-stone-100'}">${sc === 'ALL' ? 'All Sub-Categories' : sc}</button>
         `).join('');
       }
 
-      const finalItems = dietFiltered.filter(d => {
-        const scOk = activePrefilledSubcat === 'ALL' || d.subCategory === activePrefilledSubcat;
-        const qOk = !q || `${d.name} ${d.marathi} ${d.subCategory}`.toLowerCase().includes(q);
-        return scOk && qOk;
-      });
-
+      const finalItems = dietFiltered.filter(d => (activePrefilledSubcat === 'ALL' || d.subCategory === activePrefilledSubcat) && (!q || `${d.name} ${d.marathi} ${d.subCategory}`.toLowerCase().includes(q)));
       const listEl = document.getElementById('prefilled-master-catalog-list');
       if (!listEl) return;
       listEl.innerHTML = finalItems.length ? finalItems.map(item => `
@@ -2302,21 +2132,12 @@
           <input type="checkbox" ${item.selected ? 'checked' : ''} onchange="prefilledCatalogDrafts['${item.id}'].selected=this.checked;renderPrefilledMasterCatalog()" class="w-4 h-4 accent-emerald-600 shrink-0 cursor-pointer" />
           <img src="${item.img}" alt="" onerror="this.onerror=null;this.src='${getAuthenticDishFallback(item.name, item.diet)}';" class="w-14 h-14 rounded-xl object-cover shrink-0 bg-stone-100 border border-stone-200" />
           <div class="min-w-0 flex-1 space-y-1">
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="px-1.5 py-0.5 rounded text-[9px] font-black ${item.diet === 'VEG' ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'}">${item.diet === 'VEG' ? '🟢 VEG' : '🔴 NON-VEG'}</span>
-              <span class="text-[10px] font-bold text-stone-500 truncate">${item.subCategory}</span>
-            </div>
+            <div class="flex items-center gap-1.5 flex-wrap"><span class="px-1.5 py-0.5 rounded text-[9px] font-black ${item.diet === 'VEG' ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'}">${item.diet === 'VEG' ? '🟢 VEG' : '🔴 NON-VEG'}</span><span class="text-[10px] font-bold text-stone-500 truncate">${item.subCategory}</span></div>
             <p class="font-black text-xs text-stone-900 truncate">${item.name}</p>
             <p class="text-[11px] text-stone-500 truncate">${item.marathi}</p>
             <div class="flex items-center gap-2 pt-0.5">
-              <label class="flex items-center gap-1 text-[10px] font-bold text-stone-600">
-                <span>Rate ₹:</span>
-                <input type="number" min="1" value="${item.price}" onchange="prefilledCatalogDrafts['${item.id}'].price=Number(this.value||0)" class="w-14 px-1.5 py-0.5 rounded border border-stone-300 font-extrabold text-stone-900 bg-stone-50" />
-              </label>
-              <label class="flex items-center gap-1 text-[10px] font-bold text-stone-600">
-                <span>Pack ₹:</span>
-                <input type="number" min="0" value="${item.packing}" onchange="prefilledCatalogDrafts['${item.id}'].packing=Number(this.value||0)" class="w-12 px-1.5 py-0.5 rounded border border-stone-300 font-bold text-stone-900 bg-stone-50" />
-              </label>
+              <label class="flex items-center gap-1 text-[10px] font-bold text-stone-600"><span>Rate ₹:</span><input type="number" min="1" value="${item.price}" onchange="prefilledCatalogDrafts['${item.id}'].price=Number(this.value||0)" class="w-14 px-1.5 py-0.5 rounded border border-stone-300 font-extrabold text-stone-900 bg-stone-50" /></label>
+              <label class="flex items-center gap-1 text-[10px] font-bold text-stone-600"><span>Pack ₹:</span><input type="number" min="0" value="${item.packing}" onchange="prefilledCatalogDrafts['${item.id}'].packing=Number(this.value||0)" class="w-12 px-1.5 py-0.5 rounded border border-stone-300 font-bold text-stone-900 bg-stone-50" /></label>
             </div>
           </div>
         </div>
@@ -2327,18 +2148,7 @@
       const chosen = Object.values(prefilledCatalogDrafts).filter(d => d.selected && d.price > 0);
       if (!chosen.length) return showToast('Please tick at least one pre-filled dish to add.', 'error');
       chosen.forEach((d, idx) => {
-        menu.push({
-          id: 'd_' + Date.now() + '_' + idx,
-          name: d.name,
-          marathi: d.marathi,
-          category: d.subCategory,
-          diet: d.diet,
-          price: d.price,
-          packing: Math.max(0, d.packing),
-          enabled: true,
-          available: true,
-          img: d.img
-        });
+        menu.push({ id: 'd_' + Date.now() + '_' + idx, name: d.name, marathi: d.marathi, category: d.subCategory, diet: d.diet, price: d.price, packing: Math.max(0, d.packing), enabled: true, available: true, img: d.img });
         d.selected = false;
       });
       persistAllState();
@@ -2347,7 +2157,6 @@
       showToast(`${chosen.length} standard dishes added to your outlet menu!`, 'success');
     };
 
-    // Cross-Outlet Category-Wise Master Catalog Importer
     window.toggleCrossOutletCatalogDrawer = function() {
       const drawer = document.getElementById('cross-outlet-catalog-drawer');
       if (!drawer) return;
@@ -2361,7 +2170,6 @@
     function renderCrossOutletCatalog() {
       const container = document.getElementById('cross-outlet-catalog-list');
       if (!container) return;
-
       const byCategory = {};
       outletRegistry.forEach(o => {
         if (o.id === currentOutletId) return;
@@ -2369,17 +2177,7 @@
         oMenu.forEach(item => {
           const key = `${o.id}_${item.id}`;
           if (!catalogDraftEdits[key]) {
-            catalogDraftEdits[key] = {
-              selected: false,
-              sourceOutlet: o.name,
-              name: item.name,
-              marathi: item.marathi || '',
-              category: item.category || 'Main Course Meals',
-              diet: item.diet || 'VEG',
-              price: Number(item.price || 50),
-              packing: Number(item.packing || 10),
-              img: item.img
-            };
+            catalogDraftEdits[key] = { selected: false, sourceOutlet: o.name, name: item.name, marathi: item.marathi || '', category: item.category || 'Main Course Meals', diet: item.diet || 'VEG', price: Number(item.price || 50), packing: Number(item.packing || 10), img: item.img };
           }
           const cat = catalogDraftEdits[key].category;
           if (!byCategory[cat]) byCategory[cat] = [];
@@ -2394,24 +2192,11 @@
           <div class="space-y-2">
             ${byCategory[cat].map(({ key, draft }) => `
               <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center p-2 rounded-xl bg-stone-50 border border-stone-200">
-                <div class="sm:col-span-1 flex items-center justify-center">
-                  <input type="checkbox" ${draft.selected ? 'checked' : ''} onchange="catalogDraftEdits['${key}'].selected=this.checked" class="w-4 h-4 accent-emerald-600 cursor-pointer" />
-                </div>
-                <div class="sm:col-span-4 flex items-center gap-2">
-                  <img src="${draft.img}" alt="${draft.name}" class="w-10 h-10 rounded-lg object-cover shrink-0 bg-stone-200" />
-                  <input type="text" value="${draft.name}" oninput="catalogDraftEdits['${key}'].name=this.value" class="w-full px-2 py-1 rounded-lg border border-stone-300 font-bold bg-white" />
-                </div>
-                <div class="sm:col-span-3">
-                  <input type="text" value="${draft.marathi}" placeholder="मराठी नाव" oninput="catalogDraftEdits['${key}'].marathi=this.value" class="w-full px-2 py-1 rounded-lg border border-stone-300 bg-white" />
-                </div>
-                <div class="sm:col-span-2 flex items-center gap-1">
-                  <span class="text-stone-500 font-bold">₹</span>
-                  <input type="number" value="${draft.price}" oninput="catalogDraftEdits['${key}'].price=Number(this.value||0)" class="w-full px-2 py-1 rounded-lg border border-stone-300 font-extrabold bg-white" />
-                </div>
-                <div class="sm:col-span-2 flex items-center gap-1">
-                  <span class="text-stone-500 text-[10px] font-bold">Pack:</span>
-                  <input type="number" value="${draft.packing}" oninput="catalogDraftEdits['${key}'].packing=Number(this.value||0)" class="w-full px-2 py-1 rounded-lg border border-stone-300 font-bold bg-white" />
-                </div>
+                <div class="sm:col-span-1 flex items-center justify-center"><input type="checkbox" ${draft.selected ? 'checked' : ''} onchange="catalogDraftEdits['${key}'].selected=this.checked" class="w-4 h-4 accent-emerald-600 cursor-pointer" /></div>
+                <div class="sm:col-span-4 flex items-center gap-2"><img src="${draft.img}" alt="${draft.name}" class="w-10 h-10 rounded-lg object-cover shrink-0 bg-stone-200" /><input type="text" value="${draft.name}" oninput="catalogDraftEdits['${key}'].name=this.value" class="w-full px-2 py-1 rounded-lg border border-stone-300 font-bold bg-white" /></div>
+                <div class="sm:col-span-3"><input type="text" value="${draft.marathi}" placeholder="मराठी नाव" oninput="catalogDraftEdits['${key}'].marathi=this.value" class="w-full px-2 py-1 rounded-lg border border-stone-300 bg-white" /></div>
+                <div class="sm:col-span-2 flex items-center gap-1"><span class="text-stone-500 font-bold">₹</span><input type="number" value="${draft.price}" oninput="catalogDraftEdits['${key}'].price=Number(this.value||0)" class="w-full px-2 py-1 rounded-lg border border-stone-300 font-extrabold bg-white" /></div>
+                <div class="sm:col-span-2 flex items-center gap-1"><span class="text-stone-500 text-[10px] font-bold">Pack:</span><input type="number" value="${draft.packing}" oninput="catalogDraftEdits['${key}'].packing=Number(this.value||0)" class="w-full px-2 py-1 rounded-lg border border-stone-300 font-bold bg-white" /></div>
               </div>
             `).join('')}
           </div>
@@ -2423,18 +2208,7 @@
       const chosen = Object.values(catalogDraftEdits).filter(d => d.selected && d.name.trim() && d.price > 0);
       if (!chosen.length) return showToast('Please tick at least one dish to import.', 'error');
       chosen.forEach((d, idx) => {
-        menu.push({
-          id: 'imp_' + Date.now() + '_' + idx,
-          name: d.name.trim(),
-          marathi: d.marathi.trim(),
-          category: d.category,
-          diet: d.diet || 'VEG',
-          price: d.price,
-          packing: Math.max(0, d.packing),
-          enabled: true,
-          available: true,
-          img: d.img
-        });
+        menu.push({ id: 'imp_' + Date.now() + '_' + idx, name: d.name.trim(), marathi: d.marathi.trim(), category: d.category, diet: d.diet || 'VEG', price: d.price, packing: Math.max(0, d.packing), enabled: true, available: true, img: d.img });
       });
       persistAllState();
       renderOwnerDashboard();
@@ -2442,7 +2216,6 @@
       showToast(`${chosen.length} dishes imported into ${settings.name}!`, 'success');
     };
 
-    // Promotional Schemes
     window.updateSchemeValuePlaceholder = function() {
       const t = document.getElementById('sch-type').value;
       const inp = document.getElementById('sch-value');
@@ -2471,17 +2244,12 @@
       if (!list) return;
       list.innerHTML = schemes.length ? schemes.map((s, idx) => `
         <div class="bg-white rounded-3xl border border-stone-200 p-4 flex items-center justify-between text-xs">
-          <div>
-            <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-extrabold text-[10px]">${s.type}</span>
-            <h4 class="font-black text-sm text-stone-900 mt-1">${s.title}</h4>
-            <p class="text-stone-500">Min Order: ₹${s.minOrder} • Benefit: ${s.value || 'Free Delivery'}</p>
-          </div>
+          <div><span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-extrabold text-[10px]">${s.type}</span><h4 class="font-black text-sm text-stone-900 mt-1">${s.title}</h4><p class="text-stone-500">Min Order: ₹${s.minOrder} • Benefit: ${s.value || 'Free Delivery'}</p></div>
           <button type="button" onclick="schemes.splice(${idx},1);persistAllState();renderSchemesPanel()" class="px-3 py-1.5 rounded-xl bg-red-50 text-red-600 font-extrabold">Remove</button>
         </div>
       `).join('') : `<p class="text-xs text-stone-500 bg-white p-6 rounded-3xl border col-span-full text-center">No active offers yet.</p>`;
     }
 
-    // Tables, Deposit Policy & Bookings
     window.saveTableBookingPolicy = function() {
       settings.tableDepositAmount = Math.max(0, Number(document.getElementById('set-table-deposit-amt').value || 0));
       settings.tableGraceMinutes = Math.max(1, Number(document.getElementById('set-table-grace-mins').value || 15));
@@ -2515,10 +2283,7 @@
           return `
             <div class="bg-white rounded-3xl border border-stone-200 p-4 space-y-2 text-xs">
               <div class="flex items-center justify-between">
-                <div>
-                  <h4 class="font-black text-sm text-stone-900">🪑 ${t.name} (${t.seats} Seats)</h4>
-                  <p class="text-[11px] text-stone-500">Section: <strong>${t.zone || 'Main Hall'}</strong> • ${t.shape || 'SQUARE'}</p>
-                </div>
+                <div><h4 class="font-black text-sm text-stone-900">🪑 ${t.name} (${t.seats} Seats)</h4><p class="text-[11px] text-stone-500">Section: <strong>${t.zone || 'Main Hall'}</strong> • ${t.shape || 'SQUARE'}</p></div>
                 <button type="button" onclick="diningTables.splice(${idx},1);persistAllState();renderTablesAndBookingsPanel()" class="text-red-500 font-bold">✕</button>
               </div>
               <div class="flex gap-2">
@@ -2550,10 +2315,7 @@
           return `
             <div class="p-3 rounded-2xl bg-stone-50 border border-stone-200 space-y-2">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <span class="font-black text-stone-900">🪑 ${b.tableName || 'Table'} — ${b.name} (${b.phone})</span>
-                  <p class="text-[11px] text-stone-600">📅 ${b.date || 'Today'} at <strong>${b.time}</strong> • ${b.guests} Guests • ${depBadge}</p>
-                </div>
+                <div><span class="font-black text-stone-900">🪑 ${b.tableName || 'Table'} — ${b.name} (${b.phone})</span><p class="text-[11px] text-stone-600">📅 ${b.date || 'Today'} at <strong>${b.time}</strong> • ${b.guests} Guests • ${depBadge}</p></div>
                 ${statusBadge}
               </div>
               <div class="flex flex-wrap gap-1.5 pt-1 border-t border-stone-200/70">
@@ -2570,18 +2332,9 @@
     window.updateBookingAction = function(bkId, action) {
       const bk = tableBookings.find(b => b.id === bkId);
       if (!bk) return;
-      if (action === 'ARRIVED') {
-        bk.status = 'ARRIVED';
-        showToast(`${bk.name} marked Arrived! Deposit ₹${bk.depositAmount || 0} will auto-deduct from their Dine-In bill.`, 'success');
-      } else if (action === 'FORFEIT') {
-        bk.status = 'AUTO_CANCELLED';
-        bk.depositStatus = 'FORFEITED';
-        showToast(`Deposit ₹${bk.depositAmount || 0} marked Forfeited.`, 'info');
-      } else if (action === 'REFUND') {
-        bk.status = 'CANCELLED_REFUNDED';
-        bk.depositStatus = 'REFUNDED';
-        showToast(`Manual override: Deposit ₹${bk.depositAmount || 0} marked Refunded to customer.`, 'success');
-      }
+      if (action === 'ARRIVED') { bk.status = 'ARRIVED'; showToast(`${bk.name} marked Arrived!`, 'success'); }
+      else if (action === 'FORFEIT') { bk.status = 'AUTO_CANCELLED'; bk.depositStatus = 'FORFEITED'; showToast(`Deposit forfeited.`, 'info'); }
+      else if (action === 'REFUND') { bk.status = 'CANCELLED_REFUNDED'; bk.depositStatus = 'REFUNDED'; showToast(`Deposit marked Refunded.`, 'success'); }
       persistAllState();
       renderTablesAndBookingsPanel();
     };
@@ -2590,26 +2343,22 @@
       const graceMins = Number(settings.tableGraceMinutes || 15);
       const now = new Date();
       let changed = false;
-
       tableBookings.forEach(bk => {
         if (bk.status !== 'CONFIRMED' || !bk.date || !bk.time) return;
         const slotDt = new Date(`${bk.date}T${bk.time}:00`);
         if (isNaN(slotDt.getTime())) return;
-        const deadline = new Date(slotDt.getTime() + graceMins * 60000);
-        if (now > deadline) {
+        if (now > new Date(slotDt.getTime() + graceMins * 60000)) {
           bk.status = 'AUTO_CANCELLED';
           if (bk.depositStatus === 'PAID') bk.depositStatus = 'FORFEITED';
           changed = true;
         }
       });
-
       if (changed) {
         persistAllState();
         if (!silent) showToast('Expired table bookings auto-cancelled per grace window.', 'info');
       }
     }
 
-    // Riders & Payout PDF
     window.registerNewRider = function() {
       const name = document.getElementById('new-rider-name').value.trim();
       const phone = document.getElementById('new-rider-phone').value.trim();
@@ -2631,7 +2380,6 @@
       const riderFilter = sel?.value || 'ALL';
       const period = document.getElementById('payout-filter-period')?.value || 'ALL';
       const todayStr = new Date().toISOString().slice(0, 10);
-
       const delivered = orders.filter(o => {
         if (o.mode !== 'DELIVERY') return false;
         if (riderFilter !== 'ALL' && o.riderId !== riderFilter) return false;
@@ -2639,28 +2387,16 @@
         if (period === 'MONTH' && o.date.slice(0, 7) !== todayStr.slice(0, 7)) return false;
         return true;
       });
-
       const totalPayout = delivered.reduce((sum, o) => {
         const r = riders.find(x => x.id === o.riderId) || riders[0];
         return sum + (r ? Number(r.feePerOrder || 35) : 35);
       }, 0);
-
       const box = document.getElementById('rider-payout-summary-box');
-      if (box) {
-        box.innerHTML = `
-          <div class="p-3 rounded-2xl bg-stone-900 text-white flex justify-between items-center">
-            <span>Matching Deliveries: <strong>${delivered.length}</strong></span>
-            <span class="text-amber-300 font-black text-sm">Total Rider Payout: ₹${totalPayout}</span>
-          </div>
-        `;
-      }
+      if (box) box.innerHTML = `<div class="p-3 rounded-2xl bg-stone-900 text-white flex justify-between items-center"><span>Matching Deliveries: <strong>${delivered.length}</strong></span><span class="text-amber-300 font-black text-sm">Total Rider Payout: ₹${totalPayout}</span></div>`;
     }
 
-    window.printRiderPayoutStatement = function() {
-      window.print();
-    };
+    window.printRiderPayoutStatement = function() { window.print(); };
 
-    // GST Reports
     function renderGstReportsPanel() {
       const gross = orders.reduce((s, o) => s + Number(o.grandTotal || 0), 0);
       const gst = Math.round(gross - (gross / 1.05));
@@ -2682,7 +2418,6 @@
       a.click();
     };
 
-    // Settings, Logo Adjustment (Zoom / X / Y) & Backup
     function populateOwnerSettingsForm() {
       document.getElementById('set-outlet-name').value = settings.name || '';
       document.getElementById('set-outlet-address').value = settings.address || '';
@@ -2693,14 +2428,12 @@
       document.getElementById('set-shop-lat').value = settings.lat || 19.9905;
       document.getElementById('set-shop-lng').value = settings.lng || 72.7397;
       document.getElementById('set-outlet-theme-color').value = settings.themeColor || '#ea580c';
-
       const logoPrev = document.getElementById('set-logo-preview');
       if (logoPrev) logoPrev.src = settings.logoUrl || 'https://placehold.co/100x100/ea580c/ffffff?text=LOGO';
       document.getElementById('set-logo-zoom').value = settings.logoZoom || 100;
       document.getElementById('set-logo-x').value = settings.logoX || 0;
       document.getElementById('set-logo-y').value = settings.logoY || 0;
       previewLogoAdjustments();
-
       document.getElementById('set-allow-own-container').checked = settings.allowOwnContainer !== false;
       document.getElementById('set-pay-upi').checked = settings.payUpi !== false;
       document.getElementById('set-pay-cod').checked = settings.payCod !== false;
@@ -2771,13 +2504,7 @@
       settings.payPart = document.getElementById('set-pay-part').checked;
 
       const reg = outletRegistry.find(o => o.id === currentOutletId);
-      if (reg) {
-        reg.name = settings.name;
-        reg.phone = settings.phone;
-        reg.lat = settings.lat;
-        reg.lng = settings.lng;
-        saveOutletRegistry();
-      }
+      if (reg) { reg.name = settings.name; reg.phone = settings.phone; reg.lat = settings.lat; reg.lng = settings.lng; saveOutletRegistry(); }
       persistAllState();
       updateHeaderBranding();
       showToast('Outlet settings, logo & GPS saved!', 'success');
@@ -2809,9 +2536,7 @@
           persistAllState();
           renderOwnerDashboard();
           showToast('Backup restored successfully!', 'success');
-        } catch {
-          showToast('Invalid backup JSON file.', 'error');
-        }
+        } catch { showToast('Invalid backup JSON file.', 'error'); }
       };
       reader.readAsText(file);
     };
@@ -2825,14 +2550,9 @@
       const active = orders.filter(o => o.status === 'NEW' || o.status === 'PREPARING');
       grid.innerHTML = active.length ? active.map(o => `
         <div class="bg-white rounded-3xl border border-stone-200 p-4 space-y-2.5 text-xs">
-          <div class="flex justify-between font-black">
-            <span>#${o.id} • ${o.mode}</span>
-            <span class="text-orange-600">${o.status}</span>
-          </div>
+          <div class="flex justify-between font-black"><span>#${o.id} • ${o.mode}</span><span class="text-orange-600">${o.status}</span></div>
           ${o.ownContainer ? `<span class="inline-block px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-extrabold">♻️ Customer Own Container</span>` : ''}
-          <ul class="space-y-1 font-bold text-stone-800">
-            ${o.items.map(i => `<li>• ${i.name} × ${i.qty}</li>`).join('')}
-          </ul>
+          <ul class="space-y-1 font-bold text-stone-800">${o.items.map(i => `<li>• ${i.name} × ${i.qty}</li>`).join('')}</ul>
           <button type="button" onclick="updateOrderStatus('${o.id}', 'READY');renderKitchenDashboard()" class="w-full py-2.5 rounded-xl bg-emerald-600 text-white font-extrabold">✅ Food Prepared & Ready</button>
         </div>
       `).join('') : `<p class="text-xs text-stone-500 bg-white p-6 rounded-3xl border col-span-full text-center">No active orders in kitchen queue.</p>`;
@@ -2844,10 +2564,7 @@
       const delOrders = orders.filter(o => o.mode === 'DELIVERY' && o.status !== 'DELIVERED');
       grid.innerHTML = delOrders.length ? delOrders.map(o => `
         <div class="bg-white rounded-3xl border border-stone-200 p-4 space-y-2 text-xs">
-          <div class="flex justify-between font-black">
-            <span>#${o.id} • ${o.customerName}</span>
-            <span>₹${o.grandTotal} (${o.paymentMethod})</span>
-          </div>
+          <div class="flex justify-between font-black"><span>#${o.id} • ${o.customerName}</span><span>₹${o.grandTotal} (${o.paymentMethod})</span></div>
           <p class="text-stone-600">📍 ${o.address || 'Customer Address'}</p>
           <div class="flex gap-2">
             <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.address || 'Dahanu')}" target="_blank" class="px-3 py-2 rounded-xl bg-blue-600 text-white font-extrabold">🧭 Map</a>
@@ -2873,9 +2590,7 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
-    window.closeSuperAdminDrawer = function() {
-      document.getElementById('super-admin-drawer')?.classList.add('hidden');
-    };
+    window.closeSuperAdminDrawer = function() { document.getElementById('super-admin-drawer')?.classList.add('hidden'); };
 
     window.toggleSuperAdminCompact = function() {
       const body = document.getElementById('super-admin-body');
@@ -2891,10 +2606,7 @@
     };
 
     window.updateSuperAdminPin = function(val) {
-      if (val && val.trim().length >= 4) {
-        superAdminPin = val.trim();
-        localStorage.setItem('arekar_super_admin_pin', superAdminPin);
-      }
+      if (val && val.trim().length >= 4) { superAdminPin = val.trim(); localStorage.setItem('arekar_super_admin_pin', superAdminPin); }
     };
 
     window.setFeatureReleaseChannel = function(channel, silent = false) {
@@ -2959,7 +2671,6 @@
       const pct = Number(meta.commissionPct ?? 4);
       const cap = Number(meta.commissionCap ?? 2499);
       const oOrders = customOrdersList || JSON.parse(localStorage.getItem(`arekar_pos_${oid}_orders`) || '[]');
-      // Count online customer orders (excluding walk-in POS counter bills) for the month
       const monthlyOnlineTurnover = oOrders
         .filter(ord => (ord.date || '').startsWith(monthPrefix) && !String(ord.id || '').startsWith('POS-'))
         .reduce((sum, ord) => sum + Number(ord.grandTotal || 0), 0);
@@ -3012,7 +2723,6 @@
         if (o.commissionCap === undefined) o.commissionCap = 2499;
         if (o.rechargeEnabled === undefined) o.rechargeEnabled = false;
         if (o.walletBalance === undefined) o.walletBalance = 1000;
-
         const directUrl = `${baseUrl}?outlet=${encodeURIComponent(o.id)}`;
         const stats = getOutletMonthlyCommissionStats(o.id, curMonth);
         return `
@@ -3022,8 +2732,6 @@
               <button type="button" onclick="toggleOutletChannel('${o.id}')" title="Click to toggle Testing / Production" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold cursor-pointer shrink-0 ${o.channel === 'TESTING' ? 'bg-amber-400/20 text-amber-300 border border-amber-400/40' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'}">${o.channel === 'TESTING' ? '🧪 TESTING' : '🚀 PRODUCTION'}</button>
             </div>
             <p class="text-[10px] text-stone-400 truncate font-mono">${directUrl}</p>
-
-            <!-- Outlet Billing Plan, ₹2,499 Max Cap Commission & Prepaid Recharge Toggle -->
             <div class="p-2 rounded-xl bg-stone-950/90 border border-stone-800 space-y-1.5 text-[10px]">
               <div class="flex items-center justify-between gap-1.5">
                 <select onchange="updateOutletBillingConfig('${o.id}', 'billingModel', this.value)" class="px-2 py-1 rounded-lg bg-stone-900 border border-stone-700 text-stone-200 font-bold">
@@ -3051,7 +2759,6 @@
                 </div>
               ` : ''}
             </div>
-
             <div class="flex gap-2">
               <button type="button" onclick="openOutletFromMarketplace('${o.id}')" class="flex-1 py-1.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-extrabold">Open Outlet</button>
               <button type="button" onclick="copyTextValue('${directUrl}', 'Outlet URL copied!')" class="px-3 py-1.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-extrabold">Copy URL</button>
@@ -3078,15 +2785,11 @@
       const today = new Date().toISOString().slice(0, 10);
       const dateEl = document.getElementById('book-date');
       if (dateEl && !dateEl.value) dateEl.value = today;
-
       const depAmt = Number(settings.tableDepositAmount ?? 200);
       const graceMins = Number(settings.tableGraceMinutes ?? 15);
-      document.getElementById('booking-policy-banner').textContent =
-        `Compulsory Deposit: ₹${depAmt} (Adjusted in final bill • Auto-cancels ${graceMins} mins after slot)`;
+      document.getElementById('booking-policy-banner').textContent = `Compulsory Deposit: ₹${depAmt} (Adjusted in final bill • Auto-cancels ${graceMins} mins after slot)`;
       document.getElementById('book-deposit-display').textContent = `₹${depAmt}`;
-      document.getElementById('book-upi-pay-link').href =
-        `upi://pay?pa=${encodeURIComponent(settings.upiId || 'arekarfood@upi')}&pn=${encodeURIComponent(settings.name)}&am=${depAmt}&cu=INR`;
-
+      document.getElementById('book-upi-pay-link').href = `upi://pay?pa=${encodeURIComponent(settings.upiId || 'arekarfood@upi')}&pn=${encodeURIComponent(settings.name)}&am=${depAmt}&cu=INR`;
       selectedBookingTableId = '';
       renderTheaterSeatingMap();
       document.getElementById('modal-booking').classList.remove('hidden');
@@ -3097,54 +2800,29 @@
       if (!container) return;
       const selDate = document.getElementById('book-date')?.value || new Date().toISOString().slice(0, 10);
       const selTime = document.getElementById('book-time')?.value || '17:00';
-
       const byZone = {};
-      diningTables.forEach(t => {
-        const z = t.zone || 'Main Hall';
-        if (!byZone[z]) byZone[z] = [];
-        byZone[z].push(t);
-      });
-
+      diningTables.forEach(t => { const z = t.zone || 'Main Hall'; if (!byZone[z]) byZone[z] = []; byZone[z].push(t); });
       container.innerHTML = Object.entries(byZone).map(([zone, tables]) => `
         <div class="space-y-2">
           <p class="text-[10px] font-black uppercase tracking-wider text-amber-300 border-b border-stone-800 pb-1">📍 ${zone}</p>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             ${tables.map(t => {
-              const isBooked = tableBookings.some(b =>
-                b.tableName === t.name &&
-                b.date === selDate &&
-                b.time === selTime &&
-                (b.status === 'CONFIRMED' || b.status === 'ARRIVED')
-              );
+              const isBooked = tableBookings.some(b => b.tableName === t.name && b.date === selDate && b.time === selTime && (b.status === 'CONFIRMED' || b.status === 'ARRIVED'));
               const isSelected = selectedBookingTableId === t.id && !isBooked;
               const shapeClass = t.shape === 'ROUND' ? 'rounded-full' : t.shape === 'BOOTH' ? 'rounded-3xl' : 'rounded-2xl';
-              const colorClass = isBooked
-                ? 'bg-red-950/70 border-red-500/60 text-red-300 cursor-not-allowed'
-                : isSelected
-                  ? 'bg-orange-600 border-amber-300 text-white ring-2 ring-amber-300'
-                  : 'bg-emerald-900/70 hover:bg-emerald-800 border-emerald-500/60 text-emerald-100 cursor-pointer';
-
-              return `
-                <button type="button" ${isBooked ? 'disabled' : `onclick="selectBookingTable('${t.id}')"`} class="p-3 border ${shapeClass} ${colorClass} flex flex-col items-center justify-center text-center transition">
-                  <span class="font-black text-xs">${t.name}</span>
-                  <span class="text-[10px] opacity-85">${t.seats} Seats • ${isBooked ? 'RESERVED' : isSelected ? 'SELECTED' : 'AVAILABLE'}</span>
-                </button>
-              `;
+              const colorClass = isBooked ? 'bg-red-950/70 border-red-500/60 text-red-300 cursor-not-allowed' : isSelected ? 'bg-orange-600 border-amber-300 text-white ring-2 ring-amber-300' : 'bg-emerald-900/70 hover:bg-emerald-800 border-emerald-500/60 text-emerald-100 cursor-pointer';
+              return `<button type="button" ${isBooked ? 'disabled' : `onclick="selectBookingTable('${t.id}')"`} class="p-3 border ${shapeClass} ${colorClass} flex flex-col items-center justify-center text-center transition"><span class="font-black text-xs">${t.name}</span><span class="text-[10px] opacity-85">${t.seats} Seats • ${isBooked ? 'RESERVED' : isSelected ? 'SELECTED' : 'AVAILABLE'}</span></button>`;
             }).join('')}
           </div>
         </div>
       `).join('');
     };
 
-    window.selectBookingTable = function(tid) {
-      selectedBookingTableId = tid;
-      renderTheaterSeatingMap();
-    };
+    window.selectBookingTable = function(tid) { selectedBookingTableId = tid; renderTheaterSeatingMap(); };
 
     window.submitTableBooking = function() {
       const tbl = diningTables.find(t => t.id === selectedBookingTableId);
       if (!tbl) return showToast('Please select an available table from the floor map.', 'error');
-
       const date = document.getElementById('book-date').value;
       const time = document.getElementById('book-time').value;
       const guests = document.getElementById('book-guests').value || '4';
@@ -3152,33 +2830,12 @@
       const phone = document.getElementById('book-cust-phone').value.trim();
       const utr = document.getElementById('book-utr-input').value.trim();
       const depAmt = Number(settings.tableDepositAmount ?? 200);
-
-      if (!date || !time || !name || phone.length < 10) {
-        return showToast('Please enter Date, Time, Name and 10-digit Mobile Number.', 'error');
-      }
-      if (depAmt > 0 && utr.length < 6) {
-        return showToast(`Please pay ₹${depAmt} deposit via UPI and enter UTR reference number.`, 'error');
-      }
-
-      tableBookings.unshift({
-        id: 'BK-' + Date.now(),
-        tableId: tbl.id,
-        tableName: tbl.name,
-        zone: tbl.zone || 'Main Hall',
-        date,
-        time,
-        guests,
-        name,
-        phone,
-        depositAmount: depAmt,
-        depositStatus: depAmt > 0 ? 'PAID' : 'NONE',
-        utr: utr || 'FREE',
-        status: 'CONFIRMED'
-      });
-
+      if (!date || !time || !name || phone.length < 10) return showToast('Please enter Date, Time, Name and 10-digit Mobile Number.', 'error');
+      if (depAmt > 0 && utr.length < 6) return showToast(`Please pay ₹${depAmt} deposit via UPI and enter UTR reference number.`, 'error');
+      tableBookings.unshift({ id: 'BK-' + Date.now(), tableId: tbl.id, tableName: tbl.name, zone: tbl.zone || 'Main Hall', date, time, guests, name, phone, depositAmount: depAmt, depositStatus: depAmt > 0 ? 'PAID' : 'NONE', utr: utr || 'FREE', status: 'CONFIRMED' });
       persistAllState();
       closeModal('modal-booking');
-      showToast(`Table ${tbl.name} reserved for ${date} at ${time}! Deposit ₹${depAmt} will auto-deduct from your bill.`, 'success');
+      showToast(`Table ${tbl.name} reserved for ${date} at ${time}!`, 'success');
     };
 
     // =========================================================================
@@ -3187,14 +2844,10 @@
     window.onload = function() {
       try {
         const dEl = document.getElementById('header-live-date');
-        if (dEl) {
-          dEl.textContent = 'Date: ' + new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
-        }
+        if (dEl) dEl.textContent = 'Date: ' + new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
         loadOutletState(currentOutletId);
         switchRoleView(currentRole);
-        if (typeof lucide !== 'undefined' && lucide.createIcons) {
-          lucide.createIcons();
-        }
+        if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
       } catch (err) {
         console.error('Bootstrap error:', err);
       }
