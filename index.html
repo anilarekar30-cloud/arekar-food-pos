@@ -16,6 +16,9 @@
       body { background: #fff !important; }
     }
   </style>
+  <!-- Firebase Cloud Firestore SDK (Compat v10) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 </head>
 <body class="bg-stone-50 text-stone-900 min-h-screen flex flex-col selection:bg-orange-200 selection:text-orange-950">
 
@@ -36,7 +39,7 @@
           <div class="flex items-center gap-1.5 flex-wrap">
             <h1 id="header-brand-title" class="font-black text-sm sm:text-base tracking-tight text-stone-900 truncate">DAHANU FOOD MARKET PLACE</h1>
             <span id="header-outlet-count-badge" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold shrink-0">• 2 OUTLETS</span>
-            <span id="header-sync-badge" class="px-2 py-0.5 rounded-full bg-stone-100 text-stone-600 text-[10px] font-bold shrink-0">• Local Mode</span>
+            <span id="header-sync-badge" class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold shrink-0">• Connecting Cloud...</span>
           </div>
           <p id="header-brand-subtitle" class="text-[11px] text-stone-500 truncate">Order Directly From All Registered Local Outlets</p>
         </div>
@@ -835,6 +838,159 @@
 
   <script>
     // =========================================================================
+    // 0. FIREBASE CLOUD FIRESTORE INITIALIZATION (Dual Mode: Cloud + Local Backup)
+    // =========================================================================
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyCtpnit35rJO7WAmA-NxGF3J_cuT7pdarE",
+      authDomain: "food-outlet-management.firebaseapp.com",
+      projectId: "food-outlet-management",
+      storageBucket: "food-outlet-management.firebasestorage.app",
+      messagingSenderId: "526629157630",
+      appId: "1:526629157630:web:0db6ba631acc69f69643af",
+      measurementId: "G-XCWBHHFNJ5"
+    };
+
+    let cloudDb = null;
+    let isCloudConnected = false;
+
+    function updateSyncBadge(status) {
+      const badge = document.getElementById('header-sync-badge');
+      if (!badge) return;
+      if (status === 'LIVE') {
+        badge.textContent = '• Cloud Live';
+        badge.className = 'px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold shrink-0';
+      } else if (status === 'SYNCING') {
+        badge.textContent = '• Syncing...';
+        badge.className = 'px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[10px] font-bold shrink-0';
+      } else {
+        badge.textContent = '• Local Mode';
+        badge.className = 'px-2 py-0.5 rounded-full bg-stone-100 text-stone-600 text-[10px] font-bold shrink-0';
+      }
+    }
+
+    try {
+      if (typeof firebase !== 'undefined' && firebase.initializeApp) {
+        if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+        cloudDb = firebase.firestore();
+        isCloudConnected = true;
+      }
+    } catch (e) {
+      console.warn('Firebase init fallback to Local Mode:', e);
+      isCloudConnected = false;
+    }
+
+    async function cloudSaveSystemRegistry() {
+      if (!cloudDb) return;
+      try {
+        updateSyncBadge('SYNCING');
+        await cloudDb.collection('system').doc('config').set({
+          outletRegistry,
+          marketplaceBrandName,
+          marketplaceHeroTitle,
+          superAdminPin,
+          featureReleaseChannel,
+          updatedAt: new Date().toISOString()
+        }, { merge: true });
+        updateSyncBadge('LIVE');
+      } catch (err) {
+        console.warn('Cloud registry save error:', err);
+        updateSyncBadge('LOCAL');
+      }
+    }
+
+    async function cloudSaveOutletState(oid) {
+      if (!cloudDb || !oid) return;
+      try {
+        updateSyncBadge('SYNCING');
+        await cloudDb.collection('outlets').doc(oid).set({
+          settings,
+          menu,
+          orders,
+          schemes,
+          diningTables,
+          tableBookings,
+          riders,
+          updatedAt: new Date().toISOString()
+        }, { merge: true });
+        updateSyncBadge('LIVE');
+      } catch (err) {
+        console.warn('Cloud outlet save error:', err);
+        updateSyncBadge('LOCAL');
+      }
+    }
+
+    async function cloudHydrateFromFirestore() {
+      if (!cloudDb) {
+        updateSyncBadge('LOCAL');
+        return;
+      }
+      try {
+        updateSyncBadge('SYNCING');
+        const sysSnap = await cloudDb.collection('system').doc('config').get();
+        if (sysSnap.exists) {
+          const d = sysSnap.data();
+          if (Array.isArray(d.outletRegistry) && d.outletRegistry.length) {
+            outletRegistry = d.outletRegistry;
+            localStorage.setItem('arekar_outlet_registry', JSON.stringify(outletRegistry));
+          }
+          if (d.marketplaceBrandName) {
+            marketplaceBrandName = d.marketplaceBrandName;
+            localStorage.setItem('arekar_mp_brand_name', marketplaceBrandName);
+          }
+          if (d.marketplaceHeroTitle) {
+            marketplaceHeroTitle = d.marketplaceHeroTitle;
+            localStorage.setItem('arekar_mp_hero_title', marketplaceHeroTitle);
+          }
+          if (d.superAdminPin) {
+            superAdminPin = d.superAdminPin;
+            localStorage.setItem('arekar_super_admin_pin', superAdminPin);
+          }
+          if (d.featureReleaseChannel) {
+            featureReleaseChannel = d.featureReleaseChannel;
+            localStorage.setItem('arekar_feature_release_channel', featureReleaseChannel);
+          }
+        }
+
+        const outSnap = await cloudDb.collection('outlets').doc(currentOutletId).get();
+        if (outSnap.exists) {
+          const od = outSnap.data();
+          if (od.settings) settings = { ...settings, ...od.settings };
+          // Preserve pre-seeded 186-item menu if cloud menu is empty
+          if (Array.isArray(od.menu) && od.menu.length > 0) {
+            menu = od.menu;
+          } else {
+            cloudDb.collection('outlets').doc(currentOutletId).set({ menu }, { merge: true }).catch(() => {});
+          }
+          if (Array.isArray(od.orders)) orders = od.orders;
+          if (Array.isArray(od.schemes)) schemes = od.schemes;
+          if (Array.isArray(od.diningTables) && od.diningTables.length) diningTables = od.diningTables;
+          if (Array.isArray(od.tableBookings)) tableBookings = od.tableBookings;
+          if (Array.isArray(od.riders) && od.riders.length) riders = od.riders;
+
+          const prefix = `arekar_pos_${currentOutletId}_`;
+          localStorage.setItem(prefix + 'settings', JSON.stringify(settings));
+          localStorage.setItem(prefix + 'menu', JSON.stringify(menu));
+          localStorage.setItem(prefix + 'orders', JSON.stringify(orders));
+          localStorage.setItem(prefix + 'schemes', JSON.stringify(schemes));
+          localStorage.setItem(prefix + 'tables', JSON.stringify(diningTables));
+          localStorage.setItem(prefix + 'bookings', JSON.stringify(tableBookings));
+          localStorage.setItem(prefix + 'riders', JSON.stringify(riders));
+        }
+
+        updateSyncBadge('LIVE');
+        updateHeaderBranding();
+        if (currentRole === 'marketplace') renderMarketplaceView();
+        else if (currentRole === 'customer') renderCustomerStorefront();
+        else if (currentRole === 'owner') renderOwnerDashboard();
+        else if (currentRole === 'kitchen') renderKitchenDashboard();
+        else if (currentRole === 'rider') renderRiderDashboard();
+      } catch (err) {
+        console.warn('Cloud hydrate error (using Local Backup):', err);
+        updateSyncBadge('LOCAL');
+      }
+    }
+
+    // =========================================================================
     // 1. MASTER REGISTRY, BRANDING & MULTI-OUTLET INITIALIZATION
     // =========================================================================
     const DEFAULT_OUTLETS = [
@@ -1314,6 +1470,7 @@
     // =========================================================================
     function saveOutletRegistry() {
       localStorage.setItem('arekar_outlet_registry', JSON.stringify(outletRegistry));
+      if (typeof cloudSaveSystemRegistry === 'function') cloudSaveSystemRegistry();
     }
 
     function loadOutletState(oid) {
@@ -1386,6 +1543,7 @@
       localStorage.setItem(prefix + 'tables', JSON.stringify(diningTables));
       localStorage.setItem(prefix + 'bookings', JSON.stringify(tableBookings));
       localStorage.setItem(prefix + 'riders', JSON.stringify(riders));
+      if (typeof cloudSaveOutletState === 'function') cloudSaveOutletState(currentOutletId);
     }
 
     // =========================================================================
@@ -1620,7 +1778,7 @@
 
       gridEl.innerHTML = filtered.map(item => `
         <button type="button" onclick="selectCatalogueDishForComparison('${item.name.replace(/'/g, "\\'")}')" class="group text-left bg-stone-50 hover:bg-orange-50 rounded-2xl border border-stone-200 hover:border-orange-500 overflow-hidden shadow-2xs transition flex flex-col">
-          <div class="w-full h-28 bg-white overflow-hidden relative">
+          <div class="w-full h-28 bg-stone-200 overflow-hidden relative">
             <img src="${item.img}" alt="" onerror="this.onerror=null;this.src='${getAuthenticDishFallback(item.name, item.diet)}';" class="w-full h-full object-contain bg-white p-1 group-hover:scale-105 transition-transform" />
             <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-black bg-white/95 ${item.diet === 'VEG' ? 'text-emerald-700' : 'text-red-700'}">${item.diet === 'VEG' ? '🟢 VEG' : '🔴 NON-VEG'}</span>
           </div>
@@ -1676,7 +1834,7 @@
           return `
             <div class="bg-white rounded-3xl border border-stone-200 p-4 flex flex-col justify-between gap-3 shadow-2xs ${isUnavail ? 'opacity-60 grayscale' : ''}">
               <div class="flex items-start gap-3">
-                <img src="${dishImg}" alt="" onerror="this.onerror=null;this.src='${getAuthenticDishFallback(m.dish.name, m.dish.diet)}';" class="w-24 h-20 rounded-2xl object-contain bg-white p-1 shrink-0 border border-stone-200" />
+                <img src="${dishImg}" alt="" onerror="this.onerror=null;this.src='${getAuthenticDishFallback(m.dish.name, m.dish.diet)}';" class="w-24 h-20 rounded-2xl object-contain shrink-0 bg-white p-0.5 border border-stone-200" />
                 <div class="min-w-0 flex-1 space-y-1">
                   <div class="flex items-center justify-between gap-1">
                     <span class="px-2 py-0.5 rounded-full bg-orange-100 text-orange-800 text-[10px] font-black truncate">🏪 ${m.outlet.name}</span>
@@ -1872,7 +2030,7 @@
       if (offerStrip) {
         if (schemes.length) {
           offerStrip.classList.remove('hidden');
-          offerStrip.innerHTML = schemes.map(s => `<span class="px-3 py-1.5 rounded-2xl bg-amber-100 border border-amber-300 text-amber-950 text-xs font-extrabold shrink-0">🎁 ${s.title}${s.minOrder ? ` (Min ₹${s.minOrder})` : ''}</span>`).join('');
+          offerStrip.innerHTML = schemes.map(s => `<span class="px-3 py-1.5 rounded-2xl bg-amber-100 border border-amber-300 text-amber-950 text-xs font-extrabold shrink-0">🎁 ${s.title} (Min ₹${s.minOrder})</span>`).join('');
         } else offerStrip.classList.add('hidden');
       }
 
@@ -1912,7 +2070,7 @@
         return `
           <div class="bg-white rounded-3xl border border-stone-200 overflow-hidden shadow-2xs flex flex-col justify-between transition ${isUnavailable ? 'opacity-55 grayscale contrast-75' : 'hover:border-orange-400'}">
             <div>
-              <div class="relative w-full h-40 bg-white overflow-hidden">
+              <div class="relative w-full h-40 bg-stone-100 overflow-hidden">
                 <img src="${dishPhoto}" alt="" onerror="this.onerror=null;this.src='${getAuthenticDishFallback(item.name, item.diet)}';" class="w-full h-full object-contain bg-white p-1" />
                 <div class="absolute top-2.5 left-2.5 flex items-center gap-1.5">
                   <span class="px-2 py-0.5 rounded-full bg-white/95 text-[10px] font-black shadow-2xs ${item.diet === 'NONVEG' ? 'text-red-700' : 'text-emerald-700'}">${item.diet === 'NONVEG' ? '🔴 NON-VEG' : '🟢 VEG'}</span>
@@ -2324,7 +2482,7 @@
         const dishPhoto = (item.img && !item.img.startsWith('data:image/svg+xml') && !item.img.includes('unsplash.com') && !item.img.includes('wikimedia.org')) ? item.img : getAuthenticDishImage(item.name, item.diet);
         return `
         <div class="bg-white rounded-3xl border border-stone-200 p-3.5 flex items-center gap-3 text-xs">
-          <label class="relative w-16 h-16 rounded-2xl overflow-hidden bg-white shrink-0 cursor-pointer group border border-stone-200" title="Click to upload dish photo">
+          <label class="relative w-16 h-16 rounded-2xl overflow-hidden bg-stone-100 shrink-0 cursor-pointer group border border-stone-200" title="Click to upload dish photo">
             <img src="${dishPhoto}" alt="" onerror="this.onerror=null;this.src='${getAuthenticDishFallback(item.name, item.diet)}';" class="w-full h-full object-contain bg-white p-0.5" />
             <span class="absolute inset-0 bg-black/50 text-white text-[9px] font-extrabold flex items-center justify-center opacity-0 group-hover:opacity-100 transition">📷 Photo</span>
             <input type="file" accept="image/*" onchange="uploadDishPhoto(${idx}, this)" class="hidden" />
@@ -3247,6 +3405,7 @@
         loadOutletState(currentOutletId);
         switchRoleView(currentRole);
         if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
+        if (typeof cloudHydrateFromFirestore === 'function') cloudHydrateFromFirestore();
       } catch (err) {
         console.error('Bootstrap error:', err);
       }
