@@ -133,20 +133,17 @@
 
     <!-- VIEW 1: MULTI-OUTLET MARKETPLACE HOME -->
     <div id="view-marketplace" class="space-y-3.5">
-      <!-- Compact Hero Search Banner -->
       <div class="rounded-2xl bg-gradient-to-r from-orange-600 via-orange-600 to-amber-600 text-white px-4 py-3 sm:px-5 sm:py-3.5 shadow-sm space-y-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 id="mp-hero-heading" class="text-base sm:text-xl font-black tracking-tight">Discover Dishes Across All Over Dahanu.</h2>
           <p id="mp-gps-status-text" class="text-[10px] text-amber-100 font-semibold hidden md:block">Browse Veg/Non-Veg Catalogue or sort outlets by KM.</p>
         </div>
 
-        <!-- Cross-Outlet Search Input -->
         <div class="relative w-full">
           <input id="mp-search-input" type="text" oninput="renderMarketplaceView()" placeholder="Search any dish or outlet across all shops (e.g., Chapati, Misal, Vada, Thali)..." class="w-full pl-3.5 pr-16 py-2 rounded-xl bg-white text-stone-900 placeholder-stone-400 text-xs sm:text-sm font-semibold shadow-sm focus:outline-none focus:ring-2 focus:ring-amber-300" />
           <button type="button" onclick="document.getElementById('mp-search-input').value='';renderMarketplaceView()" class="absolute right-1.5 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-extrabold">Clear</button>
         </div>
 
-        <!-- Quick Action Row -->
         <div id="mp-gps-map-explorer-bar" class="flex flex-wrap items-center gap-2 pt-0.5">
           <button id="btn-mp-order-catalogue" type="button" onclick="toggleOrderThroughCatalogueDrawer()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-2xs transition">
             <span>📖 Order Through Catalogue</span>
@@ -160,7 +157,6 @@
         </div>
       </div>
 
-      <!-- Expandable Visual Food Catalogue Explorer Drawer -->
       <div id="mp-order-catalogue-drawer" class="hidden bg-white rounded-2xl border border-stone-200 p-3.5 shadow-2xs space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -179,7 +175,6 @@
         <div id="mp-catalogue-dishes-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3"></div>
       </div>
 
-      <!-- Embedded Interactive Google Map Container -->
       <div id="mp-google-map-container" class="hidden bg-white rounded-2xl border border-stone-200 p-3.5 shadow-2xs space-y-2.5">
         <div id="mp-map-outlet-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
         <div class="w-full h-72 sm:h-80 rounded-2xl overflow-hidden border border-stone-200 bg-stone-100">
@@ -191,7 +186,6 @@
         </div>
       </div>
 
-      <!-- Cross-Outlet Search / Catalogue Dish Comparison Results -->
       <div id="mp-dish-results-section" class="hidden space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -206,7 +200,6 @@
         <div id="mp-dish-results-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
       </div>
 
-      <!-- All Registered Outlets Directory -->
       <div class="space-y-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -955,7 +948,7 @@
         if (outSnap.exists) {
           const od = outSnap.data();
           if (od.settings) settings = { ...settings, ...od.settings };
-          // Preserve pre-seeded 186-item menu if cloud menu is empty
+          // Only overwrite menu from cloud if cloud actually has items; otherwise preserve the 186-item menu and sync it up
           if (Array.isArray(od.menu) && od.menu.length > 0) {
             menu = od.menu;
           } else {
@@ -1144,8 +1137,8 @@
 
     const DEFAULT_MENU_ITEMS = [
       { id: "mn_1", diet: "VEG", subCategory: "Munchies Pizza", category: "Munchies Pizza", name: "Margherita (Pizza)", marathi: "Margherita", price: 399, packing: 20, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Margherita%20PIZZA%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "mn_2", diet: "VEG", subCategory: "Munchies Pizza", category: "Munchies Pizza", name: "Corn & Cheese (Pizza)", marathi: "Corn & Cheese", price: 399, packing: 20, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Corn%20%26%20Cheese%20PIZZA%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "mn_3", diet: "VEG", subCategory: "Munchies Pizza", category: "Munchies Pizza", name: "Onion & Capsicum (Pizza)", marathi: "Onion & Capsicum", price: 399, packing: 20, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Onion%20%26%20Capsicum%20PIZZA%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "mn_2", diet: "VEG", subCategory: "Munchies Pizza", category: "Munchies Pizza", name: "Corn & Cheese (Pizza)", marathi: "Corn & Cheese", price: 399, packing: 20, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Corn%20&%20Cheese%20PIZZA%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "mn_3", diet: "VEG", subCategory: "Munchies Pizza", category: "Munchies Pizza", name: "Onion & Capsicum (Pizza)", marathi: "Onion & Capsicum", price: 399, packing: 20, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Onion%20&%20Capsicum%20PIZZA%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
       { id: "mn_4", diet: "VEG", subCategory: "Munchies Pizza", category: "Munchies Pizza", name: "Paneer Tikka (Pizza)", marathi: "Paneer Tikka", price: 399, packing: 20, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Paneer%20Tikka%20PIZZA%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
       { id: "mn_5", diet: "VEG", subCategory: "Munchies Pizza", category: "Munchies Pizza", name: "Pesto Paneer (Pizza)", marathi: "Pesto Paneer", price: 399, packing: 20, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Pesto%20Paneer%20PIZZA%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
       { id: "mn_6", diet: "VEG", subCategory: "Munchies Pizza", category: "Munchies Pizza", name: "Butter Paneer (Pizza)", marathi: "Butter Paneer", price: 399, packing: 20, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Butter%20Paneer%20PIZZA%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
@@ -1172,39 +1165,39 @@
       { id: "mn_27", diet: "NONVEG", subCategory: "Munchies Burger", category: "Munchies Burger", name: "Spicy Chicken (Burger)", marathi: "Spicy Chicken", price: 249, packing: 10, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Spicy%20Chicken%20BURGER%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
       { id: "mn_28", diet: "NONVEG", subCategory: "Munchies Burger", category: "Munchies Burger", name: "Crispy Chicken (Burger)", marathi: "Crispy Chicken", price: 249, packing: 10, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Crispy%20Chicken%20BURGER%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
       { id: "mn_29", diet: "NONVEG", subCategory: "Munchies Burger", category: "Munchies Burger", name: "Tandoori Chicken (Burger)", marathi: "Tandoori Chicken", price: 249, packing: 10, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Tandoori%20Chicken%20BURGER%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "mn_30", diet: "VEG", subCategory: "Munchies Fries & Nuggets", category: "Munchies Fries & Nuggets", name: "Classic Fries", marathi: "Classic Fries", price: 99, packing: 10, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Classic%20Fries%20FRIES%20NUGGETS%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "mn_31", diet: "VEG", subCategory: "Munchies Fries & Nuggets", category: "Munchies Fries & Nuggets", name: "Peri Peri Fries", marathi: "Peri Peri Fries", price: 119, packing: 10, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Peri%20Peri%20Fries%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "mn_32", diet: "VEG", subCategory: "Munchies Fries & Nuggets", category: "Munchies Fries & Nuggets", name: "Cheesy Loaded Fries", marathi: "Cheesy Loaded Fries", price: 149, packing: 10, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Cheesy%20Loaded%20Fries%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "mn_33", diet: "VEG", subCategory: "Munchies Fries & Nuggets", category: "Munchies Fries & Nuggets", name: "Veggie Nuggets", marathi: "Veggie Nuggets", price: 119, packing: 10, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Veggie%20Nuggets%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "mn_34", diet: "VEG", subCategory: "Munchies Fries & Nuggets", category: "Munchies Fries & Nuggets", name: "Cheese Corn Nuggets", marathi: "Cheese Corn Nuggets", price: 149, packing: 10, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Cheese%20Corn%20Nuggets%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "mn_35", diet: "NONVEG", subCategory: "Munchies Fries & Nuggets", category: "Munchies Fries & Nuggets", name: "Chicken Nuggets", marathi: "Chicken Nuggets", price: 149, packing: 10, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Chicken%20Nuggets%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "mn_36", diet: "NONVEG", subCategory: "Munchies Fries & Nuggets", category: "Munchies Fries & Nuggets", name: "Chicken Cheese Nuggets", marathi: "Chicken Cheese Nuggets", price: 179, packing: 10, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Chicken%20Cheese%20Nuggets%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "mn_37", diet: "NONVEG", subCategory: "Munchies Fries & Nuggets", category: "Munchies Fries & Nuggets", name: "Fried Chicken", marathi: "Fried Chicken", price: 299, packing: 10, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Fried%20Chicken%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "mn_38", diet: "NONVEG", subCategory: "Munchies Fries & Nuggets", category: "Munchies Fries & Nuggets", name: "Fried Chicken Wings", marathi: "Fried Chicken Wings", price: 249, packing: 10, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Fried%20Chicken%20Wings%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "mn_39", diet: "VEG", subCategory: "Munchies Wraps", category: "Munchies Wraps", name: "Paneer Tikka Wrap", marathi: "Paneer Tikka Wrap", price: 239, packing: 10, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Paneer%20Tikka%20Wrap%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "mn_40", diet: "VEG", subCategory: "Munchies Wraps", category: "Munchies Wraps", name: "Peri Peri Paneer Wrap", marathi: "Peri Peri Paneer Wrap", price: 239, packing: 10, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Peri%20Peri%20Paneer%20Wrap%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "mn_41", diet: "VEG", subCategory: "Munchies Wraps", category: "Munchies Wraps", name: "Spicy Garlic Paneer Wrap", marathi: "Spicy Garlic Paneer Wrap", price: 239, packing: 10, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Spicy%20Garlic%20Paneer%20Wrap%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "mn_42", diet: "VEG", subCategory: "Munchies Wraps", category: "Munchies Wraps", name: "Tandoori Paneer Wrap", marathi: "Tandoori Paneer Wrap", price: 239, packing: 10, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Tandoori%20Paneer%20Wrap%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "mn_43", diet: "VEG", subCategory: "Munchies Wraps", category: "Munchies Wraps", name: "Paneer Makhni Wrap", marathi: "Paneer Makhni Wrap", price: 239, packing: 10, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Paneer%20Makhni%20Wrap%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "mn_44", diet: "NONVEG", subCategory: "Munchies Wraps", category: "Munchies Wraps", name: "Chicken Tikka Wrap", marathi: "Chicken Tikka Wrap", price: 249, packing: 10, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Chicken%20Tikka%20Wrap%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "mn_45", diet: "NONVEG", subCategory: "Munchies Wraps", category: "Munchies Wraps", name: "Peri Peri Chicken Wrap", marathi: "Peri Peri Chicken Wrap", price: 249, packing: 10, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Peri%20Peri%20Chicken%20Wrap%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "mn_46", diet: "NONVEG", subCategory: "Munchies Wraps", category: "Munchies Wraps", name: "Spicy Garlic Chicken Wrap", marathi: "Spicy Garlic Chicken Wrap", price: 249, packing: 10, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Spicy%20Garlic%20Chicken%20Wrap%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "mn_47", diet: "NONVEG", subCategory: "Munchies Wraps", category: "Munchies Wraps", name: "Tandoori Chicken Wrap", marathi: "Tandoori Chicken Wrap", price: 249, packing: 10, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Tandoori%20Chicken%20Wrap%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "mn_48", diet: "NONVEG", subCategory: "Munchies Wraps", category: "Munchies Wraps", name: "Butter Chicken Wrap", marathi: "Butter Chicken Wrap", price: 249, packing: 10, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Butter%20Chicken%20Wrap%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "mn_30", diet: "VEG", subCategory: "Munchies Fries & Nuggets", category: "Munchies Fries & Nuggets", name: "Classic Fries", marathi: "Classic Fries", price: 99, packing: 10, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Classic%20Fries%20FRIES%20&%20NUGGETS%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "mn_31", diet: "VEG", subCategory: "Munchies Fries & Nuggets", category: "Munchies Fries & Nuggets", name: "Peri Peri Fries", marathi: "Peri Peri Fries", price: 119, packing: 10, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Peri%20Peri%20Fries%20FRIES%20&%20NUGGETS%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "mn_32", diet: "VEG", subCategory: "Munchies Fries & Nuggets", category: "Munchies Fries & Nuggets", name: "Cheesy Loaded Fries", marathi: "Cheesy Loaded Fries", price: 149, packing: 10, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Cheesy%20Loaded%20Fries%20FRIES%20&%20NUGGETS%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "mn_33", diet: "VEG", subCategory: "Munchies Fries & Nuggets", category: "Munchies Fries & Nuggets", name: "Veggie Nuggets", marathi: "Veggie Nuggets", price: 119, packing: 10, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Veggie%20Nuggets%20FRIES%20&%20NUGGETS%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "mn_34", diet: "VEG", subCategory: "Munchies Fries & Nuggets", category: "Munchies Fries & Nuggets", name: "Cheese Corn Nuggets", marathi: "Cheese Corn Nuggets", price: 149, packing: 10, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Cheese%20Corn%20Nuggets%20FRIES%20&%20NUGGETS%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "mn_35", diet: "NONVEG", subCategory: "Munchies Fries & Nuggets", category: "Munchies Fries & Nuggets", name: "Chicken Nuggets", marathi: "Chicken Nuggets", price: 149, packing: 10, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Chicken%20Nuggets%20FRIES%20&%20NUGGETS%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "mn_36", diet: "NONVEG", subCategory: "Munchies Fries & Nuggets", category: "Munchies Fries & Nuggets", name: "Chicken Cheese Nuggets", marathi: "Chicken Cheese Nuggets", price: 179, packing: 10, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Chicken%20Cheese%20Nuggets%20FRIES%20&%20NUGGETS%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "mn_37", diet: "NONVEG", subCategory: "Munchies Fries & Nuggets", category: "Munchies Fries & Nuggets", name: "Fried Chicken", marathi: "Fried Chicken", price: 299, packing: 10, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Fried%20Chicken%20FRIES%20&%20NUGGETS%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "mn_38", diet: "NONVEG", subCategory: "Munchies Fries & Nuggets", category: "Munchies Fries & Nuggets", name: "Fried Chicken Wings", marathi: "Fried Chicken Wings", price: 249, packing: 10, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Fried%20Chicken%20Wings%20FRIES%20&%20NUGGETS%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "mn_39", diet: "VEG", subCategory: "Munchies Wraps", category: "Munchies Wraps", name: "Paneer Tikka Wrap", marathi: "Paneer Tikka Wrap", price: 239, packing: 10, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Paneer%20Tikka%20Wrap%20WRAPS%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "mn_40", diet: "VEG", subCategory: "Munchies Wraps", category: "Munchies Wraps", name: "Peri Peri Paneer Wrap", marathi: "Peri Peri Paneer Wrap", price: 239, packing: 10, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Peri%20Peri%20Paneer%20Wrap%20WRAPS%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "mn_41", diet: "VEG", subCategory: "Munchies Wraps", category: "Munchies Wraps", name: "Spicy Garlic Paneer Wrap", marathi: "Spicy Garlic Paneer Wrap", price: 239, packing: 10, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Spicy%20Garlic%20Paneer%20Wrap%20WRAPS%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "mn_42", diet: "VEG", subCategory: "Munchies Wraps", category: "Munchies Wraps", name: "Tandoori Paneer Wrap", marathi: "Tandoori Paneer Wrap", price: 239, packing: 10, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Tandoori%20Paneer%20Wrap%20WRAPS%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "mn_43", diet: "VEG", subCategory: "Munchies Wraps", category: "Munchies Wraps", name: "Paneer Makhni Wrap", marathi: "Paneer Makhni Wrap", price: 239, packing: 10, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Paneer%20Makhni%20Wrap%20WRAPS%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "mn_44", diet: "NONVEG", subCategory: "Munchies Wraps", category: "Munchies Wraps", name: "Chicken Tikka Wrap", marathi: "Chicken Tikka Wrap", price: 249, packing: 10, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Chicken%20Tikka%20Wrap%20WRAPS%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "mn_45", diet: "NONVEG", subCategory: "Munchies Wraps", category: "Munchies Wraps", name: "Peri Peri Chicken Wrap", marathi: "Peri Peri Chicken Wrap", price: 249, packing: 10, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Peri%20Peri%20Chicken%20Wrap%20WRAPS%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "mn_46", diet: "NONVEG", subCategory: "Munchies Wraps", category: "Munchies Wraps", name: "Spicy Garlic Chicken Wrap", marathi: "Spicy Garlic Chicken Wrap", price: 249, packing: 10, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Spicy%20Garlic%20Chicken%20Wrap%20WRAPS%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "mn_47", diet: "NONVEG", subCategory: "Munchies Wraps", category: "Munchies Wraps", name: "Tandoori Chicken Wrap", marathi: "Tandoori Chicken Wrap", price: 249, packing: 10, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Tandoori%20Chicken%20Wrap%20WRAPS%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "mn_48", diet: "NONVEG", subCategory: "Munchies Wraps", category: "Munchies Wraps", name: "Butter Chicken Wrap", marathi: "Butter Chicken Wrap", price: 249, packing: 10, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Butter%20Chicken%20Wrap%20WRAPS%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
       { id: "mn_49", diet: "VEG", subCategory: "Munchies Pasta", category: "Munchies Pasta", name: "Alfredo (Pasta)", marathi: "Alfredo", price: 249, packing: 10, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Alfredo%20PASTA%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
       { id: "mn_50", diet: "VEG", subCategory: "Munchies Pasta", category: "Munchies Pasta", name: "Arrabiata (Pasta)", marathi: "Arrabiata", price: 249, packing: 10, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Arrabiata%20PASTA%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
       { id: "mn_51", diet: "VEG", subCategory: "Munchies Pasta", category: "Munchies Pasta", name: "Parma Rosa (Pasta)", marathi: "Parma Rosa", price: 249, packing: 10, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Parma%20Rosa%20PASTA%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "mn_52", diet: "VEG", subCategory: "Munchies Pasta", category: "Munchies Pasta", name: "Pesto Pasta (Pasta)", marathi: "Pesto Pasta", price: 249, packing: 10, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Pesto%20Pasta%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "mn_53", diet: "VEG", subCategory: "Munchies Pasta", category: "Munchies Pasta", name: "Spaghetti Aglio Olio (Pasta)", marathi: "Spaghetti Aglio Olio", price: 269, packing: 10, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Spaghetti%20Aglio%20Olio%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "mn_54", diet: "VEG", subCategory: "Munchies Pasta", category: "Munchies Pasta", name: "Spaghetti Marinara (Pasta)", marathi: "Spaghetti Marinara", price: 269, packing: 10, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Spaghetti%20Marinara%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "mn_55", diet: "VEG", subCategory: "Munchies Pasta", category: "Munchies Pasta", name: "Spaghetti Carbonara (Pasta)", marathi: "Spaghetti Carbonara", price: 269, packing: 10, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Spaghetti%20Carbonara%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "mn_52", diet: "VEG", subCategory: "Munchies Pasta", category: "Munchies Pasta", name: "Pesto Pasta (Pasta)", marathi: "Pesto Pasta", price: 249, packing: 10, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Pesto%20Pasta%20PASTA%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "mn_53", diet: "VEG", subCategory: "Munchies Pasta", category: "Munchies Pasta", name: "Spaghetti Aglio Olio (Pasta)", marathi: "Spaghetti Aglio Olio", price: 269, packing: 10, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Spaghetti%20Aglio%20Olio%20PASTA%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "mn_54", diet: "VEG", subCategory: "Munchies Pasta", category: "Munchies Pasta", name: "Spaghetti Marinara (Pasta)", marathi: "Spaghetti Marinara", price: 269, packing: 10, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Spaghetti%20Marinara%20PASTA%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "mn_55", diet: "VEG", subCategory: "Munchies Pasta", category: "Munchies Pasta", name: "Spaghetti Carbonara (Pasta)", marathi: "Spaghetti Carbonara", price: 269, packing: 10, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Spaghetti%20Carbonara%20PASTA%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
       { id: "mn_56", diet: "NONVEG", subCategory: "Munchies Pasta", category: "Munchies Pasta", name: "Chicken Alfredo (Pasta)", marathi: "Chicken Alfredo", price: 249, packing: 10, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Chicken%20Alfredo%20PASTA%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
       { id: "mn_57", diet: "NONVEG", subCategory: "Munchies Pasta", category: "Munchies Pasta", name: "Chicken Arrabiata (Pasta)", marathi: "Chicken Arrabiata", price: 249, packing: 10, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Chicken%20Arrabiata%20PASTA%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
       { id: "mn_58", diet: "NONVEG", subCategory: "Munchies Pasta", category: "Munchies Pasta", name: "Chicken Parma Rosa (Pasta)", marathi: "Chicken Parma Rosa", price: 249, packing: 10, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Chicken%20Parma%20Rosa%20PASTA%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "mn_59", diet: "NONVEG", subCategory: "Munchies Pasta", category: "Munchies Pasta", name: "Chicken Pesto Pasta (Pasta)", marathi: "Chicken Pesto Pasta", price: 249, packing: 10, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Chicken%20Pesto%20Pasta%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "mn_60", diet: "NONVEG", subCategory: "Munchies Pasta", category: "Munchies Pasta", name: "Chicken Spaghetti Aglio Olio (Pasta)", marathi: "Chicken Spaghetti Aglio Olio", price: 269, packing: 10, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Chicken%20Spaghetti%20Aglio%20Olio%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "mn_61", diet: "NONVEG", subCategory: "Munchies Pasta", category: "Munchies Pasta", name: "Chicken Spaghetti Marinara (Pasta)", marathi: "Chicken Spaghetti Marinara", price: 269, packing: 10, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Chicken%20Spaghetti%20Marinara%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "mn_62", diet: "NONVEG", subCategory: "Munchies Pasta", category: "Munchies Pasta", name: "Chicken Spaghetti Carbonara (Pasta)", marathi: "Chicken Spaghetti Carbonara", price: 269, packing: 10, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Chicken%20Spaghetti%20Carbonara%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "mn_59", diet: "NONVEG", subCategory: "Munchies Pasta", category: "Munchies Pasta", name: "Chicken Pesto Pasta (Pasta)", marathi: "Chicken Pesto Pasta", price: 249, packing: 10, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Chicken%20Pesto%20Pasta%20PASTA%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "mn_60", diet: "NONVEG", subCategory: "Munchies Pasta", category: "Munchies Pasta", name: "Chicken Spaghetti Aglio Olio (Pasta)", marathi: "Chicken Spaghetti Aglio Olio", price: 269, packing: 10, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Chicken%20Spaghetti%20Aglio%20Olio%20PASTA%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "mn_61", diet: "NONVEG", subCategory: "Munchies Pasta", category: "Munchies Pasta", name: "Chicken Spaghetti Marinara (Pasta)", marathi: "Chicken Spaghetti Marinara", price: 269, packing: 10, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Chicken%20Spaghetti%20Marinara%20PASTA%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "mn_62", diet: "NONVEG", subCategory: "Munchies Pasta", category: "Munchies Pasta", name: "Chicken Spaghetti Carbonara (Pasta)", marathi: "Chicken Spaghetti Carbonara", price: 269, packing: 10, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Chicken%20Spaghetti%20Carbonara%20PASTA%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
       { id: "mn_63", diet: "VEG", subCategory: "Munchies Sandwich", category: "Munchies Sandwich", name: "Grilled Cheese (Sandwich)", marathi: "Grilled Cheese", price: 199, packing: 10, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Grilled%20Cheese%20SANDWICH%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
       { id: "mn_64", diet: "VEG", subCategory: "Munchies Sandwich", category: "Munchies Sandwich", name: "Cheese Chilli Corn (Sandwich)", marathi: "Cheese Chilli Corn", price: 199, packing: 10, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Cheese%20Chilli%20Corn%20SANDWICH%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
       { id: "mn_65", diet: "VEG", subCategory: "Munchies Sandwich", category: "Munchies Sandwich", name: "Paneer Tikka (Sandwich)", marathi: "Paneer Tikka", price: 199, packing: 10, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Paneer%20Tikka%20SANDWICH%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
@@ -1216,10 +1209,10 @@
       { id: "mn_71", diet: "NONVEG", subCategory: "Munchies Sandwich", category: "Munchies Sandwich", name: "Chicken Tikka (Sandwich)", marathi: "Chicken Tikka", price: 199, packing: 10, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Chicken%20Tikka%20SANDWICH%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
       { id: "mn_72", diet: "NONVEG", subCategory: "Munchies Sandwich", category: "Munchies Sandwich", name: "Peri Peri Chicken (Sandwich)", marathi: "Peri Peri Chicken", price: 199, packing: 10, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Peri%20Peri%20Chicken%20SANDWICH%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
       { id: "mn_73", diet: "NONVEG", subCategory: "Munchies Sandwich", category: "Munchies Sandwich", name: "Garlic Chicken (Sandwich)", marathi: "Garlic Chicken", price: 199, packing: 10, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Garlic%20Chicken%20SANDWICH%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "mn_74", diet: "VEG", subCategory: "Munchies Dips", category: "Munchies Dips", name: "Cheesy Dip", marathi: "Cheesy Dip", price: 30, packing: 0, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Cheesy%20Dip%20Bowl&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "mn_75", diet: "VEG", subCategory: "Munchies Dips", category: "Munchies Dips", name: "Thousand Island", marathi: "Thousand Island", price: 30, packing: 0, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Thousand%20Island%20Dip%20Bowl&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "mn_76", diet: "VEG", subCategory: "Munchies Dips", category: "Munchies Dips", name: "Cheese Jalapeño", marathi: "Cheese Jalapeño", price: 30, packing: 0, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Cheese%20Jalapeno%20Dip%20Bowl&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "mn_77", diet: "VEG", subCategory: "Munchies Dips", category: "Munchies Dips", name: "Chipotle", marathi: "Chipotle", price: 30, packing: 0, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Chipotle%20Dip%20Bowl&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "mn_74", diet: "VEG", subCategory: "Munchies Dips", category: "Munchies Dips", name: "Cheesy Dip", marathi: "Cheesy Dip", price: 30, packing: 0, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Cheesy%20Dip%20DIPS%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "mn_75", diet: "VEG", subCategory: "Munchies Dips", category: "Munchies Dips", name: "Thousand Island", marathi: "Thousand Island", price: 30, packing: 0, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Thousand%20Island%20DIPS%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "mn_76", diet: "VEG", subCategory: "Munchies Dips", category: "Munchies Dips", name: "Cheese Jalapeño", marathi: "Cheese Jalapeño", price: 30, packing: 0, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Cheese%20Jalapeño%20DIPS%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "mn_77", diet: "VEG", subCategory: "Munchies Dips", category: "Munchies Dips", name: "Chipotle", marathi: "Chipotle", price: 30, packing: 0, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Chipotle%20DIPS%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
       { id: "ch_1", diet: "VEG", subCategory: "South Indian Snacks", category: "South Indian Snacks", name: "Idli Sambar", marathi: "Idli Sambar", price: 60, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Idli%20Sambar%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
       { id: "ch_2", diet: "VEG", subCategory: "South Indian Snacks", category: "South Indian Snacks", name: "Idli Fry", marathi: "Idli Fry", price: 70, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Idli%20Fry%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
       { id: "ch_3", diet: "VEG", subCategory: "South Indian Snacks", category: "South Indian Snacks", name: "Medu Vada Sambar", marathi: "Medu Vada Sambar", price: 70, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Medu%20Vada%20Sambar%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
@@ -1250,49 +1243,49 @@
       { id: "ch_28", diet: "VEG", subCategory: "South Indian Snacks", category: "South Indian Snacks", name: "Puri Bhaji", marathi: "Puri Bhaji", price: 80, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Puri%20Bhaji%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
       { id: "ch_29", diet: "VEG", subCategory: "South Indian Snacks", category: "South Indian Snacks", name: "Onion Uttapa", marathi: "Onion Uttapa", price: 80, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Onion%20Uttapa%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
       { id: "ch_30", diet: "VEG", subCategory: "Pav Bhaji", category: "Pav Bhaji", name: "Pav Bhaji", marathi: "Pav Bhaji", price: 100, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Pav%20Bhaji%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "ch_31", diet: "VEG", subCategory: "Pav Bhaji", category: "Pav Bhaji", name: "Cheese (Amul) Pav Bhaji", marathi: "Cheese (Amul) Pav Bhaji", price: 120, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Cheese%20Pav%20Bhaji%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "ch_31", diet: "VEG", subCategory: "Pav Bhaji", category: "Pav Bhaji", name: "Cheese (Amul) Pav Bhaji", marathi: "Cheese (Amul) Pav Bhaji", price: 120, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Cheese%20(Amul)%20Pav%20Bhaji%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
       { id: "ch_32", diet: "VEG", subCategory: "Pav Bhaji", category: "Pav Bhaji", name: "Jain Pav Bhaji", marathi: "Jain Pav Bhaji", price: 110, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Jain%20Pav%20Bhaji%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "ch_33", diet: "VEG", subCategory: "Pav Bhaji", category: "Pav Bhaji", name: "Chandrika Special Bhaji", marathi: "Chandrika Special Bhaji", price: 120, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Special%20Pav%20Bhaji%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "ch_33", diet: "VEG", subCategory: "Pav Bhaji", category: "Pav Bhaji", name: "Chandrika Special Bhaji", marathi: "Chandrika Special Bhaji", price: 120, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Chandrika%20Special%20Bhaji%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
       { id: "ch_34", diet: "VEG", subCategory: "Pav Bhaji", category: "Pav Bhaji", name: "Butter Pav", marathi: "Butter Pav", price: 15, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Butter%20Pav%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
       { id: "ch_35", diet: "VEG", subCategory: "Punjabi Dishes", category: "Punjabi Dishes", name: "Kaju Curry", marathi: "Kaju Curry", price: 180, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Kaju%20Curry%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
       { id: "ch_36", diet: "VEG", subCategory: "Punjabi Dishes", category: "Punjabi Dishes", name: "Kaju Paneer", marathi: "Kaju Paneer", price: 190, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Kaju%20Paneer%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "ch_37", diet: "VEG", subCategory: "Punjabi Dishes", category: "Punjabi Dishes", name: "Veg. Kolhapuri", marathi: "Veg. Kolhapuri", price: 130, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Veg%20Kolhapuri%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "ch_37", diet: "VEG", subCategory: "Punjabi Dishes", category: "Punjabi Dishes", name: "Veg. Kolhapuri", marathi: "Veg. Kolhapuri", price: 130, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Veg.%20Kolhapuri%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
       { id: "ch_38", diet: "VEG", subCategory: "Punjabi Dishes", category: "Punjabi Dishes", name: "Paneer Kurma", marathi: "Paneer Kurma", price: 150, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Paneer%20Kurma%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
       { id: "ch_39", diet: "VEG", subCategory: "Punjabi Dishes", category: "Punjabi Dishes", name: "Paneer Palak", marathi: "Paneer Palak", price: 150, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Paneer%20Palak%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
       { id: "ch_40", diet: "VEG", subCategory: "Punjabi Dishes", category: "Punjabi Dishes", name: "Paneer Mutter", marathi: "Paneer Mutter", price: 150, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Paneer%20Mutter%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "ch_41", diet: "VEG", subCategory: "Punjabi Dishes", category: "Punjabi Dishes", name: "Paneer Burji", marathi: "Paneer Burji", price: 150, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Paneer%20Bhurji%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "ch_41", diet: "VEG", subCategory: "Punjabi Dishes", category: "Punjabi Dishes", name: "Paneer Burji", marathi: "Paneer Burji", price: 150, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Paneer%20Burji%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
       { id: "ch_42", diet: "VEG", subCategory: "Punjabi Dishes", category: "Punjabi Dishes", name: "Vegetable Kheema", marathi: "Vegetable Kheema", price: 120, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Vegetable%20Kheema%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "ch_43", diet: "VEG", subCategory: "Punjabi Dishes", category: "Punjabi Dishes", name: "Chandrika Special Veg.", marathi: "Chandrika Special Veg.", price: 180, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Special%20Veg%20Curry%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "ch_43", diet: "VEG", subCategory: "Punjabi Dishes", category: "Punjabi Dishes", name: "Chandrika Special Veg.", marathi: "Chandrika Special Veg.", price: 180, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Chandrika%20Special%20Veg.%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
       { id: "ch_44", diet: "VEG", subCategory: "Punjabi Dishes", category: "Punjabi Dishes", name: "Navratna Kurma", marathi: "Navratna Kurma", price: 150, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Navratna%20Kurma%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "ch_45", diet: "VEG", subCategory: "Jain Vegetable", category: "Jain Vegetable", name: "Jain Paneer Mutter", marathi: "Jain Paneer Mutter", price: 150, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Paneer%20Mutter%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "ch_46", diet: "VEG", subCategory: "Jain Vegetable", category: "Jain Vegetable", name: "Jain Tomato Mutter", marathi: "Jain Tomato Mutter", price: 140, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Tomato%20Mutter%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "ch_47", diet: "VEG", subCategory: "Jain Vegetable", category: "Jain Vegetable", name: "Jain Chana Masala", marathi: "Jain Chana Masala", price: 115, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Chana%20Masala%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "ch_48", diet: "VEG", subCategory: "Jain Vegetable", category: "Jain Vegetable", name: "Jain Plain Palak", marathi: "Jain Plain Palak", price: 115, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Plain%20Palak%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "ch_45", diet: "VEG", subCategory: "Jain Vegetable", category: "Jain Vegetable", name: "Jain Paneer Mutter", marathi: "Jain Paneer Mutter", price: 150, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Jain%20Paneer%20Mutter%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "ch_46", diet: "VEG", subCategory: "Jain Vegetable", category: "Jain Vegetable", name: "Jain Tomato Mutter", marathi: "Jain Tomato Mutter", price: 140, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Jain%20Tomato%20Mutter%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "ch_47", diet: "VEG", subCategory: "Jain Vegetable", category: "Jain Vegetable", name: "Jain Chana Masala", marathi: "Jain Chana Masala", price: 115, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Jain%20Chana%20Masala%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "ch_48", diet: "VEG", subCategory: "Jain Vegetable", category: "Jain Vegetable", name: "Jain Plain Palak", marathi: "Jain Plain Palak", price: 115, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Jain%20Plain%20Palak%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
       { id: "ch_49", diet: "VEG", subCategory: "Main Course Veg", category: "Main Course Veg", name: "Chana Masala", marathi: "Chana Masala", price: 120, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Chana%20Masala%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
       { id: "ch_50", diet: "VEG", subCategory: "Main Course Veg", category: "Main Course Veg", name: "Aloo Mutter", marathi: "Aloo Mutter", price: 120, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Aloo%20Mutter%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
       { id: "ch_51", diet: "VEG", subCategory: "Main Course Veg", category: "Main Course Veg", name: "Aloo Palak", marathi: "Aloo Palak", price: 120, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Aloo%20Palak%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
       { id: "ch_52", diet: "VEG", subCategory: "Main Course Veg", category: "Main Course Veg", name: "Aloo Gobi", marathi: "Aloo Gobi", price: 120, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Aloo%20Gobi%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "ch_53", diet: "VEG", subCategory: "Main Course Veg", category: "Main Course Veg", name: "Aloo Simla", marathi: "Aloo Simla", price: 120, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Aloo%20Shimla%20Mirch%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "ch_54", diet: "VEG", subCategory: "Main Course Veg", category: "Main Course Veg", name: "Baigan Masala", marathi: "Baigan Masala", price: 120, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Baingan%20Masala%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "ch_55", diet: "VEG", subCategory: "Main Course Veg", category: "Main Course Veg", name: "Bhendi Masala", marathi: "Bhendi Masala", price: 120, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Bhindi%20Masala%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "ch_56", diet: "VEG", subCategory: "Main Course Veg", category: "Main Course Veg", name: "Bhendi Fry", marathi: "Bhendi Fry", price: 130, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Bhindi%20Fry%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "ch_53", diet: "VEG", subCategory: "Main Course Veg", category: "Main Course Veg", name: "Aloo Simla", marathi: "Aloo Simla", price: 120, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Aloo%20Simla%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "ch_54", diet: "VEG", subCategory: "Main Course Veg", category: "Main Course Veg", name: "Baigan Masala", marathi: "Baigan Masala", price: 120, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Baigan%20Masala%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "ch_55", diet: "VEG", subCategory: "Main Course Veg", category: "Main Course Veg", name: "Bhendi Masala", marathi: "Bhendi Masala", price: 120, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Bhendi%20Masala%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "ch_56", diet: "VEG", subCategory: "Main Course Veg", category: "Main Course Veg", name: "Bhendi Fry", marathi: "Bhendi Fry", price: 130, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Bhendi%20Fry%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
       { id: "ch_57", diet: "VEG", subCategory: "Main Course Veg", category: "Main Course Veg", name: "Butter Dal Fry", marathi: "Butter Dal Fry", price: 110, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Butter%20Dal%20Fry%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
       { id: "ch_58", diet: "VEG", subCategory: "Main Course Veg", category: "Main Course Veg", name: "Dal Fry", marathi: "Dal Fry", price: 100, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Dal%20Fry%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
       { id: "ch_59", diet: "VEG", subCategory: "Main Course Veg", category: "Main Course Veg", name: "Tomato Mutter", marathi: "Tomato Mutter", price: 120, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Tomato%20Mutter%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
       { id: "ch_60", diet: "VEG", subCategory: "Main Course Veg", category: "Main Course Veg", name: "Tomato Bharta", marathi: "Tomato Bharta", price: 130, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Tomato%20Bharta%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "ch_61", diet: "VEG", subCategory: "Main Course Veg", category: "Main Course Veg", name: "Chhole Bhature", marathi: "Chhole Bhature", price: 140, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Chole%20Bhature%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "ch_62", diet: "VEG", subCategory: "Main Course Veg", category: "Main Course Veg", name: "Mixed Vegetable", marathi: "Mixed Vegetable", price: 120, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Mix%20Veg%20Curry%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "ch_63", diet: "VEG", subCategory: "Rice Preparation", category: "Rice Preparation", name: "Vegetable Pulav", marathi: "Vegetable Pulav", price: 100, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Veg%20Pulao%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "ch_64", diet: "VEG", subCategory: "Rice Preparation", category: "Rice Preparation", name: "Green Peas Pulav", marathi: "Green Peas Pulav", price: 105, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Peas%20Pulao%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "ch_65", diet: "VEG", subCategory: "Rice Preparation", category: "Rice Preparation", name: "Kasmiri Pulav", marathi: "Kasmiri Pulav", price: 120, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Kashmiri%20Pulao%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "ch_66", diet: "VEG", subCategory: "Rice Preparation", category: "Rice Preparation", name: "Paneer Pulav", marathi: "Paneer Pulav", price: 180, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Paneer%20Pulao%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "ch_67", diet: "VEG", subCategory: "Rice Preparation", category: "Rice Preparation", name: "Mushroom Pulav", marathi: "Mushroom Pulav", price: 180, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Mushroom%20Pulao%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "ch_68", diet: "VEG", subCategory: "Rice Preparation", category: "Rice Preparation", name: "Vegetable Biryani", marathi: "Vegetable Biryani", price: 110, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Veg%20Biryani%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "ch_61", diet: "VEG", subCategory: "Main Course Veg", category: "Main Course Veg", name: "Chhole Bhature", marathi: "Chhole Bhature", price: 140, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Chhole%20Bhature%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "ch_62", diet: "VEG", subCategory: "Main Course Veg", category: "Main Course Veg", name: "Mixed Vegetable", marathi: "Mixed Vegetable", price: 120, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Mixed%20Vegetable%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "ch_63", diet: "VEG", subCategory: "Rice Preparation", category: "Rice Preparation", name: "Vegetable Pulav", marathi: "Vegetable Pulav", price: 100, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Vegetable%20Pulav%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "ch_64", diet: "VEG", subCategory: "Rice Preparation", category: "Rice Preparation", name: "Green Peas Pulav", marathi: "Green Peas Pulav", price: 105, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Green%20Peas%20Pulav%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "ch_65", diet: "VEG", subCategory: "Rice Preparation", category: "Rice Preparation", name: "Kasmiri Pulav", marathi: "Kasmiri Pulav", price: 120, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Kasmiri%20Pulav%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "ch_66", diet: "VEG", subCategory: "Rice Preparation", category: "Rice Preparation", name: "Paneer Pulav", marathi: "Paneer Pulav", price: 180, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Paneer%20Pulav%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "ch_67", diet: "VEG", subCategory: "Rice Preparation", category: "Rice Preparation", name: "Mushroom Pulav", marathi: "Mushroom Pulav", price: 180, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Mushroom%20Pulav%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "ch_68", diet: "VEG", subCategory: "Rice Preparation", category: "Rice Preparation", name: "Vegetable Biryani", marathi: "Vegetable Biryani", price: 110, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Vegetable%20Biryani%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
       { id: "ch_69", diet: "VEG", subCategory: "Rice Preparation", category: "Rice Preparation", name: "Paneer Biryani", marathi: "Paneer Biryani", price: 190, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Paneer%20Biryani%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
       { id: "ch_70", diet: "VEG", subCategory: "Rice Preparation", category: "Rice Preparation", name: "Mushroom Biryani", marathi: "Mushroom Biryani", price: 190, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Mushroom%20Biryani%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
       { id: "ch_71", diet: "VEG", subCategory: "Rice Preparation", category: "Rice Preparation", name: "Kaju Biryani", marathi: "Kaju Biryani", price: 200, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Kaju%20Biryani%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
       { id: "ch_72", diet: "VEG", subCategory: "Rice Preparation", category: "Rice Preparation", name: "Jaipuri Biryani", marathi: "Jaipuri Biryani", price: 130, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Jaipuri%20Biryani%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "ch_73", diet: "VEG", subCategory: "Indian Bread", category: "Indian Bread", name: "Roti", marathi: "Roti", price: 15, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Tandoori%20Roti%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "ch_73", diet: "VEG", subCategory: "Indian Bread", category: "Indian Bread", name: "Roti", marathi: "Roti", price: 15, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Roti%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
       { id: "ch_74", diet: "VEG", subCategory: "Indian Bread", category: "Indian Bread", name: "Butter Roti", marathi: "Butter Roti", price: 25, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Butter%20Roti%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
       { id: "ch_75", diet: "VEG", subCategory: "Indian Bread", category: "Indian Bread", name: "Chapati", marathi: "Chapati", price: 12, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Chapati%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
       { id: "ch_76", diet: "VEG", subCategory: "Indian Bread", category: "Indian Bread", name: "Butter Chapati", marathi: "Butter Chapati", price: 20, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Butter%20Chapati%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
@@ -1301,34 +1294,34 @@
       { id: "ch_79", diet: "VEG", subCategory: "Indian Bread", category: "Indian Bread", name: "Stuffed Paratha", marathi: "Stuffed Paratha", price: 40, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Stuffed%20Paratha%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
       { id: "ch_80", diet: "VEG", subCategory: "Indian Bread", category: "Indian Bread", name: "Aloo Paratha", marathi: "Aloo Paratha", price: 40, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Aloo%20Paratha%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
       { id: "ch_81", diet: "VEG", subCategory: "Indian Bread", category: "Indian Bread", name: "Naan", marathi: "Naan", price: 30, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Naan%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "ch_82", diet: "VEG", subCategory: "Indian Bread", category: "Indian Bread", name: "Butter Naan / Kulcha", marathi: "Butter Naan / Kulcha", price: 45, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Butter%20Naan%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "ch_82", diet: "VEG", subCategory: "Indian Bread", category: "Indian Bread", name: "Butter Naan / Kulcha", marathi: "Butter Naan / Kulcha", price: 45, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Butter%20Naan%20/%20Kulcha%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
       { id: "ch_83", diet: "VEG", subCategory: "Indian Bread", category: "Indian Bread", name: "Bhature", marathi: "Bhature", price: 40, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Bhature%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
       { id: "ch_84", diet: "VEG", subCategory: "Indian Bread", category: "Indian Bread", name: "Puri", marathi: "Puri", price: 40, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Puri%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "ch_85", diet: "VEG", subCategory: "Chinese Dishes", category: "Chinese Dishes", name: "Veg. Clear Soup", marathi: "Veg. Clear Soup", price: 90, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Veg%20Clear%20Soup%20Bowl&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "ch_86", diet: "VEG", subCategory: "Chinese Dishes", category: "Chinese Dishes", name: "Veg. Hot Sour Soup", marathi: "Veg. Hot Sour Soup", price: 90, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Hot%20Sour%20Soup%20Bowl&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "ch_87", diet: "VEG", subCategory: "Chinese Dishes", category: "Chinese Dishes", name: "Manchow Soup", marathi: "Manchow Soup", price: 95, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Veg%20Manchow%20Soup%20Bowl&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "ch_88", diet: "VEG", subCategory: "Chinese Dishes", category: "Chinese Dishes", name: "Chinese Bhel", marathi: "Chinese Bhel", price: 95, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Chinese%20Bhel%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "ch_89", diet: "VEG", subCategory: "Chinese Dishes", category: "Chinese Dishes", name: "Veg. Manchurian", marathi: "Veg. Manchurian", price: 110, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Veg%20Manchurian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "ch_90", diet: "VEG", subCategory: "Chinese Dishes", category: "Chinese Dishes", name: "Gobi Manchurian", marathi: "Gobi Manchurian", price: 170, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Gobi%20Manchurian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "ch_91", diet: "VEG", subCategory: "Chinese Dishes", category: "Chinese Dishes", name: "Paneer Manchurian", marathi: "Paneer Manchurian", price: 180, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Paneer%20Manchurian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "ch_92", diet: "VEG", subCategory: "Chinese Dishes", category: "Chinese Dishes", name: "Mushroom Manchurian", marathi: "Mushroom Manchurian", price: 170, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Mushroom%20Manchurian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "ch_93", diet: "VEG", subCategory: "Chinese Dishes", category: "Chinese Dishes", name: "Paneer Chilly", marathi: "Paneer Chilly", price: 180, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Chilli%20Paneer%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "ch_94", diet: "VEG", subCategory: "Chinese Dishes", category: "Chinese Dishes", name: "Veg. Haka Noodles", marathi: "Veg. Haka Noodles", price: 110, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Veg%20Hakka%20Noodles%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "ch_95", diet: "VEG", subCategory: "Chinese Dishes", category: "Chinese Dishes", name: "Veg. Fried Rice", marathi: "Veg. Fried Rice", price: 110, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Veg%20Fried%20Rice%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "ch_96", diet: "VEG", subCategory: "Chinese Dishes", category: "Chinese Dishes", name: "Veg. Schezwan Noodles", marathi: "Veg. Schezwan Noodles", price: 120, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Schezwan%20Veg%20Noodles%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "ch_97", diet: "VEG", subCategory: "Chinese Dishes", category: "Chinese Dishes", name: "Veg. Manchurian Rice", marathi: "Veg. Manchurian Rice", price: 150, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Manchurian%20Fried%20Rice%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "ch_98", diet: "VEG", subCategory: "Chinese Dishes", category: "Chinese Dishes", name: "Veg. Paneer Noodles", marathi: "Veg. Paneer Noodles", price: 180, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Paneer%20Noodles%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "ch_99", diet: "VEG", subCategory: "Chinese Dishes", category: "Chinese Dishes", name: "Veg. Schezwan Rice", marathi: "Veg. Schezwan Rice", price: 120, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Schezwan%20Fried%20Rice%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "ch_100", diet: "VEG", subCategory: "Chinese Dishes", category: "Chinese Dishes", name: "Veg. Tripple Fried Rice", marathi: "Veg. Tripple Fried Rice", price: 170, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Triple%20Schezwan%20Fried%20Rice%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "ch_101", diet: "VEG", subCategory: "Chinese Dishes", category: "Chinese Dishes", name: "Veg. Paneer Fried Rice", marathi: "Veg. Paneer Fried Rice", price: 180, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Paneer%20Fried%20Rice%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "ch_102", diet: "VEG", subCategory: "Hot Beverages", category: "Hot Beverages", name: "Tea", marathi: "Tea", price: 25, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Indian%20Masala%20Chai%20Tea%20Cup&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "ch_103", diet: "VEG", subCategory: "Hot Beverages", category: "Hot Beverages", name: "Coffee", marathi: "Coffee", price: 35, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Indian%20Filter%20Coffee%20Cup&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "ch_104", diet: "VEG", subCategory: "Cold Drinks", category: "Cold Drinks", name: "Coca Cola (200ml)", marathi: "Coca Cola (200ml)", price: 20, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Coca%20Cola%20Bottle%20Glass&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "ch_105", diet: "VEG", subCategory: "Cold Drinks", category: "Cold Drinks", name: "Thums Up (200ml)", marathi: "Thums Up (200ml)", price: 20, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Thums%20Up%20Bottle&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "ch_106", diet: "VEG", subCategory: "Cold Drinks", category: "Cold Drinks", name: "Limca (200ml)", marathi: "Limca (200ml)", price: 20, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Limca%20Bottle&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "ch_107", diet: "VEG", subCategory: "Cold Drinks", category: "Cold Drinks", name: "Fanta (200ml)", marathi: "Fanta (200ml)", price: 20, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Fanta%20Bottle&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "ch_108", diet: "VEG", subCategory: "Cold Drinks", category: "Cold Drinks", name: "Lassi", marathi: "Lassi", price: 40, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Sweet%20Punjabi%20Lassi%20Glass&w=600&h=400&c=7&rs=1&p=0" },
-      { id: "ch_109", diet: "VEG", subCategory: "Cold Drinks", category: "Cold Drinks", name: "Butter Milk (Chhas)", marathi: "Butter Milk (Chhas)", price: 15, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Masala%20Chaas%20Buttermilk%20Glass&w=600&h=400&c=7&rs=1&p=0" }
+      { id: "ch_85", diet: "VEG", subCategory: "Chinese Dishes", category: "Chinese Dishes", name: "Veg. Clear Soup", marathi: "Veg. Clear Soup", price: 90, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Veg.%20Clear%20Soup%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "ch_86", diet: "VEG", subCategory: "Chinese Dishes", category: "Chinese Dishes", name: "Veg. Hot Sour Soup", marathi: "Veg. Hot Sour Soup", price: 90, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Veg.%20Hot%20Sour%20Soup%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "ch_87", diet: "VEG", subCategory: "Chinese Dishes", category: "Chinese Dishes", name: "Manchow Soup", marathi: "Manchow Soup", price: 95, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Manchow%20Soup%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "ch_88", diet: "VEG", subCategory: "Chinese Dishes", category: "Chinese Dishes", name: "Chinese Bhel", marathi: "Chinese Bhel", price: 95, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Chinese%20Bhel%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "ch_89", diet: "VEG", subCategory: "Chinese Dishes", category: "Chinese Dishes", name: "Veg. Manchurian", marathi: "Veg. Manchurian", price: 110, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Veg.%20Manchurian%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "ch_90", diet: "VEG", subCategory: "Chinese Dishes", category: "Chinese Dishes", name: "Gobi Manchurian", marathi: "Gobi Manchurian", price: 170, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Gobi%20Manchurian%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "ch_91", diet: "VEG", subCategory: "Chinese Dishes", category: "Chinese Dishes", name: "Paneer Manchurian", marathi: "Paneer Manchurian", price: 180, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Paneer%20Manchurian%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "ch_92", diet: "VEG", subCategory: "Chinese Dishes", category: "Chinese Dishes", name: "Mushroom Manchurian", marathi: "Mushroom Manchurian", price: 170, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Mushroom%20Manchurian%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "ch_93", diet: "VEG", subCategory: "Chinese Dishes", category: "Chinese Dishes", name: "Paneer Chilly", marathi: "Paneer Chilly", price: 180, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Paneer%20Chilly%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "ch_94", diet: "VEG", subCategory: "Chinese Dishes", category: "Chinese Dishes", name: "Veg. Haka Noodles", marathi: "Veg. Haka Noodles", price: 110, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Veg.%20Haka%20Noodles%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "ch_95", diet: "VEG", subCategory: "Chinese Dishes", category: "Chinese Dishes", name: "Veg. Fried Rice", marathi: "Veg. Fried Rice", price: 110, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Veg.%20Fried%20Rice%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "ch_96", diet: "VEG", subCategory: "Chinese Dishes", category: "Chinese Dishes", name: "Veg. Schezwan Noodles", marathi: "Veg. Schezwan Noodles", price: 120, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Veg.%20Schezwan%20Noodles%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "ch_97", diet: "VEG", subCategory: "Chinese Dishes", category: "Chinese Dishes", name: "Veg. Manchurian Rice", marathi: "Veg. Manchurian Rice", price: 150, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Veg.%20Manchurian%20Rice%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "ch_98", diet: "VEG", subCategory: "Chinese Dishes", category: "Chinese Dishes", name: "Veg. Paneer Noodles", marathi: "Veg. Paneer Noodles", price: 180, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Veg.%20Paneer%20Noodles%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "ch_99", diet: "VEG", subCategory: "Chinese Dishes", category: "Chinese Dishes", name: "Veg. Schezwan Rice", marathi: "Veg. Schezwan Rice", price: 120, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Veg.%20Schezwan%20Rice%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "ch_100", diet: "VEG", subCategory: "Chinese Dishes", category: "Chinese Dishes", name: "Veg. Tripple Fried Rice", marathi: "Veg. Tripple Fried Rice", price: 170, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Veg.%20Tripple%20Fried%20Rice%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "ch_101", diet: "VEG", subCategory: "Chinese Dishes", category: "Chinese Dishes", name: "Veg. Paneer Fried Rice", marathi: "Veg. Paneer Fried Rice", price: 180, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Veg.%20Paneer%20Fried%20Rice%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "ch_102", diet: "VEG", subCategory: "Hot Beverages", category: "Hot Beverages", name: "Tea", marathi: "Tea", price: 25, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Tea%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "ch_103", diet: "VEG", subCategory: "Hot Beverages", category: "Hot Beverages", name: "Coffee", marathi: "Coffee", price: 35, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Coffee%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "ch_104", diet: "VEG", subCategory: "Cold Drinks", category: "Cold Drinks", name: "Coca Cola (200ml)", marathi: "Coca Cola (200ml)", price: 20, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Coca%20Cola%20(200ml)%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "ch_105", diet: "VEG", subCategory: "Cold Drinks", category: "Cold Drinks", name: "Thums Up (200ml)", marathi: "Thums Up (200ml)", price: 20, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Thums%20Up%20(200ml)%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "ch_106", diet: "VEG", subCategory: "Cold Drinks", category: "Cold Drinks", name: "Limca (200ml)", marathi: "Limca (200ml)", price: 20, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Limca%20(200ml)%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "ch_107", diet: "VEG", subCategory: "Cold Drinks", category: "Cold Drinks", name: "Fanta (200ml)", marathi: "Fanta (200ml)", price: 20, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Fanta%20(200ml)%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "ch_108", diet: "VEG", subCategory: "Cold Drinks", category: "Cold Drinks", name: "Lassi", marathi: "Lassi", price: 40, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Lassi%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" },
+      { id: "ch_109", diet: "VEG", subCategory: "Cold Drinks", category: "Cold Drinks", name: "Butter Milk (Chhas)", marathi: "Butter Milk (Chhas)", price: 15, packing: 5, enabled: true, available: true, img: "https://tse2.mm.bing.net/th?q=Butter%20Milk%20(Chhas)%20Indian%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0" }
     ];
 
     const FALLBACK_DISH_IMAGE = REAL_DISH_PHOTOS.THALI_VEG;
@@ -1381,7 +1374,7 @@
       { id: 'pf_v8', diet: 'VEG', subCategory: 'Restaurant Items', name: 'Homemade Chapati / Poli (2 Pcs)', marathi: 'घरगुती चपाती / पोळी (२ नग)', price: 30, packing: 5, img: REAL_DISH_PHOTOS.CHAPATI },
       { id: 'pf_v9', diet: 'VEG', subCategory: 'Restaurant Items', name: 'Jowar / Bajra Bhakri (1 Pc)', marathi: 'ज्वारी / बाजरी भाकरी (१ नग)', price: 25, packing: 5, img: REAL_DISH_PHOTOS.BHAKRI },
 
-      // ===================== VEG: घरगुती पदार्थ =====================
+      // ===================== VEG: घरगुती पदार्थ (HOMEMADE LADDU, THEPLA, CHAKLI, GUL PAPDI) =====================
       { id: 'pf_hm1', diet: 'VEG', subCategory: 'घरगुती लाडू व गोड पदार्थ', name: 'Homemade Methi Laddu (250g)', marathi: 'घरगुती मेथी लाडू (२५० ग्रॅम)', price: 220, packing: 15, img: REAL_DISH_PHOTOS.METHI_LADDU },
       { id: 'pf_hm2', diet: 'VEG', subCategory: 'घरगुती लाडू व गोड पदार्थ', name: 'Homemade Rava Laddu (250g)', marathi: 'घरगुती रवा लाडू (२५० ग्रॅम)', price: 180, packing: 15, img: REAL_DISH_PHOTOS.RAVA_LADDU },
       { id: 'pf_hm3', diet: 'VEG', subCategory: 'घरगुती लाडू व गोड पदार्थ', name: 'Homemade Besan Laddu (250g)', marathi: 'घरगुती बेसन लाडू (२५० ग्रॅम)', price: 200, packing: 15, img: REAL_DISH_PHOTOS.BESAN_LADDU },
@@ -1509,7 +1502,6 @@
       } else {
         menu = JSON.parse(localStorage.getItem(prefix + 'menu') || 'null') || JSON.parse(JSON.stringify(DEFAULT_MENU_ITEMS));
       }
-
       menu.forEach(item => {
         if (!item.img || item.img.startsWith('data:image/svg+xml') || item.img.includes('unsplash.com') || item.img.includes('wikimedia.org')) {
           item.img = getAuthenticDishImage(item.name, item.diet);
@@ -1642,6 +1634,10 @@
 
       if (role === 'owner') {
         if (pin !== '1234') return showToast('Invalid Owner PIN (Default: 1234).', 'error');
+        const activeMeta = outletRegistry.find(o => o.id === currentOutletId);
+        if (activeMeta && activeMeta.active === false) {
+          return showToast('⛔ This outlet is currently suspended by Super Admin.', 'error');
+        }
         closeModal('modal-login');
         switchRoleView('owner');
         showToast(`Welcome to ${settings.name} Owner POS!`, 'success');
@@ -1760,13 +1756,43 @@
     };
 
     function renderCustomerCatalogueBrowser() {
-      const dietItems = STANDARD_PREFILLED_MENU_LIBRARY.filter(i => i.diet === customerCatalogueDiet);
+      // Collect only live, enabled & available items from all registered outlets
+      const liveItemsMap = new Map();
+      outletRegistry.forEach(o => {
+        const oMenu = JSON.parse(localStorage.getItem(`arekar_pos_${o.id}_menu`) || 'null') || [];
+        oMenu.forEach(m => {
+          if (m.enabled === false || m.available === false) return;
+          const mDiet = (m.diet || 'VEG').toUpperCase();
+          if (mDiet !== customerCatalogueDiet) return;
+          const key = (m.name || '').trim().toLowerCase();
+          if (!key) return;
+          if (!liveItemsMap.has(key)) {
+            liveItemsMap.set(key, {
+              name: m.name,
+              marathi: m.marathi || '',
+              diet: mDiet,
+              subCategory: m.category || m.subCategory || 'Specials',
+              img: (m.img && !m.img.startsWith('data:image/svg+xml') && !m.img.includes('unsplash.com') && !m.img.includes('wikimedia.org'))
+                ? m.img
+                : getAuthenticDishImage(m.name, mDiet),
+              outletCount: 1,
+              minPrice: Number(m.price || 0)
+            });
+          } else {
+            const existing = liveItemsMap.get(key);
+            existing.outletCount += 1;
+            existing.minPrice = Math.min(existing.minPrice, Number(m.price || 0));
+          }
+        });
+      });
+
+      const dietItems = Array.from(liveItemsMap.values());
       const subcats = ['ALL', ...new Set(dietItems.map(i => i.subCategory))];
 
       const pillsEl = document.getElementById('mp-catalogue-subcat-pills');
       if (pillsEl) {
         pillsEl.innerHTML = subcats.map(sc => `
-          <button type="button" onclick="setCustomerCatalogueSubcat('${sc}')" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold shrink-0 transition ${customerCatalogueSubcat === sc ? 'bg-stone-900 text-white' : 'bg-stone-100 hover:bg-stone-200 text-stone-700'}">
+          <button type="button" onclick="setCustomerCatalogueSubcat('${sc.replace(/'/g, "\\'")}')" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold shrink-0 transition ${customerCatalogueSubcat === sc ? 'bg-stone-900 text-white' : 'bg-stone-100 hover:bg-stone-200 text-stone-700'}">
             ${sc === 'ALL' ? 'All Categories' : sc}
           </button>
         `).join('');
@@ -1776,7 +1802,7 @@
       const gridEl = document.getElementById('mp-catalogue-dishes-grid');
       if (!gridEl) return;
 
-      gridEl.innerHTML = filtered.map(item => `
+      gridEl.innerHTML = filtered.length ? filtered.map(item => `
         <button type="button" onclick="selectCatalogueDishForComparison('${item.name.replace(/'/g, "\\'")}')" class="group text-left bg-stone-50 hover:bg-orange-50 rounded-2xl border border-stone-200 hover:border-orange-500 overflow-hidden shadow-2xs transition flex flex-col">
           <div class="w-full h-28 bg-stone-200 overflow-hidden relative">
             <img src="${item.img}" alt="" onerror="this.onerror=null;this.src='${getAuthenticDishFallback(item.name, item.diet)}';" class="w-full h-full object-contain bg-white p-1 group-hover:scale-105 transition-transform" />
@@ -1785,10 +1811,11 @@
           <div class="p-2.5 space-y-0.5">
             <p class="font-black text-sm text-stone-900 line-clamp-1">${item.name}</p>
             <p class="text-xs font-bold text-stone-600 line-clamp-1">${item.marathi}</p>
-            <p class="text-[11px] font-extrabold text-orange-600 pt-1">Tap to compare outlets →</p>
+            <p class="text-[11px] font-extrabold text-emerald-700">From ₹${item.minPrice} • ${item.outletCount} Outlet${item.outletCount > 1 ? 's' : ''}</p>
+            <p class="text-[11px] font-extrabold text-orange-600 pt-0.5">Tap to compare outlets →</p>
           </div>
         </button>
-      `).join('');
+      `).join('') : `<p class="col-span-full bg-stone-50 rounded-2xl border border-stone-200 p-6 text-center text-xs font-bold text-stone-500">सध्या कोणत्याही आउटलेटवर या प्रकारातील (${customerCatalogueDiet === 'VEG' ? 'Pure Veg' : 'Non-Veg'}) पदार्थ उपलब्ध नाहीत.</p>`;
     }
 
     window.selectCatalogueDishForComparison = function(dishName) {
@@ -1811,7 +1838,7 @@
 
       if (query && resSec && resGrid) {
         const matches = [];
-        outletRegistry.forEach(o => {
+        outletRegistry.filter(o => o.active !== false).forEach(o => {
           const oSettings = JSON.parse(localStorage.getItem(`arekar_pos_${o.id}_settings`) || 'null') || {};
           const oMenu = JSON.parse(localStorage.getItem(`arekar_pos_${o.id}_menu`) || 'null') || DEFAULT_MENU_ITEMS;
           const km = (userGpsCoords && o.lat && o.lng) ? calcKmDistance(userGpsCoords.lat, userGpsCoords.lng, o.lat, o.lng).toFixed(1) : null;
@@ -1873,6 +1900,7 @@
 
       // Filter & Sort Outlets
       let filteredOutlets = outletRegistry.filter(o => {
+        if (o.active === false) return false;
         const oSet = JSON.parse(localStorage.getItem(`arekar_pos_${o.id}_settings`) || 'null') || {};
         if (mpOutletFilter === 'OPEN_NOW') return oSet.isOpen !== false;
         if (mpOutletFilter.startsWith('CITY:')) return (o.city || 'Dahanu').trim() === mpOutletFilter.slice(5);
@@ -2071,7 +2099,7 @@
           <div class="bg-white rounded-3xl border border-stone-200 overflow-hidden shadow-2xs flex flex-col justify-between transition ${isUnavailable ? 'opacity-55 grayscale contrast-75' : 'hover:border-orange-400'}">
             <div>
               <div class="relative w-full h-40 bg-stone-100 overflow-hidden">
-                <img src="${dishPhoto}" alt="" onerror="this.onerror=null;this.src='${getAuthenticDishFallback(item.name, item.diet)}';" class="w-full h-full object-contain bg-white p-1" />
+                <img src="${dishPhoto}" alt="" onerror="this.onerror=null;this.src='${getAuthenticDishFallback(item.name, item.diet)}';" class="w-full h-full object-cover" />
                 <div class="absolute top-2.5 left-2.5 flex items-center gap-1.5">
                   <span class="px-2 py-0.5 rounded-full bg-white/95 text-[10px] font-black shadow-2xs ${item.diet === 'NONVEG' ? 'text-red-700' : 'text-emerald-700'}">${item.diet === 'NONVEG' ? '🔴 NON-VEG' : '🟢 VEG'}</span>
                   <span class="px-2 py-0.5 rounded-full bg-stone-900/85 text-white text-[10px] font-bold">${item.category}</span>
@@ -2483,7 +2511,7 @@
         return `
         <div class="bg-white rounded-3xl border border-stone-200 p-3.5 flex items-center gap-3 text-xs">
           <label class="relative w-16 h-16 rounded-2xl overflow-hidden bg-stone-100 shrink-0 cursor-pointer group border border-stone-200" title="Click to upload dish photo">
-            <img src="${dishPhoto}" alt="" onerror="this.onerror=null;this.src='${getAuthenticDishFallback(item.name, item.diet)}';" class="w-full h-full object-contain bg-white p-0.5" />
+            <img src="${dishPhoto}" alt="" onerror="this.onerror=null;this.src='${getAuthenticDishFallback(item.name, item.diet)}';" class="w-full h-full object-cover" />
             <span class="absolute inset-0 bg-black/50 text-white text-[9px] font-extrabold flex items-center justify-center opacity-0 group-hover:opacity-100 transition">📷 Photo</span>
             <input type="file" accept="image/*" onchange="uploadDishPhoto(${idx}, this)" class="hidden" />
           </label>
@@ -2540,8 +2568,8 @@
     };
 
     window.downloadSampleMenuCsv = function() {
-      const csv = 'Name,Marathi,Category,Diet,Price,Packing\nPaneer Tikka Masala,पनीर टिक्का मसाला,Main Course Meals,VEG,210,15\nSol Kadhi,सोलकढी,Beverages,VEG,40,5';
-      const blob = new Blob([csv], { type: 'text/csv' });
+      const csv = '\uFEFFName,Marathi,Category,Diet,Price,Packing\nPaneer Tikka Masala,पनीर टिक्का मसाला,Main Course Meals,VEG,210,15\nSol Kadhi,सोलकढी,Beverages,VEG,40,5';
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = 'sample_menu.csv';
@@ -2968,7 +2996,7 @@
         const gst = (Number(o.grandTotal || 0) - Number(o.grandTotal || 0) / 1.05).toFixed(2);
         rows.push(`${o.id},${o.date},"${o.customerName}",${o.mode},${o.paymentMethod},${o.subtotal},${gst},${o.grandTotal}`);
       });
-      const blob = new Blob([rows.join('\n')], { type: 'text/csv' });
+      const blob = new Blob(['\uFEFF' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = `${settings.name.replace(/\s+/g, '_')}_GST_Report.csv`;
@@ -3197,6 +3225,19 @@
       showToast(`${item.name} switched to ${item.channel}`, 'info');
     };
 
+    window.toggleOutletActiveStatus = function(oid) {
+      const item = outletRegistry.find(o => o.id === oid);
+      if (!item) return;
+      item.active = (item.active === false);
+      saveOutletRegistry();
+      renderSuperAdminOutlets();
+      if (currentRole === 'marketplace') renderMarketplaceView();
+      if (currentRole === 'owner' && currentOutletId === oid && item.active === false) {
+        switchRoleView('marketplace');
+      }
+      showToast(`${item.name} is now ${item.active ? 'ACTIVE (Live)' : 'SUSPENDED (Access Blocked)'}`, item.active ? 'success' : 'error');
+    };
+
     window.saveSuperAdminBranding = function() {
       marketplaceBrandName = document.getElementById('sa-brand-name-input').value.trim() || 'DAHANU FOOD MARKET PLACE';
       marketplaceHeroTitle = document.getElementById('sa-hero-title-input').value.trim() || 'Discover Dishes Across All Over Dahanu.';
@@ -3285,8 +3326,11 @@
         return `
           <div class="p-3 rounded-2xl bg-stone-900 border border-stone-800 space-y-2">
             <div class="flex items-center justify-between gap-2">
-              <h4 class="font-black text-xs text-white truncate">${o.name}</h4>
-              <button type="button" onclick="toggleOutletChannel('${o.id}')" title="Click to toggle Testing / Production" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold cursor-pointer shrink-0 ${o.channel === 'TESTING' ? 'bg-amber-400/20 text-amber-300 border border-amber-400/40' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'}">${o.channel === 'TESTING' ? '🧪 TESTING' : '🚀 PRODUCTION'}</button>
+              <h4 class="font-black text-xs text-white truncate">${o.name} ${o.active === false ? '<span class="text-red-400 text-[10px]">(SUSPENDED)</span>' : ''}</h4>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" onclick="toggleOutletActiveStatus('${o.id}')" title="Suspend or Activate Outlet" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold cursor-pointer ${o.active === false ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-red-500/20 text-red-300 border border-red-500/40'}">${o.active === false ? '▶ Activate' : '⏸ Suspend'}</button>
+                <button type="button" onclick="toggleOutletChannel('${o.id}')" title="Click to toggle Testing / Production" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold cursor-pointer ${o.channel === 'TESTING' ? 'bg-amber-400/20 text-amber-300 border border-amber-400/40' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'}">${o.channel === 'TESTING' ? '🧪 TESTING' : '🚀 PRODUCTION'}</button>
+              </div>
             </div>
             <p class="text-[10px] text-stone-400 truncate font-mono">${directUrl}</p>
             <div class="p-2 rounded-xl bg-stone-950/90 border border-stone-800 space-y-1.5 text-[10px]">
