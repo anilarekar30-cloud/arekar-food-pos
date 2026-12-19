@@ -635,10 +635,11 @@
               </div>
               <div class="space-y-1">
                 <p class="font-extrabold text-stone-800">🖼️ Outlet Custom Logo</p>
-                <label class="cursor-pointer inline-block px-3 py-1.5 rounded-xl bg-stone-900 text-white font-bold">
+                <label id="set-logo-upload-label" class="cursor-pointer inline-block px-3 py-1.5 rounded-xl bg-stone-900 text-white font-bold">
                   Upload Logo Image
-                  <input type="file" accept="image/*" onchange="handleOutletLogoUpload(this)" class="hidden" />
+                  <input id="set-logo-upload-input" type="file" accept="image/*" onchange="handleOutletLogoUpload(this)" class="hidden" />
                 </label>
+                <p id="set-logo-upload-disabled-note" class="hidden text-[10px] font-bold text-red-600">🚫 Photo/Logo upload disabled by Super Admin.</p>
               </div>
             </div>
 
@@ -727,6 +728,29 @@
 
   <!-- TOAST NOTIFICATION -->
   <div id="toast-banner" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-stone-900 text-white text-xs font-extrabold shadow-lg border border-stone-700"></div>
+
+  <!-- REMOVE DISABLED ITEMS WARNING MODAL -->
+  <div id="modal-confirm-remove-disabled" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 space-y-4 shadow-xl border border-red-200">
+      <div class="flex items-start justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="w-9 h-9 rounded-2xl bg-red-100 text-red-700 flex items-center justify-center text-lg shrink-0">⚠️</span>
+          <div>
+            <h3 class="font-black text-base text-red-700 leading-tight">Warning / सावधान!</h3>
+            <p class="text-[11px] font-bold text-stone-500">Permanent Menu Action</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeModal('modal-confirm-remove-disabled')" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 flex items-center justify-center text-stone-600 font-bold shrink-0">✕</button>
+      </div>
+
+      <div id="confirm-remove-disabled-msg" class="p-3.5 rounded-2xl bg-red-50 border border-red-200 space-y-2 text-xs text-stone-800 leading-relaxed"></div>
+
+      <div class="flex items-center gap-2 pt-1">
+        <button type="button" onclick="closeModal('modal-confirm-remove-disabled')" class="flex-1 py-2.5 px-4 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-extrabold transition">Cancel / रद्द करा</button>
+        <button type="button" onclick="confirmRemoveAllDisabledMenuItems()" class="flex-1 py-2.5 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold shadow-xs transition">OK, Remove / होय, काढून टाका</button>
+      </div>
+    </div>
+  </div>
 
   <!-- STEALTH PORTAL LOGIN MODAL -->
   <div id="modal-login" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
@@ -1233,6 +1257,11 @@
       return Boolean(meta && meta.channel === 'TESTING');
     }
 
+    function isOutletPhotoUploadAllowed(oid = currentOutletId) {
+      const meta = outletRegistry.find(o => o.id === oid);
+      return Boolean(meta && meta.photoUploadEnabled === true);
+    }
+
     const urlParams = new URLSearchParams(window.location.search);
     const explicitOutletParam = (urlParams.get('outlet') || '').trim();
     const hasExplicitOutletInUrl = Boolean(explicitOutletParam);
@@ -1354,6 +1383,7 @@
       if (countBadge) countBadge.textContent = `• ${activeCount} OUTLETS`;
 
       if (currentRole === 'marketplace') {
+        if (countBadge) countBadge.classList.remove('hidden');
         if (backBtn) backBtn.classList.add('hidden');
         if (titleEl) { titleEl.textContent = marketplaceBrandName; titleEl.style.color = ''; }
         if (subEl) subEl.textContent = 'Order Directly From All Registered Local Outlets';
@@ -1362,6 +1392,7 @@
           avEl.innerHTML = marketplaceBrandName.slice(0, 2).toUpperCase();
         }
       } else {
+        if (countBadge) countBadge.classList.add('hidden');
         if (backBtn) {
           backBtn.classList.remove('hidden');
           backBtn.classList.add('inline-flex');
@@ -2324,18 +2355,23 @@
       if (msgInp && document.activeElement !== msgInp) {
         msgInp.value = settings.customerMessage || '';
       }
-
+      const canUploadPhoto = isOutletPhotoUploadAllowed(currentOutletId);
       const list = document.getElementById('owner-menu-list');
       if (!list) return;
       list.innerHTML = menu.map((item, idx) => {
         const dishPhoto = (item.img && !item.img.startsWith('data:image/svg+xml') && !item.img.includes('unsplash.com') && !item.img.includes('wikimedia.org')) ? item.img : getAuthenticDishImage(item.name, item.diet);
-        return `
-        <div class="bg-white rounded-3xl border border-stone-200 p-3.5 flex items-center gap-3 text-xs">
-          <label class="relative w-16 h-16 rounded-2xl overflow-hidden bg-stone-100 shrink-0 cursor-pointer group border border-stone-200" title="Click to upload dish photo">
+        const photoTile = canUploadPhoto
+          ? `<label class="relative w-16 h-16 rounded-2xl overflow-hidden bg-stone-100 shrink-0 cursor-pointer group border border-stone-200" title="Click to upload dish photo">
             <img src="${dishPhoto}" alt="" onerror="this.onerror=null;this.src='${getAuthenticDishFallback(item.name, item.diet)}';" class="w-full h-full object-contain bg-white p-0.5" />
             <span class="absolute inset-0 bg-black/50 text-white text-[9px] font-extrabold flex items-center justify-center opacity-0 group-hover:opacity-100 transition">📷 Photo</span>
             <input type="file" accept="image/*" onchange="uploadDishPhoto(${idx}, this)" class="hidden" />
-          </label>
+          </label>`
+          : `<div class="relative w-16 h-16 rounded-2xl overflow-hidden bg-stone-100 shrink-0 border border-stone-200" title="Photo upload disabled by Super Admin">
+            <img src="${dishPhoto}" alt="" onerror="this.onerror=null;this.src='${getAuthenticDishFallback(item.name, item.diet)}';" class="w-full h-full object-contain bg-white p-0.5" />
+          </div>`;
+        return `
+        <div class="bg-white rounded-3xl border border-stone-200 p-3.5 flex items-center gap-3 text-xs">
+          ${photoTile}
           <div class="min-w-0 flex-1 space-y-1.5">
             <div class="flex items-center justify-between gap-2">
               <h4 class="font-black text-sm sm:text-base text-stone-900 truncate">${item.name}</h4>
@@ -2381,8 +2417,22 @@
     window.removeAllDisabledMenuItems = function() {
       const disabledCount = menu.filter(item => item.enabled === false).length;
       if (!disabledCount) {
-        return showToast('कोणताही Disable केलेला पदार्थ नाही.', 'info');
+        return showToast('कोणताही Disable केलेला पदार्थ नाही. (No disabled items found.)', 'info');
       }
+      const msgEl = document.getElementById('confirm-remove-disabled-msg');
+      if (msgEl) {
+        msgEl.innerHTML = `
+          <p><strong>English:</strong> Are you sure you want to permanently remove all <strong>${disabledCount} disabled item(s)</strong> from your outlet menu? This action cannot be undone and will sync immediately to the Cloud.</p>
+          <p class="pt-1.5 border-t border-red-200/80"><strong>मराठी:</strong> तुम्ही तुमच्या मेन्यूमधून Disable केलेले सर्व <strong>${disabledCount} पदार्थ</strong> कायमचे काढून टाकू इच्छिता का? हे पदार्थ पुन्हा आपोआप परत येणार नाहीत आणि हा बदल लगेच Cloud वर सेव्ह होईल.</p>
+        `;
+      }
+      document.getElementById('modal-confirm-remove-disabled')?.classList.remove('hidden');
+    };
+
+    window.confirmRemoveAllDisabledMenuItems = function() {
+      const disabledCount = menu.filter(item => item.enabled === false).length;
+      closeModal('modal-confirm-remove-disabled');
+      if (!disabledCount) return;
       menu = menu.filter(item => item.enabled !== false);
       persistAllState();
       renderOwnerMenuList();
@@ -2391,6 +2441,10 @@
     };
 
     window.uploadDishPhoto = function(idx, input) {
+      if (!isOutletPhotoUploadAllowed(currentOutletId)) {
+        if (input) input.value = '';
+        return showToast('Photo upload is disabled by Super Admin. (सुपर अ‍ॅडमिनकडून फोटो अपलोड बंद आहे.)', 'error');
+      }
       const file = input.files && input.files[0];
       if (!file) return;
       const reader = new FileReader();
@@ -2865,6 +2919,13 @@
       document.getElementById('set-outlet-theme-color').value = settings.themeColor || '#ea580c';
       const logoPrev = document.getElementById('set-logo-preview');
       if (logoPrev) logoPrev.src = settings.logoUrl || 'https://placehold.co/100x100/ea580c/ffffff?text=LOGO';
+      const canUploadPhoto = isOutletPhotoUploadAllowed(currentOutletId);
+      const logoLbl = document.getElementById('set-logo-upload-label');
+      const logoInp = document.getElementById('set-logo-upload-input');
+      const logoNote = document.getElementById('set-logo-upload-disabled-note');
+      if (logoLbl) logoLbl.classList.toggle('hidden', !canUploadPhoto);
+      if (logoInp) logoInp.disabled = !canUploadPhoto;
+      if (logoNote) logoNote.classList.toggle('hidden', canUploadPhoto);
       document.getElementById('set-logo-zoom').value = settings.logoZoom || 100;
       document.getElementById('set-logo-x').value = settings.logoX || 0;
       document.getElementById('set-logo-y').value = settings.logoY || 0;
@@ -2894,6 +2955,10 @@
     };
 
     window.handleOutletLogoUpload = function(input) {
+      if (!isOutletPhotoUploadAllowed(currentOutletId)) {
+        if (input) input.value = '';
+        return showToast('Logo upload is disabled by Super Admin. (सुपर अ‍ॅडमिनकडून फोटो अपलोड बंद आहे.)', 'error');
+      }
       const file = input.files && input.files[0];
       if (!file) return;
       const reader = new FileReader();
@@ -3086,6 +3151,19 @@
       showToast(`${item.name} is now ${item.active ? 'ACTIVE' : 'SUSPENDED'}.`, 'info');
     };
 
+    window.toggleOutletPhotoUpload = function(oid) {
+      const item = outletRegistry.find(o => o.id === oid);
+      if (!item) return;
+      item.photoUploadEnabled = !item.photoUploadEnabled;
+      saveOutletRegistry();
+      renderSuperAdminOutlets();
+      if (currentRole === 'owner' && currentOutletId === oid) {
+        renderOwnerMenuList();
+        populateOwnerSettingsForm();
+      }
+      showToast(`${item.name}: Photo Upload ${item.photoUploadEnabled ? 'ENABLED' : 'DISABLED'}.`, 'info');
+    };
+
     window.saveSuperAdminBranding = function() {
       marketplaceBrandName = document.getElementById('sa-brand-name-input').value.trim() || 'DAHANU FOOD MARKET PLACE';
       marketplaceHeroTitle = document.getElementById('sa-hero-title-input').value.trim() || 'Discover Dishes Across All Over Dahanu.';
@@ -3103,7 +3181,7 @@
       const id = 'outlet_' + name.toLowerCase().replace(/[^a-z0-9]+/g, '_') + '_' + Math.floor(1000 + Math.random() * 9000);
       outletRegistry.push({
         id, name, city, phone, lat: 19.9905, lng: 72.7397, active: true, channel: 'PRODUCTION',
-        billingModel: 'COMMISSION', commissionPct: 4, commissionCap: 2499, rechargeEnabled: false, walletBalance: 1000
+        billingModel: 'COMMISSION', commissionPct: 4, commissionCap: 2499, rechargeEnabled: false, walletBalance: 1000, photoUploadEnabled: false
       });
       localStorage.setItem(`arekar_pos_${id}_menu`, JSON.stringify([]));
       if (cloudDb) {
@@ -3173,6 +3251,7 @@
         if (o.commissionCap === undefined) o.commissionCap = 2499;
         if (o.rechargeEnabled === undefined) o.rechargeEnabled = false;
         if (o.walletBalance === undefined) o.walletBalance = 1000;
+        if (o.photoUploadEnabled === undefined) o.photoUploadEnabled = false;
         const isSuspended = o.active === false;
         const directUrl = `${baseUrl}?outlet=${encodeURIComponent(o.id)}`;
         const stats = getOutletMonthlyCommissionStats(o.id, curMonth);
@@ -3191,6 +3270,12 @@
                 </select>
                 <button type="button" onclick="toggleOutletRechargeEnabled('${o.id}')" class="px-2 py-1 rounded-lg font-extrabold shrink-0 ${o.rechargeEnabled ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-stone-800 text-stone-400 border border-stone-700'}">
                   ${o.rechargeEnabled ? '💳 Recharge: ON' : '💳 Recharge: OFF'}
+                </button>
+              </div>
+              <div class="flex items-center justify-between gap-1.5 pt-1 border-t border-stone-800/80">
+                <span class="text-stone-400">Owner Photo/Logo Upload:</span>
+                <button type="button" onclick="toggleOutletPhotoUpload('${o.id}')" class="px-2 py-1 rounded-lg font-extrabold shrink-0 ${o.photoUploadEnabled ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-stone-800 text-stone-400 border border-stone-700'}">
+                  ${o.photoUploadEnabled ? '📷 Upload: ON' : '📷 Upload: OFF'}
                 </button>
               </div>
               ${o.billingModel === 'COMMISSION' ? `
