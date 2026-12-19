@@ -3,35 +3,56 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DAHANU FOOD MARKET PLACE • Direct Local Food Ordering</title>
-  <!-- Tailwind CSS & Inter Font -->
+  <title>DAHANU FOOD MARKET PLACE • Direct Local Food Ordering &amp; POS</title>
+  <!-- Tailwind CSS & Inter / Noto Sans Devanagari Fonts for crisp English & Marathi rendering -->
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Devanagari:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <!-- Firebase Cloud Firestore SDK (Compat v10) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <style>
-    body { font-family: 'Inter', sans-serif; }
+    /* Global Typography & Polish */
+    body {
+      font-family: 'Inter', 'Noto Sans Devanagari', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    /* Elevated Soft Cards with Balanced Borders & Depth */
     .soft-card {
       background: #ffffff;
-      border: 1px solid rgba(231, 229, 228, 0.95);
-      box-shadow: 0 1px 3px rgba(28, 25, 23, 0.04), 0 1px 2px rgba(28, 25, 23, 0.02);
+      border: 1px solid rgba(214, 211, 209, 0.85);
+      box-shadow: 0 1px 3px rgba(28, 25, 23, 0.05), 0 1px 2px rgba(28, 25, 23, 0.03);
+      transition: box-shadow 0.2s ease, border-color 0.2s ease;
     }
     .soft-card:hover {
-      box-shadow: 0 6px 18px rgba(28, 25, 23, 0.07);
+      box-shadow: 0 8px 22px rgba(28, 25, 23, 0.08);
     }
+
     /* Independent Scrollbar Polish for Sticky Cart */
     .cart-scroll { scrollbar-width: thin; scrollbar-color: #d6d3d1 transparent; }
     .cart-scroll::-webkit-scrollbar { width: 6px; }
     .cart-scroll::-webkit-scrollbar-thumb { background-color: #d6d3d1; border-radius: 999px; }
     .cart-scroll::-webkit-scrollbar-track { background: transparent; }
 
-    /* Scoped Print Rules: Thermal Receipt/KOT vs Full Payout Statement */
+    /* Voice Recording Pulse Animation */
+    @keyframes voicePulse {
+      0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.65); }
+      70% { box-shadow: 0 0 0 12px rgba(220, 38, 38, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+    }
+    .voice-listening {
+      animation: voicePulse 1.25s infinite;
+      background-color: #dc2626 !important;
+      color: #ffffff !important;
+      border-color: #fecaca !important;
+    }
+
+    /* Scoped Print Rules: Thermal Receipt / KOT vs Rider Payout Statement */
     @media print {
       .no-print { display: none !important; }
       body { background: #fff !important; }
@@ -59,9 +80,9 @@
   <!-- TOP NAVIGATION HEADER -->
   <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-stone-200 shadow-sm no-print">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
-      <!-- Left: Back Arrow (Only for Super Admin or Marketplace Customer) + Brand Avatar -->
+      <!-- Left: Back Arrow (Only Super Admin or Marketplace Customer) + Brand Avatar -->
       <div class="flex items-center gap-2.5 min-w-0">
-        <button id="btn-back-to-marketplace" type="button" onclick="returnToMarketplace()" class="hidden px-2.5 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-extrabold items-center gap-1 shrink-0 transition">
+        <button id="btn-back-to-marketplace" type="button" onclick="returnToMarketplace()" class="hidden px-2.5 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 border border-stone-300 text-stone-800 text-xs font-extrabold items-center gap-1 shrink-0 transition">
           <span>← All Outlets</span>
         </button>
 
@@ -72,6 +93,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 flex-wrap">
             <h1 id="header-brand-title" class="font-black text-sm sm:text-base tracking-tight text-stone-900 truncate">DAHANU FOOD MARKET PLACE</h1>
+            <!-- Visible ONLY on Marketplace view -->
             <span id="header-outlet-count-badge" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold shrink-0">• 2 OUTLETS</span>
             <span id="header-sync-badge" class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold shrink-0">• Connecting Cloud...</span>
           </div>
@@ -101,7 +123,7 @@
             <span class="text-amber-400 text-sm">🛡️</span>
             <h2 class="font-black text-xs sm:text-sm tracking-wide text-amber-400 uppercase">Super Admin Master Registry &amp; Staged Release Control</h2>
           </div>
-          <p class="text-[11px] text-stone-400">Protected Console • Manage Outlets, Suspend/Activate, Dine-In QR, Photo Upload, Billing Caps &amp; Staged Updates.</p>
+          <p class="text-[11px] text-stone-400">Protected Console • Manage Outlets, Suspend/Activate, Dine-In, Waiter Role, Photo Upload, Billing Caps &amp; Staged Updates.</p>
         </div>
         <div class="flex items-center gap-1.5 flex-wrap">
           <button type="button" onclick="toggleSuperAdminCompact()" id="btn-sa-minimize" class="px-2.5 py-1.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-bold">🔼 Minimize</button>
@@ -168,7 +190,7 @@
 
     <!-- VIEW 1: MULTI-OUTLET MARKETPLACE HOME -->
     <div id="view-marketplace" class="space-y-3.5">
-      <div class="rounded-2xl bg-gradient-to-r from-orange-600 via-orange-600 to-amber-600 text-white px-4 py-3.5 sm:px-5 sm:py-4 shadow-sm space-y-2.5">
+      <div class="rounded-2xl bg-gradient-to-r from-orange-600 via-orange-600 to-amber-600 text-white px-4 py-3.5 sm:px-5 sm:py-4 shadow-md space-y-2.5 border border-orange-500/40">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 id="mp-hero-heading" class="text-base sm:text-xl font-black tracking-tight">Discover Dishes Across All Over Dahanu.</h2>
           <p id="mp-gps-status-text" class="text-[10px] text-amber-100 font-semibold hidden md:block">Browse Veg/Non-Veg Catalogue or sort outlets by KM.</p>
@@ -180,13 +202,13 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2 pt-0.5">
-          <button type="button" onclick="toggleOrderThroughCatalogueDrawer()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold flex items-center gap-1.5 transition">
+          <button type="button" onclick="toggleOrderThroughCatalogueDrawer()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition">
             <span>📖 Order Through Catalogue</span>
           </button>
-          <button type="button" onclick="findNearbyOutletsGps()" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold flex items-center gap-1.5 transition">
+          <button type="button" onclick="findNearbyOutletsGps()" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition">
             <span>📍 Outlets Near Me</span>
           </button>
-          <button type="button" onclick="toggleMarketplaceMapView()" class="px-3.5 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-extrabold flex items-center gap-1.5 transition">
+          <button type="button" onclick="toggleMarketplaceMapView()" class="px-3.5 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition">
             <span>🗺️ Google Map</span>
           </button>
         </div>
@@ -252,13 +274,15 @@
 
     <!-- VIEW 2: CUSTOMER OUTLET ORDERING STOREFRONT -->
     <div id="view-customer" class="hidden space-y-4">
-      <div id="cust-outlet-banner" class="rounded-3xl bg-stone-900 text-white p-4 sm:p-6 flex flex-wrap items-center justify-between gap-4 shadow-sm">
-        <div class="space-y-1.5">
+      <div id="cust-outlet-banner" class="rounded-3xl bg-stone-900 text-white p-4 sm:p-6 flex flex-wrap items-center justify-between gap-4 shadow-md border border-stone-800">
+        <div class="space-y-2 min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
             <span id="cust-store-status-pill" class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[11px] font-extrabold">● OPEN FOR ORDERS</span>
             <span id="cust-table-badge" class="hidden px-2.5 py-0.5 rounded-full bg-amber-400 text-stone-950 text-[11px] font-black">🍽️ Table 1</span>
           </div>
           <h2 id="cust-outlet-name" class="text-xl sm:text-2xl font-black tracking-tight">ABC PARCEL SERVICE</h2>
+          <!-- High-Contrast Bold Outlet Timings & Weekly Off Strip -->
+          <div id="cust-outlet-timings-bar" class="hidden flex items-center gap-2 flex-wrap pt-0.5"></div>
           <p id="cust-outlet-meta" class="text-xs text-stone-300">Main Road, Dahanu • +91 98220 12345</p>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
@@ -296,12 +320,28 @@
         <div id="cust-menu-col" class="lg:col-span-7 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <p class="text-xs font-black text-stone-600 uppercase tracking-wide">🍽️ Menu Items</p>
-            <button id="btn-toggle-cust-menu" type="button" onclick="toggleCustomerMenuVisibility(true)" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 border border-stone-300 text-stone-800 text-xs font-extrabold transition">🙈 Hide Menu / मेन्यू लपवा</button>
+            <div class="flex items-center gap-2 flex-wrap">
+              <!-- Voice Language Selector (Customer) -->
+              <div class="inline-flex rounded-xl bg-stone-200/80 p-0.5 text-[10px] font-extrabold">
+                <button type="button" data-voice-lang="mr-IN" onclick="setVoiceLanguage('mr-IN')" class="voice-lang-btn px-2 py-1 rounded-lg bg-stone-900 text-white transition">मराठी</button>
+                <button type="button" data-voice-lang="hi-IN" onclick="setVoiceLanguage('hi-IN')" class="voice-lang-btn px-2 py-1 rounded-lg text-stone-700 transition">हिन्दी</button>
+                <button type="button" data-voice-lang="en-IN" onclick="setVoiceLanguage('en-IN')" class="voice-lang-btn px-2 py-1 rounded-lg text-stone-700 transition">EN</button>
+              </div>
+              <button id="btn-toggle-cust-menu" type="button" onclick="toggleCustomerMenuVisibility(true)" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 border border-stone-300 text-stone-800 text-xs font-extrabold transition">🙈 Hide Menu / मेन्यू लपवा</button>
+            </div>
           </div>
+
+          <!-- Search + Smart Voice Ordering Bar -->
           <div class="flex flex-col sm:flex-row gap-2">
-            <input id="cust-menu-search" type="text" oninput="renderCustomerMenu()" placeholder="Search menu in English or मराठी..." class="flex-1 px-4 py-2.5 rounded-2xl bg-white border border-stone-200 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-orange-500" />
-            <div id="cust-category-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"></div>
+            <div class="flex-1 flex items-center gap-1.5">
+              <input id="cust-menu-search" type="text" oninput="renderCustomerMenu()" placeholder="Search menu in English or मराठी..." class="flex-1 min-w-0 px-3.5 py-2.5 rounded-2xl bg-white border border-stone-300 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-orange-500" />
+              <button id="btn-cust-voice-order" type="button" onclick="startVoiceOrdering('CUSTOMER')" title="बोलून ऑर्डर करा (Voice Order)" class="px-3.5 py-2.5 rounded-2xl bg-stone-900 hover:bg-orange-600 text-white border border-stone-800 text-xs font-extrabold flex items-center gap-1.5 shrink-0 transition shadow-sm">
+                <span>🎤</span>
+                <span class="hidden sm:inline">बोलून ऑर्डर</span>
+              </button>
+            </div>
           </div>
+          <div id="cust-category-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"></div>
           <div id="cust-menu-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
         </div>
 
@@ -332,7 +372,7 @@
 
             <!-- Delivery Address + Separate GPS Link -->
             <div id="delivery-address-box" class="hidden space-y-2 p-3 rounded-2xl bg-stone-50 border border-stone-200">
-              <textarea id="cust-delivery-address" rows="2" placeholder="Enter complete flat/house no., building, landmark &amp; area..." class="w-full px-3 py-2 rounded-xl border border-stone-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+              <textarea id="cust-delivery-address" rows="2" placeholder="Enter complete flat/house no., building, landmark &amp; area..." class="w-full px-3 py-2 rounded-xl border border-stone-300 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
               <button type="button" onclick="detectCustomerDeliveryGps()" class="w-full py-2 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 transition">
                 <span>📍 Deliver at My Current GPS Location</span>
               </button>
@@ -359,8 +399,8 @@
           <div class="space-y-2 pt-2 border-t border-stone-100">
             <p class="text-[11px] font-black text-stone-500 uppercase tracking-wider">2. Customer &amp; Payment Details</p>
             <div class="grid grid-cols-2 gap-2">
-              <input id="cust-name" type="text" placeholder="Your Full Name *" class="px-3 py-2 rounded-xl border border-stone-200 text-xs font-medium bg-white" />
-              <input id="cust-phone" type="tel" maxlength="10" oninput="recalculateCartTotals()" placeholder="10-Digit Mobile *" class="px-3 py-2 rounded-xl border border-stone-200 text-xs font-medium bg-white" />
+              <input id="cust-name" type="text" placeholder="Your Full Name *" class="px-3 py-2 rounded-xl border border-stone-300 text-xs font-medium bg-white" />
+              <input id="cust-phone" type="tel" maxlength="10" oninput="recalculateCartTotals()" placeholder="10-Digit Mobile *" class="px-3 py-2 rounded-xl border border-stone-300 text-xs font-medium bg-white" />
             </div>
             <p id="cust-dinein-identity-hint" class="hidden text-[10px] font-semibold text-stone-500">ℹ️ Dine-In मध्ये नाव/मोबाईल ऐच्छिक आहे (बिल ट्रॅक व डिपॉझिट अ‍ॅडजस्ट करण्यासाठी मोबाईल उपयुक्त ठरतो).</p>
             <div class="grid grid-cols-3 gap-1.5">
@@ -403,10 +443,11 @@
 
     <!-- VIEW 3: OUTLET OWNER / MANAGER POS DASHBOARD -->
     <div id="view-owner" class="hidden space-y-4">
-      <div class="rounded-3xl bg-stone-900 text-white p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 shadow-sm">
-        <div>
+      <div class="rounded-3xl bg-stone-900 text-white p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 shadow-md border border-stone-800">
+        <div class="space-y-1">
           <span class="px-2.5 py-0.5 rounded-full bg-amber-400 text-stone-950 text-[10px] font-black uppercase">👑 Owner / Manager POS</span>
-          <h2 id="owner-outlet-title" class="text-lg sm:text-xl font-black mt-1">ABC PARCEL SERVICE — Owner POS</h2>
+          <h2 id="owner-outlet-title" class="text-lg sm:text-xl font-black">ABC PARCEL SERVICE — Owner POS</h2>
+          <div id="owner-outlet-timings-line" class="hidden flex items-center gap-2 flex-wrap"></div>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
           <span id="owner-wallet-badge" class="hidden px-3 py-1.5 rounded-xl bg-amber-400/20 border border-amber-400/40 text-amber-300 text-xs font-extrabold tabular-nums">💳 Wallet: ₹1000</span>
@@ -417,27 +458,27 @@
 
       <!-- Fully Wrapped Responsive Tab Bar (NO Cut-Off Tabs on PC or Mobile!) -->
       <div class="flex flex-wrap items-center gap-2">
-        <button id="own-tab-orders" type="button" onclick="switchOwnerTab('orders')" class="px-3.5 py-2 rounded-2xl bg-orange-600 text-white text-xs font-extrabold transition">📦 Live Orders <span id="own-badge-new-orders" class="ml-1 px-1.5 py-0.2 rounded-full bg-white/25 text-[10px]">0</span></button>
-        <button id="own-tab-dinein" type="button" onclick="switchOwnerTab('dinein')" class="px-3.5 py-2 rounded-2xl bg-white border border-stone-200 text-stone-700 text-xs font-extrabold transition">🍽️ Dine-In Floor</button>
-        <button id="own-tab-pos" type="button" onclick="switchOwnerTab('pos')" class="px-3.5 py-2 rounded-2xl bg-white border border-stone-200 text-stone-700 text-xs font-extrabold transition">🧾 Walk-In POS</button>
-        <button id="own-tab-menu" type="button" onclick="switchOwnerTab('menu')" class="px-3.5 py-2 rounded-2xl bg-white border border-stone-200 text-stone-700 text-xs font-extrabold transition">🍽️ Menu &amp; Stock</button>
-        <button id="own-tab-schemes" type="button" onclick="switchOwnerTab('schemes')" class="px-3.5 py-2 rounded-2xl bg-white border border-stone-200 text-stone-700 text-xs font-extrabold transition">🎁 Offers</button>
-        <button id="own-tab-tables" type="button" onclick="switchOwnerTab('tables')" class="px-3.5 py-2 rounded-2xl bg-white border border-stone-200 text-stone-700 text-xs font-extrabold transition">🪑 Tables &amp; QR</button>
-        <button id="own-tab-riders" type="button" onclick="switchOwnerTab('riders')" class="px-3.5 py-2 rounded-2xl bg-white border border-stone-200 text-stone-700 text-xs font-extrabold transition">🛵 Riders</button>
-        <button id="own-tab-reports" type="button" onclick="switchOwnerTab('reports')" class="px-3.5 py-2 rounded-2xl bg-white border border-stone-200 text-stone-700 text-xs font-extrabold transition">📊 GST Reports</button>
-        <button id="own-tab-settings" type="button" onclick="switchOwnerTab('settings')" class="px-3.5 py-2 rounded-2xl bg-white border border-stone-200 text-stone-700 text-xs font-extrabold transition">⚙️ Settings</button>
+        <button id="own-tab-orders" type="button" onclick="switchOwnerTab('orders')" class="px-3.5 py-2 rounded-2xl bg-orange-600 text-white text-xs font-extrabold transition shadow-sm">📦 Live Orders <span id="own-badge-new-orders" class="ml-1 px-1.5 py-0.2 rounded-full bg-white/25 text-[10px]">0</span></button>
+        <button id="own-tab-dinein" type="button" onclick="switchOwnerTab('dinein')" class="px-3.5 py-2 rounded-2xl bg-white border border-stone-300 text-stone-700 text-xs font-extrabold transition">🍽️ Dine-In Floor</button>
+        <button id="own-tab-pos" type="button" onclick="switchOwnerTab('pos')" class="px-3.5 py-2 rounded-2xl bg-white border border-stone-300 text-stone-700 text-xs font-extrabold transition">🧾 Walk-In POS</button>
+        <button id="own-tab-menu" type="button" onclick="switchOwnerTab('menu')" class="px-3.5 py-2 rounded-2xl bg-white border border-stone-300 text-stone-700 text-xs font-extrabold transition">🍽️ Menu &amp; Stock</button>
+        <button id="own-tab-schemes" type="button" onclick="switchOwnerTab('schemes')" class="px-3.5 py-2 rounded-2xl bg-white border border-stone-300 text-stone-700 text-xs font-extrabold transition">🎁 Offers</button>
+        <button id="own-tab-tables" type="button" onclick="switchOwnerTab('tables')" class="px-3.5 py-2 rounded-2xl bg-white border border-stone-300 text-stone-700 text-xs font-extrabold transition">🪑 Tables &amp; QR</button>
+        <button id="own-tab-riders" type="button" onclick="switchOwnerTab('riders')" class="px-3.5 py-2 rounded-2xl bg-white border border-stone-300 text-stone-700 text-xs font-extrabold transition">🛵 Riders</button>
+        <button id="own-tab-reports" type="button" onclick="switchOwnerTab('reports')" class="px-3.5 py-2 rounded-2xl bg-white border border-stone-300 text-stone-700 text-xs font-extrabold transition">📊 GST Reports</button>
+        <button id="own-tab-settings" type="button" onclick="switchOwnerTab('settings')" class="px-3.5 py-2 rounded-2xl bg-white border border-stone-300 text-stone-700 text-xs font-extrabold transition">⚙️ Settings</button>
       </div>
 
       <!-- OWNER TAB 1: LIVE ORDERS -->
       <div id="owner-panel-orders" class="space-y-3">
         <div class="flex flex-wrap items-center gap-1.5">
           <button type="button" id="own-ord-flt-ALL" onclick="setOwnerOrdersFilter('ALL')" class="px-3 py-1.5 rounded-full bg-stone-900 text-white text-xs font-extrabold">All</button>
-          <button type="button" id="own-ord-flt-NEW" onclick="setOwnerOrdersFilter('NEW')" class="px-3 py-1.5 rounded-full bg-white border border-stone-200 text-stone-700 text-xs font-extrabold">⏳ Approval Needed</button>
-          <button type="button" id="own-ord-flt-PREPARING" onclick="setOwnerOrdersFilter('PREPARING')" class="px-3 py-1.5 rounded-full bg-white border border-stone-200 text-stone-700 text-xs font-extrabold">👨‍🍳 In Kitchen</button>
-          <button type="button" id="own-ord-flt-READY" onclick="setOwnerOrdersFilter('READY')" class="px-3 py-1.5 rounded-full bg-white border border-stone-200 text-stone-700 text-xs font-extrabold">🔔 Ready / Waiter</button>
-          <button type="button" id="own-ord-flt-SERVED" onclick="setOwnerOrdersFilter('SERVED')" class="px-3 py-1.5 rounded-full bg-white border border-stone-200 text-stone-700 text-xs font-extrabold">🍽️ Served (Bill Due)</button>
-          <button type="button" id="own-ord-flt-DINEIN" onclick="setOwnerOrdersFilter('DINEIN')" class="px-3 py-1.5 rounded-full bg-white border border-stone-200 text-stone-700 text-xs font-extrabold">🪑 Dine-In Only</button>
-          <button type="button" id="own-ord-flt-DELIVERED" onclick="setOwnerOrdersFilter('DELIVERED')" class="px-3 py-1.5 rounded-full bg-white border border-stone-200 text-stone-700 text-xs font-extrabold">✅ Closed / Delivered</button>
+          <button type="button" id="own-ord-flt-NEW" onclick="setOwnerOrdersFilter('NEW')" class="px-3 py-1.5 rounded-full bg-white border border-stone-300 text-stone-700 text-xs font-extrabold">⏳ Approval Needed</button>
+          <button type="button" id="own-ord-flt-PREPARING" onclick="setOwnerOrdersFilter('PREPARING')" class="px-3 py-1.5 rounded-full bg-white border border-stone-300 text-stone-700 text-xs font-extrabold">👨‍🍳 In Kitchen</button>
+          <button type="button" id="own-ord-flt-READY" onclick="setOwnerOrdersFilter('READY')" class="px-3 py-1.5 rounded-full bg-white border border-stone-300 text-stone-700 text-xs font-extrabold">🔔 Ready / Waiter</button>
+          <button type="button" id="own-ord-flt-SERVED" onclick="setOwnerOrdersFilter('SERVED')" class="px-3 py-1.5 rounded-full bg-white border border-stone-300 text-stone-700 text-xs font-extrabold">🍽️ Served (Bill Due)</button>
+          <button type="button" id="own-ord-flt-DINEIN" onclick="setOwnerOrdersFilter('DINEIN')" class="px-3 py-1.5 rounded-full bg-white border border-stone-300 text-stone-700 text-xs font-extrabold">🪑 Dine-In Only</button>
+          <button type="button" id="own-ord-flt-DELIVERED" onclick="setOwnerOrdersFilter('DELIVERED')" class="px-3 py-1.5 rounded-full bg-white border border-stone-300 text-stone-700 text-xs font-extrabold">✅ Closed / Delivered</button>
         </div>
         <div id="owner-orders-list" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
       </div>
@@ -447,7 +488,7 @@
         <div class="soft-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 class="font-black text-sm sm:text-base text-stone-900">🍽️ Live Dine-In Floor — Table Orders &amp; Waiter Tracking</h3>
-            <p class="text-[11px] text-stone-500">Customer QR Order → Counter Approve → Kitchen Assigns Waiter # → Served → Verify Payment &amp; Close Table.</p>
+            <p class="text-[11px] text-stone-500">Customer QR / Waiter Order → Kitchen → Ready Alert → Served → Counter Verifies Payment &amp; Closes Table.</p>
           </div>
           <span id="dinein-floor-summary" class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-900 text-xs font-extrabold tabular-nums">0 Active Tables</span>
         </div>
@@ -464,15 +505,15 @@
           <h3 class="font-black text-sm text-stone-900">Current Walk-In Bill</h3>
           <div id="pos-cart-list" class="space-y-2 max-h-56 overflow-y-auto text-xs cart-scroll"></div>
           <div class="grid grid-cols-2 gap-2 text-xs">
-            <input id="pos-cust-name" type="text" placeholder="Customer Name (Optional)" class="px-3 py-2 rounded-xl border border-stone-200" />
-            <input id="pos-cust-phone" type="tel" maxlength="10" placeholder="Mobile (Optional)" class="px-3 py-2 rounded-xl border border-stone-200" />
+            <input id="pos-cust-name" type="text" placeholder="Customer Name (Optional)" class="px-3 py-2 rounded-xl border border-stone-300" />
+            <input id="pos-cust-phone" type="tel" maxlength="10" placeholder="Mobile (Optional)" class="px-3 py-2 rounded-xl border border-stone-300" />
           </div>
           <div class="grid grid-cols-2 gap-2 text-xs">
-            <select id="pos-order-type" onchange="togglePosTableSelect()" class="px-3 py-2 rounded-xl border border-stone-200 font-bold bg-white">
+            <select id="pos-order-type" onchange="togglePosTableSelect()" class="px-3 py-2 rounded-xl border border-stone-300 font-bold bg-white">
               <option value="PICKUP">🛍️ Counter Parcel</option>
               <option value="DINEIN">🍽️ Dine-In Table</option>
             </select>
-            <select id="pos-pay-mode" class="px-3 py-2 rounded-xl border border-stone-200 font-bold bg-white">
+            <select id="pos-pay-mode" class="px-3 py-2 rounded-xl border border-stone-300 font-bold bg-white">
               <option value="CASH">💵 Cash</option>
               <option value="UPI">📲 UPI</option>
               <option value="CARD">💳 Card</option>
@@ -566,15 +607,15 @@
 
           <!-- Add New Dish Form -->
           <div class="grid grid-cols-1 sm:grid-cols-7 gap-2 text-xs">
-            <input id="new-dish-name" type="text" placeholder="Dish Name (English) *" class="px-3 py-2 rounded-xl border border-stone-200" />
-            <input id="new-dish-marathi" type="text" placeholder="मराठी नाव" class="px-3 py-2 rounded-xl border border-stone-200" />
-            <input id="new-dish-cat" type="text" value="Main Course Meals" placeholder="Category" class="px-3 py-2 rounded-xl border border-stone-200" />
-            <select id="new-dish-diet" class="px-3 py-2 rounded-xl border border-stone-200 font-bold bg-white">
+            <input id="new-dish-name" type="text" placeholder="Dish Name (English) *" class="px-3 py-2 rounded-xl border border-stone-300" />
+            <input id="new-dish-marathi" type="text" placeholder="मराठी नाव" class="px-3 py-2 rounded-xl border border-stone-300" />
+            <input id="new-dish-cat" type="text" value="Main Course Meals" placeholder="Category" class="px-3 py-2 rounded-xl border border-stone-300" />
+            <select id="new-dish-diet" class="px-3 py-2 rounded-xl border border-stone-300 font-bold bg-white">
               <option value="VEG">🟢 Veg</option>
               <option value="NONVEG">🔴 Non-Veg</option>
             </select>
-            <input id="new-dish-price" type="number" placeholder="Price ₹ *" class="px-3 py-2 rounded-xl border border-stone-200" />
-            <input id="new-dish-packing" type="number" value="10" placeholder="Packing ₹" class="px-3 py-2 rounded-xl border border-stone-200" />
+            <input id="new-dish-price" type="number" placeholder="Price ₹ *" class="px-3 py-2 rounded-xl border border-stone-300" />
+            <input id="new-dish-packing" type="number" value="10" placeholder="Packing ₹" class="px-3 py-2 rounded-xl border border-stone-300" />
             <button type="button" onclick="addNewMenuDish()" class="px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-extrabold">+ Add Dish</button>
           </div>
         </div>
@@ -586,7 +627,7 @@
         <div class="soft-card rounded-3xl p-4 space-y-3 text-xs">
           <h3 class="font-black text-sm text-stone-900">🎁 Promotional Schemes &amp; Customer Offers</h3>
           <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
-            <select id="sch-type" onchange="updateSchemeValuePlaceholder()" class="px-3 py-2 rounded-xl border border-stone-200 font-bold bg-white">
+            <select id="sch-type" onchange="updateSchemeValuePlaceholder()" class="px-3 py-2 rounded-xl border border-stone-300 font-bold bg-white">
               <option value="PERCENT">Percentage Discount (% Off)</option>
               <option value="FLAT_OFF">Flat Cash Discount (₹ Off)</option>
               <option value="ITEM_COMBO">Buy Item → Discount on 2nd Item (₹ / %)</option>
@@ -594,9 +635,9 @@
               <option value="FREE_DELIVERY">Free Home Delivery</option>
               <option value="BOGO">Buy 1 Get 1 / Combo Deal</option>
             </select>
-            <input id="sch-title" type="text" placeholder="Offer Title (e.g., Thali + Solkadhi ₹20 Off)" class="px-3 py-2 rounded-xl border border-stone-200" />
-            <input id="sch-min-order" type="number" value="0" placeholder="Min Order ₹" class="px-3 py-2 rounded-xl border border-stone-200" />
-            <input id="sch-value" type="text" placeholder="Discount % (e.g., 10)" class="px-3 py-2 rounded-xl border border-stone-200" />
+            <input id="sch-title" type="text" placeholder="Offer Title (e.g., Thali + Solkadhi ₹20 Off)" class="px-3 py-2 rounded-xl border border-stone-300" />
+            <input id="sch-min-order" type="number" value="0" placeholder="Min Order ₹" class="px-3 py-2 rounded-xl border border-stone-300" />
+            <input id="sch-value" type="text" placeholder="Discount % (e.g., 10)" class="px-3 py-2 rounded-xl border border-stone-300" />
             <button type="button" onclick="addNewScheme()" class="px-4 py-2 rounded-xl bg-orange-600 text-white font-extrabold">+ Launch Offer</button>
           </div>
 
@@ -638,11 +679,11 @@
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label class="block font-bold text-stone-600 mb-1">Compulsory Booking Deposit (₹)</label>
-              <input id="set-table-deposit-amt" type="number" min="0" value="200" class="w-full px-3 py-2 rounded-xl border border-stone-200 font-bold" />
+              <input id="set-table-deposit-amt" type="number" min="0" value="200" class="w-full px-3 py-2 rounded-xl border border-stone-300 font-bold" />
             </div>
             <div>
               <label class="block font-bold text-stone-600 mb-1">Auto-Cancel Grace Window (Minutes)</label>
-              <input id="set-table-grace-mins" type="number" min="1" value="15" class="w-full px-3 py-2 rounded-xl border border-stone-200 font-bold" />
+              <input id="set-table-grace-mins" type="number" min="1" value="15" class="w-full px-3 py-2 rounded-xl border border-stone-300 font-bold" />
             </div>
             <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 flex items-center">
               <span>⏱️ Example: <strong>5:00 PM</strong> slot with <strong>15 mins</strong> grace auto-cancels after <strong>5:15 PM</strong>.</span>
@@ -653,14 +694,14 @@
         <div class="soft-card rounded-3xl p-4 space-y-3 text-xs">
           <h3 class="font-black text-sm text-stone-900">🪑 Seating Floor Layout Designer &amp; Scan-to-Order QR</h3>
           <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
-            <input id="new-table-name" type="text" placeholder="Table Name (e.g., Table 5)" class="px-3 py-2 rounded-xl border border-stone-200" />
-            <input id="new-table-zone" type="text" value="Main Hall" placeholder="Section (e.g., AC Family, Garden)" class="px-3 py-2 rounded-xl border border-stone-200" />
-            <select id="new-table-shape" class="px-3 py-2 rounded-xl border border-stone-200 font-bold bg-white">
+            <input id="new-table-name" type="text" placeholder="Table Name (e.g., Table 5)" class="px-3 py-2 rounded-xl border border-stone-300" />
+            <input id="new-table-zone" type="text" value="Main Hall" placeholder="Section (e.g., AC Family, Garden)" class="px-3 py-2 rounded-xl border border-stone-300" />
+            <select id="new-table-shape" class="px-3 py-2 rounded-xl border border-stone-300 font-bold bg-white">
               <option value="SQUARE">⬛ Square Table</option>
               <option value="ROUND">⚪ Round Table</option>
               <option value="BOOTH">🛋️ Family Booth</option>
             </select>
-            <input id="new-table-seats" type="number" value="4" min="1" placeholder="Seats" class="px-3 py-2 rounded-xl border border-stone-200" />
+            <input id="new-table-seats" type="number" value="4" min="1" placeholder="Seats" class="px-3 py-2 rounded-xl border border-stone-300" />
             <button type="button" onclick="addNewDiningTable()" class="px-4 py-2 rounded-xl bg-orange-600 text-white font-extrabold">+ Add Table</button>
           </div>
         </div>
@@ -676,10 +717,10 @@
         <div class="soft-card rounded-3xl p-4 space-y-3 text-xs">
           <h3 class="font-black text-sm text-stone-900">🛵 Register Delivery Rider</h3>
           <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
-            <input id="new-rider-name" type="text" placeholder="Rider Name *" class="px-3 py-2 rounded-xl border border-stone-200" />
-            <input id="new-rider-phone" type="tel" maxlength="10" placeholder="Mobile Number *" class="px-3 py-2 rounded-xl border border-stone-200" />
-            <input id="new-rider-pin" type="text" value="2222" maxlength="6" placeholder="Login PIN" class="px-3 py-2 rounded-xl border border-stone-200" />
-            <input id="new-rider-fee" type="number" value="35" placeholder="Per Delivery Payout ₹" class="px-3 py-2 rounded-xl border border-stone-200" />
+            <input id="new-rider-name" type="text" placeholder="Rider Name *" class="px-3 py-2 rounded-xl border border-stone-300" />
+            <input id="new-rider-phone" type="tel" maxlength="10" placeholder="Mobile Number *" class="px-3 py-2 rounded-xl border border-stone-300" />
+            <input id="new-rider-pin" type="text" value="2222" maxlength="6" placeholder="Login PIN" class="px-3 py-2 rounded-xl border border-stone-300" />
+            <input id="new-rider-fee" type="number" value="35" placeholder="Per Delivery Payout ₹" class="px-3 py-2 rounded-xl border border-stone-300" />
             <button type="button" onclick="registerNewRider()" class="px-4 py-2 rounded-xl bg-orange-600 text-white font-extrabold">+ Add Rider</button>
           </div>
         </div>
@@ -689,14 +730,14 @@
             <button type="button" onclick="printRiderPayoutStatement()" class="px-4 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white font-extrabold">🖨️ Print / Save Payout PDF</button>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
-            <select id="payout-filter-rider" onchange="renderRidersPanel()" class="px-3 py-2 rounded-xl border border-stone-200 font-bold bg-white"></select>
-            <select id="payout-filter-period" onchange="renderRidersPanel()" class="px-3 py-2 rounded-xl border border-stone-200 font-bold bg-white">
+            <select id="payout-filter-rider" onchange="renderRidersPanel()" class="px-3 py-2 rounded-xl border border-stone-300 font-bold bg-white"></select>
+            <select id="payout-filter-period" onchange="renderRidersPanel()" class="px-3 py-2 rounded-xl border border-stone-300 font-bold bg-white">
               <option value="ALL">All Deliveries</option>
               <option value="TODAY">Today</option>
               <option value="MONTH">This Month</option>
             </select>
-            <input id="payout-date-from" type="date" onchange="renderRidersPanel()" class="px-3 py-2 rounded-xl border border-stone-200" />
-            <input id="payout-date-to" type="date" onchange="renderRidersPanel()" class="px-3 py-2 rounded-xl border border-stone-200" />
+            <input id="payout-date-from" type="date" onchange="renderRidersPanel()" class="px-3 py-2 rounded-xl border border-stone-300" />
+            <input id="payout-date-to" type="date" onchange="renderRidersPanel()" class="px-3 py-2 rounded-xl border border-stone-300" />
           </div>
           <div id="rider-payout-summary-box" class="space-y-2"></div>
         </div>
@@ -730,22 +771,86 @@
         </div>
       </div>
 
-      <!-- OWNER TAB 9: SETTINGS & GPS -->
+      <!-- OWNER TAB 9: SETTINGS, TIMINGS, WAITER ROLE & GPS -->
       <div id="owner-panel-settings" class="hidden space-y-4">
         <div class="soft-card rounded-3xl p-5 space-y-4 text-xs">
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div><label class="block font-bold text-stone-600 mb-1">Outlet Name</label><input id="set-outlet-name" type="text" class="w-full px-3 py-2 rounded-xl border border-stone-200 font-bold" /></div>
-            <div><label class="block font-bold text-stone-600 mb-1">Address / Locality</label><input id="set-outlet-address" type="text" class="w-full px-3 py-2 rounded-xl border border-stone-200" /></div>
-            <div><label class="block font-bold text-stone-600 mb-1">Phone Number</label><input id="set-outlet-phone" type="tel" class="w-full px-3 py-2 rounded-xl border border-stone-200" /></div>
-            <div><label class="block font-bold text-stone-600 mb-1">UPI ID (Permanent Saved)</label><input id="set-outlet-upi" type="text" class="w-full px-3 py-2 rounded-xl border border-stone-200 font-mono font-bold" /></div>
-            <div><label class="block font-bold text-stone-600 mb-1">Free Delivery Above ₹</label><input id="set-free-del" type="number" class="w-full px-3 py-2 rounded-xl border border-stone-200" /></div>
-            <div><label class="block font-bold text-stone-600 mb-1">Default Delivery Fee ₹</label><input id="set-del-fee" type="number" class="w-full px-3 py-2 rounded-xl border border-stone-200" /></div>
-            <div><label class="block font-bold text-stone-600 mb-1">FSSAI License No. (Prints on Bill)</label><input id="set-outlet-fssai" type="text" maxlength="20" placeholder="e.g., 11523045000123" class="w-full px-3 py-2 rounded-xl border border-stone-200 font-mono font-bold" /></div>
-            <div><label class="block font-bold text-stone-600 mb-1">Part Payment Online % (10–90%)</label><input id="set-part-pay-pct" type="number" min="10" max="90" value="50" placeholder="50, 60, 75..." class="w-full px-3 py-2 rounded-xl border border-stone-200 font-black" /></div>
-            <div><label class="block font-bold text-stone-600 mb-1">Kitchen Waiter Count (1..N)</label><input id="set-waiter-count" type="number" min="1" max="30" value="6" class="w-full px-3 py-2 rounded-xl border border-stone-200 font-black" /></div>
-            <div><label class="block font-bold text-stone-600 mb-1">Shop Google Latitude</label><input id="set-shop-lat" type="text" class="w-full px-3 py-2 rounded-xl border border-stone-200 font-mono" /></div>
-            <div><label class="block font-bold text-stone-600 mb-1">Shop Google Longitude</label><input id="set-shop-lng" type="text" class="w-full px-3 py-2 rounded-xl border border-stone-200 font-mono" /></div>
+            <div><label class="block font-bold text-stone-600 mb-1">Outlet Name</label><input id="set-outlet-name" type="text" class="w-full px-3 py-2 rounded-xl border border-stone-300 font-bold" /></div>
+            <div><label class="block font-bold text-stone-600 mb-1">Address / Locality</label><input id="set-outlet-address" type="text" class="w-full px-3 py-2 rounded-xl border border-stone-300" /></div>
+            <div><label class="block font-bold text-stone-600 mb-1">Phone Number</label><input id="set-outlet-phone" type="tel" class="w-full px-3 py-2 rounded-xl border border-stone-300" /></div>
+            <div><label class="block font-bold text-stone-600 mb-1">UPI ID (Permanent Saved)</label><input id="set-outlet-upi" type="text" class="w-full px-3 py-2 rounded-xl border border-stone-300 font-mono font-bold" /></div>
+            <div><label class="block font-bold text-stone-600 mb-1">Free Delivery Above ₹</label><input id="set-free-del" type="number" class="w-full px-3 py-2 rounded-xl border border-stone-300" /></div>
+            <div><label class="block font-bold text-stone-600 mb-1">Default Delivery Fee ₹</label><input id="set-del-fee" type="number" class="w-full px-3 py-2 rounded-xl border border-stone-300" /></div>
+            <div><label class="block font-bold text-stone-600 mb-1">FSSAI License No. (Prints on Bill)</label><input id="set-outlet-fssai" type="text" maxlength="20" placeholder="e.g., 11523045000123" class="w-full px-3 py-2 rounded-xl border border-stone-300 font-mono font-bold" /></div>
+            <div><label class="block font-bold text-stone-600 mb-1">Part Payment Online % (10–90%)</label><input id="set-part-pay-pct" type="number" min="10" max="90" value="50" placeholder="50, 60, 75..." class="w-full px-3 py-2 rounded-xl border border-stone-300 font-black" /></div>
+            <div><label class="block font-bold text-stone-600 mb-1">Kitchen Waiter Count (1..N)</label><input id="set-waiter-count" type="number" min="1" max="30" value="6" class="w-full px-3 py-2 rounded-xl border border-stone-300 font-black" /></div>
+            <div><label class="block font-bold text-stone-600 mb-1">Shop Google Latitude</label><input id="set-shop-lat" type="text" class="w-full px-3 py-2 rounded-xl border border-stone-300 font-mono" /></div>
+            <div><label class="block font-bold text-stone-600 mb-1">Shop Google Longitude</label><input id="set-shop-lng" type="text" class="w-full px-3 py-2 rounded-xl border border-stone-300 font-mono" /></div>
             <div class="flex items-end"><button type="button" onclick="pinCurrentShopGps()" class="w-full py-2 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold">📍 Pin Shop GPS Location</button></div>
+          </div>
+
+          <!-- Outlet Timings & Weekly Off Section -->
+          <div class="p-4 rounded-2xl bg-amber-50/80 border border-amber-300 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h4 class="font-black text-sm text-stone-900">🕒 Outlet Timings &amp; Weekly Off (आउटलेट वेळ व साप्ताहिक सुट्टी)</h4>
+                <p class="text-[11px] text-amber-900 font-semibold">हे Timings आणि Weekly Off ग्राहकांना आउटलेटच्या नावाखाली ठळक (Bold &amp; High Contrast) रंगांत दिसतील.</p>
+              </div>
+              <span id="set-timing-preview-pill" class="px-3 py-1 rounded-full bg-stone-900 text-amber-300 text-[11px] font-black">9:00 AM – 10:30 PM</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <div>
+                <label class="block font-bold text-stone-700 mb-1">Opening Time (उघडण्याची वेळ)</label>
+                <input id="set-open-time" type="time" value="09:00" oninput="refreshSettingsTimingPreview()" class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white font-black" />
+              </div>
+              <div>
+                <label class="block font-bold text-stone-700 mb-1">Closing Time (बंद होण्याची वेळ)</label>
+                <input id="set-close-time" type="time" value="22:30" oninput="refreshSettingsTimingPreview()" class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white font-black" />
+              </div>
+              <div>
+                <label class="block font-bold text-stone-700 mb-1">Weekly Off (साप्ताहिक सुट्टी)</label>
+                <select id="set-weekly-off" onchange="refreshSettingsTimingPreview()" class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white font-bold">
+                  <option value="">None (दररोज सुरू / All Days)</option>
+                  <option value="Monday">सोमवार (Monday)</option>
+                  <option value="Tuesday">मंगळवार (Tuesday)</option>
+                  <option value="Wednesday">बुधवार (Wednesday)</option>
+                  <option value="Thursday">गुरुवार (Thursday)</option>
+                  <option value="Friday">शुक्रवार (Friday)</option>
+                  <option value="Saturday">शनिवार (Saturday)</option>
+                  <option value="Sunday">रविवार (Sunday)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-bold text-stone-700 mb-1">Timing Note (ऐच्छिक, उदा. Lunch 12-3)</label>
+                <input id="set-timing-note" type="text" placeholder="Optional note..." oninput="refreshSettingsTimingPreview()" class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white font-semibold" />
+              </div>
+            </div>
+          </div>
+
+          <!-- 2-Level Waiter Ordering Role Management (Shown ONLY if Super Admin enabled Waiter Role!) -->
+          <div id="owner-waiter-role-settings-card" class="hidden p-4 rounded-2xl bg-purple-50/80 border border-purple-300 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-purple-200 pb-2">
+              <div>
+                <h4 class="font-black text-sm text-purple-950">🧑‍🍳 Waiter / Captain Login Role (वेटर ऑर्डरिंग पोर्टल)</h4>
+                <p class="text-[11px] text-purple-900/80 font-semibold">मोठ्या रेस्टॉरंटसाठी: वेटर बोलून/टॅप करून ऑर्डर घेईल → किचन (KDS) → सर्व्हिंग → शेवटी पूर्ण बिल काउंटर (Owner POS) वर येईल.</p>
+              </div>
+              <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white border border-purple-300 font-black text-purple-950 cursor-pointer">
+                <input id="set-waiter-mode-enabled" type="checkbox" class="w-4 h-4 accent-purple-700" />
+                <span>Enable Waiter Ordering</span>
+              </label>
+            </div>
+            <label class="flex items-center gap-2 font-bold text-purple-950 cursor-pointer">
+              <input id="set-waiter-needs-approval" type="checkbox" class="w-4 h-4 accent-purple-700" />
+              <span>Waiter Orders काउंटर अप्रूव्हलनंतरच किचनला जाव्यात (Default: थेट Kitchen ला जातील)</span>
+            </label>
+            <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
+              <input id="new-waiter-name" type="text" placeholder="Waiter Name (e.g., Suresh) *" class="px-3 py-2 rounded-xl border border-purple-300 bg-white" />
+              <input id="new-waiter-no" type="number" min="1" max="50" placeholder="Waiter # (e.g., 1)" class="px-3 py-2 rounded-xl border border-purple-300 bg-white font-bold" />
+              <input id="new-waiter-phone" type="tel" maxlength="10" placeholder="Mobile (Optional)" class="px-3 py-2 rounded-xl border border-purple-300 bg-white" />
+              <input id="new-waiter-pin" type="text" maxlength="6" placeholder="Login PIN (e.g., 3001) *" class="px-3 py-2 rounded-xl border border-purple-300 bg-white font-mono font-bold" />
+              <button type="button" onclick="registerNewWaiter()" class="px-4 py-2 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-extrabold">+ Add Waiter</button>
+            </div>
+            <div id="owner-waiters-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-12 gap-3 p-3.5 rounded-2xl bg-stone-50 border border-stone-200 items-center">
@@ -815,7 +920,7 @@
 
     <!-- VIEW 4: KITCHEN DISPLAY SYSTEM (KDS) -->
     <div id="view-kitchen" class="hidden space-y-4">
-      <div class="rounded-3xl bg-stone-900 text-white p-4 flex flex-wrap items-center justify-between gap-2">
+      <div class="rounded-3xl bg-stone-900 text-white p-4 flex flex-wrap items-center justify-between gap-2 shadow-md">
         <div>
           <span class="px-2.5 py-0.5 rounded-full bg-orange-500 text-white text-[10px] font-black">👨‍🍳 KITCHEN DISPLAY (KDS)</span>
           <h2 class="text-lg font-black mt-1">Live Kitchen Queue &amp; Waiter Assignment</h2>
@@ -827,7 +932,7 @@
 
     <!-- VIEW 5: DELIVERY RIDER PORTAL -->
     <div id="view-rider" class="hidden space-y-4">
-      <div class="rounded-3xl bg-stone-900 text-white p-4 flex flex-wrap items-center justify-between gap-2">
+      <div class="rounded-3xl bg-stone-900 text-white p-4 flex flex-wrap items-center justify-between gap-2 shadow-md">
         <div>
           <span class="px-2.5 py-0.5 rounded-full bg-sky-500 text-white text-[10px] font-black">🛵 DELIVERY RIDER PORTAL</span>
           <h2 class="text-lg font-black mt-1">Assigned Deliveries &amp; Navigation</h2>
@@ -835,6 +940,110 @@
         <button type="button" onclick="exitRoleToCustomer()" class="px-3.5 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-xs font-extrabold">Exit Rider</button>
       </div>
       <div id="rider-deliveries-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+    </div>
+
+    <!-- VIEW 6: WAITER / CAPTAIN MOBILE PORTAL (NEW — 2-LEVEL PERMISSION!) -->
+    <div id="view-waiter" class="hidden space-y-4">
+      <div class="rounded-3xl bg-gradient-to-r from-purple-900 via-indigo-900 to-stone-900 text-white p-4 flex flex-wrap items-center justify-between gap-3 shadow-md border border-purple-700/60">
+        <div>
+          <span id="waiter-portal-badge" class="px-2.5 py-0.5 rounded-full bg-amber-400 text-stone-950 text-[10px] font-black uppercase">🧑‍🍳 Waiter / Captain Portal</span>
+          <h2 id="waiter-portal-title" class="text-lg font-black mt-1">Waiter #1 • Table Ordering</h2>
+          <p class="text-[11px] text-purple-200">ऑर्डर घ्या (Voice / Tap) → किचनला पाठवा → सर्व्ह करा • अंतिम बिल काउंटर (Owner POS) वरून क्लोज होईल.</p>
+        </div>
+        <button type="button" onclick="exitWaiterPortal()" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-extrabold">Exit Waiter</button>
+      </div>
+
+      <!-- Ready-to-Serve Kitchen Alert Banner -->
+      <div id="waiter-ready-alerts" class="hidden rounded-2xl bg-blue-50 border-2 border-blue-400 p-3 space-y-2"></div>
+
+      <!-- Waiter Portal Tabs -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="wt-tab-order" type="button" onclick="switchWaiterTab('order')" class="px-4 py-2 rounded-2xl bg-purple-700 text-white text-xs font-extrabold shadow-sm">🍽️ Tables &amp; Take Order</button>
+        <button id="wt-tab-bills" type="button" onclick="switchWaiterTab('bills')" class="px-4 py-2 rounded-2xl bg-white border border-stone-300 text-stone-700 text-xs font-extrabold">📋 Active Table Bills <span id="wt-active-count-badge" class="ml-1 px-1.5 rounded-full bg-stone-200 text-stone-800 text-[10px]">0</span></button>
+      </div>
+
+      <!-- WAITER TAB 1: TABLE PICKER + VOICE ORDERING + ORDER DRAFT -->
+      <div id="waiter-panel-order" class="space-y-4">
+        <div class="soft-card rounded-3xl p-4 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-black text-sm text-stone-900">1. टेबल निवडा (Tap Table for New / Add-On Order)</h3>
+            <span id="waiter-selected-table-pill" class="px-3 py-1 rounded-full bg-purple-100 text-purple-900 text-xs font-black">Selected: Table 1</span>
+          </div>
+          <div id="waiter-tables-grid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2.5"></div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+          <!-- Left: Voice Search + Quick Menu Tap Grid -->
+          <div class="lg:col-span-7 soft-card rounded-3xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-black text-sm text-stone-900">2. बोलून किंवा टॅप करून पदार्थ निवडा</h3>
+              <!-- Voice Language Switch -->
+              <div class="inline-flex rounded-xl bg-stone-200/80 p-0.5 text-[10px] font-extrabold">
+                <button type="button" data-voice-lang="mr-IN" onclick="setVoiceLanguage('mr-IN')" class="voice-lang-btn px-2 py-1 rounded-lg bg-stone-900 text-white transition">मराठी</button>
+                <button type="button" data-voice-lang="hi-IN" onclick="setVoiceLanguage('hi-IN')" class="voice-lang-btn px-2 py-1 rounded-lg text-stone-700 transition">हिन्दी</button>
+                <button type="button" data-voice-lang="en-IN" onclick="setVoiceLanguage('en-IN')" class="voice-lang-btn px-2 py-1 rounded-lg text-stone-700 transition">EN</button>
+              </div>
+            </div>
+
+            <!-- Big Touch-Friendly Voice Button for Busy Restaurants -->
+            <div class="flex flex-col sm:flex-row gap-2">
+              <button id="btn-waiter-voice-order" type="button" onclick="startVoiceOrdering('WAITER')" class="py-3 px-4 rounded-2xl bg-purple-700 hover:bg-purple-800 text-white text-xs sm:text-sm font-black flex items-center justify-center gap-2 shadow-md transition shrink-0">
+                <span class="text-base">🎤</span>
+                <span>दाबून बोला (उदा. "पनीर टिक्का", "दोन चहा")</span>
+              </button>
+              <div class="flex-1 flex gap-1.5">
+                <input id="waiter-menu-search" type="text" oninput="renderWaiterMenuGrid()" onkeydown="if(event.key==='Enter') openVoicePopupFromSearch('WAITER', this.value)" placeholder="किंवा नाव टाईप करा..." class="flex-1 min-w-0 px-3 py-2.5 rounded-2xl border border-stone-300 text-xs font-semibold bg-white" />
+                <button type="button" onclick="openVoicePopupFromSearch('WAITER', document.getElementById('waiter-menu-search').value)" class="px-3 py-2 rounded-2xl bg-stone-900 text-white text-xs font-extrabold shrink-0">Popup</button>
+              </div>
+            </div>
+            <p class="text-[10px] text-stone-500 font-semibold">ℹ️ बोलल्यानंतर जुळणारे सर्व पदार्थ Popup मध्ये दिसतील; खात्री झाल्यावरच ते ऑर्डरमध्ये जोडले जातील.</p>
+
+            <div id="waiter-menu-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-[420px] overflow-y-auto cart-scroll pr-1"></div>
+          </div>
+
+          <!-- Right: Waiter Order Draft Cart -->
+          <div class="lg:col-span-5 soft-card rounded-3xl p-4 space-y-3 lg:sticky lg:top-20">
+            <div class="flex items-center justify-between border-b border-stone-100 pb-2">
+              <h3 class="font-black text-sm text-stone-900">🧾 Order Draft — <span id="waiter-cart-table-lbl" class="text-purple-700">Table 1</span></h3>
+              <span id="waiter-cart-count" class="px-2 py-0.5 rounded-full bg-purple-100 text-purple-900 text-[11px] font-extrabold tabular-nums">0 Items</span>
+            </div>
+
+            <div id="waiter-cart-list" class="space-y-2 max-h-56 overflow-y-auto cart-scroll pr-1 text-xs"></div>
+
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <input id="waiter-guest-name" type="text" placeholder="Guest Name (Optional)" class="px-3 py-2 rounded-xl border border-stone-300" />
+              <input id="waiter-guest-phone" type="tel" maxlength="10" placeholder="Mobile (Optional)" class="px-3 py-2 rounded-xl border border-stone-300" />
+            </div>
+            <input id="waiter-order-note" type="text" placeholder="Kitchen Note (e.g., Less spicy, Jain, No onion)" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-xs" />
+
+            <!-- Payment Mode Note (Counter settles final bill!) -->
+            <div class="p-2.5 rounded-2xl bg-stone-50 border border-stone-200 space-y-2 text-xs">
+              <label class="block font-extrabold text-stone-700">Payment Status (Counter ला दिसण्यासाठी):</label>
+              <select id="waiter-pay-mode" onchange="document.getElementById('waiter-utr-wrap').classList.toggle('hidden', this.value !== 'UPI')" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white font-bold">
+                <option value="COD">💵 Cash / Pay Later at Counter</option>
+                <option value="UPI">📲 Customer Paid Online (UPI)</option>
+              </select>
+              <div id="waiter-utr-wrap" class="hidden space-y-1">
+                <input id="waiter-utr-input" type="text" maxlength="16" placeholder="UPI UTR / Ref No. (Required for Online) *" class="w-full px-3 py-1.5 rounded-xl border border-emerald-300 bg-white font-mono text-xs" />
+              </div>
+            </div>
+
+            <div class="p-3 rounded-2xl bg-stone-900 text-white flex justify-between items-center tabular-nums">
+              <span class="text-xs font-bold">Order Subtotal (Incl. GST)</span>
+              <span id="waiter-cart-total" class="text-lg font-black text-amber-300">₹0</span>
+            </div>
+            <button type="button" onclick="submitWaiterOrder()" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm shadow-sm transition">🍳 Send Order to Kitchen &amp; Counter</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- WAITER TAB 2: ACTIVE TABLE BILLS (READ-ONLY PAYMENT + MARK SERVED) -->
+      <div id="waiter-panel-bills" class="hidden space-y-3">
+        <div class="soft-card rounded-2xl p-3.5 text-xs font-bold text-stone-700 flex flex-wrap items-center justify-between gap-2 bg-amber-50/70 border-amber-200">
+          <span>ℹ️ वेटर येथे चालू टेबल्सची स्थिती, सर्व्हिंग व पेमेंट स्टेटस पाहू शकतो. रोख (Cash) वसुली व अंतिम <strong>Close Bill</strong> फक्त <strong>Counter (Owner POS)</strong> वरूनच होईल.</span>
+        </div>
+        <div id="waiter-bills-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+      </div>
     </div>
 
   </main>
@@ -853,7 +1062,37 @@
   <!-- TOAST NOTIFICATION -->
   <div id="toast-banner" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-stone-900 text-white text-xs font-extrabold shadow-lg border border-stone-700 max-w-[92vw] text-center"></div>
 
-  <!-- REMOVE DISABLED ITEMS WARNING MODAL -->
+  <!-- SMART VOICE MATCH CONFIRMATION POPUP (FOR CUSTOMER & WAITER!) -->
+  <div id="modal-voice-match" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-5 space-y-3.5 shadow-2xl border border-orange-200 max-h-[90vh] flex flex-col">
+      <div class="flex items-start justify-between gap-2 border-b border-stone-100 pb-2.5">
+        <div>
+          <h3 class="font-black text-base text-stone-900 flex items-center gap-2">🎤 Smart Voice Dish Match</h3>
+          <p id="voice-match-subtitle" class="text-[11px] font-bold text-orange-700 mt-0.5">जुळणारा नेमका पदार्थ निवडा व Add करा</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-voice-match')" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 flex items-center justify-center text-stone-700 font-bold shrink-0">✕</button>
+      </div>
+
+      <!-- Spoken Transcript + Retry + Inline Refine -->
+      <div class="space-y-2">
+        <div class="flex items-center gap-2">
+          <input id="voice-match-query-input" type="text" oninput="renderVoiceMatchItems(this.value, voiceDetectedQty)" placeholder="शोध शब्द बदला (उदा. Paneer Tikka / पनीर)..." class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-stone-300 text-xs font-bold bg-stone-50" />
+          <button type="button" onclick="startVoiceOrdering(voiceTargetRole)" class="px-3 py-2 rounded-xl bg-stone-900 hover:bg-orange-600 text-white text-xs font-extrabold shrink-0">🎤 पुन्हा बोला</button>
+        </div>
+        <div id="voice-detected-meta" class="flex items-center gap-2 flex-wrap text-[11px] font-extrabold"></div>
+      </div>
+
+      <!-- Scrollable List of Matched Items -->
+      <div id="voice-match-items-list" class="flex-1 overflow-y-auto cart-scroll space-y-2 pr-1 min-h-[120px] max-h-72"></div>
+
+      <div class="flex items-center gap-2 pt-2 border-t border-stone-100">
+        <button type="button" onclick="closeModal('modal-voice-match')" class="px-4 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-extrabold">Cancel / रद्द करा</button>
+        <button type="button" onclick="confirmAddVoiceMatchedItems()" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow-sm">✅ Add Selected to Order</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- REMOVE DISABLED ITEMS WARNING MODAL (EN + MR) -->
   <div id="modal-confirm-remove-disabled" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-5 space-y-4 shadow-xl border border-red-200">
       <div class="flex items-start justify-between gap-2">
@@ -930,8 +1169,9 @@
       <div class="space-y-3 text-xs">
         <div>
           <label class="block font-bold text-stone-500 mb-1">Role</label>
-          <select id="login-role-select" class="w-full px-3 py-2.5 rounded-xl border border-stone-300 font-bold bg-white">
+          <select id="login-role-select" onchange="updateLoginRoleHint()" class="w-full px-3 py-2.5 rounded-xl border border-stone-300 font-bold bg-white">
             <option value="owner">👑 Outlet Owner / Manager</option>
+            <option value="waiter">🧑‍🍳 Waiter / Captain</option>
             <option value="kitchen">👨‍🍳 Kitchen Staff (KDS)</option>
             <option value="rider">🛵 Delivery Rider</option>
           </select>
@@ -944,6 +1184,7 @@
           <label class="block font-bold text-stone-500 mb-1">Password / PIN</label>
           <input id="login-pin-input" type="password" placeholder="Enter PIN" onkeydown="if(event.key==='Enter') handlePortalLogin()" class="w-full px-3 py-2.5 rounded-xl border border-stone-300 font-bold tracking-widest" />
         </div>
+        <p id="login-role-hint" class="hidden text-[11px] font-semibold text-purple-800 bg-purple-50 p-2 rounded-xl border border-purple-200"></p>
         <button type="button" onclick="handlePortalLogin()" class="w-full py-3 rounded-2xl bg-orange-600 hover:bg-orange-500 text-white font-black text-sm">Unlock Portal</button>
       </div>
     </div>
@@ -970,7 +1211,7 @@
         <button type="button" onclick="closeModal('modal-tracker')" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 flex items-center justify-center text-stone-600 font-bold">✕</button>
       </div>
       <div class="flex gap-2">
-        <input id="tracker-phone-input" type="text" placeholder="Mobile Number, Order ID or Table" onkeydown="if(event.key==='Enter') renderCustomerTrackedOrders()" class="flex-1 px-3 py-2 rounded-xl border border-stone-200 text-xs font-bold" />
+        <input id="tracker-phone-input" type="text" placeholder="Mobile Number, Order ID or Table" onkeydown="if(event.key==='Enter') renderCustomerTrackedOrders()" class="flex-1 px-3 py-2 rounded-xl border border-stone-300 text-xs font-bold" />
         <button type="button" onclick="renderCustomerTrackedOrders()" class="px-4 py-2 rounded-xl bg-orange-600 text-white text-xs font-extrabold">Search</button>
       </div>
       <div id="tracker-orders-list" class="space-y-2.5 max-h-80 overflow-y-auto text-xs cart-scroll pr-1"></div>
@@ -1029,7 +1270,7 @@
 
   <script>
     // =========================================================================
-    // 0. SAFE HELPERS & FIREBASE REAL-TIME INITIALIZATION
+    // 0. SAFE HELPERS, TIMING FORMATTERS & FIREBASE REAL-TIME INITIALIZATION
     // =========================================================================
     function safeReadJson(key, fallback) {
       try {
@@ -1055,6 +1296,66 @@
       return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
     }
 
+    // Marathi day labels for Weekly Off display
+    const WEEKLY_OFF_LABELS = {
+      Monday: 'सोमवार (Monday)',
+      Tuesday: 'मंगळवार (Tuesday)',
+      Wednesday: 'बुधवार (Wednesday)',
+      Thursday: 'गुरुवार (Thursday)',
+      Friday: 'शुक्रवार (Friday)',
+      Saturday: 'शनिवार (Saturday)',
+      Sunday: 'रविवार (Sunday)'
+    };
+
+    const ENGLISH_WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+    function formatTime12Hr(hhmm = '') {
+      if (!hhmm || !hhmm.includes(':')) return '';
+      const [hStr, mStr] = hhmm.split(':');
+      const h = parseInt(hStr, 10);
+      const m = parseInt(mStr, 10);
+      if (isNaN(h) || isNaN(m)) return '';
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      const h12 = h % 12 === 0 ? 12 : h % 12;
+      return `${h12}:${String(m).padStart(2, '0')} ${ampm}`;
+    }
+
+    function getOutletTimingDetails(s = {}) {
+      const open12 = formatTime12Hr(s.openTime || '09:00');
+      const close12 = formatTime12Hr(s.closeTime || '22:30');
+      const note = (s.timingNote || '').trim();
+      const timingStr = (open12 && close12) ? `${open12} – ${close12}${note ? ` (${note})` : ''}` : (note || '9:00 AM – 10:30 PM');
+      const weeklyOffKey = (s.weeklyOff || '').trim();
+      const weeklyOffLabel = weeklyOffKey ? (WEEKLY_OFF_LABELS[weeklyOffKey] || weeklyOffKey) : '';
+      const todayName = ENGLISH_WEEKDAYS[new Date().getDay()];
+      const isTodayWeeklyOff = Boolean(weeklyOffKey && weeklyOffKey === todayName);
+      return { timingStr, weeklyOffKey, weeklyOffLabel, isTodayWeeklyOff };
+    }
+
+    function buildTimingBadgesHtml(s = {}, darkBg = false) {
+      const t = getOutletTimingDetails(s);
+      const timeBadge = darkBg
+        ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-amber-400 text-stone-950 text-xs font-black tracking-tight shadow-sm tabular-nums">🕒 ${escapeHtml(t.timingStr)}</span>`
+        : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-stone-900 text-amber-300 text-[10px] font-black tracking-tight tabular-nums">🕒 ${escapeHtml(t.timingStr)}</span>`;
+      const offBadge = t.weeklyOffLabel
+        ? (darkBg
+            ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-rose-600 text-white text-xs font-black shadow-sm">📅 Weekly Off: ${escapeHtml(t.weeklyOffLabel)}${t.isTodayWeeklyOff ? ' • आज बंद' : ''}</span>`
+            : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-rose-600 text-white text-[10px] font-black">Off: ${escapeHtml(t.weeklyOffLabel.split(' ')[0])}${t.isTodayWeeklyOff ? ' (आज)' : ''}</span>`)
+        : (darkBg
+            ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 text-xs font-extrabold">✅ दररोज सुरू (Open All 7 Days)</span>`
+            : '');
+      return `${timeBadge} ${offBadge}`;
+    }
+
+    // Safe global dish image fallback handler (avoids inline quote collisions)
+    window.handleDishImgError = function(imgEl) {
+      try {
+        if (!imgEl || imgEl.dataset.fallbackApplied === '1') return;
+        imgEl.dataset.fallbackApplied = '1';
+        imgEl.src = getAuthenticDishFallback(imgEl.dataset.dishName || 'Dish', imgEl.dataset.dishDiet || 'VEG');
+      } catch {}
+    };
+
     const FIREBASE_CONFIG = {
       apiKey: "AIzaSyCtpnit35rJO7WAmA-NxGF3J_cuT7pdarE",
       authDomain: "food-outlet-management.firebaseapp.com",
@@ -1069,8 +1370,9 @@
     let outletRealtimeUnsub = null;
     let systemRealtimeUnsub = null;
     let lastKnownOrderIds = new Set();
+    let lastReadyOrderIds = new Set();
 
-    function playNewOrderChime() {
+    function playNotificationChime(high = false) {
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return;
@@ -1078,9 +1380,9 @@
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(880, ctx.currentTime);
-        osc.frequency.setValueAtTime(1174, ctx.currentTime + 0.12);
-        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        osc.frequency.setValueAtTime(high ? 1046 : 880, ctx.currentTime);
+        osc.frequency.setValueAtTime(high ? 1318 : 1174, ctx.currentTime + 0.12);
+        gain.gain.setValueAtTime(0.09, ctx.currentTime);
         gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
         osc.connect(gain);
         gain.connect(ctx.destination);
@@ -1118,8 +1420,8 @@
     // 1. MASTER REGISTRY, AUTHENTIC DISH IMAGES & STATE VARIABLES
     // =========================================================================
     const DEFAULT_OUTLETS = [
-      { id: 'outlet_shreeganesh', name: 'ABC PARCEL SERVICE', city: 'Dahanu', phone: '+91 98220 12345', lat: 19.9905, lng: 72.7397, active: true, channel: 'PRODUCTION', billingModel: 'COMMISSION', commissionPct: 4, commissionCap: 2499, rechargeEnabled: false, walletBalance: 1000, photoUploadEnabled: false, dineInEnabled: true },
-      { id: 'outlet_testing_online_orders_9532', name: 'TESTING ONLINE ORDERS', city: 'Dahanu', phone: '+91 98220 54321', lat: 19.9962, lng: 72.7448, active: true, channel: 'TESTING', billingModel: 'COMMISSION', commissionPct: 4, commissionCap: 2499, rechargeEnabled: true, walletBalance: 1000, photoUploadEnabled: false, dineInEnabled: true }
+      { id: 'outlet_shreeganesh', name: 'ABC PARCEL SERVICE', city: 'Dahanu', phone: '+91 98220 12345', lat: 19.9905, lng: 72.7397, active: true, channel: 'PRODUCTION', billingModel: 'COMMISSION', commissionPct: 4, commissionCap: 2499, rechargeEnabled: false, walletBalance: 1000, photoUploadEnabled: false, dineInEnabled: true, waiterRoleEnabled: false },
+      { id: 'outlet_testing_online_orders_9532', name: 'TESTING ONLINE ORDERS', city: 'Dahanu', phone: '+91 98220 54321', lat: 19.9962, lng: 72.7448, active: true, channel: 'TESTING', billingModel: 'COMMISSION', commissionPct: 4, commissionCap: 2499, rechargeEnabled: true, walletBalance: 1000, photoUploadEnabled: false, dineInEnabled: true, waiterRoleEnabled: true }
     ];
 
     function buildSingleDishIllustration(bg1, bg2, badgeText, artworkSvg) {
@@ -1255,7 +1557,6 @@
 
     function getDishCategoryKey(name = '', diet = 'VEG') {
       const n = String(name || '').toLowerCase();
-      // 1. Pizzas FIRST (before 'paneer' or 'cheese' matches)
       if (n.includes('pizza')) {
         if (n.includes('margherita')) return 'PIZZA_MARGHERITA';
         if (n.includes('corn')) return 'PIZZA_CORN';
@@ -1264,7 +1565,6 @@
         if (n.includes('overload') || n.includes('burst') || n.includes('cheese')) return 'PIZZA_CHEESE';
         return 'MARGHERITA_PIZZA';
       }
-      // 2. Burgers, Fries, Sandwiches, Rolls, Momos, Pasta
       if (n.includes('burger')) {
         if (diet === 'NONVEG' || n.includes('chicken')) return 'CHICKEN_BURGER';
         if (n.includes('paneer') || n.includes('tandoori')) return 'PANEER_BURGER';
@@ -1276,7 +1576,6 @@
       if (n.includes('spring roll')) return 'SPRING_ROLL';
       if (n.includes('momo')) return 'MOMOS';
       if (n.includes('pasta') || n.includes('macaroni')) return diet === 'NONVEG' ? 'PASTA_NONVEG' : 'PASTA';
-      // 3. Hot & Cold Drinks (word boundaries prevent 'steamed' matching 'tea'!)
       if (n.includes('cold coffee')) return 'COLD_COFFEE';
       if (n.includes('coffee')) return 'COFFEE';
       if (/\b(tea|chai)\b/.test(n)) return 'TEA';
@@ -1293,7 +1592,6 @@
       if (n.includes('juice')) return 'JUICE';
       if (n.includes('solkadhi') || /\btaak\b/.test(n) || n.includes('kokum') || n.includes('buttermilk')) return 'SOLKADHI';
       if (n.includes('cold drink') || n.includes('soft drink') || /\bsoda\b/.test(n)) return 'COLD_DRINK';
-      // 4. Chinese & Starters
       if (n.includes('manchow') || /\bsoup\b/.test(n)) return 'MANCHOW_SOUP';
       if (n.includes('triple') && (n.includes('rice') || n.includes('schezwan'))) return 'TRIPLE_RICE';
       if (n.includes('schezwan') && n.includes('noodle')) return 'SCHEZWAN_NOODLES';
@@ -1304,14 +1602,12 @@
       if (n.includes('chilli') && n.includes('paneer')) return 'PANEER_CHILLI';
       if (n.includes('chicken 65')) return 'CHICKEN_65';
       if (n.includes('lollipop')) return 'CHICKEN_LOLLIPOP';
-      // 5. Fast Food, South Indian & Chaat
       if (n.includes('pav bhaji')) return 'PAV_BHAJI';
       if (n.includes('dahi puri')) return 'DAHI_PURI';
       if (n.includes('pani puri')) return 'PANI_PURI';
       if (n.includes('bhel')) return 'BHEL_PURI';
       if (n.includes('dosa')) return 'MASALA_DOSA';
       if (n.includes('idli')) return 'IDLI_SAMBAR';
-      // 6. Breads, Snacks & Upwas
       if (n.includes('chapati') || (n.includes('poli') && !n.includes('puran'))) return 'CHAPATI';
       if (n.includes('bhakri')) return 'BHAKRI';
       if (n.includes('naan') || n.includes('roti')) return 'BUTTER_NAAN';
@@ -1326,7 +1622,6 @@
       if (n.includes('kothimbir')) return 'KOTHIMBIR_VADI';
       if (n.includes('sabudana vada')) return 'SABUDANA_VADA';
       if (n.includes('sabudana')) return 'SABUDANA_KHICHDI';
-      // 7. Sweets & Desserts
       if (n.includes('puran')) return 'PURAN_POLI';
       if (n.includes('modak')) return 'MODAK';
       if (n.includes('karanji')) return 'KARANJI';
@@ -1343,7 +1638,6 @@
       if (n.includes('gulab jamun')) return 'GULAB_JAMUN';
       if (n.includes('ice cream') || n.includes('icecream')) return 'ICECREAM';
       if (n.includes('cake') || n.includes('pastry') || n.includes('brownie')) return 'CAKE';
-      // 8. Main Course, Rice, Thali & Non-Veg
       if (n.includes('pulao')) return 'VEG_PULAO';
       if (n.includes('biryani')) return (diet === 'NONVEG' || n.includes('chicken') || n.includes('mutton')) ? 'BIRYANI' : 'VEG_BIRYANI';
       if (n.includes('dal') || n.includes('jeera rice')) return 'DAL_RICE';
@@ -1420,6 +1714,7 @@
       { id: 'pf_ff2', diet: 'VEG', subCategory: 'Fast Food Items', name: 'Veg Cheese Burger with Fries', marathi: 'व्हेज चीज बर्गर व फ्राईज', price: 120, packing: 15, img: REAL_DISH_PHOTOS.VEG_BURGER },
       { id: 'pf_ff3', diet: 'VEG', subCategory: 'Fast Food Items', name: 'Bombay Grilled Cheese Sandwich', marathi: 'बॉम्बे ग्रील्ड चीज सँडविच', price: 100, packing: 10, img: REAL_DISH_PHOTOS.VEG_SANDWICH },
       { id: 'pf_ff4', diet: 'VEG', subCategory: 'Fast Food Items', name: 'Margherita Cheese Pizza (8")', marathi: 'मार्गारिटा चीज पिझ्झा', price: 199, packing: 20, img: REAL_DISH_PHOTOS.PIZZA_MARGHERITA },
+      { id: 'pf_ff4b', diet: 'VEG', subCategory: 'Fast Food Items', name: 'Paneer Tikka Pizza (8")', marathi: 'पनीर टिक्का पिझ्झा', price: 249, packing: 20, img: REAL_DISH_PHOTOS.PIZZA_PANEER },
       { id: 'pf_ff5', diet: 'VEG', subCategory: 'Fast Food Items', name: 'Peri Peri French Fries', marathi: 'पेरी पेरी फ्रेंच फ्राईज', price: 90, packing: 10, img: REAL_DISH_PHOTOS.FRENCH_FRIES },
       { id: 'pf_ff6', diet: 'VEG', subCategory: 'Fast Food Items', name: 'Veg Paneer Frankie Roll', marathi: 'व्हेज पनीर फ्रँकी रोल', price: 85, packing: 10, img: REAL_DISH_PHOTOS.VEG_FRANKIE },
       { id: 'pf_ff7', diet: 'VEG', subCategory: 'Fast Food Items', name: 'Steamed Veg Momos (6 Pcs)', marathi: 'स्टीम्ड व्हेज मोमोज (६ नग)', price: 95, packing: 10, img: REAL_DISH_PHOTOS.MOMOS },
@@ -1436,6 +1731,7 @@
       { id: 'pf_ch7', diet: 'VEG', subCategory: 'Chinese Items', name: 'Paneer Chilli Dry', marathi: 'पनीर चिली ड्राय', price: 185, packing: 15, img: REAL_DISH_PHOTOS.PANEER_CHILLI },
       { id: 'pf_v6', diet: 'VEG', subCategory: 'Restaurant Items', name: 'Maharashtrian Gharghuti Veg Thali', marathi: 'महाराष्ट्रीयन घरगुती व्हेज थाळी', price: 160, packing: 15, img: REAL_DISH_PHOTOS.THALI_VEG },
       { id: 'pf_v7', diet: 'VEG', subCategory: 'Restaurant Items', name: 'Paneer Butter Masala', marathi: 'पनीर बटर मसाला', price: 190, packing: 15, img: REAL_DISH_PHOTOS.PANEER },
+      { id: 'pf_r1', diet: 'VEG', subCategory: 'Restaurant Items', name: 'Tandoori Paneer Tikka', marathi: 'तंदुरी पनीर टिक्का', price: 210, packing: 15, img: REAL_DISH_PHOTOS.PANEER_TIKKA },
       { id: 'pf_v10', diet: 'VEG', subCategory: 'Restaurant Items', name: 'Dal Tadka & Jeera Rice Bowl', marathi: 'डाळ तडका व जिरा राईस', price: 130, packing: 10, img: REAL_DISH_PHOTOS.DAL_RICE },
       { id: 'pf_v8', diet: 'VEG', subCategory: 'Restaurant Items', name: 'Homemade Chapati / Poli (2 Pcs)', marathi: 'घरगुती चपाती / पोळी (२ नग)', price: 30, packing: 5, img: REAL_DISH_PHOTOS.CHAPATI },
       { id: 'pf_v9', diet: 'VEG', subCategory: 'Restaurant Items', name: 'Jowar / Bajra Bhakri (1 Pc)', marathi: 'ज्वारी / बाजरी भाकरी (१ नग)', price: 25, packing: 5, img: REAL_DISH_PHOTOS.BHAKRI },
@@ -1481,6 +1777,19 @@
     let customerGpsUrl = '';
     let sessionPlacedOrderIds = safeReadJson('arekar_session_order_ids', []);
 
+    // Waiter Portal Runtime State
+    let activeWaiter = null;
+    let waiterSelectedTableName = 'Table 1';
+    let waiterCart = [];
+
+    // Voice Ordering Runtime State
+    let voiceLang = localStorage.getItem('arekar_voice_lang') || 'mr-IN';
+    let voiceTargetRole = 'CUSTOMER';
+    let activeSpeechRecognizer = null;
+    let isVoiceListening = false;
+    let voiceDetectedQty = 1;
+    let voiceMatchSelections = {};
+
     let settings = {};
     let menu = [];
     let orders = [];
@@ -1488,6 +1797,7 @@
     let diningTables = [];
     let tableBookings = [];
     let riders = [];
+    let waiters = [];
     let cart = [];
     let posCart = [];
     let catalogDraftEdits = {};
@@ -1515,6 +1825,21 @@
       return oid === 'outlet_shreeganesh' || oid === 'outlet_testing_online_orders_9532';
     }
 
+    // Level-1 Permission (Super Admin toggle)
+    function isOutletWaiterRoleAllowedBySA(oid = currentOutletId) {
+      const meta = outletRegistry.find(o => o.id === oid);
+      if (!meta) return false;
+      if (meta.waiterRoleEnabled !== undefined) return meta.waiterRoleEnabled === true;
+      return oid === 'outlet_testing_online_orders_9532';
+    }
+
+    // Level-2 Permission (Super Admin ON AND Owner ON)
+    function isWaiterOrderingActive(oid = currentOutletId) {
+      if (!isOutletWaiterRoleAllowedBySA(oid)) return false;
+      const oSet = (oid === currentOutletId) ? settings : safeReadJson(`arekar_pos_${oid}_settings`, {});
+      return oSet.waiterModeEnabled === true;
+    }
+
     // =========================================================================
     // 2. CLOUD FIRESTORE SYNC & LOCAL STORAGE PERSISTENCE
     // =========================================================================
@@ -1522,6 +1847,7 @@
       if (!od || oid !== currentOutletId) return;
       const prefix = `arekar_pos_${oid}_`;
       const prevIds = new Set(orders.map(o => o.id));
+      const prevReadyIds = new Set(orders.filter(o => o.status === 'READY').map(o => o.id));
       const localUpdatedAt = localStorage.getItem(prefix + 'updated_at') || '';
       const cloudUpdatedAt = od.updatedAt || '';
       const cloudIsNewerOrEqual = !localUpdatedAt || !cloudUpdatedAt || cloudUpdatedAt >= localUpdatedAt;
@@ -1529,6 +1855,7 @@
       if (od.settings && cloudIsNewerOrEqual) {
         const prevUpi = settings.upiId;
         settings = { ...settings, ...od.settings };
+        // Protect real owner-saved UPI ID from being overwritten by empty or default value
         if ((!od.settings.upiId || od.settings.upiId === 'arekarfood@upi') && prevUpi && prevUpi !== 'arekarfood@upi') {
           settings.upiId = prevUpi;
         }
@@ -1546,6 +1873,7 @@
       if (Array.isArray(od.diningTables) && od.diningTables.length && cloudIsNewerOrEqual) diningTables = od.diningTables;
       if (Array.isArray(od.tableBookings) && cloudIsNewerOrEqual) tableBookings = od.tableBookings;
       if (Array.isArray(od.riders) && od.riders.length && cloudIsNewerOrEqual) riders = od.riders;
+      if (Array.isArray(od.waiters) && cloudIsNewerOrEqual) waiters = od.waiters;
 
       localStorage.setItem(prefix + 'settings', JSON.stringify(settings));
       localStorage.setItem(prefix + 'menu', JSON.stringify(menu));
@@ -1554,13 +1882,23 @@
       localStorage.setItem(prefix + 'tables', JSON.stringify(diningTables));
       localStorage.setItem(prefix + 'bookings', JSON.stringify(tableBookings));
       localStorage.setItem(prefix + 'riders', JSON.stringify(riders));
+      localStorage.setItem(prefix + 'waiters', JSON.stringify(waiters));
       if (cloudUpdatedAt && cloudIsNewerOrEqual) localStorage.setItem(prefix + 'updated_at', cloudUpdatedAt);
 
-      const incomingNew = orders.filter(o => o.status === 'NEW' && !prevIds.has(o.id) && !lastKnownOrderIds.has(o.id));
+      // New order chime for Owner / Kitchen
+      const incomingNew = orders.filter(o => (o.status === 'NEW' || o.status === 'PREPARING') && !prevIds.has(o.id) && !lastKnownOrderIds.has(o.id));
       orders.forEach(o => lastKnownOrderIds.add(o.id));
       if (incomingNew.length && (currentRole === 'owner' || currentRole === 'kitchen')) {
-        playNewOrderChime();
+        playNotificationChime(false);
         showToast(`🔔 New Order #${incomingNew[0].id} (${incomingNew[0].tableName || incomingNew[0].mode}) received!`, 'success');
+      }
+
+      // Ready-to-serve chime for Waiter Portal
+      const incomingReady = orders.filter(o => o.status === 'READY' && o.mode === 'DINEIN' && !prevReadyIds.has(o.id) && !lastReadyOrderIds.has(o.id));
+      orders.filter(o => o.status === 'READY').forEach(o => lastReadyOrderIds.add(o.id));
+      if (incomingReady.length && currentRole === 'waiter') {
+        playNotificationChime(true);
+        showToast(`🔔 Food READY for ${incomingReady[0].tableName || 'Table'} (#${incomingReady[0].id})!`, 'success');
       }
 
       updateHeaderBranding();
@@ -1569,6 +1907,7 @@
       else if (currentRole === 'owner') renderOwnerDashboard();
       else if (currentRole === 'kitchen') renderKitchenDashboard();
       else if (currentRole === 'rider') renderRiderDashboard();
+      else if (currentRole === 'waiter') renderWaiterDashboard();
     }
 
     function subscribeOutletRealtime(oid) {
@@ -1623,6 +1962,7 @@
             if (currentRole === 'marketplace') renderMarketplaceView();
             else if (currentRole === 'customer') renderCustomerStorefront();
             else if (currentRole === 'owner') renderOwnerDashboard();
+            else if (currentRole === 'waiter') renderWaiterDashboard();
           },
           err => updateSyncBadge('LOCAL', err.message || 'System config unavailable')
         );
@@ -1641,6 +1981,7 @@
       const prefix = `arekar_pos_${currentOutletId}_`;
       if (e.key.startsWith(prefix)) {
         const prevIds = new Set(orders.map(o => o.id));
+        const prevReady = new Set(orders.filter(o => o.status === 'READY').map(o => o.id));
         if (e.key === prefix + 'orders') orders = safeReadJson(prefix + 'orders', orders);
         if (e.key === prefix + 'settings') settings = { ...settings, ...safeReadJson(prefix + 'settings', {}) };
         if (e.key === prefix + 'menu') menu = safeReadJson(prefix + 'menu', menu);
@@ -1648,17 +1989,24 @@
         if (e.key === prefix + 'tables') diningTables = safeReadJson(prefix + 'tables', diningTables);
         if (e.key === prefix + 'bookings') tableBookings = safeReadJson(prefix + 'bookings', tableBookings);
         if (e.key === prefix + 'riders') riders = safeReadJson(prefix + 'riders', riders);
+        if (e.key === prefix + 'waiters') waiters = safeReadJson(prefix + 'waiters', waiters);
 
-        const fresh = orders.filter(o => o.status === 'NEW' && !prevIds.has(o.id));
+        const fresh = orders.filter(o => (o.status === 'NEW' || o.status === 'PREPARING') && !prevIds.has(o.id));
         if (fresh.length && (currentRole === 'owner' || currentRole === 'kitchen')) {
-          playNewOrderChime();
+          playNotificationChime(false);
           showToast(`🔔 New Order #${fresh[0].id} (${fresh[0].tableName || fresh[0].mode}) arrived!`, 'success');
+        }
+        const freshReady = orders.filter(o => o.status === 'READY' && o.mode === 'DINEIN' && !prevReady.has(o.id));
+        if (freshReady.length && currentRole === 'waiter') {
+          playNotificationChime(true);
+          showToast(`🔔 Ready to serve: ${freshReady[0].tableName || 'Table'}!`, 'success');
         }
         updateHeaderBranding();
         if (currentRole === 'customer') renderCustomerStorefront();
         else if (currentRole === 'owner') renderOwnerDashboard();
         else if (currentRole === 'kitchen') renderKitchenDashboard();
         else if (currentRole === 'rider') renderRiderDashboard();
+        else if (currentRole === 'waiter') renderWaiterDashboard();
       }
     });
 
@@ -1688,7 +2036,7 @@
         const ts = new Date().toISOString();
         localStorage.setItem(`arekar_pos_${oid}_updated_at`, ts);
         await cloudDb.collection('outlets').doc(oid).set({
-          settings, menu, orders, schemes, diningTables, tableBookings, riders, updatedAt: ts
+          settings, menu, orders, schemes, diningTables, tableBookings, riders, waiters, updatedAt: ts
         }, { merge: true });
         updateSyncBadge('LIVE');
       } catch (err) {
@@ -1766,6 +2114,10 @@
         logoX: 0,
         logoY: 0,
         isOpen: true,
+        openTime: '09:00',
+        closeTime: '22:30',
+        weeklyOff: '',
+        timingNote: '',
         allowOwnContainer: true,
         payUpi: true,
         payCod: true,
@@ -1773,7 +2125,9 @@
         tableDepositAmount: 200,
         tableGraceMinutes: 15,
         customerMessage: '',
-        waiterCount: 6
+        waiterCount: 6,
+        waiterModeEnabled: false,
+        waiterNeedsCounterApproval: false
       };
       const savedSettings = safeReadJson(prefix + 'settings', null);
       settings = savedSettings ? { ...defaultSettings, ...savedSettings } : defaultSettings;
@@ -1782,7 +2136,10 @@
       menu = Array.isArray(storedMenu) ? storedMenu.map(item => ({ ...item, img: resolveDishDisplayImage(item) })) : [];
 
       orders = safeReadJson(prefix + 'orders', []);
-      orders.forEach(o => lastKnownOrderIds.add(o.id));
+      orders.forEach(o => {
+        lastKnownOrderIds.add(o.id);
+        if (o.status === 'READY') lastReadyOrderIds.add(o.id);
+      });
       schemes = safeReadJson(prefix + 'schemes', []);
       diningTables = safeReadJson(prefix + 'tables', [
         { id: 't1', name: 'Table 1', zone: 'Main Hall', shape: 'SQUARE', seats: 4 },
@@ -1794,8 +2151,13 @@
       riders = safeReadJson(prefix + 'riders', [
         { id: 'r1', name: 'Ramesh Patil', phone: '9822011111', pin: '2222', feePerOrder: 35 }
       ]);
+      waiters = safeReadJson(prefix + 'waiters', [
+        { id: 'w1', name: 'Suresh', no: 1, phone: '9822033331', pin: '3001' }
+      ]);
+      if (diningTables.length) waiterSelectedTableName = diningTables[0].name;
       cart = [];
       posCart = [];
+      waiterCart = [];
       processAutoCancelledTableBookings(true);
       updateHeaderBranding();
     }
@@ -1811,11 +2173,12 @@
       localStorage.setItem(prefix + 'tables', JSON.stringify(diningTables));
       localStorage.setItem(prefix + 'bookings', JSON.stringify(tableBookings));
       localStorage.setItem(prefix + 'riders', JSON.stringify(riders));
+      localStorage.setItem(prefix + 'waiters', JSON.stringify(waiters));
       cloudSaveOutletState(currentOutletId);
     }
 
     // =========================================================================
-    // 3. HEADER, NAVIGATION, TOAST & STEALTH LOGIN
+    // 3. HEADER, NAVIGATION, TOAST & STEALTH LOGIN (WITH WAITER ROLE!)
     // =========================================================================
     function updateHeaderBranding() {
       const backBtn = document.getElementById('btn-back-to-marketplace');
@@ -1838,6 +2201,7 @@
         }
       } else {
         if (countBadge) countBadge.classList.add('hidden');
+        // Show ← All Outlets ONLY for Super Admin or Marketplace Customers (NEVER for Owner/Kitchen/Rider/Waiter or direct QR links)
         const showBackArrow = isSuperAdminUnlocked || (currentRole === 'customer' && !hasExplicitOutletInUrl);
         if (backBtn) {
           if (showBackArrow) { backBtn.classList.remove('hidden'); backBtn.classList.add('inline-flex'); }
@@ -1860,7 +2224,7 @@
 
     function switchRoleView(role) {
       currentRole = role;
-      ['marketplace', 'customer', 'owner', 'kitchen', 'rider'].forEach(v => {
+      ['marketplace', 'customer', 'owner', 'kitchen', 'rider', 'waiter'].forEach(v => {
         document.getElementById(`view-${v}`)?.classList.toggle('hidden', v !== role);
       });
       updateHeaderBranding();
@@ -1869,16 +2233,40 @@
       else if (role === 'owner') renderOwnerDashboard();
       else if (role === 'kitchen') renderKitchenDashboard();
       else if (role === 'rider') renderRiderDashboard();
+      else if (role === 'waiter') renderWaiterDashboard();
     }
 
     window.returnToMarketplace = function() { switchRoleView('marketplace'); };
     window.exitRoleToCustomer = function() { switchRoleView('customer'); };
+    window.exitWaiterPortal = function() { activeWaiter = null; switchRoleView('customer'); };
+
+    window.updateLoginRoleHint = function() {
+      const role = document.getElementById('login-role-select')?.value || 'owner';
+      const hint = document.getElementById('login-role-hint');
+      if (!hint) return;
+      if (role === 'waiter') {
+        hint.classList.remove('hidden');
+        hint.textContent = waiters.length
+          ? 'Enter your Waiter PIN assigned by the Owner (default test PIN: 3001).'
+          : 'Owner must add Waiter Name & PIN in Settings → Waiter Role first.';
+      } else {
+        hint.classList.add('hidden');
+      }
+    };
 
     window.openStaffLoginModal = function() {
+      const roleSel = document.getElementById('login-role-select');
       const idInp = document.getElementById('login-access-id');
       const pinInp = document.getElementById('login-pin-input');
+      if (roleSel) {
+        const waiterOpt = Array.from(roleSel.options).find(o => o.value === 'waiter');
+        const waiterVisible = isOutletWaiterRoleAllowedBySA(currentOutletId);
+        if (waiterOpt) waiterOpt.hidden = !waiterVisible;
+        if (!waiterVisible && roleSel.value === 'waiter') roleSel.value = 'owner';
+      }
       if (idInp) idInp.value = 'admin';
       if (pinInp) pinInp.value = '';
+      updateLoginRoleHint();
       document.getElementById('modal-login')?.classList.remove('hidden');
       setTimeout(() => pinInp?.focus(), 60);
     };
@@ -1910,6 +2298,19 @@
         closeModal('modal-login');
         switchRoleView('owner');
         showToast(`Welcome to ${settings.name} Owner POS!`, 'success');
+      } else if (role === 'waiter') {
+        if (!isOutletWaiterRoleAllowedBySA(currentOutletId)) {
+          return showToast('Waiter Role is not enabled by Super Admin for this outlet.', 'error');
+        }
+        if (settings.waiterModeEnabled !== true) {
+          return showToast('Waiter Ordering is disabled in Owner Settings. Please enable it first.', 'error');
+        }
+        const matchedWaiter = waiters.find(w => String(w.pin) === pin);
+        if (!matchedWaiter) return showToast('Invalid Waiter PIN. Check PIN in Owner Settings → Waiter Role.', 'error');
+        activeWaiter = matchedWaiter;
+        closeModal('modal-login');
+        switchRoleView('waiter');
+        showToast(`Welcome Waiter #${matchedWaiter.no} (${matchedWaiter.name})!`, 'success');
       } else if (role === 'kitchen') {
         if (pin !== '1111') return showToast('Invalid Kitchen PIN (Default: 1111).', 'error');
         closeModal('modal-login');
@@ -1958,7 +2359,370 @@
     };
 
     // =========================================================================
-    // 4. MARKETPLACE VIEW, LIVE CATALOGUE & MAP
+    // 4. SMART VOICE / AUDIO ORDERING ENGINE (मराठी / हिन्दी / English + FUZZY!)
+    // =========================================================================
+    const DEVANAGARI_TO_LATIN_MAP = {
+      'अ': 'a', 'आ': 'a', 'इ': 'i', 'ई': 'i', 'उ': 'u', 'ऊ': 'u', 'ऋ': 'ru',
+      'ए': 'e', 'ऐ': 'ai', 'ओ': 'o', 'औ': 'au', 'अं': 'an', 'ऑ': 'o', 'ॲ': 'e',
+      'क': 'k', 'ख': 'kh', 'ग': 'g', 'घ': 'gh', 'ङ': 'n',
+      'च': 'ch', 'छ': 'chh', 'ज': 'j', 'झ': 'jh', 'ञ': 'n',
+      'ट': 't', 'ठ': 'th', 'ड': 'd', 'ढ': 'dh', 'ण': 'n',
+      'त': 't', 'थ': 'th', 'द': 'd', 'ध': 'dh', 'न': 'n',
+      'प': 'p', 'फ': 'ph', 'ब': 'b', 'भ': 'bh', 'म': 'm',
+      'य': 'y', 'र': 'r', 'ल': 'l', 'ळ': 'l', 'व': 'v',
+      'श': 'sh', 'ष': 'sh', 'स': 's', 'ह': 'h',
+      'ा': 'a', 'ि': 'i', 'ी': 'i', 'ु': 'u', 'ू': 'u', 'ृ': 'ri',
+      'े': 'e', 'ै': 'ai', 'ो': 'o', 'ौ': 'au', 'ॉ': 'o', 'ॅ': 'e',
+      'ं': 'n', 'ँ': 'n', 'ः': 'h', '्': '', '़': '',
+      '०': '0', '१': '1', '२': '2', '३': '3', '४': '4',
+      '५': '5', '६': '6', '७': '7', '८': '8', '९': '9'
+    };
+
+    const SPOKEN_NUMBER_WORDS = {
+      'एक': 1, 'ek': 1, 'one': 1, 'single': 1,
+      'दोन': 2, 'दो': 2, 'don': 2, 'do': 2, 'two': 2, 'couple': 2,
+      'तीन': 3, 'tin': 3, 'teen': 3, 'three': 3,
+      'चार': 4, 'char': 4, 'four': 4,
+      'पाच': 5, 'पांच': 5, 'pach': 5, 'paach': 5, 'panch': 5, 'five': 5,
+      'सहा': 6, 'छह': 6, 'छे': 6, 'saha': 6, 'chhe': 6, 'six': 6,
+      'सात': 7, 'sat': 7, 'saat': 7, 'seven': 7,
+      'आठ': 8, 'aath': 8, 'ath': 8, 'eight': 8,
+      'नऊ': 9, 'नौ': 9, 'nau': 9, 'nine': 9,
+      'दहा': 10, 'दस': 10, 'daha': 10, 'das': 10, 'ten': 10
+    };
+
+    const VOICE_SYNONYMS = {
+      'chaha': 'tea', 'chai': 'tea', 'chah': 'tea', 'chay': 'tea',
+      'kofi': 'coffee', 'kafi': 'coffee', 'cofi': 'coffee',
+      'piza': 'pizza', 'pizha': 'pizza', 'pija': 'pizza', 'pijja': 'pizza', 'pizz': 'pizza',
+      'bargar': 'burger', 'brgr': 'burger',
+      'coke': 'coca cola', 'koka': 'coca', 'koke': 'coca',
+      'thums': 'thums up', 'thumbs': 'thums up',
+      'panir': 'paneer', 'pnir': 'paneer',
+      'chikan': 'chicken', 'chkn': 'chicken', 'ciken': 'chicken',
+      'matan': 'mutton', 'mtn': 'mutton',
+      'bata': 'vada', 'wada': 'vada', 'vda': 'vada',
+      'misal': 'misal', 'mishal': 'misal',
+      'frais': 'fries', 'frai': 'fry', 'fray': 'fry',
+      'poli': 'chapati', 'roti': 'chapati'
+    };
+
+    function devanagariToLatin(input = '') {
+      let out = '';
+      const chars = Array.from(String(input || ''));
+      for (let i = 0; i < chars.length; i++) {
+        const ch = chars[i];
+        const next = chars[i + 1];
+        if (ch === 'क' && next === '्' && chars[i + 2] === 'ष') { out += 'ksh'; i += 2; continue; }
+        if (ch === 'ज' && next === '्' && chars[i + 2] === 'ञ') { out += 'dny'; i += 2; continue; }
+        if (DEVANAGARI_TO_LATIN_MAP[ch] !== undefined) {
+          out += DEVANAGARI_TO_LATIN_MAP[ch];
+        } else {
+          out += ch;
+        }
+      }
+      return out;
+    }
+
+    function normalizeFoodPhonetic(raw = '') {
+      let s = devanagariToLatin(raw).toLowerCase();
+      s = s.replace(/[().,!?'"/\-–—+:*#]/g, ' ').replace(/\s+/g, ' ').trim();
+      const tokens = s.split(' ').filter(Boolean).map(tok => {
+        if (VOICE_SYNONYMS[tok]) tok = VOICE_SYNONYMS[tok];
+        return tok
+          .replace(/ee|ii/g, 'i')
+          .replace(/oo|uu/g, 'u')
+          .replace(/ck/g, 'k')
+          .replace(/ph/g, 'f')
+          .replace(/zh|jh/g, 'z')
+          .replace(/sh/g, 's')
+          .replace(/chh/g, 'ch')
+          .replace(/w/g, 'v')
+          .replace(/q/g, 'k')
+          .replace(/(.)\1+/g, '$1');
+      });
+      return tokens.join(' ');
+    }
+
+    function extractSpokenQuantity(raw = '') {
+      const cleaned = devanagariToLatin(raw).toLowerCase().replace(/[().,!?'"/\-–—]/g, ' ').replace(/\s+/g, ' ').trim();
+      const origWords = String(raw || '').trim().split(/\s+/);
+      const latinWords = cleaned.split(' ').filter(Boolean);
+      let qty = 1;
+      const keptLatin = [];
+      const filler = new Set(['ani', 'aani', 'mala', 'de', 'dya', 'plate', 'plates', 'plts', 'nag', 'pis', 'pc', 'pcs', 'piece', 'pieces', 'order', 'kara', 'have', 'havi', 'hava', 'pahije', 'please', 'give', 'me', 'add', 'ekda', 'chahiye', 'do', 'aur', 'la', 'lao']);
+
+      latinWords.forEach((lw, idx) => {
+        const ow = (origWords[idx] || '').toLowerCase();
+        if (qty === 1 && /^\d{1,2}$/.test(lw)) {
+          const n = parseInt(lw, 10);
+          if (n >= 1 && n <= 20) { qty = n; return; }
+        }
+        if (qty === 1 && (SPOKEN_NUMBER_WORDS[ow] || SPOKEN_NUMBER_WORDS[lw])) {
+          // Avoid treating "do" as number if inside "dosa" (handled by exact token check)
+          qty = SPOKEN_NUMBER_WORDS[ow] || SPOKEN_NUMBER_WORDS[lw];
+          return;
+        }
+        if (filler.has(lw) || filler.has(ow)) return;
+        keptLatin.push(lw);
+      });
+
+      const queryCleaned = keptLatin.length ? keptLatin.join(' ') : raw.trim();
+      return { qty, queryCleaned };
+    }
+
+    function levenshteinDist(a, b) {
+      if (a === b) return 0;
+      if (!a.length) return b.length;
+      if (!b.length) return a.length;
+      const matrix = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));
+      for (let i = 0; i <= a.length; i++) matrix[i][0] = i;
+      for (let j = 0; j <= b.length; j++) matrix[0][j] = j;
+      for (let i = 1; i <= a.length; i++) {
+        for (let j = 1; j <= b.length; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          matrix[i][j] = Math.min(matrix[i - 1][j] + 1, matrix[i][j - 1] + 1, matrix[i - 1][j - 1] + cost);
+        }
+      }
+      return matrix[a.length][b.length];
+    }
+
+    function scoreMenuDishMatch(item, rawQuery, normQuery) {
+      if (!rawQuery && !normQuery) return 0;
+      const nameLow = (item.name || '').toLowerCase();
+      const mrLow = (item.marathi || '').toLowerCase();
+      const catLow = (item.category || '').toLowerCase();
+      const rawLow = rawQuery.toLowerCase().trim();
+
+      let score = 0;
+      if (rawLow && (nameLow.includes(rawLow) || mrLow.includes(rawLow))) score += 100;
+
+      const normHay = normalizeFoodPhonetic(`${item.name || ''} ${item.marathi || ''} ${item.category || ''}`);
+      if (normQuery && normHay.includes(normQuery)) score += 90;
+
+      const qTokens = normQuery.split(' ').filter(t => t.length >= 2);
+      const hTokens = normHay.split(' ').filter(t => t.length >= 2);
+      if (qTokens.length) {
+        let tokenHits = 0;
+        qTokens.forEach(qt => {
+          if (hTokens.some(ht => ht === qt)) tokenHits += 2;
+          else if (hTokens.some(ht => ht.includes(qt) || qt.includes(ht))) tokenHits += 1.4;
+          else if (qt.length >= 4 && hTokens.some(ht => levenshteinDist(qt, ht) <= 1)) tokenHits += 1.1;
+          else if (qt.length >= 6 && hTokens.some(ht => levenshteinDist(qt, ht) <= 2)) tokenHits += 0.8;
+        });
+        if (tokenHits > 0) score += Math.round((tokenHits / qTokens.length) * 50);
+      }
+
+      // Bonus for exact phrase start match or Marathi category
+      if (rawLow && catLow.includes(rawLow)) score += 15;
+      return score;
+    }
+
+    window.setVoiceLanguage = function(lang) {
+      voiceLang = lang;
+      localStorage.setItem('arekar_voice_lang', lang);
+      document.querySelectorAll('.voice-lang-btn').forEach(btn => {
+        const active = btn.dataset.voiceLang === lang;
+        btn.className = active
+          ? 'voice-lang-btn px-2 py-1 rounded-lg bg-stone-900 text-white transition'
+          : 'voice-lang-btn px-2 py-1 rounded-lg text-stone-700 hover:bg-white/60 transition';
+      });
+    };
+
+    function setVoiceBtnListeningState(targetRole, listening) {
+      isVoiceListening = listening;
+      const btnId = targetRole === 'WAITER' ? 'btn-waiter-voice-order' : 'btn-cust-voice-order';
+      const btn = document.getElementById(btnId);
+      if (!btn) return;
+      btn.classList.toggle('voice-listening', listening);
+      if (targetRole === 'WAITER') {
+        btn.innerHTML = listening
+          ? `<span class="text-base">🔴</span><span>ऐकत आहे... (बोला: "पनीर टिक्का")</span>`
+          : `<span class="text-base">🎤</span><span>दाबून बोला (उदा. "पनीर टिक्का", "दोन चहा")</span>`;
+      } else {
+        btn.innerHTML = listening
+          ? `<span>🔴</span><span class="hidden sm:inline">ऐकत आहे...</span>`
+          : `<span>🎤</span><span class="hidden sm:inline">बोलून ऑर्डर</span>`;
+      }
+    }
+
+    window.startVoiceOrdering = function(targetRole = 'CUSTOMER') {
+      voiceTargetRole = targetRole;
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        showToast('या ब्राउझरवर Voice उपलब्ध नाही — कृपया Popup मध्ये नाव टाईप करून शोधा.', 'info');
+        openVoicePopupFromSearch(targetRole, '');
+        return;
+      }
+
+      if (isVoiceListening && activeSpeechRecognizer) {
+        try { activeSpeechRecognizer.stop(); } catch {}
+        setVoiceBtnListeningState(targetRole, false);
+        return;
+      }
+
+      try {
+        const rec = new SpeechRec();
+        activeSpeechRecognizer = rec;
+        rec.lang = voiceLang || 'mr-IN';
+        rec.interimResults = false;
+        rec.maxAlternatives = 3;
+
+        rec.onstart = () => {
+          setVoiceBtnListeningState(targetRole, true);
+          showToast(`🎤 ऐकत आहे (${voiceLang === 'mr-IN' ? 'मराठी' : voiceLang === 'hi-IN' ? 'हिन्दी' : 'English'}) — पदार्थाचे नाव बोला...`, 'info');
+        };
+
+        rec.onresult = event => {
+          const transcript = event.results?.[0]?.[0]?.transcript || '';
+          setVoiceBtnListeningState(targetRole, false);
+          if (!transcript.trim()) return showToast('आवाज स्पष्ट ऐकू आला नाही — पुन्हा प्रयत्न करा.', 'error');
+          openVoicePopupFromSearch(targetRole, transcript);
+        };
+
+        rec.onerror = err => {
+          setVoiceBtnListeningState(targetRole, false);
+          const msg = err?.error === 'not-allowed'
+            ? 'मायक्रोफोन (Mic) परवानगी द्या आणि पुन्हा प्रयत्न करा.'
+            : 'आवाज ओळखता आला नाही — पुन्हा बोला किंवा टाईप करा.';
+          showToast(msg, 'error');
+        };
+
+        rec.onend = () => {
+          setVoiceBtnListeningState(targetRole, false);
+        };
+
+        rec.start();
+      } catch {
+        setVoiceBtnListeningState(targetRole, false);
+        showToast('Voice सुरु करता आले नाही — टाईप करून शोधा.', 'error');
+        openVoicePopupFromSearch(targetRole, '');
+      }
+    };
+
+    window.openVoicePopupFromSearch = function(targetRole, rawText = '') {
+      voiceTargetRole = targetRole || 'CUSTOMER';
+      const { qty, queryCleaned } = extractSpokenQuantity(rawText);
+      voiceDetectedQty = qty;
+      voiceMatchSelections = {};
+
+      const qInput = document.getElementById('voice-match-query-input');
+      if (qInput) qInput.value = queryCleaned || rawText || '';
+
+      const metaBox = document.getElementById('voice-detected-meta');
+      if (metaBox) {
+        metaBox.innerHTML = rawText
+          ? `<span class="px-2.5 py-1 rounded-full bg-orange-100 text-orange-900">🗣️ "${escapeHtml(rawText)}"</span>
+             <span class="px-2.5 py-1 rounded-full bg-purple-100 text-purple-900">🔢 Qty: ${qty}</span>`
+          : `<span class="px-2.5 py-1 rounded-full bg-stone-100 text-stone-700">🔎 नाव टाईप करा किंवा "🎤 पुन्हा बोला" दाबा</span>`;
+      }
+
+      document.getElementById('voice-match-subtitle').textContent = voiceTargetRole === 'WAITER'
+        ? `Table: ${waiterSelectedTableName} — अचूक पदार्थ निवडा व Add करा`
+        : `Cart साठी अचूक पदार्थ निवडा व Add करा`;
+
+      renderVoiceMatchItems(queryCleaned || rawText, qty);
+      document.getElementById('modal-voice-match')?.classList.remove('hidden');
+    };
+
+    window.renderVoiceMatchItems = function(queryText = '', defaultQty = 1) {
+      const listEl = document.getElementById('voice-match-items-list');
+      if (!listEl) return;
+      const { qty: parsedQty, queryCleaned } = extractSpokenQuantity(queryText);
+      const effectiveQty = queryText.trim() ? (parsedQty > 1 ? parsedQty : defaultQty) : 1;
+      voiceDetectedQty = effectiveQty;
+      const normQ = normalizeFoodPhonetic(queryCleaned || queryText);
+
+      let results = menu
+        .filter(item => item.enabled !== false)
+        .map(item => ({ item, score: queryText.trim() ? scoreMenuDishMatch(item, queryCleaned || queryText, normQ) : 10 }))
+        .filter(r => r.score >= 25 || (!queryText.trim() && r.score > 0))
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 20);
+
+      if (results.length === 1 && results[0].item.available !== false && !Object.keys(voiceMatchSelections).length) {
+        voiceMatchSelections[results[0].item.id] = { selected: true, qty: effectiveQty };
+      }
+
+      if (!results.length) {
+        listEl.innerHTML = `<div class="p-6 text-center bg-stone-50 rounded-2xl border border-stone-200 text-xs text-stone-500 space-y-1">
+          <p class="font-black text-stone-700">"${escapeHtml(queryText)}" शी जुळणारे पदार्थ सापडले नाहीत.</p>
+          <p>वरती सोपे नाव टाईप करा (उदा. Paneer, Tea, Pizza) किंवा पुन्हा बोला.</p>
+        </div>`;
+        return;
+      }
+
+      listEl.innerHTML = results.map(({ item }) => {
+        const isSoldOut = item.available === false;
+        const st = voiceMatchSelections[item.id] || { selected: false, qty: effectiveQty };
+        const img = resolveDishDisplayImage(item);
+        return `
+          <div class="p-2.5 rounded-2xl border ${st.selected ? 'border-emerald-500 bg-emerald-50/70 ring-1 ring-emerald-400' : 'border-stone-200 bg-white'} flex items-center gap-2.5 ${isSoldOut ? 'opacity-50 grayscale' : ''}">
+            <input type="checkbox" ${isSoldOut ? 'disabled' : ''} ${st.selected ? 'checked' : ''} onchange="toggleVoiceMatchItem('${escapeJsSingle(item.id)}', this.checked)" class="w-5 h-5 accent-emerald-600 shrink-0 cursor-pointer" />
+            <img src="${escapeHtml(img)}" alt="" data-dish-name="${escapeHtml(item.name)}" data-dish-diet="${escapeHtml(item.diet || 'VEG')}" onerror="handleDishImgError(this)" class="w-14 h-12 rounded-xl object-contain bg-white border border-stone-200 shrink-0 p-0.5" />
+            <div class="min-w-0 flex-1" onclick="${isSoldOut ? '' : `toggleVoiceMatchItem('${escapeJsSingle(item.id)}', !((voiceMatchSelections['${escapeJsSingle(item.id)}']||{}).selected))`}">
+              <div class="flex items-center gap-1 flex-wrap">
+                <span class="text-[9px] font-black ${item.diet === 'NONVEG' ? 'text-red-700' : 'text-emerald-700'}">${item.diet === 'NONVEG' ? '🔴' : '🟢'}</span>
+                <p class="font-black text-xs text-stone-900 truncate">${escapeHtml(item.name)}</p>
+              </div>
+              <p class="text-[11px] font-bold text-stone-600 truncate">${escapeHtml(item.marathi || '')}</p>
+              <p class="text-xs font-black text-orange-600 tabular-nums">₹${item.price}${isSoldOut ? ' • <span class="text-red-600">SOLD OUT</span>' : ''}</p>
+            </div>
+            ${isSoldOut ? '' : `
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" onclick="adjustVoiceMatchQty('${escapeJsSingle(item.id)}', -1)" class="w-7 h-7 rounded-lg bg-stone-100 border border-stone-300 font-black text-sm">−</button>
+                <span class="w-5 text-center font-black text-xs tabular-nums">${st.qty}</span>
+                <button type="button" onclick="adjustVoiceMatchQty('${escapeJsSingle(item.id)}', 1)" class="w-7 h-7 rounded-lg bg-stone-900 text-white font-black text-sm">+</button>
+              </div>`}
+          </div>`;
+      }).join('');
+    };
+
+    window.toggleVoiceMatchItem = function(dishId, checked) {
+      const ex = voiceMatchSelections[dishId] || { selected: false, qty: voiceDetectedQty || 1 };
+      ex.selected = checked;
+      voiceMatchSelections[dishId] = ex;
+      renderVoiceMatchItems(document.getElementById('voice-match-query-input')?.value || '', voiceDetectedQty);
+    };
+
+    window.adjustVoiceMatchQty = function(dishId, delta) {
+      const ex = voiceMatchSelections[dishId] || { selected: true, qty: voiceDetectedQty || 1 };
+      ex.qty = Math.max(1, Math.min(50, (ex.qty || 1) + delta));
+      ex.selected = true;
+      voiceMatchSelections[dishId] = ex;
+      renderVoiceMatchItems(document.getElementById('voice-match-query-input')?.value || '', voiceDetectedQty);
+    };
+
+    window.confirmAddVoiceMatchedItems = function() {
+      const chosen = Object.entries(voiceMatchSelections).filter(([, v]) => v.selected && v.qty > 0);
+      if (!chosen.length) return showToast('कृपया यादीतून किमान एक पदार्थ निवडा (Tick करा).', 'error');
+      let addedCount = 0;
+      chosen.forEach(([dishId, v]) => {
+        const dish = menu.find(d => d.id === dishId);
+        if (!dish || dish.enabled === false || dish.available === false) return;
+        if (voiceTargetRole === 'WAITER') {
+          const ex = waiterCart.find(c => c.id === dish.id);
+          if (ex) ex.qty += v.qty;
+          else waiterCart.push({ id: dish.id, name: dish.name, price: dish.price, packing: dish.packing || 0, qty: v.qty });
+        } else {
+          const ex = cart.find(c => c.id === dish.id);
+          if (ex) ex.qty += v.qty;
+          else cart.push({ id: dish.id, name: dish.name, price: dish.price, packing: dish.packing || 0, qty: v.qty });
+        }
+        addedCount += v.qty;
+      });
+      closeModal('modal-voice-match');
+      if (voiceTargetRole === 'WAITER') {
+        renderWaiterCart();
+        showToast(`✅ ${addedCount} आयटम ${waiterSelectedTableName} च्या ऑर्डरमध्ये जोडले!`, 'success');
+      } else {
+        renderCartItems();
+        showToast(`✅ ${addedCount} आयटम तुमच्या कार्टमध्ये जोडले!`, 'success');
+      }
+    };
+
+    // =========================================================================
+    // 5. MARKETPLACE VIEW, LIVE CATALOGUE & MAP (WITH TIMINGS & WEEKLY OFF!)
     // =========================================================================
     function calcKmDistance(lat1, lon1, lat2, lon2) {
       const R = 6371;
@@ -2037,7 +2801,7 @@
       gridEl.innerHTML = filtered.length ? filtered.map(item => `
         <button type="button" onclick="selectCatalogueDishForComparison('${escapeJsSingle(item.name)}')" class="group text-left bg-stone-50 hover:bg-orange-50 rounded-2xl border border-stone-200 hover:border-orange-500 overflow-hidden transition flex flex-col">
           <div class="w-full h-28 bg-white overflow-hidden relative">
-            <img src="${escapeHtml(item.img)}" alt="" onerror="this.onerror=null;this.src='${getAuthenticDishFallback(item.name, item.diet)}';" class="w-full h-full object-contain p-1 group-hover:scale-105 transition-transform" />
+            <img src="${escapeHtml(item.img)}" alt="" data-dish-name="${escapeHtml(item.name)}" data-dish-diet="${escapeHtml(item.diet)}" onerror="handleDishImgError(this)" class="w-full h-full object-contain p-1 group-hover:scale-105 transition-transform" />
             <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-black bg-white/95 ${item.diet === 'VEG' ? 'text-emerald-700' : 'text-red-700'}">${item.diet === 'VEG' ? '🟢 VEG' : '🔴 NON-VEG'}</span>
           </div>
           <div class="p-2.5 space-y-0.5">
@@ -2086,7 +2850,7 @@
           return `
             <div class="soft-card rounded-3xl p-4 flex flex-col justify-between gap-3 ${isUnavail ? 'opacity-60 grayscale' : ''}">
               <div class="flex items-start gap-3">
-                <img src="${escapeHtml(dishImg)}" alt="" onerror="this.onerror=null;this.src='${getAuthenticDishFallback(m.dish.name, m.dish.diet)}';" class="w-24 h-20 rounded-2xl object-contain shrink-0 bg-white p-0.5 border border-stone-200" />
+                <img src="${escapeHtml(dishImg)}" alt="" data-dish-name="${escapeHtml(m.dish.name)}" data-dish-diet="${escapeHtml(m.dish.diet || 'VEG')}" onerror="handleDishImgError(this)" class="w-24 h-20 rounded-2xl object-contain shrink-0 bg-white p-0.5 border border-stone-200" />
                 <div class="min-w-0 flex-1 space-y-1">
                   <div class="flex items-center justify-between gap-1">
                     <span class="px-2 py-0.5 rounded-full bg-orange-100 text-orange-800 text-[10px] font-black truncate">🏪 ${escapeHtml(m.outlet.name)}</span>
@@ -2111,7 +2875,7 @@
       if (filterBar) {
         const filters = [{ id: 'ALL', label: `All (${activeOutlets.length})` }, { id: 'OPEN_NOW', label: '🟢 Open Now' }, ...cities.map(c => ({ id: `CITY:${c}`, label: `📍 ${c}` }))];
         filterBar.innerHTML = filters.map(f => `
-          <button type="button" onclick="setMarketplaceOutletFilter('${escapeJsSingle(f.id)}')" class="px-3 py-1 rounded-full text-xs font-extrabold shrink-0 transition ${mpOutletFilter === f.id ? 'bg-stone-900 text-white' : 'bg-white border border-stone-200 text-stone-700 hover:border-orange-400'}">
+          <button type="button" onclick="setMarketplaceOutletFilter('${escapeJsSingle(f.id)}')" class="px-3 py-1 rounded-full text-xs font-extrabold shrink-0 transition ${mpOutletFilter === f.id ? 'bg-stone-900 text-white' : 'bg-white border border-stone-300 text-stone-700 hover:border-orange-400'}">
             ${escapeHtml(f.label)}
           </button>`).join('');
       }
@@ -2145,23 +2909,25 @@
         const dietClass = !oMenu.length ? 'bg-stone-100 text-stone-600 border border-stone-200' : (hasVeg && hasNonVeg ? 'bg-amber-50 text-amber-800 border border-amber-200' : (hasNonVeg ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'));
 
         return `
-          <div onclick="openOutletFromMarketplace('${escapeJsSingle(o.id)}')" class="cursor-pointer group soft-card rounded-2xl hover:border-orange-500 px-3.5 py-3 transition flex items-center gap-3">
-            <div style="background-color: ${escapeHtml(themeCol)};" class="w-11 h-11 rounded-xl text-white font-black text-xs flex items-center justify-center shrink-0 overflow-hidden shadow-sm">
+          <div onclick="openOutletFromMarketplace('${escapeJsSingle(o.id)}')" class="cursor-pointer group soft-card rounded-2xl hover:border-orange-500 px-3.5 py-3 transition flex items-start gap-3">
+            <div style="background-color: ${escapeHtml(themeCol)};" class="w-11 h-11 rounded-xl text-white font-black text-xs flex items-center justify-center shrink-0 overflow-hidden shadow-sm mt-0.5">
               ${oSet.logoUrl ? `<img src="${escapeHtml(oSet.logoUrl)}" alt="" class="w-full h-full object-cover" />` : escapeHtml(o.name.slice(0, 2).toUpperCase())}
             </div>
-            <div class="min-w-0 flex-1">
+            <div class="min-w-0 flex-1 space-y-1">
               <div class="flex items-center gap-1.5 flex-wrap">
                 <h4 class="font-black text-xs sm:text-sm text-stone-900 group-hover:text-orange-600 transition truncate">${escapeHtml(oSet.name || o.name)}</h4>
                 <span class="px-1.5 py-0.5 rounded-full text-[9px] font-extrabold shrink-0 ${dietClass}">${dietLabel}</span>
               </div>
-              <div class="flex items-center gap-1.5 text-[10px] text-stone-500 mt-0.5 flex-wrap">
+              <!-- Bold High-Contrast Outlet Timings & Weekly Off -->
+              <div class="flex items-center gap-1 flex-wrap">${buildTimingBadgesHtml(oSet, false)}</div>
+              <div class="flex items-center gap-1.5 text-[10px] text-stone-500 flex-wrap">
                 <span class="font-extrabold ${isOpen ? 'text-emerald-700' : 'text-red-600'}">${isOpen ? '● OPEN' : '● CLOSED'}</span>
                 <span>•</span><span>🍽️ ${oMenu.length}</span>
                 ${km ? `<span>• 📍 ${km} km</span>` : ''}
                 <span class="truncate">• ${escapeHtml(oSet.address || o.city)}</span>
               </div>
             </div>
-            <span class="text-xs font-black text-orange-600 shrink-0 group-hover:translate-x-0.5 transition">Menu →</span>
+            <span class="text-xs font-black text-orange-600 shrink-0 group-hover:translate-x-0.5 transition self-center">Menu →</span>
           </div>`;
       }).join('') || `<p class="col-span-full soft-card rounded-2xl p-6 text-center text-xs text-stone-500">No outlets found for this filter.</p>`;
     }
@@ -2225,7 +2991,7 @@
     };
 
     // =========================================================================
-    // 5. CUSTOMER STOREFRONT, MENU HIDE/SHOW, CART, GPS & PART PAYMENT
+    // 6. CUSTOMER STOREFRONT, TIMINGS, MENU HIDE/SHOW, CART, GPS & PART PAY
     // =========================================================================
     function renderCustomerStorefront() {
       const dineInOn = isOutletDineInEnabled(currentOutletId);
@@ -2233,8 +2999,13 @@
       const metaEl = document.getElementById('cust-outlet-meta');
       const statusPill = document.getElementById('cust-store-status-pill');
       const bannerEl = document.getElementById('cust-outlet-banner');
+      const timingsBar = document.getElementById('cust-outlet-timings-bar');
 
       if (nameEl) nameEl.textContent = settings.name || 'Food Outlet';
+      if (timingsBar) {
+        timingsBar.innerHTML = buildTimingBadgesHtml(settings, true);
+        timingsBar.classList.remove('hidden');
+      }
       if (metaEl) metaEl.textContent = `${settings.address || 'Dahanu'} • ${settings.phone || ''}${settings.fssaiNo ? ` • FSSAI: ${settings.fssaiNo}` : ''}`;
       if (bannerEl && settings.themeColor) bannerEl.style.borderBottom = `4px solid ${settings.themeColor}`;
       if (statusPill) {
@@ -2276,6 +3047,7 @@
         else annBanner.classList.add('hidden');
       }
 
+      setVoiceLanguage(voiceLang);
       renderCustomerMenu();
       renderCartItems();
       toggleCustomerMenuVisibility(isCustomerMenuHidden);
@@ -2309,13 +3081,14 @@
       const pillsEl = document.getElementById('cust-category-pills');
       if (pillsEl) {
         pillsEl.innerHTML = cats.map(c => `
-          <button type="button" onclick="selectedCategory='${escapeJsSingle(c)}';renderCustomerMenu()" class="px-3 py-2 rounded-xl text-xs font-extrabold shrink-0 transition ${selectedCategory === c ? 'bg-orange-600 text-white' : 'bg-white border border-stone-200 text-stone-700'}">
+          <button type="button" onclick="selectedCategory='${escapeJsSingle(c)}';renderCustomerMenu()" class="px-3 py-1.5 rounded-xl text-xs font-extrabold shrink-0 transition ${selectedCategory === c ? 'bg-orange-600 text-white' : 'bg-white border border-stone-300 text-stone-700'}">
             ${c === 'ALL' ? 'All Items' : escapeHtml(c)}
           </button>`).join('');
       }
+      const normQ = q ? normalizeFoodPhonetic(q) : '';
       const filtered = menu.filter(m => {
         const catOk = selectedCategory === 'ALL' || (m.category || 'Main Course Meals') === selectedCategory;
-        const qOk = !q || `${m.name} ${m.marathi || ''} ${m.category || ''}`.toLowerCase().includes(q);
+        const qOk = !q || `${m.name} ${m.marathi || ''} ${m.category || ''}`.toLowerCase().includes(q) || scoreMenuDishMatch(m, q, normQ) >= 35;
         return catOk && qOk;
       });
       const grid = document.getElementById('cust-menu-grid');
@@ -2330,7 +3103,7 @@
           <div class="soft-card rounded-3xl overflow-hidden flex flex-col justify-between transition ${isUnavailable ? 'opacity-55 grayscale contrast-75' : 'hover:border-orange-400'}">
             <div>
               <div class="relative w-full h-40 bg-white overflow-hidden">
-                <img src="${escapeHtml(dishPhoto)}" alt="" onerror="this.onerror=null;this.src='${getAuthenticDishFallback(item.name, item.diet)}';" class="w-full h-full object-contain p-1" />
+                <img src="${escapeHtml(dishPhoto)}" alt="" data-dish-name="${escapeHtml(item.name)}" data-dish-diet="${escapeHtml(item.diet || 'VEG')}" onerror="handleDishImgError(this)" class="w-full h-full object-contain p-1" />
                 <div class="absolute top-2.5 left-2.5 flex items-center gap-1.5">
                   <span class="px-2 py-0.5 rounded-full bg-white/95 text-[10px] font-black shadow-sm ${item.diet === 'NONVEG' ? 'text-red-700' : 'text-emerald-700'}">${item.diet === 'NONVEG' ? '🔴 NON-VEG' : '🟢 VEG'}</span>
                   <span class="px-2 py-0.5 rounded-full bg-stone-900/85 text-white text-[10px] font-bold">${escapeHtml(item.category || 'Specials')}</span>
@@ -2352,7 +3125,7 @@
                 : `<button type="button" onclick="addToCart('${escapeJsSingle(item.id)}')" class="w-full py-2.5 rounded-2xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-extrabold transition">+ Add to Cart</button>`}
             </div>
           </div>`;
-      }).join('') : `<p class="col-span-full soft-card rounded-3xl p-8 text-center text-xs text-stone-500">No dishes available in this outlet yet.</p>`;
+      }).join('') : `<p class="col-span-full soft-card rounded-3xl p-8 text-center text-xs text-stone-500">No dishes available matching this search.</p>`;
     };
 
     window.addToCart = function(dishId) {
@@ -2389,7 +3162,7 @@
               <span class="w-5 text-center font-black tabular-nums">${item.qty}</span>
               <button type="button" onclick="updateCartQty(${idx}, 1)" class="w-7 h-7 rounded-xl bg-orange-600 text-white font-black">+</button>
             </div>
-          </div>`).join('') : `<p class="text-xs text-stone-400 text-center py-4">Your cart is empty. Tap "+ Add to Cart" on any dish.</p>`;
+          </div>`).join('') : `<p class="text-xs text-stone-400 text-center py-4">Your cart is empty. Tap "+ Add to Cart" or use 🎤 Voice Order.</p>`;
       }
       recalculateCartTotals();
     }
@@ -2587,14 +3360,14 @@
         id: 'ORD-' + Math.floor(100000 + Math.random() * 900000),
         date: new Date().toISOString().slice(0, 10),
         createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        customerName, customerPhone, mode: currentOrderMode, address, gpsLink, tableName,
+        customerName, customerPhone, mode: currentOrderMode, source: 'CUSTOMER', address, gpsLink, tableName,
         ownContainer: totals.ownContainer, paymentMethod: currentPaymentMethod,
         partPayPercent: currentPaymentMethod === 'PART' ? totals.partPayPercent : 0,
         amountPaidNow: currentPaymentMethod === 'PART' ? totals.payNowAmount : (currentPaymentMethod === 'UPI' ? totals.grand : 0),
         balanceDue: currentPaymentMethod === 'PART' ? totals.balanceLaterAmount : (currentPaymentMethod === 'COD' ? totals.grand : 0),
         utr: currentPaymentMethod === 'COD' ? (currentOrderMode === 'DINEIN' ? 'PAY_AT_COUNTER' : 'CASH') : utr,
         paymentStatus: currentPaymentMethod === 'COD' ? 'PENDING_CASH' : 'ONLINE_SUBMITTED',
-        paymentVerified: false, waiterNo: '',
+        paymentVerified: false, waiterNo: '', waiterName: '', note: '',
         items: JSON.parse(JSON.stringify(cart)),
         subtotal: totals.subtotal, discount: totals.discount + totals.depositCredit,
         packing: totals.packing, delivery: totals.delivery, grandTotal: totals.grand,
@@ -2629,7 +3402,7 @@
     function getOrderStatusMeta(status) {
       switch (status) {
         case 'NEW': return { label: '⏳ Pending Counter Approval', short: 'Counter', cls: 'bg-amber-100 text-amber-900', step: 1 };
-        case 'PREPARING': return { label: '👨‍🍳 Approved • Cooking in Kitchen', short: 'Kitchen', cls: 'bg-orange-100 text-orange-900', step: 2 };
+        case 'PREPARING': return { label: '👨‍🍳 Cooking in Kitchen', short: 'Kitchen', cls: 'bg-orange-100 text-orange-900', step: 2 };
         case 'READY': return { label: '🔔 Ready / Waiter Serving', short: 'Waiter', cls: 'bg-blue-100 text-blue-900', step: 3 };
         case 'SERVED': return { label: '🍽️ Served at Table (Bill Due)', short: 'Served', cls: 'bg-indigo-100 text-indigo-900', step: 4 };
         case 'DELIVERED': return { label: '✅ Closed & Paid', short: 'Closed', cls: 'bg-emerald-100 text-emerald-900', step: 5 };
@@ -2675,7 +3448,7 @@
                 ${steps.map((lbl, i) => `<div class="text-center"><div class="h-1.5 rounded-full ${st.step > i ? 'bg-orange-600' : 'bg-stone-200'}"></div><span class="text-[9px] font-bold ${st.step > i ? 'text-orange-700' : 'text-stone-400'}">${lbl}</span></div>`).join('')}
               </div>` : ''}
             <p class="text-stone-600">${o.items.map(i => `${escapeHtml(i.name)} ×${i.qty}`).join(', ')}</p>
-            ${o.waiterNo ? `<p class="text-[11px] font-extrabold text-indigo-800">🧑‍🍳 Waiter #${escapeHtml(o.waiterNo)} assigned</p>` : ''}
+            ${o.waiterNo ? `<p class="text-[11px] font-extrabold text-indigo-800">🧑‍🍳 Waiter #${escapeHtml(o.waiterNo)}${o.waiterName ? ` (${escapeHtml(o.waiterName)})` : ''}</p>` : ''}
             <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-stone-200/70">
               <span class="font-black text-stone-900 tabular-nums">Total: ₹${o.grandTotal}${o.paymentMethod === 'PART' ? ` <span class="text-[10px] font-bold text-indigo-700">(Online ₹${o.amountPaidNow || 0} / Bal ₹${o.balanceDue || 0})</span>` : ''}</span>
               ${getOrderPaymentBadge(o)}
@@ -2685,11 +3458,17 @@
     };
 
     // =========================================================================
-    // 6. OWNER POS, LIVE DINE-IN FLOOR, KDS WAITER WORKFLOW & RECEIPT PRINT
+    // 7. OWNER POS, LIVE DINE-IN FLOOR, KDS, WAITER MGMT & RECEIPT PRINT
     // =========================================================================
     function renderOwnerDashboard() {
       const dineInOn = isOutletDineInEnabled(currentOutletId);
       document.getElementById('owner-outlet-title').textContent = `${settings.name} — Owner POS`;
+      const ownTimeLine = document.getElementById('owner-outlet-timings-line');
+      if (ownTimeLine) {
+        ownTimeLine.innerHTML = buildTimingBadgesHtml(settings, true);
+        ownTimeLine.classList.remove('hidden');
+      }
+
       const regMeta = outletRegistry.find(o => o.id === currentOutletId);
       const walletBadge = document.getElementById('owner-wallet-badge');
       if (walletBadge) {
@@ -2746,7 +3525,7 @@
       ['orders', 'dinein', 'pos', 'menu', 'schemes', 'tables', 'riders', 'reports', 'settings'].forEach(t => {
         document.getElementById(`owner-panel-${t}`)?.classList.toggle('hidden', t !== tabName);
         const btn = document.getElementById(`own-tab-${t}`);
-        if (btn) btn.className = t === tabName ? 'px-3.5 py-2 rounded-2xl bg-orange-600 text-white text-xs font-extrabold transition' : 'px-3.5 py-2 rounded-2xl bg-white border border-stone-200 text-stone-700 text-xs font-extrabold transition';
+        if (btn) btn.className = t === tabName ? 'px-3.5 py-2 rounded-2xl bg-orange-600 text-white text-xs font-extrabold transition shadow-sm' : 'px-3.5 py-2 rounded-2xl bg-white border border-stone-300 text-stone-700 text-xs font-extrabold transition';
       });
     };
 
@@ -2754,7 +3533,7 @@
       ownerOrdersFilter = flt;
       ['ALL', 'NEW', 'PREPARING', 'READY', 'SERVED', 'DINEIN', 'DELIVERED'].forEach(f => {
         const b = document.getElementById(`own-ord-flt-${f}`);
-        if (b) b.className = f === flt ? 'px-3 py-1.5 rounded-full bg-stone-900 text-white text-xs font-extrabold' : 'px-3 py-1.5 rounded-full bg-white border border-stone-200 text-stone-700 text-xs font-extrabold';
+        if (b) b.className = f === flt ? 'px-3 py-1.5 rounded-full bg-stone-900 text-white text-xs font-extrabold' : 'px-3 py-1.5 rounded-full bg-white border border-stone-300 text-stone-700 text-xs font-extrabold';
       });
       renderOwnerLiveOrders();
     };
@@ -2780,7 +3559,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <span class="font-black text-sm text-stone-900">#${escapeHtml(o.id)} • ${escapeHtml(o.customerName)}</span>
-                <p class="text-[11px] text-stone-500">🕒 ${escapeHtml(o.createdAt || o.date)} • 📞 ${escapeHtml(o.customerPhone || 'Guest')} • <strong>${escapeHtml(o.mode)}</strong>${o.tableName ? ` <span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-900 font-black">🪑 ${escapeHtml(o.tableName)}</span>` : ''}</p>
+                <p class="text-[11px] text-stone-500">🕒 ${escapeHtml(o.createdAt || o.date)} • 📞 ${escapeHtml(o.customerPhone || 'Guest')} • <strong>${escapeHtml(o.mode)}</strong>${o.tableName ? ` <span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-900 font-black">🪑 ${escapeHtml(o.tableName)}</span>` : ''}${o.source === 'WAITER' ? ` <span class="px-1.5 py-0.5 rounded bg-purple-100 text-purple-900 font-black">🧑‍🍳 Waiter</span>` : ''}</p>
               </div>
               <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold ${st.cls}">${st.label}</span>
             </div>
@@ -2788,8 +3567,9 @@
               ${getOrderPaymentBadge(o)}
               ${o.paymentMethod === 'PART' ? `<span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-900 text-[10px] font-black">Online ₹${o.amountPaidNow || 0} • Bal ₹${o.balanceDue || 0}</span>` : ''}
               ${o.ownContainer ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-black">♻️ Own Container</span>` : ''}
-              ${o.waiterNo ? `<span class="px-2 py-0.5 rounded-full bg-purple-100 text-purple-900 text-[10px] font-black">🧑‍🍳 Waiter #${escapeHtml(o.waiterNo)}</span>` : ''}
+              ${o.waiterNo ? `<span class="px-2 py-0.5 rounded-full bg-purple-100 text-purple-900 text-[10px] font-black">🧑‍🍳 Waiter #${escapeHtml(o.waiterNo)}${o.waiterName ? ` (${escapeHtml(o.waiterName)})` : ''}</span>` : ''}
             </div>
+            ${o.note ? `<p class="text-[11px] font-bold text-amber-900 bg-amber-50 px-2.5 py-1 rounded-xl border border-amber-200">📝 Note: ${escapeHtml(o.note)}</p>` : ''}
             ${(o.mode === 'DELIVERY' && (o.address || o.gpsLink)) ? `
               <div class="text-[11px] text-stone-700 bg-stone-50 px-2.5 py-1.5 rounded-xl border border-stone-200 space-y-1">
                 ${o.address ? `<p>📍 ${escapeHtml(o.address)}</p>` : ''}
@@ -2823,9 +3603,10 @@
         const isOccupied = tOrders.length > 0;
         if (isOccupied) activeTableCount++;
         const totalBill = tOrders.reduce((s, o) => s + Number(o.grandTotal || 0), 0);
+        const onlinePaid = tOrders.reduce((s, o) => s + (o.paymentMethod === 'UPI' ? Number(o.grandTotal || 0) : (o.paymentMethod === 'PART' ? Number(o.amountPaidNow || 0) : 0)), 0);
         const hasNew = tOrders.some(o => o.status === 'NEW');
         const hasReady = tOrders.some(o => o.status === 'READY');
-        const waiters = [...new Set(tOrders.map(o => o.waiterNo).filter(Boolean))];
+        const waitersUsed = [...new Set(tOrders.map(o => o.waiterNo).filter(Boolean))];
 
         const borderCls = !isOccupied ? 'border-emerald-300 bg-emerald-50/40' : hasNew ? 'border-amber-400 bg-amber-50/60' : hasReady ? 'border-blue-400 bg-blue-50/50' : 'border-indigo-300 bg-indigo-50/40';
         const statusPill = !isOccupied ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-black">● FREE</span>`
@@ -2846,13 +3627,14 @@
               <div class="space-y-1.5 bg-white p-2.5 rounded-2xl border border-stone-200">
                 ${tOrders.map(o => `<div class="flex justify-between gap-1 text-[11px]"><span>#${escapeHtml(o.id)} (${escapeHtml(getOrderStatusMeta(o.status).short)})</span><span class="font-black tabular-nums">₹${o.grandTotal}</span></div>`).join('')}
                 <div class="flex justify-between pt-1.5 border-t border-stone-100 font-black text-sm"><span>Combined Bill</span><span class="text-orange-700 tabular-nums">₹${totalBill}</span></div>
-                ${waiters.length ? `<p class="text-[10px] font-extrabold text-purple-800">🧑‍🍳 Waiter: #${waiters.join(', #')}</p>` : ''}
+                <p class="text-[10px] font-extrabold ${onlinePaid >= totalBill ? 'text-emerald-700' : onlinePaid > 0 ? 'text-blue-800' : 'text-rose-700'}">${onlinePaid >= totalBill ? '✅ Online Submitted (Verify UTR)' : onlinePaid > 0 ? `📲 Online ₹${onlinePaid} • 💵 Bal ₹${totalBill - onlinePaid}` : `💵 Cash Due ₹${totalBill}`}</p>
+                ${waitersUsed.length ? `<p class="text-[10px] font-extrabold text-purple-800">🧑‍🍳 Waiter: #${waitersUsed.join(', #')}</p>` : ''}
               </div>
               <div class="flex gap-1.5 flex-wrap">
                 ${hasNew ? `<button type="button" onclick="approveAllNewForTable('${escapeJsSingle(t.name)}')" class="flex-1 py-2 px-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 text-[11px] font-black">👨‍🍳 Approve → Kitchen</button>` : ''}
                 <button type="button" onclick="openCloseOrderModal('${escapeJsSingle(tOrders[0].id)}', '${escapeJsSingle(t.name)}')" class="flex-1 py-2 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-black">🔒 Close Table (₹${totalBill})</button>
               </div>
-            ` : `<p class="text-stone-500 font-semibold py-2">Available for guests to scan QR &amp; order.</p>`}
+            ` : `<p class="text-stone-500 font-semibold py-2">Available for guests or waiter ordering.</p>`}
           </div>`;
       }).join('');
       if (summary) summary.textContent = `${activeTableCount} / ${diningTables.length} Active Tables`;
@@ -2877,6 +3659,8 @@
       const ord = orders.find(o => o.id === orderId);
       if (!ord) return;
       ord.waiterNo = waiterNo;
+      const wObj = waiters.find(w => String(w.no) === String(waiterNo));
+      ord.waiterName = wObj ? wObj.name : '';
       persistAllState();
       renderOwnerLiveOrders();
       renderOwnerDineInFloor();
@@ -2890,6 +3674,7 @@
       persistAllState();
       renderOwnerLiveOrders();
       renderOwnerDineInFloor();
+      if (currentRole === 'waiter') renderWaiterDashboard();
       showToast(`Order #${orderId} updated to ${newStatus}`, 'success');
     };
 
@@ -2966,8 +3751,9 @@
       const ord = orders.find(o => o.id === orderId);
       if (!ord) return;
       const area = document.getElementById('print-receipt-area');
-      const wLabel = ord.waiterNo ? `Waiter #${ord.waiterNo}` : '';
+      const wLabel = ord.waiterNo ? `Waiter #${ord.waiterNo}${ord.waiterName ? ` (${ord.waiterName})` : ''}` : '';
       const gstAmt = (Number(ord.grandTotal || 0) - Number(ord.grandTotal || 0) / 1.05).toFixed(2);
+      const tDet = getOutletTimingDetails(settings);
       area.innerHTML = type === 'KOT' ? `
         <div class="text-center border-b border-dashed border-stone-400 pb-2">
           <p class="font-black text-base">*** KITCHEN KOT ***</p>
@@ -2978,6 +3764,7 @@
           <p>Order: #${escapeHtml(ord.id)}</p>
           <p>Mode: ${escapeHtml(ord.mode)}${ord.tableName ? ` • ${escapeHtml(ord.tableName)}` : ''}</p>
           ${wLabel ? `<p>Assigned: ${escapeHtml(wLabel)}</p>` : ''}
+          ${ord.note ? `<p>NOTE: ${escapeHtml(ord.note)}</p>` : ''}
         </div>
         <div class="space-y-1 text-sm font-black pt-1">
           ${ord.items.map(i => `<div class="flex justify-between"><span>${escapeHtml(i.name)}</span><span>×${i.qty}</span></div>`).join('')}
@@ -2988,6 +3775,7 @@
           <p class="font-black text-sm">${escapeHtml(settings.name || 'Outlet')}</p>
           <p>${escapeHtml(settings.address || '')}</p>
           <p>Ph: ${escapeHtml(settings.phone || '')}</p>
+          <p class="text-[10px]">Timings: ${escapeHtml(tDet.timingStr)}</p>
           ${settings.fssaiNo ? `<p class="font-bold">FSSAI Lic. No.: ${escapeHtml(settings.fssaiNo)}</p>` : ''}
           <p class="font-bold mt-1">TAX INVOICE (GST 5% Incl.)</p>
         </div>
@@ -3069,8 +3857,8 @@
         createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         customerName: (document.getElementById('pos-cust-name').value || '').trim() || 'Walk-In Guest',
         customerPhone: (document.getElementById('pos-cust-phone').value || '').trim() || '9999999999',
-        mode, tableName, paymentMethod: document.getElementById('pos-pay-mode').value,
-        utr: 'COUNTER', paymentStatus: mode === 'DINEIN' ? 'PENDING_CASH' : 'PAID', paymentVerified: mode !== 'DINEIN', waiterNo: '',
+        mode, source: 'POS', tableName, paymentMethod: document.getElementById('pos-pay-mode').value,
+        utr: 'COUNTER', paymentStatus: mode === 'DINEIN' ? 'PENDING_CASH' : 'PAID', paymentVerified: mode !== 'DINEIN', waiterNo: '', waiterName: '',
         items: JSON.parse(JSON.stringify(posCart)), subtotal, discount: 0, packing: 0, delivery: 0, grandTotal: subtotal,
         status: mode === 'DINEIN' ? 'PREPARING' : 'DELIVERED', riderId: ''
       };
@@ -3102,12 +3890,12 @@
         const dishPhoto = resolveDishDisplayImage(item);
         const photoTile = canUploadPhoto
           ? `<label class="relative w-16 h-16 rounded-2xl overflow-hidden bg-white shrink-0 cursor-pointer group border border-stone-200" title="Click to upload dish photo">
-              <img src="${escapeHtml(dishPhoto)}" alt="" onerror="this.onerror=null;this.src='${getAuthenticDishFallback(item.name, item.diet)}';" class="w-full h-full object-contain p-0.5" />
+              <img src="${escapeHtml(dishPhoto)}" alt="" data-dish-name="${escapeHtml(item.name)}" data-dish-diet="${escapeHtml(item.diet || 'VEG')}" onerror="handleDishImgError(this)" class="w-full h-full object-contain p-0.5" />
               <span class="absolute inset-0 bg-black/50 text-white text-[9px] font-extrabold flex items-center justify-center opacity-0 group-hover:opacity-100 transition">📷 Photo</span>
               <input type="file" accept="image/*" onchange="uploadDishPhoto(${idx}, this)" class="hidden" />
             </label>`
           : `<div class="relative w-16 h-16 rounded-2xl overflow-hidden bg-white shrink-0 border border-stone-200" title="Photo upload disabled by Super Admin">
-              <img src="${escapeHtml(dishPhoto)}" alt="" onerror="this.onerror=null;this.src='${getAuthenticDishFallback(item.name, item.diet)}';" class="w-full h-full object-contain p-0.5" />
+              <img src="${escapeHtml(dishPhoto)}" alt="" data-dish-name="${escapeHtml(item.name)}" data-dish-diet="${escapeHtml(item.diet || 'VEG')}" onerror="handleDishImgError(this)" class="w-full h-full object-contain p-0.5" />
             </div>`;
         return `
           <div class="soft-card rounded-3xl p-3.5 flex items-center gap-3 text-xs">
@@ -3271,7 +4059,7 @@
       document.getElementById('prefilled-master-catalog-list').innerHTML = finalItems.map(item => `
         <div class="bg-white rounded-2xl border ${item.selected ? 'border-emerald-500 ring-1 ring-emerald-400' : 'border-stone-200'} p-2.5 flex items-center gap-2.5">
           <input type="checkbox" ${item.selected ? 'checked' : ''} onchange="prefilledCatalogDrafts['${item.id}'].selected=this.checked;renderPrefilledMasterCatalog()" class="w-4 h-4 accent-emerald-600 shrink-0 cursor-pointer" />
-          <img src="${escapeHtml(item.img)}" alt="" onerror="this.onerror=null;this.src='${getAuthenticDishFallback(item.name, item.diet)}';" class="w-16 h-14 rounded-xl object-contain bg-white border p-0.5 shrink-0" />
+          <img src="${escapeHtml(item.img)}" alt="" data-dish-name="${escapeHtml(item.name)}" data-dish-diet="${escapeHtml(item.diet)}" onerror="handleDishImgError(this)" class="w-16 h-14 rounded-xl object-contain bg-white border p-0.5 shrink-0" />
           <div class="min-w-0 flex-1 space-y-1">
             <span class="px-1.5 py-0.5 rounded text-[9px] font-black ${item.diet === 'VEG' ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'}">${item.diet === 'VEG' ? '🟢 VEG' : '🔴 NON-VEG'}</span>
             <p class="font-black text-xs text-stone-900 truncate">${escapeHtml(item.name)}</p>
@@ -3524,6 +4312,37 @@
 
     window.printRiderPayoutStatement = function() { window.print(); };
 
+    // Waiter Management (inside Owner Settings)
+    window.registerNewWaiter = function() {
+      const name = (document.getElementById('new-waiter-name')?.value || '').trim();
+      const no = Number(document.getElementById('new-waiter-no')?.value || (waiters.length + 1));
+      const phone = (document.getElementById('new-waiter-phone')?.value || '').trim();
+      const pin = (document.getElementById('new-waiter-pin')?.value || '').trim();
+      if (!name || pin.length < 4) return showToast('कृपया Waiter चे नाव आणि किमान ४ अंकी PIN टाका.', 'error');
+      if (waiters.some(w => String(w.pin) === pin)) return showToast('हा PIN आधीच दुसऱ्या Waiter साठी वापरला आहे.', 'error');
+      waiters.push({ id: 'w_' + Date.now(), name, no, phone, pin });
+      document.getElementById('new-waiter-name').value = '';
+      document.getElementById('new-waiter-no').value = '';
+      document.getElementById('new-waiter-phone').value = '';
+      document.getElementById('new-waiter-pin').value = '';
+      persistAllState();
+      renderOwnerWaitersList();
+      showToast(`Waiter #${no} (${name}) added with PIN ${pin}!`, 'success');
+    };
+
+    function renderOwnerWaitersList() {
+      const el = document.getElementById('owner-waiters-list');
+      if (!el) return;
+      el.innerHTML = waiters.length ? waiters.map((w, idx) => `
+        <div class="p-2.5 rounded-xl bg-white border border-purple-200 flex items-center justify-between gap-2 text-xs">
+          <div class="min-w-0">
+            <p class="font-black text-purple-950 truncate">🧑‍🍳 Waiter #${escapeHtml(w.no)} • ${escapeHtml(w.name)}</p>
+            <p class="text-[11px] font-mono text-stone-600">PIN: <strong>${escapeHtml(w.pin)}</strong>${w.phone ? ` • ${escapeHtml(w.phone)}` : ''}</p>
+          </div>
+          <button type="button" onclick="waiters.splice(${idx},1);persistAllState();renderOwnerWaitersList()" class="px-2 py-1 rounded-lg bg-red-50 text-red-600 font-extrabold shrink-0">✕</button>
+        </div>`).join('') : `<p class="text-[11px] text-purple-900 col-span-full">अजून कोणताही Waiter जोडलेला नाही.</p>`;
+    }
+
     // GST Reports
     function renderGstReportsPanel() {
       const gross = orders.filter(o => o.status !== 'CANCELLED').reduce((s, o) => s + Number(o.grandTotal || 0), 0);
@@ -3534,10 +4353,10 @@
     }
 
     window.exportGstCsvReport = function() {
-      const rows = ['OrderID,Date,Customer,Mode,Table,Payment,Status,Subtotal,GST_5_Pct,GrandTotal'];
+      const rows = ['OrderID,Date,Customer,Mode,Table,Waiter,Payment,Status,Subtotal,GST_5_Pct,GrandTotal'];
       orders.forEach(o => {
         const gst = (Number(o.grandTotal || 0) - Number(o.grandTotal || 0) / 1.05).toFixed(2);
-        rows.push(`${o.id},${o.date},"${(o.customerName || '').replace(/"/g, '""')}",${o.mode},${o.tableName || ''},${o.closedPaymentMode || o.paymentMethod},${o.status},${o.subtotal},${gst},${o.grandTotal}`);
+        rows.push(`${o.id},${o.date},"${(o.customerName || '').replace(/"/g, '""')}",${o.mode},${o.tableName || ''},${o.waiterNo || ''},${o.closedPaymentMode || o.paymentMethod},${o.status},${o.subtotal},${gst},${o.grandTotal}`);
       });
       const blob = new Blob(['\uFEFF' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
@@ -3547,6 +4366,18 @@
     };
 
     // Settings
+    window.refreshSettingsTimingPreview = function() {
+      const temp = {
+        openTime: document.getElementById('set-open-time')?.value || '09:00',
+        closeTime: document.getElementById('set-close-time')?.value || '22:30',
+        weeklyOff: document.getElementById('set-weekly-off')?.value || '',
+        timingNote: document.getElementById('set-timing-note')?.value || ''
+      };
+      const t = getOutletTimingDetails(temp);
+      const pill = document.getElementById('set-timing-preview-pill');
+      if (pill) pill.textContent = `${t.timingStr}${t.weeklyOffLabel ? ` • Off: ${t.weeklyOffLabel.split(' ')[0]}` : ''}`;
+    };
+
     function populateOwnerSettingsForm() {
       document.getElementById('set-outlet-name').value = settings.name || '';
       document.getElementById('set-outlet-address').value = settings.address || '';
@@ -3561,6 +4392,22 @@
       document.getElementById('set-shop-lng').value = settings.lng || 72.7397;
       document.getElementById('set-outlet-theme-color').value = settings.themeColor || '#ea580c';
       document.getElementById('set-logo-preview').src = settings.logoUrl || 'https://placehold.co/100x100/ea580c/ffffff?text=LOGO';
+
+      // Timings & Weekly Off
+      document.getElementById('set-open-time').value = settings.openTime || '09:00';
+      document.getElementById('set-close-time').value = settings.closeTime || '22:30';
+      document.getElementById('set-weekly-off').value = settings.weeklyOff || '';
+      document.getElementById('set-timing-note').value = settings.timingNote || '';
+      refreshSettingsTimingPreview();
+
+      // 2-Level Waiter Role Settings (Visible ONLY if Super Admin enabled Waiter Role for this outlet!)
+      const waiterAllowedBySA = isOutletWaiterRoleAllowedBySA(currentOutletId);
+      document.getElementById('owner-waiter-role-settings-card')?.classList.toggle('hidden', !waiterAllowedBySA);
+      if (waiterAllowedBySA) {
+        document.getElementById('set-waiter-mode-enabled').checked = settings.waiterModeEnabled === true;
+        document.getElementById('set-waiter-needs-approval').checked = settings.waiterNeedsCounterApproval === true;
+        renderOwnerWaitersList();
+      }
 
       const canUploadPhoto = isOutletPhotoUploadAllowed(currentOutletId);
       document.getElementById('set-logo-upload-label')?.classList.toggle('hidden', !canUploadPhoto);
@@ -3629,6 +4476,14 @@
       settings.logoZoom = Number(document.getElementById('set-logo-zoom').value || 100);
       settings.logoX = Number(document.getElementById('set-logo-x').value || 0);
       settings.logoY = Number(document.getElementById('set-logo-y').value || 0);
+      settings.openTime = document.getElementById('set-open-time').value || '09:00';
+      settings.closeTime = document.getElementById('set-close-time').value || '22:30';
+      settings.weeklyOff = document.getElementById('set-weekly-off').value || '';
+      settings.timingNote = (document.getElementById('set-timing-note').value || '').trim();
+      if (isOutletWaiterRoleAllowedBySA(currentOutletId)) {
+        settings.waiterModeEnabled = Boolean(document.getElementById('set-waiter-mode-enabled')?.checked);
+        settings.waiterNeedsCounterApproval = Boolean(document.getElementById('set-waiter-needs-approval')?.checked);
+      }
       settings.allowOwnContainer = document.getElementById('set-allow-own-container').checked;
       settings.payUpi = document.getElementById('set-pay-upi').checked;
       settings.payCod = document.getElementById('set-pay-cod').checked;
@@ -3639,11 +4494,12 @@
       if (reg) { reg.name = settings.name; reg.phone = settings.phone; reg.lat = settings.lat; reg.lng = settings.lng; saveOutletRegistry(); }
       persistAllState();
       updateHeaderBranding();
-      showToast('Outlet settings, UPI ID, FSSAI, Part Pay % & GPS saved!', 'success');
+      renderOwnerDashboard();
+      showToast('Settings, Timings, Weekly Off, UPI ID, FSSAI & Waiter Mode saved!', 'success');
     };
 
     window.downloadOutletBackupJson = function() {
-      const payload = { outletId: currentOutletId, settings, menu, orders, schemes, diningTables, tableBookings, riders };
+      const payload = { outletId: currentOutletId, settings, menu, orders, schemes, diningTables, tableBookings, riders, waiters };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -3665,6 +4521,7 @@
           if (data.diningTables) diningTables = data.diningTables;
           if (data.tableBookings) tableBookings = data.tableBookings;
           if (data.riders) riders = data.riders;
+          if (data.waiters) waiters = data.waiters;
           persistAllState();
           renderOwnerDashboard();
           showToast('Backup restored successfully!', 'success');
@@ -3674,7 +4531,7 @@
     };
 
     // =========================================================================
-    // 7. KITCHEN (KDS) WITH WAITER # & DELIVERY RIDER PORTALS
+    // 8. KITCHEN (KDS), RIDER & WAITER MOBILE PORTAL
     // =========================================================================
     window.updateWaiterDraft = function(orderId, val) { waiterDrafts[orderId] = val; };
 
@@ -3682,10 +4539,12 @@
       const ord = orders.find(o => o.id === orderId);
       if (!ord) return;
       if (ord.mode === 'DINEIN') ord.waiterNo = waiterDrafts[orderId] !== undefined ? waiterDrafts[orderId] : (ord.waiterNo || '');
+      const wObj = waiters.find(w => String(w.no) === String(ord.waiterNo));
+      if (wObj) ord.waiterName = wObj.name;
       ord.status = 'READY';
       persistAllState();
       renderKitchenDashboard();
-      showToast(`#${orderId} marked READY${ord.waiterNo ? ` • Handed to Waiter #${ord.waiterNo}` : ''}!`, 'success');
+      showToast(`#${orderId} marked READY${ord.waiterNo ? ` • Alert sent to Waiter #${ord.waiterNo}` : ''}!`, 'success');
     };
 
     window.kitchenMarkServed = function(orderId) {
@@ -3693,8 +4552,9 @@
       if (!ord) return;
       ord.status = 'SERVED';
       persistAllState();
-      renderKitchenDashboard();
-      showToast(`#${orderId} served at ${ord.tableName || 'table'}!`, 'success');
+      if (currentRole === 'kitchen') renderKitchenDashboard();
+      if (currentRole === 'waiter') renderWaiterDashboard();
+      showToast(`#${orderId} served at ${ord.tableName || 'table'}! Bill ready at Counter.`, 'success');
     };
 
     function renderKitchenDashboard() {
@@ -3711,6 +4571,7 @@
               <span>#${escapeHtml(o.id)} • ${escapeHtml(o.mode)}${o.tableName ? ` (🪑 ${escapeHtml(o.tableName)})` : ''}</span>
               <span class="${o.status === 'READY' ? 'text-blue-600' : 'text-orange-600'}">${escapeHtml(o.status)}</span>
             </div>
+            ${o.note ? `<p class="text-[11px] font-bold text-amber-900 bg-amber-50 px-2.5 py-1 rounded-xl border border-amber-200">📝 ${escapeHtml(o.note)}</p>` : ''}
             ${o.ownContainer ? `<span class="inline-block px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-extrabold">♻️ Own Container</span>` : ''}
             <ul class="space-y-1 font-bold text-stone-800 bg-stone-50 p-2.5 rounded-xl">${o.items.map(i => `<li>• ${escapeHtml(i.name)} × ${i.qty}</li>`).join('')}</ul>
             ${o.mode === 'DINEIN' ? `
@@ -3742,8 +4603,211 @@
         </div>`).join('') : `<p class="text-xs text-stone-500 soft-card p-6 rounded-3xl col-span-full text-center">No pending deliveries assigned.</p>`;
     }
 
+    // --- Waiter Mobile Portal Logic ---
+    window.switchWaiterTab = function(tab) {
+      document.getElementById('waiter-panel-order')?.classList.toggle('hidden', tab !== 'order');
+      document.getElementById('waiter-panel-bills')?.classList.toggle('hidden', tab !== 'bills');
+      document.getElementById('wt-tab-order').className = tab === 'order' ? 'px-4 py-2 rounded-2xl bg-purple-700 text-white text-xs font-extrabold shadow-sm' : 'px-4 py-2 rounded-2xl bg-white border border-stone-300 text-stone-700 text-xs font-extrabold';
+      document.getElementById('wt-tab-bills').className = tab === 'bills' ? 'px-4 py-2 rounded-2xl bg-purple-700 text-white text-xs font-extrabold shadow-sm' : 'px-4 py-2 rounded-2xl bg-white border border-stone-300 text-stone-700 text-xs font-extrabold';
+    };
+
+    window.selectWaiterTable = function(tName) {
+      waiterSelectedTableName = tName;
+      document.getElementById('waiter-selected-table-pill').textContent = `Selected: ${tName}`;
+      document.getElementById('waiter-cart-table-lbl').textContent = tName;
+      renderWaiterTablesGrid();
+    };
+
+    function renderWaiterDashboard() {
+      const wName = activeWaiter?.name || 'Waiter';
+      const wNo = activeWaiter?.no || 1;
+      document.getElementById('waiter-portal-title').textContent = `${wName} (Waiter #${wNo}) • ${settings.name}`;
+      document.getElementById('waiter-selected-table-pill').textContent = `Selected: ${waiterSelectedTableName}`;
+      document.getElementById('waiter-cart-table-lbl').textContent = waiterSelectedTableName;
+      setVoiceLanguage(voiceLang);
+
+      // Ready-to-Serve Alerts from Kitchen
+      const readyOrders = orders.filter(o => o.mode === 'DINEIN' && o.status === 'READY');
+      const alertBox = document.getElementById('waiter-ready-alerts');
+      if (alertBox) {
+        if (readyOrders.length) {
+          alertBox.classList.remove('hidden');
+          alertBox.innerHTML = `<p class="text-xs font-black text-blue-950">🔔 Kitchen मधून तयार झालेले ऑर्डर्स (Ready to Serve):</p>` +
+            readyOrders.map(o => `
+              <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-2.5 rounded-xl border border-blue-200 text-xs">
+                <div>
+                  <span class="font-black text-stone-900">🪑 ${escapeHtml(o.tableName || 'Table')} • #${escapeHtml(o.id)}</span>
+                  <span class="text-stone-600"> — ${o.items.map(i => `${escapeHtml(i.name)}×${i.qty}`).join(', ')}</span>
+                </div>
+                <button type="button" onclick="kitchenMarkServed('${escapeJsSingle(o.id)}')" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold shrink-0">🍽️ Mark Served</button>
+              </div>`).join('');
+        } else {
+          alertBox.classList.add('hidden');
+        }
+      }
+
+      renderWaiterTablesGrid();
+      renderWaiterMenuGrid();
+      renderWaiterCart();
+      renderWaiterActiveBills();
+    }
+
+    function renderWaiterTablesGrid() {
+      const grid = document.getElementById('waiter-tables-grid');
+      if (!grid) return;
+      grid.innerHTML = diningTables.map(t => {
+        const tOrders = orders.filter(o => o.mode === 'DINEIN' && (o.tableName || '').trim().toLowerCase() === t.name.trim().toLowerCase() && o.status !== 'DELIVERED' && o.status !== 'CANCELLED');
+        const isSel = waiterSelectedTableName === t.name;
+        const hasReady = tOrders.some(o => o.status === 'READY');
+        const isBusy = tOrders.length > 0;
+        const billSum = tOrders.reduce((s, o) => s + Number(o.grandTotal || 0), 0);
+        const cls = isSel
+          ? 'bg-purple-700 text-white border-purple-900 ring-2 ring-amber-300'
+          : hasReady ? 'bg-blue-100 text-blue-950 border-blue-400'
+          : isBusy ? 'bg-amber-50 text-amber-950 border-amber-400'
+          : 'bg-emerald-50 text-emerald-950 border-emerald-300';
+        return `
+          <button type="button" onclick="selectWaiterTable('${escapeJsSingle(t.name)}')" class="p-3 rounded-2xl border-2 ${cls} text-left transition shadow-sm">
+            <p class="font-black text-xs">🪑 ${escapeHtml(t.name)}</p>
+            <p class="text-[10px] font-bold opacity-85">${hasReady ? '🔔 READY!' : isBusy ? `₹${billSum} Active` : `● FREE (${t.seats}S)`}</p>
+          </button>`;
+      }).join('');
+    }
+
+    window.renderWaiterMenuGrid = function() {
+      const grid = document.getElementById('waiter-menu-grid');
+      if (!grid) return;
+      const q = (document.getElementById('waiter-menu-search')?.value || '').trim();
+      const normQ = q ? normalizeFoodPhonetic(q) : '';
+      const filtered = menu.filter(m => m.enabled !== false && m.available !== false && (!q || `${m.name} ${m.marathi || ''}`.toLowerCase().includes(q.toLowerCase()) || scoreMenuDishMatch(m, q, normQ) >= 35));
+      grid.innerHTML = filtered.length ? filtered.map(m => `
+        <button type="button" onclick="addWaiterCartItem('${escapeJsSingle(m.id)}')" class="p-2.5 rounded-2xl border border-stone-200 hover:border-purple-600 bg-stone-50 hover:bg-purple-50 text-left space-y-0.5 transition">
+          <p class="font-black text-xs text-stone-900 line-clamp-2">${m.diet === 'NONVEG' ? '🔴' : '🟢'} ${escapeHtml(m.name)}</p>
+          <p class="text-[10px] font-bold text-stone-500 truncate">${escapeHtml(m.marathi || '')}</p>
+          <p class="text-xs font-black text-purple-800 tabular-nums">₹${m.price}</p>
+        </button>`).join('') : `<p class="col-span-full text-xs text-stone-500 text-center py-4">कोणताही पदार्थ सापडला नाही.</p>`;
+    };
+
+    window.addWaiterCartItem = function(dishId) {
+      const dish = menu.find(d => d.id === dishId);
+      if (!dish) return;
+      const ex = waiterCart.find(c => c.id === dishId);
+      if (ex) ex.qty += 1;
+      else waiterCart.push({ id: dish.id, name: dish.name, price: dish.price, packing: dish.packing || 0, qty: 1 });
+      renderWaiterCart();
+    };
+
+    window.updateWaiterCartQty = function(idx, delta) {
+      if (!waiterCart[idx]) return;
+      waiterCart[idx].qty += delta;
+      if (waiterCart[idx].qty <= 0) waiterCart.splice(idx, 1);
+      renderWaiterCart();
+    };
+
+    function renderWaiterCart() {
+      const list = document.getElementById('waiter-cart-list');
+      const totalQty = waiterCart.reduce((s, i) => s + i.qty, 0);
+      const total = waiterCart.reduce((s, i) => s + i.price * i.qty, 0);
+      document.getElementById('waiter-cart-count').textContent = `${totalQty} Items`;
+      document.getElementById('waiter-cart-total').textContent = `₹${total}`;
+      if (!list) return;
+      list.innerHTML = waiterCart.length ? waiterCart.map((i, idx) => `
+        <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-stone-50 border border-stone-200">
+          <div class="min-w-0 flex-1">
+            <p class="font-extrabold text-stone-900 truncate">${escapeHtml(i.name)}</p>
+            <p class="text-[11px] text-stone-500 tabular-nums">₹${i.price} × ${i.qty} = <strong>₹${i.price * i.qty}</strong></p>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" onclick="updateWaiterCartQty(${idx}, -1)" class="w-7 h-7 rounded-lg bg-white border border-stone-300 font-black">−</button>
+            <span class="w-5 text-center font-black tabular-nums">${i.qty}</span>
+            <button type="button" onclick="updateWaiterCartQty(${idx}, 1)" class="w-7 h-7 rounded-lg bg-purple-700 text-white font-black">+</button>
+          </div>
+        </div>`).join('') : `<p class="text-stone-400 text-center py-4">ऑर्डर घेण्यासाठी 🎤 बोला किंवा डावीकडील डिशवर टॅप करा.</p>`;
+    }
+
+    window.submitWaiterOrder = function() {
+      if (!waiterCart.length) return showToast('कृपया आधी ऑर्डरमध्ये किमान एक पदार्थ जोडा.', 'error');
+      const payMode = document.getElementById('waiter-pay-mode')?.value || 'COD';
+      const utr = (document.getElementById('waiter-utr-input')?.value || '').trim();
+      if (payMode === 'UPI' && utr.length < 6) return showToast('Online UPI पेमेंटसाठी UTR नंबर टाका.', 'error');
+
+      const subtotal = waiterCart.reduce((s, i) => s + i.price * i.qty, 0);
+      const guestName = (document.getElementById('waiter-guest-name')?.value || '').trim() || `${waiterSelectedTableName} Guest`;
+      const guestPhone = (document.getElementById('waiter-guest-phone')?.value || '').trim();
+      const note = (document.getElementById('waiter-order-note')?.value || '').trim();
+      const wNo = activeWaiter ? String(activeWaiter.no) : '1';
+      const wName = activeWaiter ? activeWaiter.name : 'Waiter';
+
+      const newOrder = {
+        id: 'WTR-' + Math.floor(100000 + Math.random() * 900000),
+        date: new Date().toISOString().slice(0, 10),
+        createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        customerName: guestName, customerPhone: guestPhone,
+        mode: 'DINEIN', source: 'WAITER', address: '', gpsLink: '',
+        tableName: waiterSelectedTableName, ownContainer: false,
+        paymentMethod: payMode, partPayPercent: 0,
+        amountPaidNow: payMode === 'UPI' ? subtotal : 0,
+        balanceDue: payMode === 'UPI' ? 0 : subtotal,
+        utr: payMode === 'UPI' ? utr : 'PAY_AT_COUNTER',
+        paymentStatus: payMode === 'UPI' ? 'ONLINE_SUBMITTED' : 'PENDING_CASH',
+        paymentVerified: false,
+        waiterNo: wNo, waiterName: wName, note,
+        items: JSON.parse(JSON.stringify(waiterCart)),
+        subtotal, discount: 0, packing: 0, delivery: 0, grandTotal: subtotal,
+        status: settings.waiterNeedsCounterApproval === true ? 'NEW' : 'PREPARING',
+        riderId: ''
+      };
+
+      orders.unshift(newOrder);
+      lastKnownOrderIds.add(newOrder.id);
+      persistAllState();
+      waiterCart = [];
+      document.getElementById('waiter-guest-name').value = '';
+      document.getElementById('waiter-guest-phone').value = '';
+      document.getElementById('waiter-order-note').value = '';
+      document.getElementById('waiter-utr-input').value = '';
+      document.getElementById('waiter-pay-mode').value = 'COD';
+      document.getElementById('waiter-utr-wrap').classList.add('hidden');
+      renderWaiterDashboard();
+      showToast(`✅ ${waiterSelectedTableName} ऑर्डर #${newOrder.id} ${newOrder.status === 'NEW' ? 'Counter Approval साठी' : 'थेट Kitchen (KDS) ला'} पाठवली!`, 'success');
+    };
+
+    function renderWaiterActiveBills() {
+      const grid = document.getElementById('waiter-bills-grid');
+      const badge = document.getElementById('wt-active-count-badge');
+      if (!grid) return;
+      const activeTables = diningTables.map(t => {
+        const tOrders = orders.filter(o => o.mode === 'DINEIN' && (o.tableName || '').trim().toLowerCase() === t.name.trim().toLowerCase() && o.status !== 'DELIVERED' && o.status !== 'CANCELLED');
+        return { table: t, tOrders };
+      }).filter(x => x.tOrders.length > 0);
+      if (badge) badge.textContent = String(activeTables.length);
+
+      grid.innerHTML = activeTables.length ? activeTables.map(({ table, tOrders }) => {
+        const totalBill = tOrders.reduce((s, o) => s + Number(o.grandTotal || 0), 0);
+        const onlinePaid = tOrders.reduce((s, o) => s + (o.paymentMethod === 'UPI' ? Number(o.grandTotal || 0) : (o.paymentMethod === 'PART' ? Number(o.amountPaidNow || 0) : 0)), 0);
+        const readyOrd = tOrders.find(o => o.status === 'READY');
+        return `
+          <div class="soft-card rounded-3xl p-4 space-y-2.5 text-xs">
+            <div class="flex items-center justify-between">
+              <h4 class="font-black text-base text-stone-900">🪑 ${escapeHtml(table.name)}</h4>
+              <span class="font-black text-sm text-orange-700 tabular-nums">₹${totalBill}</span>
+            </div>
+            <div class="space-y-1 bg-stone-50 p-2.5 rounded-xl border border-stone-200">
+              ${tOrders.map(o => `<div class="flex justify-between gap-1"><span>#${escapeHtml(o.id)} • <strong>${escapeHtml(getOrderStatusMeta(o.status).short)}</strong></span><span class="font-bold tabular-nums">₹${o.grandTotal}</span></div>`).join('')}
+            </div>
+            <p class="text-[11px] font-extrabold ${onlinePaid >= totalBill ? 'text-emerald-700' : onlinePaid > 0 ? 'text-blue-800' : 'text-rose-700'}">
+              ${onlinePaid >= totalBill ? `✅ Online Paid (UTR verified at Counter)` : onlinePaid > 0 ? `📲 Online ₹${onlinePaid} • 💵 Balance Cash ₹${totalBill - onlinePaid}` : `💵 Cash Due ₹${totalBill} (Pay at Counter)`}
+            </p>
+            <div class="flex gap-1.5">
+              ${readyOrd ? `<button type="button" onclick="kitchenMarkServed('${escapeJsSingle(readyOrd.id)}')" class="flex-1 py-2 rounded-xl bg-indigo-600 text-white font-extrabold">🍽️ Mark Served</button>` : ''}
+              <button type="button" onclick="selectWaiterTable('${escapeJsSingle(table.name)}');switchWaiterTab('order')" class="flex-1 py-2 rounded-xl bg-purple-700 text-white font-extrabold">+ Add-On Items</button>
+            </div>
+          </div>`;
+      }).join('') : `<p class="col-span-full soft-card rounded-3xl p-6 text-center text-xs text-stone-500">सध्या कोणताही सक्रिय टेबल बिल नाही.</p>`;
+    }
+
     // =========================================================================
-    // 8. SUPER ADMIN MASTER REGISTRY (WITH DINE-IN, UPLOAD & SUSPEND CONTROLS)
+    // 9. SUPER ADMIN MASTER REGISTRY (DINE-IN, WAITER ROLE, UPLOAD & SUSPEND)
     // =========================================================================
     window.openSuperAdminDrawer = function() {
       document.getElementById('super-admin-drawer')?.classList.remove('hidden');
@@ -3833,6 +4897,16 @@
       showToast(`${item.name}: Dine On Table ${item.dineInEnabled ? 'ENABLED' : 'DISABLED'}.`, 'info');
     };
 
+    window.toggleOutletWaiterRole = function(oid) {
+      const item = outletRegistry.find(o => o.id === oid);
+      if (!item) return;
+      item.waiterRoleEnabled = !isOutletWaiterRoleAllowedBySA(oid);
+      saveOutletRegistry();
+      renderSuperAdminOutlets();
+      if (currentRole === 'owner' && currentOutletId === oid) populateOwnerSettingsForm();
+      showToast(`${item.name}: Waiter Login Role ${item.waiterRoleEnabled ? 'ENABLED' : 'DISABLED'}.`, 'info');
+    };
+
     window.saveSuperAdminBranding = function() {
       marketplaceBrandName = document.getElementById('sa-brand-name-input').value.trim() || 'DAHANU FOOD MARKET PLACE';
       marketplaceHeroTitle = document.getElementById('sa-hero-title-input').value.trim() || 'Discover Dishes Across All Over Dahanu.';
@@ -3852,7 +4926,7 @@
       outletRegistry.push({
         id, name, city, phone, lat: 19.9905, lng: 72.7397, active: true, channel: 'PRODUCTION',
         billingModel: 'COMMISSION', commissionPct: 4, commissionCap: 2499, rechargeEnabled: false, walletBalance: 1000,
-        photoUploadEnabled: false, dineInEnabled: false
+        photoUploadEnabled: false, dineInEnabled: false, waiterRoleEnabled: false
       });
       localStorage.setItem(`arekar_pos_${id}_menu`, JSON.stringify([]));
       if (cloudDb) cloudDb.collection('outlets').doc(id).set({ menu: [], orders: [], schemes: [], tableBookings: [] }, { merge: true }).catch(() => {});
@@ -3861,7 +4935,7 @@
       renderSuperAdminOutlets();
       updateHeaderBranding();
       if (currentRole === 'marketplace') renderMarketplaceView();
-      showToast(`Outlet "${name}" created (Empty Menu, Upload OFF, Dine-In OFF by default)!`, 'success');
+      showToast(`Outlet "${name}" created (Empty Menu, Upload/Dine-In/Waiter OFF by default)!`, 'success');
     };
 
     function getOutletMonthlyCommissionStats(oid, monthPrefix, customOrdersList = null) {
@@ -3918,6 +4992,7 @@
         if (o.walletBalance === undefined) o.walletBalance = 1000;
         if (o.photoUploadEnabled === undefined) o.photoUploadEnabled = false;
         const dineInOn = isOutletDineInEnabled(o.id);
+        const waiterOn = isOutletWaiterRoleAllowedBySA(o.id);
         const isSuspended = o.active === false;
         const directUrl = `${baseUrl}?outlet=${encodeURIComponent(o.id)}`;
         const stats = getOutletMonthlyCommissionStats(o.id, curMonth);
@@ -3941,8 +5016,12 @@
                 <button type="button" onclick="toggleOutletPhotoUpload('${escapeJsSingle(o.id)}')" class="px-2 py-1 rounded-lg font-extrabold shrink-0 ${o.photoUploadEnabled ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-stone-800 text-stone-400 border border-stone-700'}">${o.photoUploadEnabled ? '📷 Upload: ON' : '📷 Upload: OFF'}</button>
               </div>
               <div class="flex items-center justify-between gap-1.5 pt-1 border-t border-stone-800/80">
-                <span class="text-stone-400">Dine On Table (QR + Waiter):</span>
+                <span class="text-stone-400">Dine On Table (QR):</span>
                 <button type="button" onclick="toggleOutletDineIn('${escapeJsSingle(o.id)}')" class="px-2 py-1 rounded-lg font-extrabold shrink-0 ${dineInOn ? 'bg-indigo-500/25 text-indigo-200 border border-indigo-400/50' : 'bg-stone-800 text-stone-400 border border-stone-700'}">${dineInOn ? '🍽️ Dine-In: ON' : '🍽️ Dine-In: OFF'}</button>
+              </div>
+              <div class="flex items-center justify-between gap-1.5 pt-1 border-t border-stone-800/80">
+                <span class="text-stone-400">Waiter Login Role:</span>
+                <button type="button" onclick="toggleOutletWaiterRole('${escapeJsSingle(o.id)}')" class="px-2 py-1 rounded-lg font-extrabold shrink-0 ${waiterOn ? 'bg-purple-500/30 text-purple-200 border border-purple-400/50' : 'bg-stone-800 text-stone-400 border border-stone-700'}">${waiterOn ? '🧑‍🍳 Waiter: ON' : '🧑‍🍳 Waiter: OFF'}</button>
               </div>
               ${o.billingModel === 'COMMISSION' ? `
                 <div class="flex items-center justify-between text-stone-400 pt-1 border-t border-stone-800/80">
@@ -3965,7 +5044,7 @@
     }
 
     // =========================================================================
-    // 9. QR SHARE & TABLE BOOKING FLOOR MAP
+    // 10. QR SHARE & TABLE BOOKING FLOOR MAP
     // =========================================================================
     window.openQrShareModal = function(customUrl = null) {
       const url = customUrl || (currentRole === 'marketplace' ? window.location.href.split('?')[0] : `${window.location.href.split('?')[0]}?outlet=${encodeURIComponent(currentOutletId)}`);
@@ -4032,12 +5111,13 @@
     };
 
     // =========================================================================
-    // 10. INITIAL BOOTSTRAP
+    // 11. INITIAL BOOTSTRAP
     // =========================================================================
     window.onload = function() {
       try {
         const dEl = document.getElementById('header-live-date');
         if (dEl) dEl.textContent = 'Date: ' + new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+        setVoiceLanguage(voiceLang);
         loadOutletState(currentOutletId);
         switchRoleView(currentRole);
         cloudHydrateFromFirestore();
