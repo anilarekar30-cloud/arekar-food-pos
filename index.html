@@ -616,7 +616,7 @@
           </div>
 
           <!-- Add New Dish Form -->
-          <div class="grid grid-cols-1 sm:grid-cols-7 gap-2 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-8 gap-2 text-xs">
             <input id="new-dish-name" type="text" placeholder="Dish Name (English) *" class="px-3 py-2 rounded-xl border border-stone-300" />
             <input id="new-dish-marathi" type="text" placeholder="मराठी नाव" class="px-3 py-2 rounded-xl border border-stone-300" />
             <input id="new-dish-cat" type="text" value="Main Course Meals" placeholder="Category" class="px-3 py-2 rounded-xl border border-stone-300" />
@@ -626,6 +626,13 @@
             </select>
             <input id="new-dish-price" type="number" placeholder="Price ₹ *" class="px-3 py-2 rounded-xl border border-stone-300" />
             <input id="new-dish-packing" type="number" value="10" placeholder="Packing ₹" class="px-3 py-2 rounded-xl border border-stone-300" />
+            <select id="new-dish-gst" title="Inclusive GST %" class="px-2.5 py-2 rounded-xl border border-amber-300 font-bold bg-amber-50 text-amber-950">
+              <option value="0">GST 0%</option>
+              <option value="5" selected>GST 5%</option>
+              <option value="12">GST 12%</option>
+              <option value="18">GST 18%</option>
+              <option value="28">GST 28%</option>
+            </select>
             <button type="button" onclick="addNewMenuDish()" class="px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-extrabold">+ Add Dish</button>
           </div>
         </div>
@@ -770,7 +777,7 @@
             <p id="rep-pos-sales-sub" class="text-[10px] font-bold text-stone-500 mt-0.5">Walk-In POS: ₹0</p>
           </div>
           <div class="soft-card rounded-3xl p-4">
-            <p class="text-[11px] text-stone-500 font-bold">Inclusive GST (5%)</p>
+            <p class="text-[11px] text-stone-500 font-bold">Inclusive GST (Item-wise)</p>
             <p id="rep-total-gst" class="text-xl sm:text-2xl font-black text-orange-600 mt-1">₹0</p>
             <p id="rep-total-orders" class="text-[10px] font-bold text-emerald-700 mt-0.5">0 Active Orders</p>
           </div>
@@ -781,10 +788,13 @@
           </div>
         </div>
 
-        <!-- Registration Fee Status & Actions -->
+        <!-- Registration Fee Status, GSTIN & Actions -->
         <div class="soft-card rounded-3xl p-4 flex flex-wrap items-center justify-between gap-3">
-          <div class="space-y-1">
-            <h3 class="font-black text-sm text-stone-900">📊 GST Register, Registration Fee &amp; Platform Commission Summary</h3>
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="font-black text-sm text-stone-900">📊 GST Register, Registration Fee &amp; Platform Commission Summary</h3>
+              <button id="rep-gstin-badge" type="button" onclick="switchOwnerTab('settings');setTimeout(()=>document.getElementById('set-outlet-gst')?.focus(),120)" class="px-3 py-1 rounded-full bg-amber-100 text-amber-950 border border-amber-300 text-[11px] font-black transition">⚠️ GSTIN Not Set — Settings मध्ये जोडा</button>
+            </div>
             <p id="rep-regfee-status-text" class="text-xs font-bold text-stone-600">One-Time Registration Fee: ₹1500</p>
           </div>
           <div class="flex gap-2 flex-wrap">
@@ -794,29 +804,80 @@
           </div>
         </div>
 
-        <!-- Daily Reports Breakdown Table -->
+        <!-- Filter Bar for Daily Summary & Customer Sales Register -->
+        <div class="soft-card rounded-3xl p-3.5 flex flex-wrap items-end gap-2.5 text-xs bg-stone-50/70">
+          <div class="flex-1 min-w-[200px]">
+            <label class="block font-bold text-stone-600 mb-1">🔎 Filter by Customer Name, Mobile No. or Order ID</label>
+            <input id="rep-filter-customer" type="text" oninput="renderGstReportsPanel()" placeholder="ग्राहकाचे नाव, मोबाईल नंबर किंवा Order ID टाका..." class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white font-semibold focus:outline-none focus:ring-2 focus:ring-orange-500" />
+          </div>
+          <div class="min-w-[155px]">
+            <label class="block font-bold text-stone-600 mb-1">Sale Type (चॅनेल)</label>
+            <select id="rep-filter-channel" onchange="renderGstReportsPanel()" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white font-bold">
+              <option value="ALL">All Sales (सर्व विक्री)</option>
+              <option value="COUNTER">Counter Sale (POS)</option>
+              <option value="DINEIN">Table Dine-In (टेबल)</option>
+              <option value="ONLINE">Online Sale (Pickup/Del)</option>
+            </select>
+          </div>
+          <div class="min-w-[140px]">
+            <label class="block font-bold text-stone-600 mb-1">Date (तारीख)</label>
+            <input id="rep-filter-date" type="date" onchange="renderGstReportsPanel()" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white font-bold" />
+          </div>
+          <button type="button" onclick="clearGstReportFilters()" class="px-3.5 py-2 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-800 font-extrabold shrink-0">✕ Clear Filter</button>
+        </div>
+
+        <!-- Daily Reports Breakdown Table (Counter / Table Dine / Online) -->
         <div class="soft-card rounded-3xl p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 class="font-black text-sm text-stone-900">📅 Daily Reports Breakdown (दैनंदिन विक्री व कमिशन गोषवारा)</h3>
-              <p class="text-[11px] text-stone-500">फक्त Online Orders वर कमिशन मोजले जाते (Walk-In POS आणि Cancelled ऑर्डर्स वगळून, कमाल मर्यादा Cap लागू).</p>
+              <h3 class="font-black text-sm text-stone-900">📅 Daily Sales Report (Counter • Table Dine • Online)</h3>
+              <p class="text-[11px] text-stone-500">Counter Sale = Walk-In POS • Table Dine = Dine-In Orders • Online Sale = Customer Pickup/Delivery. कमिशन फक्त Online (non-POS) ऑर्डर्सवर मोजले जाते.</p>
             </div>
             <span id="rep-daily-days-badge" class="px-2.5 py-1 rounded-full bg-stone-100 text-stone-700 text-[11px] font-extrabold">0 Days</span>
           </div>
           <div class="overflow-x-auto">
-            <table class="w-full text-xs text-left border-collapse">
+            <table class="w-full text-xs text-left border-collapse min-w-[680px]">
               <thead>
                 <tr class="border-b-2 border-stone-200 text-stone-500 uppercase text-[10px] tracking-wide">
                   <th class="py-2 px-2">Date</th>
                   <th class="py-2 px-2 text-right">Orders</th>
+                  <th class="py-2 px-2 text-right text-stone-800">Counter Sale</th>
+                  <th class="py-2 px-2 text-right text-indigo-700">Table Dine</th>
+                  <th class="py-2 px-2 text-right text-blue-700">Online Sale</th>
                   <th class="py-2 px-2 text-right">Gross Sales</th>
-                  <th class="py-2 px-2 text-right">GST (5%)</th>
-                  <th class="py-2 px-2 text-right">Online Sales</th>
-                  <th class="py-2 px-2 text-right">POS Sales</th>
+                  <th class="py-2 px-2 text-right">GST Amt</th>
                   <th id="rep-th-comm-pct" class="py-2 px-2 text-right text-orange-700">Est. Comm (4%)</th>
                 </tr>
               </thead>
               <tbody id="rep-daily-summary-tbody" class="divide-y divide-stone-100 tabular-nums font-semibold"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Detailed Customer-Wise Sales Ledger Table -->
+        <div class="soft-card rounded-3xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-black text-sm text-stone-900">👥 Customer-Wise Sales &amp; GST Register (ग्राहक नाव व नंबर यादी)</h3>
+              <p class="text-[11px] text-stone-500">वरच्या फिल्टरने ग्राहकाचे नाव, मोबाईल नंबर, तारीख किंवा Sale Type नुसार त्वरित शोधा.</p>
+            </div>
+            <span id="rep-ledger-count-badge" class="px-2.5 py-1 rounded-full bg-orange-100 text-orange-900 text-[11px] font-extrabold tabular-nums">0 Bills</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse min-w-[740px]">
+              <thead>
+                <tr class="border-b-2 border-stone-200 text-stone-500 uppercase text-[10px] tracking-wide">
+                  <th class="py-2 px-2">Date / Time</th>
+                  <th class="py-2 px-2">Order ID</th>
+                  <th class="py-2 px-2">Customer Name</th>
+                  <th class="py-2 px-2">Mobile No.</th>
+                  <th class="py-2 px-2">Sale Type</th>
+                  <th class="py-2 px-2 text-right">GST (₹ / %)</th>
+                  <th class="py-2 px-2">Payment</th>
+                  <th class="py-2 px-2 text-right">Total (₹)</th>
+                </tr>
+              </thead>
+              <tbody id="rep-customer-ledger-tbody" class="divide-y divide-stone-100 tabular-nums font-semibold"></tbody>
             </table>
           </div>
         </div>
@@ -833,8 +894,11 @@
             <div><label class="block font-bold text-stone-600 mb-1">Free Delivery Above ₹</label><input id="set-free-del" type="number" class="w-full px-3 py-2 rounded-xl border border-stone-300" /></div>
             <div><label class="block font-bold text-stone-600 mb-1">Default Delivery Fee ₹</label><input id="set-del-fee" type="number" class="w-full px-3 py-2 rounded-xl border border-stone-300" /></div>
             <div><label class="block font-bold text-stone-600 mb-1">FSSAI License No. (Prints on Bill)</label><input id="set-outlet-fssai" type="text" maxlength="20" placeholder="e.g., 11523045000123" class="w-full px-3 py-2 rounded-xl border border-stone-300 font-mono font-bold" /></div>
+            <div><label class="block font-bold text-stone-600 mb-1">GST Number / GSTIN (Prints on Bill)</label><input id="set-outlet-gst" type="text" maxlength="15" oninput="this.value=this.value.toUpperCase()" placeholder="e.g., 27ABCDE1234F1Z5" class="w-full px-3 py-2 rounded-xl border border-orange-300 bg-orange-50/40 font-mono font-bold uppercase focus:outline-none focus:ring-2 focus:ring-orange-500" /></div>
+            <div><label class="block font-bold text-stone-600 mb-1">Default Item GST % (Inclusive)</label><select id="set-default-gst-pct" class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-amber-50/60 font-black text-amber-950"><option value="0">0% (Exempt / Composite)</option><option value="5" selected>5% (Standard Restaurant GST)</option><option value="12">12%</option><option value="18">18%</option><option value="28">28%</option></select></div>
             <div><label class="block font-bold text-stone-600 mb-1">Part Payment Online % (10–90%)</label><input id="set-part-pay-pct" type="number" min="10" max="90" value="50" placeholder="50, 60, 75..." class="w-full px-3 py-2 rounded-xl border border-stone-300 font-black" /></div>
             <div><label class="block font-bold text-stone-600 mb-1">Kitchen Waiter Count (1..N)</label><input id="set-waiter-count" type="number" min="1" max="30" value="6" class="w-full px-3 py-2 rounded-xl border border-stone-300 font-black" /></div>
+            <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[10px] font-bold text-amber-900 flex items-center">ℹ️ सर्व किमती GST Inclusive आहेत. प्रत्येक पदार्थाचा GST % तुम्ही <strong>Menu &amp; Stock</strong> मधून स्वतंत्र बदलू शकता.</div>
             <div><label class="block font-bold text-stone-600 mb-1">Shop Google Latitude</label><input id="set-shop-lat" type="text" class="w-full px-3 py-2 rounded-xl border border-stone-300 font-mono" /></div>
             <div><label class="block font-bold text-stone-600 mb-1">Shop Google Longitude</label><input id="set-shop-lng" type="text" class="w-full px-3 py-2 rounded-xl border border-stone-300 font-mono" /></div>
             <div class="flex items-end"><button type="button" onclick="pinCurrentShopGps()" class="w-full py-2 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold">📍 Pin Shop GPS Location</button></div>
@@ -946,24 +1010,24 @@
               <input id="set-outlet-theme-color" type="color" value="#ea580c" class="w-12 h-10 rounded-xl border border-stone-300 cursor-pointer" />
             </div>
           </div>
-
-          <div class="flex flex-wrap gap-4 pt-1 font-bold text-stone-700">
-            <label class="flex items-center gap-1.5"><input id="set-allow-own-container" type="checkbox" checked class="w-4 h-4 accent-emerald-600" /> Allow Own Container (₹0 Packing)</label>
-            <label class="flex items-center gap-1.5"><input id="set-pay-upi" type="checkbox" checked class="w-4 h-4 accent-orange-600" /> Full Online UPI</label>
-            <label class="flex items-center gap-1.5"><input id="set-pay-cod" type="checkbox" checked class="w-4 h-4 accent-orange-600" /> Cash / Pay Later</label>
-            <label class="flex items-center gap-1.5"><input id="set-pay-part" type="checkbox" checked class="w-4 h-4 accent-orange-600" /> Part Payment</label>
-            <label class="flex items-center gap-1.5"><input id="set-dinein-require-customer" type="checkbox" class="w-4 h-4 accent-indigo-600" /> Require Name &amp; Mobile in Dine-In</label>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block font-bold text-stone-600 mb-1">Price (₹) *</label>
+            <input id="edit-dish-price" type="number" min="1" class="w-full px-3 py-2 rounded-xl border border-stone-300 font-black" />
           </div>
-
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-stone-100">
-            <button type="button" onclick="saveOutletSettings()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black">💾 Save Outlet Settings</button>
-            <div class="flex gap-2 flex-wrap">
-              <button type="button" onclick="downloadOutletBackupJson()" class="px-3.5 py-2 rounded-xl bg-stone-900 text-white font-extrabold">📥 Download Backup (.json)</button>
-              <label class="cursor-pointer px-3.5 py-2 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-900 font-extrabold">
-                📤 Restore Backup
-                <input type="file" accept=".json" onchange="restoreOutletBackupJson(this)" class="hidden" />
-              </label>
-            </div>
+          <div>
+            <label class="block font-bold text-stone-600 mb-1">Packing Fee (₹)</label>
+            <input id="edit-dish-packing" type="number" min="0" class="w-full px-3 py-2 rounded-xl border border-stone-300 font-bold" />
+          </div>
+          <div>
+            <label class="block font-bold text-amber-900 mb-1">GST % (Incl.)</label>
+            <select id="edit-dish-gst" class="w-full px-2.5 py-2 rounded-xl border border-amber-300 bg-amber-50 font-black text-amber-950">
+              <option value="0">0%</option>
+              <option value="5">5%</option>
+              <option value="12">12%</option>
+              <option value="18">18%</option>
+              <option value="28">28%</option>
+            </select>
           </div>
         </div>
       </div>
@@ -1971,6 +2035,54 @@
       return true;
     }
 
+    function isPosOrder(ord) {
+      return Boolean(ord && (String(ord.id || '').startsWith('POS-') || ord.source === 'POS'));
+    }
+
+    function getOrderSaleChannel(ord) {
+      if (ord && ord.mode === 'DINEIN') return 'DINEIN';
+      if (isPosOrder(ord)) return 'COUNTER';
+      return 'ONLINE';
+    }
+
+    function getDefaultGstPct() {
+      const val = settings && settings.defaultGstPct !== undefined && settings.defaultGstPct !== '' ? Number(settings.defaultGstPct) : 5;
+      return isNaN(val) ? 5 : Math.max(0, Math.min(28, val));
+    }
+
+    function getItemGstPct(item) {
+      if (item && item.gstPct !== undefined && item.gstPct !== '' && !isNaN(Number(item.gstPct))) {
+        return Math.max(0, Math.min(28, Number(item.gstPct)));
+      }
+      return getDefaultGstPct();
+    }
+
+    function computeOrderInclusiveGst(ord) {
+      const grand = Math.max(0, Number(ord?.grandTotal || 0));
+      const items = Array.isArray(ord?.items) ? ord.items : [];
+      if (!items.length || grand <= 0) {
+        const defRate = getDefaultGstPct();
+        const gstAmt = defRate > 0 ? grand - (grand / (1 + defRate / 100)) : 0;
+        return { gstAmt, ratesLabel: `${defRate}%` };
+      }
+      let itemsGross = 0;
+      let itemsGst = 0;
+      const rateSet = new Set();
+      items.forEach(i => {
+        const lineAmt = Math.max(0, Number(i.price || 0) * Number(i.qty || 1));
+        const r = getItemGstPct(i);
+        rateSet.add(r);
+        itemsGross += lineAmt;
+        if (r > 0) itemsGst += lineAmt - (lineAmt / (1 + r / 100));
+      });
+      const ratio = itemsGross > 0 ? grand / itemsGross : 0;
+      const ratesArr = Array.from(rateSet).sort((a, b) => a - b).map(r => `${r}%`);
+      return {
+        gstAmt: itemsGst * ratio,
+        ratesLabel: ratesArr.join(', ') || `${getDefaultGstPct()}%`
+      };
+    }
+
     function getOutletMonthlyCommissionStats(oid, monthPrefix = new Date().toISOString().slice(0, 7), customOrdersList = null) {
       const meta = ensureOutletBillingDefaults(outletRegistry.find(o => o.id === oid) || {});
       const pct = Number(meta.commissionPct ?? 4);
@@ -2328,6 +2440,8 @@
         address: `${meta.city || 'Dahanu'} Main Road`,
         phone: meta.phone || '+91 98220 12345',
         upiId: 'arekarfood@upi',
+        gstNo: '',
+        defaultGstPct: 5,
         fssaiNo: '',
         partPayPercent: 50,
         dineInRequireCustomer: false,
@@ -2858,7 +2972,7 @@
         const target = voiceTargetRole === 'WAITER' ? waiterCart : cart;
         const ex = target.find(c => c.id === dish.id);
         if (ex) ex.qty += v.qty;
-        else target.push({ id: dish.id, name: dish.name, price: dish.price, packing: dish.packing || 0, qty: v.qty });
+        else target.push({ id: dish.id, name: dish.name, price: dish.price, packing: dish.packing || 0, gstPct: getItemGstPct(dish), qty: v.qty });
         addedCount += v.qty;
       });
       closeModal('modal-voice-match');
@@ -3158,7 +3272,7 @@
       document.getElementById('cust-outlet-name').textContent = settings.name || 'Food Outlet';
       const timingsBar = document.getElementById('cust-outlet-timings-bar');
       if (timingsBar) { timingsBar.innerHTML = buildTimingBadgesHtml(settings, true); timingsBar.classList.remove('hidden'); }
-      document.getElementById('cust-outlet-meta').textContent = `${settings.address || 'Dahanu'} • ${settings.phone || ''}${settings.fssaiNo ? ` • FSSAI: ${settings.fssaiNo}` : ''}`;
+      document.getElementById('cust-outlet-meta').textContent = `${settings.address || 'Dahanu'} • ${settings.phone || ''}${settings.gstNo ? ` • GSTIN: ${settings.gstNo}` : ''}${settings.fssaiNo ? ` • FSSAI: ${settings.fssaiNo}` : ''}`;
       const bannerEl = document.getElementById('cust-outlet-banner');
       if (bannerEl && settings.themeColor) bannerEl.style.borderBottom = `4px solid ${settings.themeColor}`;
       const statusPill = document.getElementById('cust-store-status-pill');
@@ -3283,7 +3397,7 @@
       if (!dish || dish.enabled === false || dish.available === false) return;
       const existing = cart.find(c => c.id === dishId);
       if (existing) existing.qty += 1;
-      else cart.push({ id: dish.id, name: dish.name, price: dish.price, packing: dish.packing || 0, qty: 1 });
+      else cart.push({ id: dish.id, name: dish.name, price: dish.price, packing: dish.packing || 0, gstPct: getItemGstPct(dish), qty: 1 });
       renderCartItems();
       showToast(`${dish.name} added to cart!`, 'success');
     };
@@ -3624,7 +3738,11 @@
       const dineInOn = isOutletDineInEnabled(currentOutletId);
       document.getElementById('owner-outlet-title').textContent = `${settings.name} — Owner POS`;
       const ownTimeLine = document.getElementById('owner-outlet-timings-line');
-      if (ownTimeLine) { ownTimeLine.innerHTML = buildTimingBadgesHtml(settings, true); ownTimeLine.classList.remove('hidden'); }
+      if (ownTimeLine) {
+        const gstBadge = settings.gstNo ? ` <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/15 border border-white/25 text-white text-xs font-black tracking-wide">🧾 GSTIN: ${escapeHtml(settings.gstNo)}</span>` : '';
+        ownTimeLine.innerHTML = buildTimingBadgesHtml(settings, true) + gstBadge;
+        ownTimeLine.classList.remove('hidden');
+      }
 
       // Always keep top-right corner commission badge live
       updateOwnerCommissionCornerBadge();
@@ -3842,10 +3960,11 @@
       if (!ord) return;
       const area = document.getElementById('print-receipt-area');
       const wLabel = ord.waiterNo ? `Waiter #${ord.waiterNo}${ord.waiterName ? ` (${ord.waiterName})` : ''}` : '';
-      const gstAmt = (Number(ord.grandTotal || 0) - Number(ord.grandTotal || 0) / 1.05).toFixed(2);
+      const gstInfo = computeOrderInclusiveGst(ord);
+      const gstAmt = gstInfo.gstAmt.toFixed(2);
       const tDet = getOutletTimingDetails(settings);
       area.innerHTML = type === 'KOT' ? `<div class="text-center border-b border-dashed pb-2"><p class="font-black text-base">*** KITCHEN KOT ***</p><p class="font-bold">${escapeHtml(settings.name)}</p><p>${escapeHtml(ord.date)} ${escapeHtml(ord.createdAt || '')}</p></div><div class="border-b border-dashed pb-2 font-bold"><p>Order: #${escapeHtml(ord.id)} • ${escapeHtml(ord.mode)} ${escapeHtml(ord.tableName || '')}</p>${wLabel ? `<p>Assigned: ${escapeHtml(wLabel)}</p>` : ''}${ord.note ? `<p>NOTE: ${escapeHtml(ord.note)}</p>` : ''}</div><div class="space-y-1 text-sm font-black pt-1">${ord.items.map(i => `<div class="flex justify-between"><span>${escapeHtml(i.name)}</span><span>×${i.qty}</span></div>`).join('')}</div>`
-        : `<div class="text-center border-b border-dashed pb-2"><p class="font-black text-sm">${escapeHtml(settings.name)}</p><p>${escapeHtml(settings.address || '')}</p><p>Ph: ${escapeHtml(settings.phone || '')}</p><p class="text-[10px]">Timings: ${escapeHtml(tDet.timingStr)}</p>${settings.fssaiNo ? `<p class="font-bold">FSSAI: ${escapeHtml(settings.fssaiNo)}</p>` : ''}<p class="font-bold mt-1">TAX INVOICE (GST 5% Incl.)</p></div><div class="border-b border-dashed pb-2"><p><strong>Bill:</strong> #${escapeHtml(ord.id)} | ${escapeHtml(ord.date)}</p><p><strong>Guest:</strong> ${escapeHtml(ord.customerName)} (${escapeHtml(ord.customerPhone || 'N/A')})</p></div><div class="border-b border-dashed pb-2 space-y-1">${ord.items.map(i => `<div class="flex justify-between"><span>${escapeHtml(i.name)} ×${i.qty}</span><span>₹${i.price * i.qty}</span></div>`).join('')}</div><div class="space-y-0.5"><div class="flex justify-between"><span>Subtotal</span><span>₹${ord.subtotal}</span></div>${ord.discount ? `<div class="flex justify-between"><span>Discount/Credit</span><span>-₹${ord.discount}</span></div>` : ''}${ord.packing ? `<div class="flex justify-between"><span>Packing</span><span>₹${ord.packing}</span></div>` : ''}${ord.delivery ? `<div class="flex justify-between"><span>Delivery</span><span>₹${ord.delivery}</span></div>` : ''}<div class="flex justify-between text-[10px]"><span>Incl. GST (5%)</span><span>₹${gstAmt}</span></div><div class="flex justify-between font-black text-sm pt-1 border-t border-dashed"><span>GRAND TOTAL</span><span>₹${ord.grandTotal}</span></div></div><p class="text-center text-[10px] pt-2">Thank you! Visit again 🙏</p>`;
+        : `<div class="text-center border-b border-dashed pb-2"><p class="font-black text-sm">${escapeHtml(settings.name)}</p><p>${escapeHtml(settings.address || '')}</p><p>Ph: ${escapeHtml(settings.phone || '')}</p><p class="text-[10px]">Timings: ${escapeHtml(tDet.timingStr)}</p>${settings.gstNo ? `<p class="font-bold">GSTIN: ${escapeHtml(settings.gstNo)}</p>` : ''}${settings.fssaiNo ? `<p class="font-bold">FSSAI: ${escapeHtml(settings.fssaiNo)}</p>` : ''}<p class="font-bold mt-1">TAX INVOICE (GST ${escapeHtml(gstInfo.ratesLabel)} Incl.)</p></div><div class="border-b border-dashed pb-2"><p><strong>Bill:</strong> #${escapeHtml(ord.id)} | ${escapeHtml(ord.date)}</p><p><strong>Guest:</strong> ${escapeHtml(ord.customerName)} (${escapeHtml(ord.customerPhone || 'N/A')})</p></div><div class="border-b border-dashed pb-2 space-y-1">${ord.items.map(i => `<div class="flex justify-between"><span>${escapeHtml(i.name)} ×${i.qty} (${getItemGstPct(i)}%)</span><span>₹${i.price * i.qty}</span></div>`).join('')}</div><div class="space-y-0.5"><div class="flex justify-between"><span>Subtotal</span><span>₹${ord.subtotal}</span></div>${ord.discount ? `<div class="flex justify-between"><span>Discount/Credit</span><span>-₹${ord.discount}</span></div>` : ''}${ord.packing ? `<div class="flex justify-between"><span>Packing</span><span>₹${ord.packing}</span></div>` : ''}${ord.delivery ? `<div class="flex justify-between"><span>Delivery</span><span>₹${ord.delivery}</span></div>` : ''}<div class="flex justify-between text-[10px]"><span>Incl. GST (${escapeHtml(gstInfo.ratesLabel)})</span><span>₹${gstAmt}</span></div><div class="flex justify-between font-black text-sm pt-1 border-t border-dashed"><span>GRAND TOTAL</span><span>₹${ord.grandTotal}</span></div></div><p class="text-center text-[10px] pt-2">Thank you! Visit again 🙏</p>`;
       document.body.classList.add('printing-receipt');
       window.print();
       setTimeout(() => document.body.classList.remove('printing-receipt'), 500);
@@ -3870,7 +3989,7 @@
       if (!dish) return;
       const ex = posCart.find(c => c.id === dishId);
       if (ex) ex.qty += 1;
-      else posCart.push({ id: dish.id, name: dish.name, price: dish.price, packing: dish.packing || 0, qty: 1 });
+      else posCart.push({ id: dish.id, name: dish.name, price: dish.price, packing: dish.packing || 0, gstPct: getItemGstPct(dish), qty: 1 });
       renderPosCart();
     };
 
@@ -3935,6 +4054,12 @@
                   <span class="text-[10px] font-bold text-stone-500">Pack ₹</span>
                   <input type="number" value="${item.packing || 0}" onchange="menu[${idx}].packing=Number(this.value||0);persistAllState();showToast('Packing updated!','success')" class="w-11 bg-transparent font-extrabold focus:outline-none tabular-nums" />
                 </label>
+                <label class="flex items-center gap-1 bg-amber-50 px-2 py-1 rounded-lg border border-amber-200" title="Item Inclusive GST %">
+                  <span class="text-[10px] font-bold text-amber-900">GST</span>
+                  <select onchange="menu[${idx}].gstPct=Number(this.value);persistAllState();showToast('GST % updated!','success')" class="bg-transparent font-black text-amber-950 focus:outline-none tabular-nums">
+                    ${[0, 5, 12, 18, 28].map(r => `<option value="${r}" ${getItemGstPct(item) === r ? 'selected' : ''}>${r}%</option>`).join('')}
+                  </select>
+                </label>
                 <button type="button" onclick="openEditMenuItemModal(${idx})" class="px-2.5 py-1 rounded-lg font-extrabold bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200">✏️ Edit</button>
                 <button type="button" onclick="menu[${idx}].available=(menu[${idx}].available===false);persistAllState();renderOwnerMenuList()" class="px-2.5 py-1 rounded-lg font-extrabold ${item.available !== false ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-700'}">${item.available !== false ? '● In Stock' : '● Sold Out'}</button>
                 <button type="button" onclick="removeSingleMenuItem(${idx})" class="px-2 py-1 rounded-lg font-extrabold bg-red-50 hover:bg-red-100 text-red-700 border border-red-200">🗑️</button>
@@ -3954,6 +4079,7 @@
       document.getElementById('edit-dish-diet').value = (item.diet || 'VEG').toUpperCase();
       document.getElementById('edit-dish-price').value = Number(item.price || 0);
       document.getElementById('edit-dish-packing').value = Number(item.packing || 0);
+      document.getElementById('edit-dish-gst').value = String(getItemGstPct(item));
       document.getElementById('modal-edit-menu-item')?.classList.remove('hidden');
     };
 
@@ -3969,6 +4095,7 @@
       item.diet = document.getElementById('edit-dish-diet').value || 'VEG';
       item.price = price;
       item.packing = Math.max(0, Number(document.getElementById('edit-dish-packing').value || 0));
+      item.gstPct = Math.max(0, Number(document.getElementById('edit-dish-gst')?.value ?? getDefaultGstPct()));
       if (isAutoGeneratedImageUrl(item.img)) item.img = getAuthenticDishImage(item.name, item.diet);
       editingMenuItemIdx = -1;
       persistAllState();
@@ -4023,17 +4150,19 @@
       const diet = document.getElementById('new-dish-diet')?.value || 'VEG';
       const price = Number(document.getElementById('new-dish-price').value || 0);
       const packing = Number(document.getElementById('new-dish-packing').value || 0);
+      const gstPct = Math.max(0, Number(document.getElementById('new-dish-gst')?.value ?? getDefaultGstPct()));
       if (!name || price <= 0) return showToast('Enter dish name and price.', 'error');
-      menu.push({ id: 'd_' + Date.now(), name, marathi, category, diet, price, packing, enabled: true, available: true, img: getAuthenticDishImage(name, diet) });
+      menu.push({ id: 'd_' + Date.now(), name, marathi, category, diet, price, packing, gstPct, enabled: true, available: true, img: getAuthenticDishImage(name, diet) });
       document.getElementById('new-dish-name').value = '';
       document.getElementById('new-dish-marathi').value = '';
       document.getElementById('new-dish-price').value = '';
+      document.getElementById('new-dish-gst').value = String(getDefaultGstPct());
       persistAllState(); renderOwnerMenuList(); renderCounterPosMenu();
-      showToast(`${name} added with automatic dish photo!`, 'success');
+      showToast(`${name} added (GST ${gstPct}%) with automatic dish photo!`, 'success');
     };
 
     window.downloadSampleMenuCsv = function() {
-      const blob = new Blob(['\uFEFFName,Marathi,Category,Diet,Price,Packing\nPaneer Tikka Masala,पनीर टिक्का मसाला,Main Course Meals,VEG,210,15'], { type: 'text/csv;charset=utf-8;' });
+      const blob = new Blob(['\uFEFFName,Marathi,Category,Diet,Price,Packing,GST_Pct\nPaneer Tikka Masala,पनीर टिक्का मसाला,Main Course Meals,VEG,210,15,5'], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'sample_menu.csv'; a.click();
     };
 
@@ -4050,7 +4179,8 @@
             const hasDietCol = cols.length >= 6;
             const dishName = cols[0].trim();
             const dishDiet = hasDietCol ? (cols[3] || 'VEG').trim().toUpperCase() : 'VEG';
-            menu.push({ id: 'csv_' + Date.now() + '_' + idx, name: dishName, marathi: (cols[1] || '').trim(), category: (cols[2] || 'Main Course Meals').trim(), diet: dishDiet, price: Number(hasDietCol ? cols[4] : cols[3]) || 50, packing: Number(hasDietCol ? cols[5] : cols[4]) || 10, enabled: true, available: true, img: getAuthenticDishImage(dishName, dishDiet) });
+            const dishGst = cols.length >= 7 && cols[6] !== '' && !isNaN(Number(cols[6])) ? Math.max(0, Number(cols[6])) : getDefaultGstPct();
+            menu.push({ id: 'csv_' + Date.now() + '_' + idx, name: dishName, marathi: (cols[1] || '').trim(), category: (cols[2] || 'Main Course Meals').trim(), diet: dishDiet, price: Number(hasDietCol ? cols[4] : cols[3]) || 50, packing: Number(hasDietCol ? cols[5] : cols[4]) || 10, gstPct: dishGst, enabled: true, available: true, img: getAuthenticDishImage(dishName, dishDiet) });
             added++;
           }
         });
@@ -4109,7 +4239,7 @@
       const chosen = Object.values(prefilledCatalogDrafts).filter(d => d.selected && d.name.trim() && d.price > 0);
       if (!chosen.length) return showToast('Tick at least one dish to add.', 'error');
       chosen.forEach((d, idx) => {
-        menu.push({ id: 'd_' + Date.now() + '_' + idx, name: d.name.trim(), marathi: d.marathi.trim(), category: d.subCategory, diet: d.diet, price: d.price, packing: Math.max(0, d.packing), enabled: true, available: true, img: d.img });
+        menu.push({ id: 'd_' + Date.now() + '_' + idx, name: d.name.trim(), marathi: d.marathi.trim(), category: d.subCategory, diet: d.diet, price: d.price, packing: Math.max(0, d.packing), gstPct: getDefaultGstPct(), enabled: true, available: true, img: d.img });
         d.selected = false;
       });
       persistAllState(); renderOwnerDashboard(); togglePrefilledMasterCatalogDrawer();
@@ -4154,7 +4284,7 @@
     window.importSelectedCatalogDishes = function() {
       const chosen = Object.values(catalogDraftEdits).filter(d => d.selected && d.name.trim() && d.price > 0);
       if (!chosen.length) return showToast('Tick at least one dish to import.', 'error');
-      chosen.forEach((d, idx) => menu.push({ id: 'imp_' + Date.now() + '_' + idx, name: d.name.trim(), marathi: d.marathi.trim(), category: d.category, diet: d.diet || 'VEG', price: d.price, packing: Math.max(0, d.packing), enabled: true, available: true, img: d.img }));
+      chosen.forEach((d, idx) => menu.push({ id: 'imp_' + Date.now() + '_' + idx, name: d.name.trim(), marathi: d.marathi.trim(), category: d.category, diet: d.diet || 'VEG', price: d.price, packing: Math.max(0, d.packing), gstPct: getDefaultGstPct(), enabled: true, available: true, img: d.img }));
       persistAllState(); renderOwnerDashboard(); toggleCrossOutletCatalogDrawer();
       showToast(`${chosen.length} dishes imported!`, 'success');
     };
@@ -4321,46 +4451,90 @@
     }
 
     // GST & DAILY COMMISSION SUMMARY REPORTS
-    function getDailyBreakdownRows(oid) {
+    window.clearGstReportFilters = function() {
+      const c = document.getElementById('rep-filter-customer');
+      const ch = document.getElementById('rep-filter-channel');
+      const dt = document.getElementById('rep-filter-date');
+      if (c) c.value = '';
+      if (ch) ch.value = 'ALL';
+      if (dt) dt.value = '';
+      renderGstReportsPanel();
+    };
+
+    function getFilteredReportOrders() {
+      const q = (document.getElementById('rep-filter-customer')?.value || '').trim().toLowerCase();
+      const ch = document.getElementById('rep-filter-channel')?.value || 'ALL';
+      const dt = (document.getElementById('rep-filter-date')?.value || '').trim();
+      const isFiltered = Boolean(q || ch !== 'ALL' || dt);
+      const list = orders.filter(o => {
+        if (o.status === 'CANCELLED') return false;
+        if (dt && (o.date || '') !== dt) return false;
+        if (ch !== 'ALL' && getOrderSaleChannel(o) !== ch) return false;
+        if (q) {
+          const hay = `${o.customerName || ''} ${o.customerPhone || ''} ${o.id || ''} ${o.tableName || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+      return { list, isFiltered };
+    }
+
+    function getDailyBreakdownRows(oid, sourceOrders = null) {
       const curMonth = new Date().toISOString().slice(0, 7);
       const st = getOutletMonthlyCommissionStats(oid, curMonth, orders);
+      const list = sourceOrders || orders.filter(o => o.status !== 'CANCELLED');
       const byDate = {};
-      orders.filter(o => o.status !== 'CANCELLED').forEach(o => {
+      list.forEach(o => {
         const dt = o.date || new Date().toISOString().slice(0, 10);
-        if (!byDate[dt]) byDate[dt] = { date: dt, orderCount: 0, gross: 0, online: 0, pos: 0 };
+        if (!byDate[dt]) byDate[dt] = { date: dt, orderCount: 0, counterSale: 0, tableDine: 0, onlineSale: 0, gross: 0, gst: 0, commBase: 0 };
         const amt = Number(o.grandTotal || 0);
+        const channel = getOrderSaleChannel(o);
+        const gstAmt = computeOrderInclusiveGst(o).gstAmt;
         byDate[dt].orderCount += 1;
         byDate[dt].gross += amt;
-        if (isOnlineCommissionableOrder(o)) byDate[dt].online += amt;
-        else byDate[dt].pos += amt;
+        byDate[dt].gst += gstAmt;
+        if (channel === 'COUNTER') byDate[dt].counterSale += amt;
+        else if (channel === 'DINEIN') byDate[dt].tableDine += amt;
+        else byDate[dt].onlineSale += amt;
+        if (isOnlineCommissionableOrder(o)) byDate[dt].commBase += amt;
       });
       return Object.values(byDate).sort((a, b) => b.date.localeCompare(a.date)).map(row => ({
         ...row,
-        gst: Math.round(row.gross - (row.gross / 1.05)),
-        estComm: st.billingModel === 'FIXED' ? 0 : Math.round((row.online * st.pct) / 100)
+        gst: Number(row.gst.toFixed(2)),
+        estComm: st.billingModel === 'FIXED' ? 0 : Math.round((row.commBase * st.pct) / 100)
       }));
     }
 
     function renderGstReportsPanel() {
       const curMonth = new Date().toISOString().slice(0, 7);
       const st = getOutletMonthlyCommissionStats(currentOutletId, curMonth, orders);
-      const validOrders = orders.filter(o => o.status !== 'CANCELLED');
-      const gross = validOrders.reduce((s, o) => s + Number(o.grandTotal || 0), 0);
-      const posMonth = validOrders.filter(o => (o.date || '').startsWith(curMonth) && !isOnlineCommissionableOrder(o)).reduce((s, o) => s + Number(o.grandTotal || 0), 0);
-      const gst = Math.round(gross - (gross / 1.05));
+      const { list: filteredOrders, isFiltered } = getFilteredReportOrders();
+      const gross = filteredOrders.reduce((s, o) => s + Number(o.grandTotal || 0), 0);
+      const posMonth = orders.filter(o => o.status !== 'CANCELLED' && (o.date || '').startsWith(curMonth) && isPosOrder(o)).reduce((s, o) => s + Number(o.grandTotal || 0), 0);
+      const gst = filteredOrders.reduce((s, o) => s + computeOrderInclusiveGst(o).gstAmt, 0);
 
       document.getElementById('rep-total-sales').textContent = `₹${gross}`;
-      document.getElementById('rep-total-orders-sub').textContent = `${validOrders.length} Valid Orders`;
+      document.getElementById('rep-total-orders-sub').textContent = `${filteredOrders.length} Valid Orders${isFiltered ? ' (Filtered)' : ''}`;
       document.getElementById('rep-online-turnover').textContent = `₹${st.monthlyOnlineTurnover}`;
       document.getElementById('rep-pos-sales-sub').textContent = `Walk-In POS (${curMonth}): ₹${posMonth}`;
-      document.getElementById('rep-total-gst').textContent = `₹${gst}`;
-      document.getElementById('rep-total-orders').textContent = `${validOrders.length} Active Orders`;
+      document.getElementById('rep-total-gst').textContent = `₹${gst.toFixed(2)}`;
+      document.getElementById('rep-total-orders').textContent = `${filteredOrders.length} Active Orders`;
 
       document.getElementById('rep-comm-label').textContent = st.billingModel === 'FIXED' ? `Fixed Monthly Rent` : `Month-End Comm (${st.pct}%)`;
       document.getElementById('rep-month-commission').textContent = `₹${st.cappedCommission}`;
       document.getElementById('rep-comm-cap-note').textContent = st.billingModel === 'FIXED'
         ? `Fixed Plan • No % fee`
         : (st.capReached ? `✅ Upper Limit ₹${st.cap} Reached (Raw: ₹${st.rawCommission})` : `Upper Cap ₹${st.cap}/mo • Raw: ₹${st.rawCommission}`);
+
+      const gstBadgeEl = document.getElementById('rep-gstin-badge');
+      if (gstBadgeEl) {
+        gstBadgeEl.innerHTML = settings.gstNo
+          ? `🧾 GSTIN: <strong>${escapeHtml(settings.gstNo)}</strong>`
+          : `⚠️ GSTIN Not Set — Settings मध्ये जोडा`;
+        gstBadgeEl.className = settings.gstNo
+          ? 'px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300 text-[11px] font-black transition'
+          : 'px-3 py-1 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 text-[11px] font-black cursor-pointer transition';
+      }
 
       document.getElementById('rep-regfee-status-text').innerHTML = `One-Time Joining Registration Fee: <strong>₹${st.regFeeAmount}</strong> — ${
         st.regFeePaid
@@ -4369,33 +4543,73 @@
       } • Current Commission Rate: <strong>${st.pct}%</strong> (Max Cap <strong>₹${st.cap}/mo</strong>)`;
 
       document.getElementById('rep-th-comm-pct').textContent = st.billingModel === 'FIXED' ? `Comm (Fixed)` : `Est. Comm (${st.pct}%)`;
-      const rows = getDailyBreakdownRows(currentOutletId);
-      document.getElementById('rep-daily-days-badge').textContent = `${rows.length} Day${rows.length === 1 ? '' : 's'}`;
+      const rows = getDailyBreakdownRows(currentOutletId, filteredOrders);
+      document.getElementById('rep-daily-days-badge').textContent = `${rows.length} Day${rows.length === 1 ? '' : 's'}${isFiltered ? ' • Filtered' : ''}`;
       document.getElementById('rep-daily-summary-tbody').innerHTML = rows.length ? rows.map(r => `
         <tr class="hover:bg-stone-50">
           <td class="py-2 px-2 font-black text-stone-900">${escapeHtml(r.date)}</td>
           <td class="py-2 px-2 text-right">${r.orderCount}</td>
-          <td class="py-2 px-2 text-right">₹${r.gross}</td>
-          <td class="py-2 px-2 text-right text-stone-600">₹${r.gst}</td>
-          <td class="py-2 px-2 text-right text-blue-700 font-bold">₹${r.online}</td>
-          <td class="py-2 px-2 text-right text-stone-500">₹${r.pos}</td>
+          <td class="py-2 px-2 text-right text-stone-800 font-bold">₹${r.counterSale}</td>
+          <td class="py-2 px-2 text-right text-indigo-700 font-bold">₹${r.tableDine}</td>
+          <td class="py-2 px-2 text-right text-blue-700 font-bold">₹${r.onlineSale}</td>
+          <td class="py-2 px-2 text-right font-black text-stone-900">₹${r.gross}</td>
+          <td class="py-2 px-2 text-right text-stone-600">₹${r.gst.toFixed(2)}</td>
           <td class="py-2 px-2 text-right text-orange-700 font-black">₹${r.estComm}</td>
-        </tr>`).join('') : `<tr><td colspan="7" class="py-6 text-center text-stone-400">No transactions yet — clean slate ready for live sales!</td></tr>`;
+        </tr>`).join('') : `<tr><td colspan="8" class="py-6 text-center text-stone-400">No matching transactions found.</td></tr>`;
+
+      const ledgerBody = document.getElementById('rep-customer-ledger-tbody');
+      const ledgerBadge = document.getElementById('rep-ledger-count-badge');
+      if (ledgerBadge) ledgerBadge.textContent = `${filteredOrders.length} Bill${filteredOrders.length === 1 ? '' : 's'}`;
+      if (ledgerBody) {
+        ledgerBody.innerHTML = filteredOrders.length ? filteredOrders.map(o => {
+          const ch = getOrderSaleChannel(o);
+          const chBadge = ch === 'COUNTER'
+            ? `<span class="px-2 py-0.5 rounded-full bg-stone-200 text-stone-800 text-[10px] font-black">🧾 Counter Sale</span>`
+            : ch === 'DINEIN'
+              ? `<span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-900 text-[10px] font-black">🍽️ Table Dine${o.tableName ? ` (${escapeHtml(o.tableName)})` : ''}</span>`
+              : `<span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-900 text-[10px] font-black">📲 Online Sale</span>`;
+          const gInfo = computeOrderInclusiveGst(o);
+          return `
+            <tr class="hover:bg-stone-50">
+              <td class="py-2 px-2 text-stone-700 whitespace-nowrap">${escapeHtml(o.date || '')}<span class="block text-[10px] text-stone-400">${escapeHtml(o.createdAt || '')}</span></td>
+              <td class="py-2 px-2 font-mono font-bold text-stone-900">#${escapeHtml(o.id)}</td>
+              <td class="py-2 px-2 font-extrabold text-stone-900">${escapeHtml(o.customerName || 'Guest')}</td>
+              <td class="py-2 px-2 font-mono text-stone-700">${escapeHtml(o.customerPhone || '—')}</td>
+              <td class="py-2 px-2 whitespace-nowrap">${chBadge}</td>
+              <td class="py-2 px-2 text-right text-stone-700 whitespace-nowrap">₹${gInfo.gstAmt.toFixed(2)}<span class="block text-[10px] text-stone-400">${escapeHtml(gInfo.ratesLabel)}</span></td>
+              <td class="py-2 px-2 text-[11px] font-bold text-stone-700">${escapeHtml(o.closedPaymentMode || o.paymentMethod || '')}</td>
+              <td class="py-2 px-2 text-right font-black text-stone-900">₹${o.grandTotal}</td>
+            </tr>`;
+        }).join('') : `<tr><td colspan="8" class="py-6 text-center text-stone-400">No matching customer bills found.</td></tr>`;
+      }
       updateOwnerCommissionCornerBadge();
     }
 
     window.exportGstCsvReport = function() {
       const curMonth = new Date().toISOString().slice(0, 7);
       const st = getOutletMonthlyCommissionStats(currentOutletId, curMonth, orders);
-      const rows = [`OrderID,Date,Customer,Mode,OrderSource,Table,Waiter,Payment,Status,Subtotal,GST_5_Pct,EstComm_${st.pct}_Pct,GrandTotal`];
-      orders.forEach(o => {
-        const gst = (Number(o.grandTotal || 0) - Number(o.grandTotal || 0) / 1.05).toFixed(2);
+      const { list: filteredOrders } = getFilteredReportOrders();
+      const rows = [`OutletGSTIN,OrderID,Date,CustomerName,MobileNo,SaleChannel,Mode,Table,Waiter,Payment,Status,Subtotal,GST_Rates,GST_Amount,EstComm_${st.pct}_Pct,GrandTotal`];
+      filteredOrders.forEach(o => {
+        const gInfo = computeOrderInclusiveGst(o);
         const comm = isOnlineCommissionableOrder(o) && st.billingModel !== 'FIXED' ? Math.round((Number(o.grandTotal || 0) * st.pct) / 100) : 0;
-        const src = isOnlineCommissionableOrder(o) ? 'ONLINE' : 'POS';
-        rows.push(`${o.id},${o.date},"${(o.customerName || '').replace(/"/g, '""')}",${o.mode},${src},${o.tableName || ''},${o.waiterNo || ''},${o.closedPaymentMode || o.paymentMethod},${o.status},${o.subtotal},${gst},${comm},${o.grandTotal}`);
+        const ch = getOrderSaleChannel(o);
+        rows.push(`${settings.gstNo || ''},${o.id},${o.date},"${(o.customerName || '').replace(/"/g, '""')}",${o.customerPhone || ''},${ch},${o.mode},${o.tableName || ''},${o.waiterNo || ''},${o.closedPaymentMode || o.paymentMethod},${o.status},${o.subtotal},"${gInfo.ratesLabel}",${gInfo.gstAmt.toFixed(2)},${comm},${o.grandTotal}`);
       });
       const blob = new Blob(['\uFEFF' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${(settings.name || 'Outlet').replace(/\s+/g, '_')}_GST_Report.csv`; a.click();
+    };
+
+    window.exportDailyCommissionCsv = function() {
+      const curMonth = new Date().toISOString().slice(0, 7);
+      const st = getOutletMonthlyCommissionStats(currentOutletId, curMonth, orders);
+      const { list: filteredOrders } = getFilteredReportOrders();
+      const daily = getDailyBreakdownRows(currentOutletId, filteredOrders);
+      const rows = [`Date,Orders,CounterSale,TableDineSale,OnlineSale,GrossSales,GST_Amount,EstCommission_${st.pct}_Pct`];
+      daily.forEach(r => rows.push(`${r.date},${r.orderCount},${r.counterSale},${r.tableDine},${r.onlineSale},${r.gross},${r.gst.toFixed(2)},${r.estComm}`));
+      rows.push(`MONTH_TOTAL (${curMonth}),,,,,,,${st.cappedCommission} (Online: Rs ${st.monthlyOnlineTurnover} / Cap Rs ${st.cap})`);
+      const blob = new Blob(['\uFEFF' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${(settings.name || 'Outlet').replace(/\s+/g, '_')}_Daily_Sales_Commission.csv`; a.click();
     };
 
     window.exportDailyCommissionCsv = function() {
@@ -4429,11 +4643,11 @@
       document.getElementById('set-free-del').value = settings.freeDeliveryAbove ?? 500;
       document.getElementById('set-del-fee').value = settings.defaultDeliveryFee ?? 40;
       document.getElementById('set-outlet-fssai').value = settings.fssaiNo || '';
+      document.getElementById('set-outlet-gst').value = settings.gstNo || '';
+      document.getElementById('set-default-gst-pct').value = String(getDefaultGstPct());
       document.getElementById('set-part-pay-pct').value = settings.partPayPercent ?? 50;
-      document.getElementById('set-waiter-count').value = settings.waiterCount ?? 6;
-      document.getElementById('set-shop-lat').value = settings.lat || 19.9905;
-      document.getElementById('set-shop-lng').value = settings.lng || 72.7397;
-      document.getElementById('set-outlet-theme-color').value = settings.themeColor || '#ea580c';
+      const newDishGst = document.getElementById('new-dish-gst');
+      if (newDishGst && document.activeElement !== newDishGst) newDishGst.value = String(getDefaultGstPct());
       document.getElementById('set-logo-preview').src = settings.logoUrl || 'https://placehold.co/100x100/ea580c/ffffff?text=LOGO';
       document.getElementById('set-open-time').value = settings.openTime || '09:00';
       document.getElementById('set-close-time').value = settings.closeTime || '22:30';
@@ -4498,6 +4712,8 @@
       settings.freeDeliveryAbove = Number(document.getElementById('set-free-del').value || 500);
       settings.defaultDeliveryFee = Number(document.getElementById('set-del-fee').value || 40);
       settings.fssaiNo = (document.getElementById('set-outlet-fssai')?.value || '').trim();
+      settings.gstNo = (document.getElementById('set-outlet-gst')?.value || '').trim().toUpperCase();
+      settings.defaultGstPct = Math.max(0, Number(document.getElementById('set-default-gst-pct')?.value ?? 5));
       settings.partPayPercent = Math.min(90, Math.max(10, Number(document.getElementById('set-part-pay-pct')?.value || 50)));
       settings.waiterCount = Math.min(30, Math.max(1, Number(document.getElementById('set-waiter-count')?.value || 6)));
       settings.lat = Number(document.getElementById('set-shop-lat').value || 19.9905);
@@ -4624,7 +4840,7 @@
       const dish = menu.find(d => d.id === dishId);
       if (!dish) return;
       const ex = waiterCart.find(c => c.id === dishId);
-      if (ex) ex.qty += 1; else waiterCart.push({ id: dish.id, name: dish.name, price: dish.price, packing: dish.packing || 0, qty: 1 });
+      if (ex) ex.qty += 1; else waiterCart.push({ id: dish.id, name: dish.name, price: dish.price, packing: dish.packing || 0, gstPct: getItemGstPct(dish), qty: 1 });
       renderWaiterCart();
     };
     window.updateWaiterCartQty = function(idx, delta) { if (!waiterCart[idx]) return; waiterCart[idx].qty += delta; if (waiterCart[idx].qty <= 0) waiterCart.splice(idx, 1); renderWaiterCart(); };
