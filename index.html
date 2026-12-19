@@ -1010,26 +1010,25 @@
               <input id="set-outlet-theme-color" type="color" value="#ea580c" class="w-12 h-10 rounded-xl border border-stone-300 cursor-pointer" />
             </div>
           </div>
-        <div class="grid grid-cols-3 gap-2">
-          <div>
-            <label class="block font-bold text-stone-600 mb-1">Price (₹) *</label>
-            <input id="edit-dish-price" type="number" min="1" class="w-full px-3 py-2 rounded-xl border border-stone-300 font-black" />
+
+          <div class="flex flex-wrap gap-4 pt-1 font-bold text-stone-700">
+            <label class="flex items-center gap-1.5 cursor-pointer"><input id="set-allow-own-container" type="checkbox" checked class="w-4 h-4 accent-emerald-600" /> Allow Own Container (₹0 Packing)</label>
+            <label class="flex items-center gap-1.5 cursor-pointer"><input id="set-pay-upi" type="checkbox" checked class="w-4 h-4 accent-orange-600" /> Full Online UPI</label>
+            <label class="flex items-center gap-1.5 cursor-pointer"><input id="set-pay-cod" type="checkbox" checked class="w-4 h-4 accent-orange-600" /> Cash / Pay Later</label>
+            <label class="flex items-center gap-1.5 cursor-pointer"><input id="set-pay-part" type="checkbox" checked class="w-4 h-4 accent-orange-600" /> Part Payment</label>
+            <label class="flex items-center gap-1.5 cursor-pointer text-indigo-900"><input id="set-dinein-require-customer" type="checkbox" class="w-4 h-4 accent-indigo-600" /> Require Name &amp; Mobile in Dine-In</label>
           </div>
-          <div>
-            <label class="block font-bold text-stone-600 mb-1">Packing Fee (₹)</label>
-            <input id="edit-dish-packing" type="number" min="0" class="w-full px-3 py-2 rounded-xl border border-stone-300 font-bold" />
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-stone-200">
+            <button type="button" onclick="saveOutletSettings()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black shadow-sm transition">💾 Save Outlet Settings</button>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="downloadOutletBackupJson()" class="px-3.5 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white font-extrabold">📥 Download Backup (.json)</button>
+              <label class="cursor-pointer px-3.5 py-2 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-900 font-extrabold inline-flex items-center">
+                📤 Restore Backup
+                <input type="file" accept=".json" onchange="restoreOutletBackupJson(this)" class="hidden" />
+              </label>
+            </div>
           </div>
-          <div>
-            <label class="block font-bold text-amber-900 mb-1">GST % (Incl.)</label>
-            <select id="edit-dish-gst" class="w-full px-2.5 py-2 rounded-xl border border-amber-300 bg-amber-50 font-black text-amber-950">
-              <option value="0">0%</option>
-              <option value="5">5%</option>
-              <option value="12">12%</option>
-              <option value="18">18%</option>
-              <option value="28">28%</option>
-            </select>
-          </div>
-        </div>
       </div>
     </div>
 
@@ -1257,7 +1256,7 @@
             </select>
           </div>
         </div>
-        <div class="grid grid-cols-2 gap-2">
+        <div class="grid grid-cols-3 gap-2">
           <div>
             <label class="block font-bold text-stone-600 mb-1">Price (₹) *</label>
             <input id="edit-dish-price" type="number" min="1" class="w-full px-3 py-2 rounded-xl border border-stone-300 font-black" />
@@ -1265,6 +1264,16 @@
           <div>
             <label class="block font-bold text-stone-600 mb-1">Packing Fee (₹)</label>
             <input id="edit-dish-packing" type="number" min="0" class="w-full px-3 py-2 rounded-xl border border-stone-300 font-bold" />
+          </div>
+          <div>
+            <label class="block font-bold text-amber-900 mb-1">GST % (Incl.)</label>
+            <select id="edit-dish-gst" class="w-full px-2.5 py-2 rounded-xl border border-amber-300 bg-amber-50 font-black text-amber-950">
+              <option value="0">0%</option>
+              <option value="5">5%</option>
+              <option value="12">12%</option>
+              <option value="18">18%</option>
+              <option value="28">28%</option>
+            </select>
           </div>
         </div>
       </div>
@@ -4612,17 +4621,6 @@
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${(settings.name || 'Outlet').replace(/\s+/g, '_')}_Daily_Sales_Commission.csv`; a.click();
     };
 
-    window.exportDailyCommissionCsv = function() {
-      const curMonth = new Date().toISOString().slice(0, 7);
-      const st = getOutletMonthlyCommissionStats(currentOutletId, curMonth, orders);
-      const daily = getDailyBreakdownRows(currentOutletId);
-      const rows = [`Date,Orders,GrossSales,GST_5_Pct,OnlineTurnover,WalkInPOS,EstCommission_${st.pct}_Pct`];
-      daily.forEach(r => rows.push(`${r.date},${r.orderCount},${r.gross},${r.gst},${r.online},${r.pos},${r.estComm}`));
-      rows.push(`MONTH_TOTAL (${curMonth}),,, ,${st.monthlyOnlineTurnover}, ,${st.cappedCommission} (Cap Rs ${st.cap})`);
-      const blob = new Blob(['\uFEFF' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${(settings.name || 'Outlet').replace(/\s+/g, '_')}_Daily_Commission.csv`; a.click();
-    };
-
     // Settings
     window.refreshSettingsTimingPreview = function() {
       const temp = {
@@ -4646,6 +4644,10 @@
       document.getElementById('set-outlet-gst').value = settings.gstNo || '';
       document.getElementById('set-default-gst-pct').value = String(getDefaultGstPct());
       document.getElementById('set-part-pay-pct').value = settings.partPayPercent ?? 50;
+      document.getElementById('set-waiter-count').value = settings.waiterCount ?? 6;
+      document.getElementById('set-shop-lat').value = settings.lat ?? 19.9905;
+      document.getElementById('set-shop-lng').value = settings.lng ?? 72.7397;
+      document.getElementById('set-outlet-theme-color').value = settings.themeColor || '#ea580c';
       const newDishGst = document.getElementById('new-dish-gst');
       if (newDishGst && document.activeElement !== newDishGst) newDishGst.value = String(getDefaultGstPct());
       document.getElementById('set-logo-preview').src = settings.logoUrl || 'https://placehold.co/100x100/ea580c/ffffff?text=LOGO';
