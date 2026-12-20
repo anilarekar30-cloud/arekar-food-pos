@@ -36,12 +36,28 @@
     .cart-scroll::-webkit-scrollbar-track { background: #f5f5f4; border-radius: 99px; }
     .cart-scroll::-webkit-scrollbar-thumb { background: #d6d3d1; border-radius: 99px; }
     .cart-scroll::-webkit-scrollbar-thumb:hover { background: #a8a29e; }
+
     /* Subtle pulsing animation for voice recording */
     @keyframes micPulse {
       0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55); }
       50% { box-shadow: 0 0 0 10px rgba(220, 38, 38, 0); }
     }
     .mic-recording { animation: micPulse 1.3s infinite; }
+
+    /* Instant visual feedback pulse when an item is added to cart */
+    @keyframes cartPop {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.18); }
+      100% { transform: scale(1); }
+    }
+    .cart-pop { animation: cartPop 0.32s ease-out; }
+
+    /* Brief highlight ring when scrolling to cart on mobile */
+    @keyframes cartHighlight {
+      0%, 100% { box-shadow: 0 1px 3px rgba(28,25,23,0.04); }
+      50% { box-shadow: 0 0 0 4px rgba(234, 88, 12, 0.45); }
+    }
+    .cart-highlight { animation: cartHighlight 0.9s ease-in-out 2; }
 
     /* Print Styles for Thermal KOT / GST Tax Invoice & Batch Sheet */
     @media print {
@@ -98,7 +114,7 @@
 
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 flex-wrap">
-            <h1 id="header-brand-title" class="font-black text-sm sm:text-base tracking-tight text-stone-900 truncate max-w-[185px] sm:max-w-none">DAHANU FOOD MARKET PLACE</h1>
+            <h1 id="header-brand-title" class="font-black text-sm sm:text-base tracking-tight text-stone-900 truncate max-w-[165px] sm:max-w-none">DAHANU FOOD MARKET PLACE</h1>
             <span id="header-outlet-count-badge" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold shrink-0">• 2 OUTLETS</span>
             <span id="header-sync-badge" class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold shrink-0">• Connecting...</span>
           </div>
@@ -106,10 +122,15 @@
         </div>
       </div>
 
-      <!-- Right: Exit SA (if unlocked) + Date + Share QR -->
+      <!-- Right: Multi-Outlet Saved Carts + Exit SA + Date + Share QR -->
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="btn-header-multi-carts" type="button" onclick="openMultiCartsModal()" title="View Saved Carts Across Outlets" class="hidden px-2.5 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-extrabold items-center gap-1 shadow-sm transition">
+          <span>🛒</span>
+          <span class="hidden sm:inline">My Carts</span>
+          <span id="header-multi-carts-badge" class="px-1.5 py-0.2 rounded-full bg-amber-300 text-stone-950 text-[10px] font-black tabular-nums">0</span>
+        </button>
         <button id="btn-header-exit-sa" type="button" onclick="lockSuperAdminSession()" class="hidden px-2.5 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-amber-300 text-[11px] font-extrabold">🔒 Exit SA</button>
-        <div class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-stone-900 text-amber-300 text-xs font-bold tabular-nums">
+        <div class="hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-stone-900 text-amber-300 text-xs font-bold tabular-nums">
           <span>📅</span>
           <span id="header-live-date">Date: Today</span>
         </div>
@@ -365,7 +386,7 @@
     <!-- ----------------------------------------------------------------- -->
     <!-- VIEW 2: CUSTOMER OUTLET ORDERING STOREFRONT                       -->
     <!-- ----------------------------------------------------------------- -->
-    <div id="view-customer" class="hidden space-y-4">
+    <div id="view-customer" class="hidden space-y-4 pb-20 md:pb-2">
       <!-- Outlet Hero Banner -->
       <div id="cust-outlet-banner" class="rounded-3xl bg-stone-900 text-white p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 shadow-md">
         <div class="space-y-1.5 min-w-0">
@@ -411,14 +432,14 @@
         <button type="button" onclick="toggleCustomerMenuVisibility(false)" class="px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-black">🍽️ Show Menu / मेन्यू दाखवा</button>
       </div>
 
-      <!-- Main Menu + Independent Scrolling Cart Grid -->
-      <div id="cust-main-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <!-- Main Menu + Independent Scrolling Side Cart Grid (SIDE-BY-SIDE FROM md: 768px!) -->
+      <div id="cust-main-grid" class="grid grid-cols-1 md:grid-cols-12 gap-4 lg:gap-5 items-start">
         <!-- LEFT: Menu Column (Collapsible!) -->
-        <div id="cust-menu-column" class="lg:col-span-7 space-y-3.5">
+        <div id="cust-menu-column" class="md:col-span-7 space-y-3.5 min-w-0">
           <!-- Search + Voice Ordering + Hide Menu Controls -->
           <div class="soft-card rounded-2xl p-3 space-y-2.5">
             <div class="flex flex-wrap items-center gap-2">
-              <input id="cust-menu-search" type="text" oninput="renderCustomerMenu()" placeholder="Search menu in English or मराठी..." class="flex-1 min-w-[160px] px-3.5 py-2 rounded-xl bg-stone-50 border border-stone-200 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-orange-500" />
+              <input id="cust-menu-search" type="text" oninput="renderCustomerMenu()" placeholder="Search menu in English or मराठी..." class="flex-1 min-w-[140px] px-3.5 py-2 rounded-xl bg-stone-50 border border-stone-200 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-orange-500" />
               <div class="flex items-center gap-1 bg-stone-100 p-1 rounded-xl shrink-0">
                 <button type="button" data-voice-lang="mr-IN" onclick="setVoiceLanguage('mr-IN')" class="voice-lang-btn px-2 py-1 rounded-lg text-[10px] font-black bg-orange-600 text-white">मराठी</button>
                 <button type="button" data-voice-lang="hi-IN" onclick="setVoiceLanguage('hi-IN')" class="voice-lang-btn px-2 py-1 rounded-lg text-[10px] font-black text-stone-600">हिन्दी</button>
@@ -432,22 +453,28 @@
             <div id="cust-category-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"></div>
           </div>
 
-          <div id="cust-menu-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+          <div id="cust-menu-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2 gap-3.5"></div>
         </div>
 
-        <!-- RIGHT: Independent Scrolling Order Cart Column -->
-        <div id="cust-cart-column" class="lg:col-span-5 soft-card rounded-3xl flex flex-col lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] overflow-hidden">
+        <!-- RIGHT: Independent Sticky Scrolling Order Cart Column (Always side-by-side at >= 768px!) -->
+        <div id="cust-cart-column" class="md:col-span-5 soft-card rounded-3xl flex flex-col md:sticky md:top-20 md:max-h-[calc(100vh-6rem)] overflow-hidden min-w-0">
           <!-- Cart Header (Fixed at top of cart) -->
-          <div class="px-4 py-3.5 border-b border-stone-200 flex items-center justify-between bg-stone-50 shrink-0">
-            <h3 class="font-black text-base text-stone-900 flex items-center gap-2">🛒 Your Order Cart</h3>
-            <div class="flex items-center gap-2">
-              <button type="button" onclick="toggleCustomerMenuVisibility(!isCustomerMenuHidden)" class="px-2.5 py-1 rounded-lg bg-white border border-stone-300 text-[11px] font-bold text-stone-700 hover:bg-stone-100" id="btn-cart-toggle-menu">Hide Menu</button>
+          <div class="px-4 py-3 border-b border-stone-200 flex flex-wrap items-center justify-between gap-2 bg-stone-50 shrink-0">
+            <h3 class="font-black text-sm lg:text-base text-stone-900 flex items-center gap-1.5">🛒 Your Order Cart</h3>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="toggleCustomerMenuVisibility(!isCustomerMenuHidden)" class="px-2.5 py-1 rounded-lg bg-white border border-stone-300 text-[10px] lg:text-[11px] font-bold text-stone-700 hover:bg-stone-100" id="btn-cart-toggle-menu">Hide Menu</button>
               <span id="cart-item-count" class="px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-800 text-xs font-extrabold tabular-nums">0 Items</span>
             </div>
           </div>
 
           <!-- Cart Inner Scrollable Body (Scrolls independently from Menu!) -->
-          <div class="p-4 space-y-4 overflow-y-auto cart-scroll flex-1">
+          <div class="p-3.5 lg:p-4 space-y-3.5 overflow-y-auto cart-scroll flex-1">
+            <!-- Notice when items are also saved in OTHER outlets -->
+            <div id="cart-other-outlets-strip" class="hidden p-2.5 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center justify-between gap-2 text-[11px]">
+              <span id="cart-other-outlets-text" class="font-bold text-indigo-950"></span>
+              <button type="button" onclick="openMultiCartsModal()" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-black text-[10px] shrink-0">पहा →</button>
+            </div>
+
             <!-- Combo Suggestion Hint -->
             <div id="cart-combo-hint-box" class="hidden p-2.5 rounded-xl bg-amber-50 border border-amber-300 text-[11px] font-extrabold text-amber-950"></div>
 
@@ -458,20 +485,20 @@
             <div class="space-y-2 pt-2 border-t border-stone-100">
               <p class="text-[11px] font-black text-stone-500 uppercase tracking-wider">1. Ordering Mode</p>
               <div class="grid grid-cols-3 gap-1.5">
-                <button id="mode-btn-PICKUP" type="button" onclick="setOrderMode('PICKUP')" class="py-2 px-1.5 rounded-xl border-2 border-orange-600 bg-orange-50 text-orange-900 text-[11px] font-extrabold">🛍️ Pickup</button>
-                <button id="mode-btn-DELIVERY" type="button" onclick="setOrderMode('DELIVERY')" class="py-2 px-1.5 rounded-xl border border-stone-200 bg-white text-stone-700 text-[11px] font-extrabold">🛵 Delivery</button>
-                <button id="mode-btn-DINEIN" type="button" onclick="setOrderMode('DINEIN')" class="py-2 px-1.5 rounded-xl border border-stone-200 bg-white text-stone-700 text-[11px] font-extrabold">🍽️ Dine-In</button>
+                <button id="mode-btn-PICKUP" type="button" onclick="setOrderMode('PICKUP')" class="py-2 px-1 rounded-xl border-2 border-orange-600 bg-orange-50 text-orange-900 text-[10px] lg:text-[11px] font-extrabold">🛍️ Pickup</button>
+                <button id="mode-btn-DELIVERY" type="button" onclick="setOrderMode('DELIVERY')" class="py-2 px-1 rounded-xl border border-stone-200 bg-white text-stone-700 text-[10px] lg:text-[11px] font-extrabold">🛵 Delivery</button>
+                <button id="mode-btn-DINEIN" type="button" onclick="setOrderMode('DINEIN')" class="py-2 px-1 rounded-xl border border-stone-200 bg-white text-stone-700 text-[10px] lg:text-[11px] font-extrabold">🍽️ Dine-In</button>
               </div>
 
               <label id="own-container-box" class="flex items-center gap-2 p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-900 cursor-pointer">
-                <input id="chk-own-container" type="checkbox" onchange="recalculateCartTotals()" class="w-4 h-4 accent-emerald-600 rounded" />
+                <input id="chk-own-container" type="checkbox" onchange="recalculateCartTotals()" class="w-4 h-4 accent-emerald-600 rounded shrink-0" />
                 <span>♻️ I will bring my own container / डबा (₹0 Packing Fee)</span>
               </label>
 
               <!-- Delivery Address + SEPARATE GPS Link Box -->
               <div id="delivery-address-box" class="hidden space-y-2 p-3 rounded-2xl bg-stone-50 border border-stone-200 text-xs">
                 <label class="block font-bold text-stone-600">Delivery Address (पत्ता) *</label>
-                <textarea id="cust-delivery-address" rows="2" placeholder="Enter complete flat/house no., building, landmark &amp; area..." class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-xs"></textarea>
+                <textarea id="cust-delivery-address" rows="2" oninput="saveCustomerProfileDraft()" placeholder="Enter complete flat/house no., building, landmark &amp; area..." class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-xs"></textarea>
                 <button type="button" onclick="detectCustomerDeliveryGps()" class="w-full py-2 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold flex items-center justify-center gap-1.5">
                   <span>📍 Deliver at My Current GPS Location</span>
                 </button>
@@ -479,12 +506,12 @@
                 <div id="cust-gps-link-wrap" class="hidden p-2.5 rounded-xl bg-blue-50 border border-blue-200 space-y-1">
                   <div class="flex items-center justify-between gap-2">
                     <span class="text-[10px] font-black text-blue-900">🗺️ Google Map GPS Link (Attached below address):</span>
-                    <div class="flex items-center gap-2">
+                    <div class="flex items-center gap-2 shrink-0">
                       <a id="cust-gps-open-link" href="#" target="_blank" rel="noopener" class="text-[10px] font-black text-blue-700 underline">Open</a>
                       <button type="button" onclick="clearCustomerDeliveryGps()" class="text-[10px] font-black text-red-600">✕ Remove</button>
                     </div>
                   </div>
-                  <input id="cust-gps-link-input" type="text" readonly placeholder="Google Maps link will appear here" class="w-full bg-white px-2 py-1 rounded-lg border border-blue-200 font-mono text-[10px] text-blue-950" />
+                  <input id="cust-gps-link-input" type="text" readonly autocomplete="off" placeholder="Google Maps link will appear here" class="w-full bg-white px-2 py-1 rounded-lg border border-blue-200 font-mono text-[10px] text-blue-950" />
                 </div>
               </div>
 
@@ -497,17 +524,20 @@
 
             <!-- Customer & Payment Details -->
             <div class="space-y-2 pt-2 border-t border-stone-100">
-              <p class="text-[11px] font-black text-stone-500 uppercase tracking-wider">2. Customer &amp; Payment Details</p>
-              <div class="grid grid-cols-2 gap-2">
-                <input id="cust-name" type="text" placeholder="Your Full Name *" class="px-3 py-2 rounded-xl border border-stone-300 text-xs font-medium" />
-                <input id="cust-phone" type="tel" maxlength="10" oninput="recalculateCartTotals()" placeholder="10-Digit Mobile *" class="px-3 py-2 rounded-xl border border-stone-300 text-xs font-medium" />
+              <div class="flex items-center justify-between gap-2">
+                <p class="text-[11px] font-black text-stone-500 uppercase tracking-wider">2. Customer &amp; Payment</p>
+                <button id="btn-clear-saved-profile" type="button" onclick="clearCustomerSavedProfile()" class="hidden text-[10px] font-bold text-stone-500 hover:text-red-600 underline">Clear Saved Details</button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <input id="cust-name" type="text" oninput="saveCustomerProfileDraft()" placeholder="Your Full Name *" class="w-full min-w-0 px-3 py-2 rounded-xl border border-stone-300 text-xs font-medium" />
+                <input id="cust-phone" type="tel" maxlength="10" oninput="saveCustomerProfileDraft();recalculateCartTotals()" placeholder="10-Digit Mobile *" class="w-full min-w-0 px-3 py-2 rounded-xl border border-stone-300 text-xs font-medium" />
               </div>
               <p id="cust-dinein-info-note" class="hidden text-[10px] font-bold text-indigo-900 bg-indigo-50 border border-indigo-200 px-2.5 py-1.5 rounded-xl">ℹ️ Dine-In मध्ये नाव/मोबाईल ऐच्छिक आहे (बिल ट्रॅक व डिपॉझिट अ‍ॅडजस्ट करण्यासाठी मोबाईल उपयुक्त ठरतो).</p>
 
               <div class="grid grid-cols-3 gap-1.5">
-                <button id="pay-btn-UPI" type="button" onclick="setPaymentMethod('UPI')" class="py-2 px-1.5 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-900 text-[11px] font-extrabold">📲 Pay Online (UPI)</button>
-                <button id="pay-btn-COD" type="button" onclick="setPaymentMethod('COD')" class="py-2 px-1.5 rounded-xl border border-stone-200 bg-white text-stone-700 text-[11px] font-extrabold">💵 Cash / Pay Later</button>
-                <button id="pay-btn-PART" type="button" onclick="setPaymentMethod('PART')" class="py-2 px-1.5 rounded-xl border border-stone-200 bg-white text-stone-700 text-[11px] font-extrabold">🌗 Part Pay</button>
+                <button id="pay-btn-UPI" type="button" onclick="setPaymentMethod('UPI')" class="py-2 px-1 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-900 text-[10px] lg:text-[11px] font-extrabold">📲 Pay Online</button>
+                <button id="pay-btn-COD" type="button" onclick="setPaymentMethod('COD')" class="py-2 px-1 rounded-xl border border-stone-200 bg-white text-stone-700 text-[10px] lg:text-[11px] font-extrabold">💵 Cash / Later</button>
+                <button id="pay-btn-PART" type="button" onclick="setPaymentMethod('PART')" class="py-2 px-1 rounded-xl border border-stone-200 bg-white text-stone-700 text-[10px] lg:text-[11px] font-extrabold">🌗 Part Pay</button>
               </div>
 
               <div id="upi-utr-box" class="space-y-2 p-2.5 rounded-2xl bg-emerald-50/80 border border-emerald-200 text-xs">
@@ -516,10 +546,10 @@
                   <div class="flex justify-between font-bold text-stone-600"><span>💵 Balance at Pickup / Counter:</span><span id="part-pay-bal-amt">₹0</span></div>
                 </div>
                 <div class="flex items-center justify-between gap-2 text-[11px] font-bold text-emerald-900 flex-wrap">
-                  <span>Pay to UPI: <strong id="cust-upi-id-label">arekarfood@upi</strong></span>
-                  <a id="cust-upi-deeplink" href="#" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-extrabold">Pay via UPI App</a>
+                  <span class="truncate">UPI: <strong id="cust-upi-id-label">arekarfood@upi</strong></span>
+                  <a id="cust-upi-deeplink" href="#" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-extrabold shrink-0">Pay via UPI App</a>
                 </div>
-                <input id="cust-utr-input" type="text" maxlength="16" placeholder="Enter 8–12 Digit UPI UTR / Ref No. *" class="w-full px-3 py-1.5 rounded-xl border border-emerald-300 bg-white text-xs font-mono" />
+                <input id="cust-utr-input" type="text" maxlength="16" autocomplete="off" placeholder="Enter 8–12 Digit UPI UTR / Ref No. *" class="w-full px-3 py-1.5 rounded-xl border border-emerald-300 bg-white text-xs font-mono" />
               </div>
               <p id="cust-pay-help-note" class="text-[10px] text-stone-500 font-semibold"></p>
             </div>
@@ -1233,8 +1263,8 @@
         <button type="button" onclick="exitRoleToCustomer()" class="px-3.5 py-2 rounded-xl bg-purple-800 hover:bg-purple-700 text-xs font-extrabold">Exit Waiter</button>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div class="lg:col-span-7 space-y-3">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+        <div class="md:col-span-7 space-y-3">
           <div class="soft-card rounded-2xl p-3 flex flex-wrap items-center gap-2 text-xs">
             <select id="waiter-table-select" onchange="waiterSelectedTableName=this.value;renderWaiterDashboard()" class="px-3 py-2 rounded-xl border border-purple-300 bg-purple-50 font-black"></select>
             <input id="waiter-menu-search" type="text" oninput="renderWaiterMenu()" placeholder="Search dish..." class="flex-1 min-w-[140px] px-3 py-2 rounded-xl border border-stone-300" />
@@ -1243,7 +1273,7 @@
           <div id="waiter-menu-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
         </div>
 
-        <div class="lg:col-span-5 space-y-3 text-xs">
+        <div class="md:col-span-5 space-y-3 text-xs">
           <div class="soft-card rounded-3xl p-4 space-y-3">
             <h3 class="font-black text-sm text-purple-950">📝 Current Table Order Draft</h3>
             <div id="waiter-cart-list" class="space-y-1.5 max-h-52 overflow-y-auto cart-scroll"></div>
@@ -1300,16 +1330,39 @@
     </div>
   </footer>
 
+  <!-- MOBILE FLOATING STICKY CART BAR (< 768px only) -->
+  <div id="mobile-sticky-cart-bar" class="hidden md:hidden fixed bottom-3 left-3 right-3 z-40 no-print">
+    <button type="button" onclick="scrollToCustomerCart()" class="w-full py-3 px-4 rounded-2xl bg-orange-600 hover:bg-orange-500 text-white shadow-2xl flex items-center justify-between gap-3 font-black text-sm border border-orange-400/60">
+      <span id="mobile-cart-summary-text" class="tabular-nums">🛒 0 Items • ₹0</span>
+      <span class="px-3 py-1 rounded-xl bg-white/20 text-xs font-extrabold">View Cart →</span>
+    </button>
+  </div>
+
   <!-- HIDDEN PRINT CONTAINERS -->
   <div id="print-receipt-area" class="hidden font-mono text-xs text-stone-900 space-y-2"></div>
   <div id="print-batch-sheet-area" class="hidden text-xs text-stone-900 space-y-3"></div>
 
-  <!-- TOAST NOTIFICATION -->
-  <div id="toast-banner" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-stone-900 text-white text-xs font-extrabold shadow-xl border border-stone-700 max-w-[92vw] text-center"></div>
+  <!-- TOAST NOTIFICATION (positioned above mobile cart bar on narrow screens) -->
+  <div id="toast-banner" class="hidden fixed bottom-20 md:bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-stone-900 text-white text-xs font-extrabold shadow-xl border border-stone-700 max-w-[92vw] text-center"></div>
 
   <!-- ===================================================================== -->
   <!-- MODALS (NO alert() OR confirm() USED ANYWHERE!)                       -->
   <!-- ===================================================================== -->
+
+  <!-- MULTI-OUTLET SAVED CARTS DRAWER MODAL (Option 1: Separate Saved Carts) -->
+  <div id="modal-multi-carts" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 space-y-3.5 shadow-2xl border border-orange-200 max-h-[90vh] flex flex-col">
+      <div class="flex items-start justify-between gap-2 border-b border-stone-100 pb-2.5">
+        <div>
+          <h3 class="font-black text-base text-stone-900">🛒 Saved Carts (All Outlets)</h3>
+          <p class="text-[11px] font-semibold text-stone-500">प्रत्येक आउटलेटचे कार्ट, UPI पेमेंट व GST बिल स्वतंत्र राहील.</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-multi-carts')" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 font-bold shrink-0">✕</button>
+      </div>
+      <div id="multi-carts-list" class="space-y-2.5 overflow-y-auto cart-scroll flex-1 pr-1 text-xs"></div>
+      <button type="button" onclick="closeModal('modal-multi-carts')" class="w-full py-2.5 rounded-xl bg-stone-900 text-white text-xs font-extrabold">Close</button>
+    </div>
+  </div>
 
   <!-- STEALTH PORTAL LOGIN MODAL -->
   <div id="modal-login" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
@@ -1654,7 +1707,7 @@
         <textarea id="poc-address" rows="2" placeholder="Enter complete flat/house no., landmark &amp; area..." class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-xs"></textarea>
         <button type="button" onclick="detectPreOrderGps()" class="w-full py-1.5 rounded-xl bg-blue-600 text-white font-extrabold">📍 Attach Current GPS Location Link</button>
         <div id="poc-gps-wrap" class="hidden flex items-center justify-between gap-2 bg-blue-50 border border-blue-200 px-2.5 py-1.5 rounded-xl">
-          <input id="poc-gps-link" type="text" readonly class="flex-1 bg-transparent font-mono text-[10px] text-blue-900" />
+          <input id="poc-gps-link" type="text" readonly autocomplete="off" class="flex-1 bg-transparent font-mono text-[10px] text-blue-900" />
           <button type="button" onclick="clearPreOrderGps()" class="text-red-600 font-extrabold text-[10px]">✕</button>
         </div>
       </div>
@@ -1674,7 +1727,7 @@
             <span>UPI: <strong id="poc-upi-id"></strong></span>
             <a id="poc-upi-link" href="#" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-extrabold">Pay via UPI App</a>
           </div>
-          <input id="poc-utr" type="text" maxlength="16" placeholder="Enter 8–12 Digit UPI UTR / Ref No. *" class="w-full px-3 py-1.5 rounded-xl border border-emerald-300 bg-white font-mono" />
+          <input id="poc-utr" type="text" maxlength="16" autocomplete="off" placeholder="Enter 8–12 Digit UPI UTR / Ref No. *" class="w-full px-3 py-1.5 rounded-xl border border-emerald-300 bg-white font-mono" />
         </div>
       </div>
       <div class="p-3 rounded-2xl bg-stone-900 text-white space-y-1 tabular-nums">
@@ -1759,7 +1812,7 @@
           <span class="font-black text-amber-950">Deposit Payable Now: <strong id="book-deposit-display" class="text-sm text-orange-700">₹200</strong></span>
           <a id="book-upi-pay-link" href="#" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-extrabold">📲 Pay Deposit via UPI</a>
         </div>
-        <input id="book-utr-input" type="text" maxlength="16" placeholder="Enter 8–12 Digit UPI Deposit UTR / Ref No. *" class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white font-mono" />
+        <input id="book-utr-input" type="text" maxlength="16" autocomplete="off" placeholder="Enter 8–12 Digit UPI Deposit UTR / Ref No. *" class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white font-mono" />
       </div>
       <button type="button" onclick="submitTableBooking()" class="w-full py-3.5 rounded-2xl bg-orange-600 hover:bg-orange-500 text-white font-black text-sm">✅ Pay Deposit &amp; Confirm Reservation</button>
     </div>
@@ -1783,6 +1836,8 @@
     };
 
     const CURRENT_IMG_VERSION = 2;
+    const CART_DRAFT_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours expiry for saved cart drafts
+    const PROFILE_DRAFT_KEY = 'arekar_customer_profile';
 
     function safeReadJson(key, fallback) {
       try {
@@ -2103,7 +2158,7 @@
     function getAuthenticDishImage(name = '', diet = 'VEG') {
       const n = String(name || '').toLowerCase();
 
-      // 1. Cold Drinks & Beverages FIRST (prevents matching generic food/solkadhi!)
+      // 1. Cold Drinks & Beverages FIRST
       if (n.includes('coca') || n.includes('coke')) return REAL_DISH_PHOTOS.COCA_COLA;
       if (n.includes('thums') || n.includes('thumbs')) return REAL_DISH_PHOTOS.THUMS_UP;
       if (n.includes('limca')) return REAL_DISH_PHOTOS.LIMCA;
@@ -2124,7 +2179,7 @@
       if (n.includes('coffee')) return REAL_DISH_PHOTOS.COFFEE;
       if (n.includes('tea') || n.includes('chai')) return REAL_DISH_PHOTOS.TEA;
 
-      // 2. Pasta & Spaghetti (UNIQUE for every Veg AND Chicken variant — BEFORE generic chicken fallback!)
+      // 2. Pasta & Spaghetti (UNIQUE for every Veg AND Chicken variant!)
       if (n.includes('chicken') && n.includes('spaghetti') && n.includes('aglio')) return REAL_DISH_PHOTOS.CHICKEN_SPAGHETTI_AGLIO;
       if (n.includes('chicken') && n.includes('spaghetti') && n.includes('marinara')) return REAL_DISH_PHOTOS.CHICKEN_SPAGHETTI_MARINARA;
       if (n.includes('chicken') && n.includes('spaghetti') && n.includes('carbonara')) return REAL_DISH_PHOTOS.CHICKEN_SPAGHETTI_CARBONARA;
@@ -2146,7 +2201,7 @@
       if (n.includes('white sauce') && n.includes('pasta')) return REAL_DISH_PHOTOS.ALFREDO_PASTA;
       if (n.includes('pasta') || n.includes('spaghetti') || n.includes('penne')) return REAL_DISH_PHOTOS.VEG_PASTA;
 
-      // 3. Fast Food (Pizza, Burger, Fries, Sandwich, Frankie/Roll, Momos)
+      // 3. Fast Food
       if (n.includes('pizza')) {
         if (n.includes('chicken')) return REAL_DISH_PHOTOS.CHICKEN_PIZZA;
         if (n.includes('peri') && n.includes('paneer')) return REAL_DISH_PHOTOS.PERI_PERI_PANEER_PIZZA;
@@ -2230,7 +2285,7 @@
       if (n.includes('shankarpali')) return REAL_DISH_PHOTOS.SHANKARPALI;
       if (n.includes('karanji')) return REAL_DISH_PHOTOS.KARANJI;
 
-      // 6. Breads (Separate Roti, Butter Roti, Chapati, Naan, Paratha!)
+      // 6. Breads
       if (n.includes('thepla')) return REAL_DISH_PHOTOS.METHI_THEPLA;
       if (n.includes('thalipeeth')) return REAL_DISH_PHOTOS.THALIPEETH;
       if (n.includes('paratha')) {
@@ -2246,7 +2301,7 @@
       if (n.includes('chapati') || n.includes('poli')) return REAL_DISH_PHOTOS.CHAPATI;
       if (n.includes('bhakri')) return REAL_DISH_PHOTOS.BHAKRI;
 
-      // 7. Chinese (Handles haka/hakka, chilly/chilli, tripple/triple!)
+      // 7. Chinese
       if (n.includes('soup')) {
         if (n.includes('tomato')) return REAL_DISH_PHOTOS.TOMATO_SOUP;
         if (n.includes('corn')) return REAL_DISH_PHOTOS.SWEET_CORN_SOUP;
@@ -2285,7 +2340,7 @@
       }
       if (n.includes('chicken 65')) return REAL_DISH_PHOTOS.CHICKEN_65;
 
-      // 8. Biryani, Pulav & Rice (Separate for EVERY variety — handles pulav/pulao & kasmiri/kashmiri!)
+      // 8. Biryani, Pulav & Rice
       if (n.includes('biryani')) {
         if (n.includes('prawn') || n.includes('shrimp')) return REAL_DISH_PHOTOS.PRAWNS_BIRYANI;
         if (n.includes('mutton')) return REAL_DISH_PHOTOS.MUTTON_BIRYANI;
@@ -2324,7 +2379,7 @@
       if (n.includes('kaju')) return REAL_DISH_PHOTOS.KAJU_MASALA;
       if (n.includes('kolhapuri')) return n.includes('mutton') ? REAL_DISH_PHOTOS.MUTTON_CURRY : REAL_DISH_PHOTOS.VEG_KOLHAPURI;
 
-      // 10. Seafood & Non-Veg (Specific dishes BEFORE Thali!)
+      // 10. Seafood & Non-Veg
       if (n.includes('surmai')) return REAL_DISH_PHOTOS.SURMAI_FRY;
       if (n.includes('pomfret')) return REAL_DISH_PHOTOS.POMFRET_FRY;
       if (n.includes('prawn') || n.includes('shrimp')) return REAL_DISH_PHOTOS.PRAWNS_FRY;
@@ -2345,7 +2400,7 @@
       if (n.includes('chicken')) return REAL_DISH_PHOTOS.CHICKEN_CURRY;
       if (n.includes('thali')) return diet === 'NONVEG' ? REAL_DISH_PHOTOS.NONVEG_THALI : REAL_DISH_PHOTOS.THALI_VEG;
 
-      // 11. Smart Clean Dynamic Fallback (strips parenthetical weights/categories — NO blind "Indian Food Dish"!)
+      // 11. Smart Clean Dynamic Fallback
       const cleanedBase = String(name || '').replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
       if (cleanedBase.length >= 3) {
         let contextHint = 'dish bowl';
@@ -2363,11 +2418,8 @@
       const raw = String(item.img || '').trim();
       const name = item.name || 'Dish';
       const diet = (item.diet || 'VEG').toUpperCase();
-      // Preserve real owner-uploaded base64 photos (never overwrite JPEG/PNG/WEBP!)
       if (raw.startsWith('data:image/') && !raw.startsWith('data:image/svg+xml')) return raw;
-      // Preserve custom keyword/variant photo chosen by owner inside Edit Modal
       if (item.customImg === true && raw.startsWith('http')) return raw;
-      // Automatically upgrade missing, SVG, old c=7 SmartCrop, or pre-v2 Bing URLs
       if (!raw || raw.startsWith('data:image/svg+xml') || raw.includes('unsplash.com') || raw.includes('wikimedia.org') || raw.includes('&c=7') || (raw.includes('tse2.mm.bing.net') && Number(item.imgVersion || 1) < CURRENT_IMG_VERSION)) {
         return getAuthenticDishImage(name, diet);
       }
@@ -2510,6 +2562,291 @@
     let voiceLang = 'mr-IN';
     let activeVoiceTarget = 'CUSTOMER';
     let voiceMatchesDraft = [];
+
+    // =========================================================================
+    // 2B. CART DRAFT, CUSTOMER PROFILE DRAFT & MULTI-OUTLET CART PERSISTENCE
+    // =========================================================================
+    function getCartDraftKey(oid = currentOutletId) {
+      return `arekar_pos_${oid}_cart_draft`;
+    }
+
+    function readRawCartDraft(oid) {
+      const data = safeReadJson(getCartDraftKey(oid), null);
+      if (!data || !Array.isArray(data.items) || !data.items.length) return [];
+      const savedAt = Number(data.updatedAt || 0);
+      if (savedAt > 0 && (Date.now() - savedAt) > CART_DRAFT_TTL_MS) {
+        try { localStorage.removeItem(getCartDraftKey(oid)); } catch {}
+        return [];
+      }
+      return data.items;
+    }
+
+    function saveCartDraft(oid = currentOutletId, items = cart) {
+      if (!oid) return;
+      try {
+        if (!Array.isArray(items) || !items.length) {
+          localStorage.removeItem(getCartDraftKey(oid));
+        } else {
+          localStorage.setItem(getCartDraftKey(oid), JSON.stringify({ items, updatedAt: Date.now() }));
+        }
+      } catch (e) {
+        console.warn('Cart draft save error:', e);
+      }
+      updateMultiCartBadges();
+    }
+
+    function revalidateCartAgainstMenu(notifyChanges = true) {
+      if (!Array.isArray(cart) || !cart.length) return false;
+      if (!Array.isArray(menu) || !menu.length) return false; // Wait until menu loads before pruning
+      const next = [];
+      let removedCount = 0;
+      let priceUpdatedCount = 0;
+      cart.forEach(ci => {
+        const live = menu.find(m => m.id === ci.id);
+        if (!live || live.enabled === false || live.available === false) {
+          removedCount += 1;
+          return;
+        }
+        const livePrice = Number(live.price || 0);
+        const livePack = Number(live.packing || 0);
+        const liveGst = live.gstPct !== undefined ? Number(live.gstPct) : getDefaultGstPct();
+        if (livePrice !== Number(ci.price) || livePack !== Number(ci.packing || 0)) {
+          priceUpdatedCount += 1;
+        }
+        next.push({
+          id: live.id,
+          name: live.name,
+          price: livePrice,
+          packing: livePack,
+          gstPct: liveGst,
+          qty: Math.max(1, Number(ci.qty || 1))
+        });
+      });
+      const changed = removedCount > 0 || priceUpdatedCount > 0 || next.length !== cart.length;
+      if (changed) {
+        cart = next;
+        saveCartDraft(currentOutletId, cart);
+        if (notifyChanges) {
+          const msgs = [];
+          if (removedCount > 0) msgs.push(`${removedCount} उपलब्ध नसलेला पदार्थ काढला`);
+          if (priceUpdatedCount > 0) msgs.push(`${priceUpdatedCount} पदार्थाचा दर अपडेट झाला`);
+          if (msgs.length) showToast(`ℹ️ Cart अपडेट: ${msgs.join(', ')}.`, 'info');
+        }
+      }
+      return changed;
+    }
+
+    function loadCartDraftForOutlet(oid, notifyChanges = false) {
+      cart = readRawCartDraft(oid);
+      if (oid === currentOutletId && menu.length > 0) {
+        revalidateCartAgainstMenu(notifyChanges);
+      }
+      updateMultiCartBadges();
+    }
+
+    function saveCustomerProfileDraft() {
+      const nameEl = document.getElementById('cust-name');
+      const phoneEl = document.getElementById('cust-phone');
+      const addrEl = document.getElementById('cust-delivery-address');
+      const gpsInputEl = document.getElementById('cust-gps-link-input');
+      const profile = {
+        name: nameEl ? nameEl.value : '',
+        phone: phoneEl ? phoneEl.value : '',
+        address: addrEl ? addrEl.value : '',
+        gpsLink: customerGpsUrl || (gpsInputEl ? gpsInputEl.value.trim() : ''),
+        updatedAt: Date.now()
+      };
+      try {
+        localStorage.setItem(PROFILE_DRAFT_KEY, JSON.stringify(profile));
+      } catch {}
+      updateClearProfileBtnVisibility(profile);
+    }
+
+    function syncGpsUiFromUrl(urlStr = '') {
+      customerGpsUrl = String(urlStr || '').trim();
+      const wrap = document.getElementById('cust-gps-link-wrap');
+      const inp = document.getElementById('cust-gps-link-input');
+      const link = document.getElementById('cust-gps-open-link');
+      if (inp) inp.value = customerGpsUrl;
+      if (link) link.href = customerGpsUrl || '#';
+      if (wrap) wrap.classList.toggle('hidden', !customerGpsUrl);
+    }
+
+    function updateClearProfileBtnVisibility(profileObj = null) {
+      const p = profileObj || safeReadJson(PROFILE_DRAFT_KEY, {});
+      const hasData = Boolean((p.name || '').trim() || (p.phone || '').trim() || (p.address || '').trim() || (p.gpsLink || '').trim() || customerGpsUrl);
+      document.getElementById('btn-clear-saved-profile')?.classList.toggle('hidden', !hasData);
+    }
+
+    function restoreCustomerProfileDraft(skipFocused = false) {
+      const saved = safeReadJson(PROFILE_DRAFT_KEY, null);
+      const nameEl = document.getElementById('cust-name');
+      const phoneEl = document.getElementById('cust-phone');
+      const addrEl = document.getElementById('cust-delivery-address');
+      const gpsInputEl = document.getElementById('cust-gps-link-input');
+
+      if (saved) {
+        if (nameEl && (!skipFocused || document.activeElement !== nameEl) && saved.name !== undefined) nameEl.value = saved.name;
+        if (phoneEl && (!skipFocused || document.activeElement !== phoneEl) && saved.phone !== undefined) phoneEl.value = saved.phone;
+        if (addrEl && (!skipFocused || document.activeElement !== addrEl) && saved.address !== undefined) addrEl.value = saved.address;
+        syncGpsUiFromUrl(saved.gpsLink || '');
+      } else if (gpsInputEl && gpsInputEl.value.trim()) {
+        // Guard against browser autocomplete restoring the text box while JS var is empty
+        syncGpsUiFromUrl(gpsInputEl.value.trim());
+      } else {
+        syncGpsUiFromUrl('');
+      }
+      updateClearProfileBtnVisibility(saved || {});
+    }
+
+    window.clearCustomerSavedProfile = function() {
+      try { localStorage.removeItem(PROFILE_DRAFT_KEY); } catch {}
+      const nameEl = document.getElementById('cust-name');
+      const phoneEl = document.getElementById('cust-phone');
+      const addrEl = document.getElementById('cust-delivery-address');
+      if (nameEl) nameEl.value = '';
+      if (phoneEl) phoneEl.value = '';
+      if (addrEl) addrEl.value = '';
+      syncGpsUiFromUrl('');
+      updateClearProfileBtnVisibility({});
+      recalculateCartTotals();
+      showToast('सेव्ह केलेली वैयक्तिक माहिती साफ केली आहे.', 'info');
+    };
+
+    function getAllSavedOutletCarts() {
+      const result = [];
+      outletRegistry.forEach(o => {
+        if (o.active === false) return;
+        const items = (o.id === currentOutletId && currentRole === 'customer') ? cart : readRawCartDraft(o.id);
+        if (!Array.isArray(items) || !items.length) return;
+        const oSet = (o.id === currentOutletId) ? settings : safeReadJson(`arekar_pos_${o.id}_settings`, {});
+        const itemCount = items.reduce((s, i) => s + Number(i.qty || 0), 0);
+        const subtotal = items.reduce((s, i) => s + (Number(i.price || 0) * Number(i.qty || 0)), 0);
+        result.push({
+          outletId: o.id,
+          outletName: oSet.name || o.name,
+          logoUrl: oSet.logoUrl || '',
+          themeColor: oSet.themeColor || '#ea580c',
+          itemCount,
+          subtotal,
+          items
+        });
+      });
+      return result;
+    }
+
+    function updateMultiCartBadges() {
+      const savedCarts = getAllSavedOutletCarts();
+      const totalCarts = savedCarts.length;
+      const btn = document.getElementById('btn-header-multi-carts');
+      const badge = document.getElementById('header-multi-carts-badge');
+      const showHeaderBtn = totalCarts > 0 && (currentRole === 'marketplace' || currentRole === 'customer');
+      if (btn) {
+        btn.classList.toggle('hidden', !showHeaderBtn);
+        btn.classList.toggle('inline-flex', showHeaderBtn);
+      }
+      if (badge) badge.textContent = String(totalCarts);
+
+      // Update discreet banner inside Customer cart when OTHER outlets also have saved items
+      const otherStrip = document.getElementById('cart-other-outlets-strip');
+      const otherText = document.getElementById('cart-other-outlets-text');
+      const others = savedCarts.filter(c => c.outletId !== currentOutletId);
+      if (otherStrip && otherText) {
+        if (others.length > 0) {
+          const otherItemsCnt = others.reduce((s, c) => s + c.itemCount, 0);
+          otherText.textContent = `🛍️ इतर ${others.length} आउटलेटमध्ये ${otherItemsCnt} आयटम्स सेव्ह आहेत.`;
+          otherStrip.classList.remove('hidden');
+        } else {
+          otherStrip.classList.add('hidden');
+        }
+      }
+      updateMobileStickyCartBar();
+    }
+
+    function updateMobileStickyCartBar() {
+      const bar = document.getElementById('mobile-sticky-cart-bar');
+      const txt = document.getElementById('mobile-cart-summary-text');
+      if (!bar || !txt) return;
+      const totalQty = cart.reduce((s, i) => s + Number(i.qty || 0), 0);
+      const show = currentRole === 'customer' && totalQty > 0;
+      bar.classList.toggle('hidden', !show);
+      if (show) {
+        const t = getCartTotals();
+        txt.textContent = `🛒 ${totalQty} Item${totalQty > 1 ? 's' : ''} • ₹${t.grand}`;
+      }
+    }
+
+    function triggerCartFeedbackPulse() {
+      ['cart-item-count', 'btn-header-multi-carts', 'mobile-sticky-cart-bar'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.remove('cart-pop');
+        void el.offsetWidth; // trigger reflow
+        el.classList.add('cart-pop');
+      });
+    }
+
+    window.scrollToCustomerCart = function() {
+      const col = document.getElementById('cust-cart-column');
+      if (!col) return;
+      col.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      col.classList.remove('cart-highlight');
+      void col.offsetWidth;
+      col.classList.add('cart-highlight');
+    };
+
+    window.openMultiCartsModal = function() {
+      renderMultiCartsModal();
+      document.getElementById('modal-multi-carts')?.classList.remove('hidden');
+    };
+
+    function renderMultiCartsModal() {
+      const listEl = document.getElementById('multi-carts-list');
+      if (!listEl) return;
+      const carts = getAllSavedOutletCarts();
+      listEl.innerHTML = carts.length ? carts.map(c => `
+        <div class="p-3 rounded-2xl border ${c.outletId === currentOutletId ? 'border-orange-500 bg-orange-50/50' : 'border-stone-200 bg-stone-50'} space-y-2">
+          <div class="flex items-center gap-2.5">
+            <div style="background-color:${c.themeColor};" class="w-10 h-10 rounded-xl text-white font-black text-xs flex items-center justify-center shrink-0 overflow-hidden">
+              ${c.logoUrl ? `<img src="${escapeHtml(c.logoUrl)}" alt="" class="w-full h-full object-cover" />` : escapeHtml(c.outletName.slice(0, 2).toUpperCase())}
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <h4 class="font-black text-sm text-stone-900 truncate">${escapeHtml(c.outletName)}</h4>
+                ${c.outletId === currentOutletId ? `<span class="px-1.5 py-0.5 rounded bg-orange-200 text-orange-950 text-[9px] font-black">CURRENT</span>` : ''}
+              </div>
+              <p class="text-[11px] font-bold text-stone-600 tabular-nums">${c.itemCount} Item${c.itemCount > 1 ? 's' : ''} • Subtotal ₹${c.subtotal}</p>
+            </div>
+          </div>
+          <p class="text-[11px] text-stone-600 line-clamp-2">${c.items.map(i => `${escapeHtml(i.name)} ×${i.qty}`).join(', ')}</p>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="openSavedCartOutlet('${escapeJsSingle(c.outletId)}')" class="flex-1 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-extrabold text-xs">${c.outletId === currentOutletId ? 'View Cart & Checkout →' : 'Open & Checkout →'}</button>
+            <button type="button" onclick="clearSavedOutletCart('${escapeJsSingle(c.outletId)}')" class="px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 font-extrabold text-xs border border-red-200">🗑️ Clear</button>
+          </div>
+        </div>
+      `).join('') : `<p class="text-center text-stone-400 py-8 text-xs">कोणत्याही आउटलेटमध्ये सेव्ह केलेले कार्ट नाही.</p>`;
+    }
+
+    window.openSavedCartOutlet = function(oid) {
+      closeModal('modal-multi-carts');
+      if (oid === currentOutletId && currentRole === 'customer') {
+        scrollToCustomerCart();
+        return;
+      }
+      openOutletFromMarketplace(oid, true);
+    };
+
+    window.clearSavedOutletCart = function(oid) {
+      try { localStorage.removeItem(getCartDraftKey(oid)); } catch {}
+      if (oid === currentOutletId) {
+        cart = [];
+        renderCartItems();
+        syncMenuCardCartStates();
+      }
+      updateMultiCartBadges();
+      renderMultiCartsModal();
+      showToast('निवडलेल्या आउटलेटचे कार्ट साफ केले.', 'info');
+    };
 
     // =========================================================================
     // 3. FEATURE FLAG, BILLING & TIMINGS HELPERS
@@ -2792,7 +3129,10 @@
       if (od.settings && cloudIsNewerOrEqual) {
         settings = { ...settings, ...od.settings };
       }
-      if (Array.isArray(od.menu) && cloudIsNewerOrEqual) menu = od.menu;
+      if (Array.isArray(od.menu) && cloudIsNewerOrEqual) {
+        menu = od.menu;
+        if (oid === currentOutletId) revalidateCartAgainstMenu(true);
+      }
       if (Array.isArray(od.orders) && cloudIsNewerOrEqual) {
         const clearedTs = od.lastOrdersClearedAt || localStorage.getItem(prefix + 'cleared_at') || '';
         if (clearedTs) localStorage.setItem(prefix + 'cleared_at', clearedTs);
@@ -2837,6 +3177,7 @@
             applySystemSnapshotData(snap.data());
             updateSyncBadge('LIVE');
             updateHeaderBranding();
+            updateMultiCartBadges();
             if (isSuperAdminUnlocked) { renderSuperAdminOutlets(); renderSaRateCardPanel(); }
             if (currentRole === 'marketplace') renderMarketplaceView();
           }
@@ -2858,7 +3199,7 @@
             applyOutletSnapshotData(snap.data(), oid, true);
             updateSyncBadge('LIVE');
             updateHeaderBranding();
-            if (currentRole === 'customer') renderCustomerStorefront();
+            if (currentRole === 'customer') renderCustomerStorefront(false);
             else if (currentRole === 'owner') {
               renderOwnerLiveOrders();
               renderOwnerDineInFloor();
@@ -2897,29 +3238,41 @@
       }
     }
 
-    // Multi-tab real-time sync fallback for same-browser testing
+    // Multi-tab real-time sync (Orders, Menu, Settings, Cart Drafts & Customer Profile!)
     window.addEventListener('storage', e => {
       const prefix = `arekar_pos_${currentOutletId}_`;
+      if (e.key === prefix + 'cart_draft') {
+        loadCartDraftForOutlet(currentOutletId, false);
+        if (currentRole === 'customer') { renderCartItems(); syncMenuCardCartStates(); }
+      } else if (e.key && e.key.endsWith('_cart_draft')) {
+        updateMultiCartBadges();
+        if (!document.getElementById('modal-multi-carts')?.classList.contains('hidden')) renderMultiCartsModal();
+      }
+      if (e.key === PROFILE_DRAFT_KEY) {
+        restoreCustomerProfileDraft(true);
+        if (currentRole === 'customer') recalculateCartTotals();
+      }
       if (e.key === prefix + 'orders') { orders = safeReadJson(prefix + 'orders', orders); refreshCurrentView(); }
-      if (e.key === prefix + 'settings') { settings = safeReadJson(prefix + 'settings', settings); updateHeaderBranding(); }
-      if (e.key === prefix + 'menu') { menu = safeReadJson(prefix + 'menu', menu); refreshCurrentView(); }
+      if (e.key === prefix + 'settings') { settings = safeReadJson(prefix + 'settings', settings); updateHeaderBranding(); if (currentRole === 'customer') renderCustomerStorefront(false); }
+      if (e.key === prefix + 'menu') { menu = safeReadJson(prefix + 'menu', menu); revalidateCartAgainstMenu(false); refreshCurrentView(); }
       if (e.key === prefix + 'schemes') { schemes = safeReadJson(prefix + 'schemes', schemes); refreshCurrentView(); }
       if (e.key === prefix + 'waiters') waiters = safeReadJson(prefix + 'waiters', waiters);
       if (e.key === prefix + 'preorders') { preOrderEvents = safeReadJson(prefix + 'preorders', preOrderEvents); refreshCurrentView(); }
-      if (e.key === 'arekar_outlet_registry') { outletRegistry = safeReadJson('arekar_outlet_registry', outletRegistry); updateHeaderBranding(); }
+      if (e.key === 'arekar_outlet_registry') { outletRegistry = safeReadJson('arekar_outlet_registry', outletRegistry); updateHeaderBranding(); updateMultiCartBadges(); }
     });
 
     function refreshCurrentView() {
       if (currentRole === 'marketplace') renderMarketplaceView();
-      else if (currentRole === 'customer') renderCustomerStorefront();
+      else if (currentRole === 'customer') renderCustomerStorefront(false);
       else if (currentRole === 'owner') renderOwnerDashboard();
       else if (currentRole === 'waiter') renderWaiterDashboard();
       else if (currentRole === 'kitchen') renderKitchenDashboard();
       else if (currentRole === 'rider') renderRiderDashboard();
+      updateMultiCartBadges();
     }
 
     // =========================================================================
-    // 5. LOCAL STATE LOAD / PERSIST
+    // 5. LOCAL STATE LOAD / PERSIST (PRESERVES SEPARATE SAVED CARTS!)
     // =========================================================================
     function saveOutletRegistry() {
       localStorage.setItem('arekar_outlet_registry', JSON.stringify(outletRegistry));
@@ -2995,7 +3348,11 @@
       waiters = safeReadJson(prefix + 'waiters', [{ id: 'w1', name: 'Suresh', no: 1, phone: '9822033331', pin: '3001' }]);
       preOrderEvents = safeReadJson(prefix + 'preorders', []);
       if (diningTables.length) waiterSelectedTableName = diningTables[0].name;
-      cart = [];
+
+      // Restore this outlet's saved cart draft (NEVER wipe other outlets' saved carts!)
+      loadCartDraftForOutlet(oid, true);
+      restoreCustomerProfileDraft(false);
+
       posCart = [];
       waiterCart = [];
       editingSchemeId = '';
@@ -3066,6 +3423,7 @@
           }
         }
       }
+      updateMultiCartBadges();
     }
 
     function switchRoleView(role) {
@@ -3215,7 +3573,7 @@
       const banner = document.getElementById('toast-banner');
       if (!banner) return;
       banner.textContent = msg;
-      banner.className = `fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl text-xs font-extrabold shadow-xl border max-w-[92vw] text-center ${
+      banner.className = `fixed bottom-20 md:bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl text-xs font-extrabold shadow-xl border max-w-[92vw] text-center ${
         type === 'error' ? 'bg-red-600 text-white border-red-400' :
         type === 'success' ? 'bg-emerald-600 text-white border-emerald-400' :
         'bg-stone-900 text-white border-stone-700'
@@ -3332,7 +3690,6 @@
     window.setCustomerCatalogueSubcat = function(sc) { customerCatalogueSubcat = sc; renderCustomerCatalogueBrowser(); };
 
     function renderCustomerCatalogueBrowser() {
-      // ONLY live dishes from ACTIVE outlets (temp disabled shown FAINT!)
       const liveItemsMap = new Map();
       outletRegistry.filter(o => o.active !== false).forEach(o => {
         const oMenu = (o.id === currentOutletId) ? menu : safeReadJson(`arekar_pos_${o.id}_menu`, []);
@@ -3475,6 +3832,7 @@
         const hasNonVeg = oMenu.some(m => (m.diet || 'VEG') === 'NONVEG');
         const dietLabel = !oMenu.length ? '⚪ New Outlet' : (hasVeg && hasNonVeg ? '🟡 Veg & Non-Veg' : (hasNonVeg ? '🔴 Non-Veg' : '🟢 Pure Veg'));
         const timingHtml = buildTimingBadgesHtml(oSet, false);
+        const savedCnt = readRawCartDraft(o.id).reduce((s, i) => s + Number(i.qty || 0), 0);
 
         return `
           <div onclick="openOutletFromMarketplace('${escapeJsSingle(o.id)}')" class="cursor-pointer group soft-card rounded-2xl p-3.5 hover:border-orange-500 transition space-y-2">
@@ -3486,6 +3844,7 @@
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <h4 class="font-black text-sm text-stone-900 group-hover:text-orange-600 transition truncate">${escapeHtml(oSet.name || o.name)}</h4>
                   <span class="px-1.5 py-0.5 rounded-full bg-stone-100 text-stone-700 text-[9px] font-extrabold shrink-0">${dietLabel}</span>
+                  ${savedCnt > 0 ? `<span class="px-1.5 py-0.5 rounded-full bg-orange-100 text-orange-800 text-[9px] font-black shrink-0">🛒 ${savedCnt}</span>` : ''}
                 </div>
                 <div class="flex items-center gap-1.5 text-[10px] text-stone-500 mt-0.5 flex-wrap">
                   <span class="font-extrabold ${isOpen ? 'text-emerald-700' : 'text-red-600'}">${isOpen ? '● OPEN' : '● CLOSED'}</span>
@@ -3501,13 +3860,14 @@
       }).join('') || `<p class="col-span-full soft-card rounded-2xl p-6 text-center text-xs text-stone-500">No outlets found.</p>`;
     }
 
-    window.openOutletFromMarketplace = function(oid) {
+    window.openOutletFromMarketplace = function(oid, scrollToCart = false) {
       enteredFromMarketplace = true;
       isCustomerMenuHidden = false;
       loadOutletState(oid);
       subscribeOutletRealtime(oid);
       switchRoleView('customer');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (scrollToCart) setTimeout(() => scrollToCustomerCart(), 140);
+      else window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
     window.orderMatchedDishFromOutlet = function(oid, dishId) {
@@ -3548,7 +3908,7 @@
     };
 
     // =========================================================================
-    // 8. CUSTOMER STOREFRONT, CART, VOICE, GPS & PRE-ORDER CHECKOUT
+    // 8. CUSTOMER STOREFRONT, SIDE CART, STEPPER, VOICE, GPS & PRE-ORDERS
     // =========================================================================
     window.toggleCustomerMenuVisibility = function(hide) {
       isCustomerMenuHidden = Boolean(hide);
@@ -3559,17 +3919,17 @@
       if (isCustomerMenuHidden) {
         menuCol?.classList.add('hidden');
         minBar?.classList.remove('hidden');
-        if (cartCol) cartCol.className = 'lg:col-span-12 max-w-2xl mx-auto w-full soft-card rounded-3xl flex flex-col overflow-hidden';
+        if (cartCol) cartCol.className = 'md:col-span-12 max-w-2xl mx-auto w-full soft-card rounded-3xl flex flex-col overflow-hidden';
         if (btnToggle) btnToggle.textContent = 'Show Menu';
       } else {
         menuCol?.classList.remove('hidden');
         minBar?.classList.add('hidden');
-        if (cartCol) cartCol.className = 'lg:col-span-5 soft-card rounded-3xl flex flex-col lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] overflow-hidden';
+        if (cartCol) cartCol.className = 'md:col-span-5 soft-card rounded-3xl flex flex-col md:sticky md:top-20 md:max-h-[calc(100vh-6rem)] overflow-hidden min-w-0';
         if (btnToggle) btnToggle.textContent = 'Hide Menu';
       }
     };
 
-    function renderCustomerStorefront() {
+    function renderCustomerStorefront(restoreProfile = true) {
       document.getElementById('cust-outlet-name').textContent = settings.name || 'Food Outlet';
       document.getElementById('cust-outlet-meta').textContent = `${settings.address || 'Dahanu'} • ${settings.phone || ''}`;
       const bannerEl = document.getElementById('cust-outlet-banner');
@@ -3601,6 +3961,18 @@
       document.getElementById('btn-cust-book-table')?.classList.toggle('hidden', !(dineInOn && isFeatureReleasedForOutlet(currentOutletId)));
       if (!dineInOn && currentOrderMode === 'DINEIN') setOrderMode('PICKUP');
 
+      // Sync payment method buttons with Owner Settings
+      const payMap = { UPI: settings.payUpi !== false, COD: settings.payCod !== false, PART: settings.payPart !== false };
+      ['UPI', 'COD', 'PART'].forEach(m => {
+        document.getElementById(`pay-btn-${m}`)?.classList.toggle('hidden', !payMap[m]);
+      });
+      if (!payMap[currentPaymentMethod]) {
+        const firstAllowed = ['UPI', 'COD', 'PART'].find(m => payMap[m]) || 'COD';
+        setPaymentMethod(firstAllowed);
+      } else {
+        setPaymentMethod(currentPaymentMethod);
+      }
+
       const tblBadge = document.getElementById('cust-table-badge');
       if (scannedTableParam && dineInOn && tblBadge) {
         tblBadge.textContent = scannedTableParam; tblBadge.classList.remove('hidden'); setOrderMode('DINEIN');
@@ -3620,6 +3992,8 @@
       if (msg) { annBanner.classList.remove('hidden'); annBanner.textContent = `📢 ${msg}`; }
       else annBanner.classList.add('hidden');
 
+      if (restoreProfile) restoreCustomerProfileDraft(true);
+
       renderCustomerPreOrderEvents();
       setVoiceLanguage(voiceLang);
       renderCustomerMenu();
@@ -3632,6 +4006,50 @@
       }
     }
 
+    function buildMenuCardActionHtml(item) {
+      const isUnavail = item.enabled === false || item.available === false;
+      if (isUnavail) {
+        const statusLbl = item.enabled === false ? 'CURRENTLY UNAVAILABLE' : 'SOLD OUT TODAY';
+        return `<button type="button" disabled class="w-full py-2.5 rounded-2xl bg-stone-200 text-stone-500 text-xs font-extrabold cursor-not-allowed">${statusLbl}</button>`;
+      }
+      const inCart = cart.find(c => c.id === item.id);
+      if (inCart) {
+        return `
+          <div class="w-full flex items-center justify-between gap-2 bg-emerald-600 text-white rounded-2xl p-1 shadow-sm">
+            <button type="button" onclick="decrementCartItemById('${escapeJsSingle(item.id)}')" class="w-9 h-8 rounded-xl bg-white/20 hover:bg-white/30 font-black text-base flex items-center justify-center transition">−</button>
+            <span class="text-xs font-black tabular-nums">✓ ${inCart.qty} In Cart</span>
+            <button type="button" onclick="addToCart('${escapeJsSingle(item.id)}', 1)" class="w-9 h-8 rounded-xl bg-white/20 hover:bg-white/30 font-black text-base flex items-center justify-center transition">+</button>
+          </div>`;
+      }
+      return `<button type="button" onclick="addToCart('${escapeJsSingle(item.id)}', 1)" class="w-full py-2.5 rounded-2xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-extrabold transition">+ Add to Cart</button>`;
+    }
+
+    // Updates dish card buttons & "✓ In Cart" badges IN-PLACE (zero image flicker!)
+    function syncMenuCardCartStates() {
+      document.querySelectorAll('[data-card-dish-id]').forEach(cardEl => {
+        const dishId = cardEl.getAttribute('data-card-dish-id');
+        const dish = menu.find(d => d.id === dishId);
+        if (!dish) return;
+        const inCart = cart.find(c => c.id === dishId);
+        const isUnavail = dish.enabled === false || dish.available === false;
+        cardEl.classList.toggle('ring-2', Boolean(inCart && !isUnavail));
+        cardEl.classList.toggle('ring-emerald-500', Boolean(inCart && !isUnavail));
+        cardEl.classList.toggle('border-emerald-400', Boolean(inCart && !isUnavail));
+
+        const badgeEl = cardEl.querySelector('.card-added-badge');
+        if (badgeEl) {
+          if (inCart && !isUnavail) {
+            badgeEl.textContent = `✓ Cart मध्ये (${inCart.qty})`;
+            badgeEl.classList.remove('hidden');
+          } else {
+            badgeEl.classList.add('hidden');
+          }
+        }
+        const actionWrap = cardEl.querySelector('.card-action-wrap');
+        if (actionWrap) actionWrap.innerHTML = buildMenuCardActionHtml(dish);
+      });
+    }
+
     window.renderCustomerMenu = function() {
       const q = (document.getElementById('cust-menu-search')?.value || '').trim().toLowerCase();
       const cats = ['ALL', ...new Set(menu.map(m => m.category || 'Main Course Meals'))];
@@ -3642,13 +4060,15 @@
         const statusLbl = item.enabled === false ? 'CURRENTLY UNAVAILABLE' : 'SOLD OUT TODAY';
         const img = resolveDisplayDishImage(item);
         const showMarathi = item.marathi && item.marathi.trim().toLowerCase() !== item.name.trim().toLowerCase();
+        const inCart = cart.find(c => c.id === item.id);
         return `
-          <div class="soft-card rounded-3xl overflow-hidden flex flex-col justify-between transition ${isUnavail ? 'opacity-55 grayscale' : 'hover:border-orange-400'}">
+          <div data-card-dish-id="${escapeHtml(item.id)}" class="soft-card rounded-3xl overflow-hidden flex flex-col justify-between transition ${isUnavail ? 'opacity-55 grayscale' : (inCart ? 'ring-2 ring-emerald-500 border-emerald-400' : 'hover:border-orange-400')}">
             <div>
-              <div class="relative w-full h-40 bg-white p-1.5 border-b border-stone-100">
+              <div class="relative w-full h-36 lg:h-40 bg-white p-1.5 border-b border-stone-100">
                 <img src="${escapeHtml(img)}" alt="" data-dish-name="${escapeHtml(item.name)}" data-dish-diet="${escapeHtml(item.diet || 'VEG')}" onerror="handleDishImgError(this)" class="w-full h-full object-contain" />
-                <div class="absolute top-2 left-2 flex items-center gap-1">
+                <div class="absolute top-2 left-2 right-2 flex items-center justify-between gap-1">
                   <span class="px-2 py-0.5 rounded-full bg-white/95 border text-[10px] font-black ${item.diet === 'NONVEG' ? 'text-red-700 border-red-200' : 'text-emerald-700 border-emerald-200'}">${item.diet === 'NONVEG' ? '🔴 NON-VEG' : '🟢 VEG'}</span>
+                  <span class="card-added-badge ${inCart && !isUnavail ? '' : 'hidden'} px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-black shadow-sm">✓ Cart मध्ये (${inCart ? inCart.qty : 0})</span>
                 </div>
                 ${isUnavail ? `<div class="absolute inset-0 bg-stone-900/45 flex items-center justify-center"><span class="px-2.5 py-1 rounded-xl bg-stone-950 text-amber-300 text-[10px] font-black">${statusLbl}</span></div>` : ''}
               </div>
@@ -3661,10 +4081,8 @@
                 <p class="text-[10px] text-stone-400 font-semibold">${escapeHtml(item.category || '')} • Packing: ₹${item.packing || 0}</p>
               </div>
             </div>
-            <div class="px-3 pb-3">
-              ${isUnavail
-                ? `<button type="button" disabled class="w-full py-2 rounded-2xl bg-stone-200 text-stone-500 text-xs font-extrabold cursor-not-allowed">${statusLbl}</button>`
-                : `<button type="button" onclick="addToCart('${escapeJsSingle(item.id)}')" class="w-full py-2 rounded-2xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-extrabold transition">+ Add to Cart</button>`}
+            <div class="card-action-wrap px-3 pb-3">
+              ${buildMenuCardActionHtml(item)}
             </div>
           </div>`;
       }).join('') : `<p class="col-span-full soft-card rounded-3xl p-8 text-center text-xs text-stone-500">No dishes found.</p>`;
@@ -3676,15 +4094,27 @@
       const ex = cart.find(c => c.id === dishId);
       if (ex) ex.qty += addQty;
       else cart.push({ id: dish.id, name: dish.name, price: Number(dish.price || 0), packing: Number(dish.packing || 0), gstPct: dish.gstPct !== undefined ? Number(dish.gstPct) : getDefaultGstPct(), qty: addQty });
+      saveCartDraft(currentOutletId, cart);
       renderCartItems();
-      showToast(`${dish.name} (×${addQty}) added to cart!`, 'success');
+      syncMenuCardCartStates();
+      triggerCartFeedbackPulse();
+      showToast(`✓ ${dish.name} (×${addQty}) cart मध्ये जोडला!`, 'success');
+    };
+
+    window.decrementCartItemById = function(dishId) {
+      const idx = cart.findIndex(c => c.id === dishId);
+      if (idx === -1) return;
+      updateCartQty(idx, -1);
     };
 
     window.updateCartQty = function(idx, delta) {
       if (!cart[idx]) return;
       cart[idx].qty += delta;
       if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      saveCartDraft(currentOutletId, cart);
       renderCartItems();
+      syncMenuCardCartStates();
+      if (delta > 0) triggerCartFeedbackPulse();
     };
 
     function renderCartItems() {
@@ -3703,6 +4133,7 @@
           </div>
         </div>`).join('') : `<p class="text-xs text-stone-400 text-center py-4">Your cart is empty. Tap "+ Add to Cart" on any dish.</p>`;
       recalculateCartTotals();
+      updateMultiCartBadges();
     }
 
     window.setOrderMode = function(mode) {
@@ -3712,9 +4143,9 @@
         const b1 = document.getElementById(`mode-btn-${m}`);
         const b2 = document.getElementById(`top-mode-${m}`);
         const actCls = m === 'DINEIN'
-          ? 'py-2 px-1.5 rounded-xl border-2 border-indigo-600 bg-indigo-50 text-indigo-900 text-[11px] font-extrabold'
-          : 'py-2 px-1.5 rounded-xl border-2 border-orange-600 bg-orange-50 text-orange-900 text-[11px] font-extrabold';
-        const inactCls = 'py-2 px-1.5 rounded-xl border border-stone-200 bg-white text-stone-700 text-[11px] font-extrabold';
+          ? 'py-2 px-1 rounded-xl border-2 border-indigo-600 bg-indigo-50 text-indigo-900 text-[10px] lg:text-[11px] font-extrabold'
+          : 'py-2 px-1 rounded-xl border-2 border-orange-600 bg-orange-50 text-orange-900 text-[10px] lg:text-[11px] font-extrabold';
+        const inactCls = 'py-2 px-1 rounded-xl border border-stone-200 bg-white text-stone-700 text-[10px] lg:text-[11px] font-extrabold';
         if (b1) b1.className = m === mode ? actCls : inactCls;
         if (b2) b2.className = m === mode
           ? (m === 'DINEIN' ? 'py-2.5 px-3 rounded-2xl border-2 border-indigo-600 bg-indigo-50 text-indigo-900 text-xs sm:text-sm font-black shadow-sm' : 'py-2.5 px-3 rounded-2xl border-2 border-orange-600 bg-orange-50 text-orange-900 text-xs sm:text-sm font-black shadow-sm')
@@ -3731,7 +4162,7 @@
       currentPaymentMethod = method;
       ['UPI', 'COD', 'PART'].forEach(m => {
         const b = document.getElementById(`pay-btn-${m}`);
-        if (b) b.className = m === method ? 'py-2 px-1.5 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-900 text-[11px] font-extrabold' : 'py-2 px-1.5 rounded-xl border border-stone-200 bg-white text-stone-700 text-[11px] font-extrabold';
+        if (b) b.className = m === method ? 'py-2 px-1 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-900 text-[10px] lg:text-[11px] font-extrabold' : 'py-2 px-1 rounded-xl border border-stone-200 bg-white text-stone-700 text-[10px] lg:text-[11px] font-extrabold';
       });
       document.getElementById('upi-utr-box')?.classList.toggle('hidden', method === 'COD');
       const help = document.getElementById('cust-pay-help-note');
@@ -3742,18 +4173,16 @@
     window.detectCustomerDeliveryGps = function() {
       if (!navigator.geolocation) return showToast('GPS not supported.', 'error');
       navigator.geolocation.getCurrentPosition(pos => {
-        customerGpsUrl = `https://maps.google.com/?q=${pos.coords.latitude.toFixed(5)},${pos.coords.longitude.toFixed(5)}`;
-        document.getElementById('cust-gps-link-input').value = customerGpsUrl;
-        document.getElementById('cust-gps-open-link').href = customerGpsUrl;
-        document.getElementById('cust-gps-link-wrap')?.classList.remove('hidden');
-        showToast('GPS लिंक पत्त्याच्या खाली जोडली आहे (पत्ता सुरक्षित आहे)!', 'success');
+        const url = `https://maps.google.com/?q=${pos.coords.latitude.toFixed(5)},${pos.coords.longitude.toFixed(5)}`;
+        syncGpsUiFromUrl(url);
+        saveCustomerProfileDraft(); // Persists GPS link alongside address so refresh never drops it!
+        showToast('GPS लिंक पत्त्याच्या खाली जोडली व सेव्ह केली आहे!', 'success');
       }, () => showToast('Unable to detect GPS location.', 'error'));
     };
 
     window.clearCustomerDeliveryGps = function() {
-      customerGpsUrl = '';
-      document.getElementById('cust-gps-link-input').value = '';
-      document.getElementById('cust-gps-link-wrap')?.classList.add('hidden');
+      syncGpsUiFromUrl('');
+      saveCustomerProfileDraft();
     };
 
     function getCartTotals() {
@@ -3808,7 +4237,7 @@
       const packing = (currentOrderMode === 'DINEIN' || ownContainer) ? 0 : cart.reduce((sum, it) => sum + ((it.packing || 0) * it.qty), 0);
       const delivery = (currentOrderMode === 'DELIVERY' && subtotal > 0 && !freeDeliveryScheme && subtotal < Number(settings.freeDeliveryAbove || 500)) ? Number(settings.defaultDeliveryFee || 40) : 0;
       const grand = Math.max(0, subtotal - bestDiscount - depositCredit) + packing + delivery;
-      const partPct = Math.min(90, Math.max(10, Number(settings.partPayPercent || 50)));
+      const partPct = Math.min(90, Math.max(10, Number(settings.partPayPercent) || 50));
       const payNow = currentPaymentMethod === 'PART' ? Math.round((grand * partPct) / 100) : (currentPaymentMethod === 'UPI' ? grand : 0);
       const balDue = Math.max(0, grand - payNow);
       return { subtotal, discount: bestDiscount, appliedScheme, depositCredit, matchedBookingId, packing, delivery, grand, ownContainer, partPct, payNow, balDue, comboHint };
@@ -3846,6 +4275,7 @@
       }
 
       document.getElementById('cust-upi-deeplink').href = `upi://pay?pa=${encodeURIComponent(settings.upiId || 'arekarfood@upi')}&pn=${encodeURIComponent(settings.name || 'Food Outlet')}&am=${currentPaymentMethod === 'PART' ? t.payNow : t.grand}&cu=INR`;
+      updateMobileStickyCartBar();
     };
 
     window.submitCustomerOrder = function() {
@@ -3855,13 +4285,15 @@
       let customerName = (document.getElementById('cust-name')?.value || '').trim();
       let customerPhone = (document.getElementById('cust-phone')?.value || '').trim();
       const address = (document.getElementById('cust-delivery-address')?.value || '').trim();
+      // Fallback reads DOM value so GPS link is NEVER dropped even after browser autofill
+      const finalGpsLink = (customerGpsUrl || document.getElementById('cust-gps-link-input')?.value || '').trim();
       const tableName = currentOrderMode === 'DINEIN' ? (document.getElementById('cust-table-select')?.value || 'Table 1') : '';
       const utr = (document.getElementById('cust-utr-input')?.value || '').trim();
 
       const requireInfo = currentOrderMode !== 'DINEIN' || Boolean(settings.dineInRequireCustomer);
       if (requireInfo && (!customerName || customerPhone.length < 10)) return showToast('Please enter Full Name and 10-digit Mobile Number.', 'error');
       if (!customerName) customerName = tableName ? `${tableName} Guest` : 'Guest';
-      if (currentOrderMode === 'DELIVERY' && !address && !customerGpsUrl) return showToast('Please enter Delivery Address or attach GPS link.', 'error');
+      if (currentOrderMode === 'DELIVERY' && !address && !finalGpsLink) return showToast('Please enter Delivery Address or attach GPS link.', 'error');
       if (currentPaymentMethod !== 'COD' && utr.length < 6) return showToast('Please complete UPI payment and enter valid UTR / Ref No.', 'error');
 
       const t = getCartTotals();
@@ -3877,7 +4309,7 @@
         createdIso: new Date().toISOString(),
         orderType: 'REGULAR',
         customerName, customerPhone, mode: currentOrderMode, source: 'CUSTOMER',
-        address, gpsLink: customerGpsUrl, tableName, ownContainer: t.ownContainer,
+        address, gpsLink: finalGpsLink, tableName, ownContainer: t.ownContainer,
         paymentMethod: currentPaymentMethod, partPayPercent: currentPaymentMethod === 'PART' ? t.partPct : 0,
         amountPaidNow: t.payNow, balanceDue: t.balDue,
         utr: currentPaymentMethod === 'COD' ? 'PAY_LATER' : utr,
@@ -3903,9 +4335,13 @@
       }
 
       persistAllState();
-      cart = []; clearCustomerDeliveryGps();
+      // Keep customer profile (name/phone/address/GPS) saved for next order; clear ONLY this outlet's cart & UTR!
+      saveCustomerProfileDraft();
+      cart = [];
+      saveCartDraft(currentOutletId, cart);
       document.getElementById('cust-utr-input').value = '';
       renderCartItems();
+      syncMenuCardCartStates();
       showToast(`✅ Order #${newOrder.id} placed! Total: ₹${newOrder.grandTotal}`, 'success');
       openCustomerOrderTracker(customerPhone || newOrder.id);
     };
@@ -3972,7 +4408,19 @@
       else { document.getElementById('poc-pay-PART').textContent = '🌗 Advance %'; setPreOrderPayMethod('UPI'); }
       document.getElementById('poc-upi-id').textContent = settings.upiId || 'arekarfood@upi';
       document.getElementById('poc-utr').value = '';
-      clearPreOrderGps();
+
+      // Prefill from saved customer profile
+      const prof = safeReadJson(PROFILE_DRAFT_KEY, {});
+      document.getElementById('poc-cust-name').value = prof.name || '';
+      document.getElementById('poc-cust-phone').value = prof.phone || '';
+      document.getElementById('poc-address').value = prof.address || '';
+      if (prof.gpsLink) {
+        preOrderGpsUrl = prof.gpsLink;
+        document.getElementById('poc-gps-link').value = preOrderGpsUrl;
+        document.getElementById('poc-gps-wrap')?.classList.remove('hidden');
+      } else {
+        clearPreOrderGps();
+      }
       renderPreOrderCheckoutVariants();
       document.getElementById('modal-preorder-checkout')?.classList.remove('hidden');
     };
@@ -4067,10 +4515,17 @@
       const name = (document.getElementById('poc-cust-name')?.value || '').trim();
       const phone = (document.getElementById('poc-cust-phone')?.value || '').trim();
       const address = (document.getElementById('poc-address')?.value || '').trim();
+      const finalPoGps = (preOrderGpsUrl || document.getElementById('poc-gps-link')?.value || '').trim();
       const utr = (document.getElementById('poc-utr')?.value || '').trim();
       if (!name || phone.length < 10) return showToast('पूर्ण नाव व 10 अंकी मोबाईल नंबर टाका.', 'error');
-      if (preOrderOrderMode === 'DELIVERY' && !address && !preOrderGpsUrl) return showToast('डिलिव्हरीसाठी पत्ता किंवा GPS लिंक द्या.', 'error');
+      if (preOrderOrderMode === 'DELIVERY' && !address && !finalPoGps) return showToast('डिलिव्हरीसाठी पत्ता किंवा GPS लिंक द्या.', 'error');
       if (preOrderPayMethod !== 'COD' && utr.length < 6) return showToast('UPI UTR / Ref No. टाका.', 'error');
+
+      // Save customer profile for future convenience
+      try {
+        localStorage.setItem(PROFILE_DRAFT_KEY, JSON.stringify({ name, phone, address, gpsLink: finalPoGps, updatedAt: Date.now() }));
+      } catch {}
+      restoreCustomerProfileDraft(true);
 
       const newOrder = {
         id: 'PRE-' + Math.floor(100000 + Math.random() * 900000),
@@ -4081,7 +4536,7 @@
         preOrderEventId: evt.id, preOrderEventTitle: evt.title,
         eventDeliveryDate: evt.deliveryDate, eventTimeSlot: document.getElementById('poc-slot-select')?.value || '',
         customerName: name, customerPhone: phone, mode: preOrderOrderMode, source: 'CUSTOMER',
-        address, gpsLink: preOrderGpsUrl, tableName: '', ownContainer: false,
+        address, gpsLink: finalPoGps, tableName: '', ownContainer: false,
         paymentMethod: preOrderPayMethod, partPayPercent: preOrderPayMethod === 'PART' ? calc.advPct : 0,
         amountPaidNow: calc.payNow, balanceDue: calc.balDue,
         utr: preOrderPayMethod === 'COD' ? 'PAY_LATER' : utr,
@@ -4356,7 +4811,7 @@
               <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${st.cls}">${st.label}</span>
             </div>
             <p class="text-stone-500">🕒 ${escapeHtml(o.createdAt || '')} • <strong>${escapeHtml(o.mode)}</strong>${o.tableName ? ` (${escapeHtml(o.tableName)})` : ''}${o.customerPhone ? ` • 📞 ${escapeHtml(o.customerPhone)}` : ''}</p>
-            ${o.address ? `<p class="text-[11px] text-stone-600 bg-stone-50 px-2.5 py-1.5 rounded-xl">📍 ${escapeHtml(o.address)} ${o.gpsLink ? `<a href="${escapeHtml(o.gpsLink)}" target="_blank" class="text-blue-700 font-bold underline ml-1">Open Map</a>` : ''}</p>` : (o.gpsLink ? `<p class="text-[11px]"><a href="${escapeHtml(o.gpsLink)}" target="_blank" class="text-blue-700 font-bold underline">🗺️ Open Delivery GPS Link</a></p>` : '')}
+            ${o.address ? `<p class="text-[11px] text-stone-600 bg-stone-50 px-2.5 py-1.5 rounded-xl">📍 ${escapeHtml(o.address)} ${o.gpsLink ? `<a href="${escapeHtml(o.gpsLink)}" target="_blank" rel="noopener" class="text-blue-700 font-bold underline ml-1">Open Map</a>` : ''}</p>` : (o.gpsLink ? `<p class="text-[11px]"><a href="${escapeHtml(o.gpsLink)}" target="_blank" rel="noopener" class="text-blue-700 font-bold underline">🗺️ Open Delivery GPS Link</a></p>` : '')}
             <ul class="space-y-1 text-stone-800 bg-stone-50 p-2.5 rounded-xl font-semibold">${o.items.map(i => `<li>• ${escapeHtml(i.name)} × ${i.qty} = ₹${i.price * i.qty}</li>`).join('')}</ul>
             <div class="flex flex-wrap items-center justify-between gap-2">
               <span class="font-black text-sm tabular-nums">Total: ₹${o.grandTotal}</span>
@@ -5116,7 +5571,7 @@
             <div class="flex flex-wrap gap-1.5 pt-1 border-t">
               ${!o.movedToKitchen && o.status !== 'DELIVERED' && o.status !== 'CANCELLED' ? `<button type="button" onclick="movePreOrderToKitchen('${escapeJsSingle(o.id)}')" class="px-2.5 py-1.5 rounded-xl bg-amber-500 text-stone-950 font-extrabold">👨‍🍳 Move to Kitchen</button>` : ''}
               ${o.status !== 'DELIVERED' && o.status !== 'CANCELLED' ? `<button type="button" onclick="openCloseOrderModal('${escapeJsSingle(o.id)}')" class="px-2.5 py-1.5 rounded-xl bg-emerald-600 text-white font-extrabold">🔒 Close / Paid</button>` : ''}
-              ${o.customerPhone ? `<a href="https://wa.me/91${escapeHtml(String(o.customerPhone).replace(/\D/g, '').slice(-10))}?text=${waText}" target="_blank" class="px-2.5 py-1.5 rounded-xl bg-emerald-100 text-emerald-900 font-extrabold">📲 Remind</a>` : ''}
+              ${o.customerPhone ? `<a href="https://wa.me/91${escapeHtml(String(o.customerPhone).replace(/\D/g, '').slice(-10))}?text=${waText}" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-xl bg-emerald-100 text-emerald-900 font-extrabold">📲 Remind</a>` : ''}
               <button type="button" onclick="printOrderTicket('${escapeJsSingle(o.id)}', 'BILL')" class="px-2.5 py-1.5 rounded-xl bg-stone-900 text-white font-extrabold">🖨️ Bill</button>
             </div>
           </div>`;
@@ -6098,7 +6553,9 @@
         const dEl = document.getElementById('header-live-date');
         if (dEl) dEl.textContent = 'Date: ' + new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
         loadOutletState(currentOutletId);
+        restoreCustomerProfileDraft(false);
         switchRoleView(currentRole);
+        updateMultiCartBadges();
         if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
         cloudHydrateFromFirestore();
       } catch (err) {
