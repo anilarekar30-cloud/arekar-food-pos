@@ -272,7 +272,7 @@
         </div>
 
         <div class="relative w-full">
-          <input id="mp-search-input" type="text" oninput="renderMarketplaceView()" placeholder="Search any dish or outlet across all shops (e.g., Chapati, Misal, Pizza, Vada, Thali)..." class="w-full pl-4 pr-20 py-2.5 rounded-2xl bg-white text-stone-900 placeholder-stone-400 text-xs sm:text-sm font-semibold shadow-sm focus:outline-none focus:ring-2 focus:ring-amber-300" />
+          <input id="mp-search-input" type="text" oninput="renderMarketplaceView()" placeholder="Search any dish or outlet across all shops (e.g., Chapati, Misal, Pizza, Pasta, Vada, Thali)..." class="w-full pl-4 pr-20 py-2.5 rounded-2xl bg-white text-stone-900 placeholder-stone-400 text-xs sm:text-sm font-semibold shadow-sm focus:outline-none focus:ring-2 focus:ring-amber-300" />
           <button type="button" onclick="document.getElementById('mp-search-input').value='';renderMarketplaceView()" class="absolute right-1.5 top-1/2 -translate-y-1/2 px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-extrabold">Clear</button>
         </div>
 
@@ -560,7 +560,7 @@
         </div>
       </div>
 
-      <!-- Fully Wrapped Responsive Tab Bar (ZERO cut-off tabs on PC or Mobile!) -->
+      <!-- Fully Wrapped Responsive Tab Bar -->
       <nav class="flex flex-wrap items-center gap-1.5 sm:gap-2 pb-1">
         <button id="own-tab-orders" type="button" onclick="switchOwnerTab('orders')" class="px-3.5 py-2 rounded-2xl bg-orange-600 text-white text-xs font-extrabold transition shadow-sm">📦 Live Orders <span id="own-badge-new-orders" class="ml-1 px-1.5 rounded-full bg-white/25 text-[10px]">0</span></button>
         <button id="own-tab-dinein" type="button" onclick="switchOwnerTab('dinein')" class="px-3.5 py-2 rounded-2xl bg-white border border-stone-300 text-stone-700 text-xs font-extrabold transition">🍽️ Dine-In Floor</button>
@@ -646,7 +646,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-stone-100">
             <div>
               <h3 class="font-black text-sm text-stone-900">🍽️ Menu Items, GST %, Photos &amp; Bulk CSV Upload</h3>
-              <p class="text-[11px] text-stone-500">Edit any dish price/packing/GST%, enable/disable temporarily, or pick from Standard Pre-Filled Library.</p>
+              <p class="text-[11px] text-stone-500">Edit any dish price/packing/GST%/photo, enable/disable temporarily, or pick from Standard Pre-Filled Library.</p>
             </div>
             <div class="flex items-center gap-2 flex-wrap">
               <button type="button" onclick="togglePrefilledMasterCatalogDrawer()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">📚 Standard Pre-Filled Menu</button>
@@ -734,10 +734,13 @@
         <div id="owner-menu-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
       </div>
 
-      <!-- OWNER TAB: SCHEMES & OFFERS -->
+      <!-- OWNER TAB: SCHEMES & OFFERS (WITH FULL EDIT SUPPORT!) -->
       <div id="owner-panel-schemes" class="hidden space-y-4">
         <div class="soft-card rounded-3xl p-4 space-y-3 text-xs">
-          <h3 class="font-black text-sm text-stone-900">🎁 Promotional Schemes &amp; Customer Offers</h3>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 id="sch-form-heading" class="font-black text-sm text-stone-900">🎁 Promotional Schemes &amp; Customer Offers</h3>
+            <button id="btn-sch-cancel-edit" type="button" onclick="resetSchemeForm()" class="hidden px-3 py-1.5 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-800 text-[11px] font-extrabold">↺ Cancel Edit</button>
+          </div>
           <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
             <select id="sch-type" onchange="updateSchemeValuePlaceholder()" class="px-3 py-2 rounded-xl border border-stone-300 font-bold bg-white">
               <option value="ITEM_COMBO">Buy Item → Discount on 2nd Item (₹ / %)</option>
@@ -750,7 +753,7 @@
             <input id="sch-title" type="text" placeholder="Offer Title (e.g., Thali + Solkadhi ₹20 Off)" class="px-3 py-2 rounded-xl border border-stone-300" />
             <input id="sch-min-order" type="number" value="0" placeholder="Min Order ₹" class="px-3 py-2 rounded-xl border border-stone-300" />
             <input id="sch-value" type="text" placeholder="Value" class="px-3 py-2 rounded-xl border border-stone-300" />
-            <button type="button" onclick="addNewScheme()" class="px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-extrabold">+ Launch Offer</button>
+            <button id="btn-sch-submit" type="button" onclick="addNewScheme()" class="px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-extrabold">+ Launch Offer</button>
           </div>
           <div id="sch-combo-fields" class="grid grid-cols-1 sm:grid-cols-4 gap-2 p-3 rounded-2xl bg-amber-50 border border-amber-200">
             <div>
@@ -1100,7 +1103,7 @@
             </div>
           </div>
 
-          <!-- Waiter Role Config (Only visible when Super Admin enables Waiter Role) -->
+          <!-- Waiter Role Config -->
           <div id="owner-settings-waiter-card" class="hidden p-4 rounded-2xl bg-purple-50 border border-purple-300 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
@@ -1504,14 +1507,30 @@
     </div>
   </div>
 
-  <!-- EDIT MENU ITEM MODAL (Includes GST %!) -->
+  <!-- EDIT MENU ITEM MODAL (Includes GST % & Smart Photo Fixer!) -->
   <div id="modal-edit-menu-item" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full p-5 space-y-3.5 shadow-2xl text-xs">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 space-y-3.5 shadow-2xl text-xs max-h-[92vh] overflow-y-auto cart-scroll">
       <div class="flex items-center justify-between border-b border-stone-100 pb-2">
         <h3 class="font-black text-base text-stone-900">✏️ Edit Menu Item</h3>
         <button type="button" onclick="closeModal('modal-edit-menu-item')" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 font-bold">✕</button>
       </div>
       <div class="space-y-2.5">
+        <!-- Smart Photo Fixer (Works even when Photo Upload is OFF) -->
+        <div class="p-3 rounded-2xl bg-stone-50 border border-stone-200 space-y-2">
+          <div class="flex items-center gap-3">
+            <img id="edit-dish-img-preview" src="" alt="" data-dish-name="Dish" data-dish-diet="VEG" onerror="handleDishImgError(this)" class="w-16 h-16 rounded-2xl object-contain bg-white border border-stone-300 p-1 shrink-0" />
+            <div class="min-w-0 flex-1 space-y-1">
+              <p class="font-black text-stone-800 text-[11px]">🖼️ Fix / Change Dish Photo (Auto Search)</p>
+              <input id="edit-dish-img-query" type="text" placeholder="Keyword (e.g., Mushroom pulao bowl)" class="w-full px-2.5 py-1.5 rounded-xl border border-stone-300 bg-white text-[11px] font-semibold" />
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="applyEditDishCustomPhotoQuery()" class="px-2.5 py-1 rounded-lg bg-stone-900 hover:bg-stone-800 text-white text-[10px] font-extrabold">🔍 Apply Keyword</button>
+            <button type="button" onclick="cycleEditDishAlternativePhoto()" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 text-[10px] font-extrabold">🔄 Next Photo</button>
+            <button type="button" onclick="resetEditDishAutoPhoto()" class="px-2.5 py-1 rounded-lg bg-stone-200 hover:bg-stone-300 text-stone-800 text-[10px] font-extrabold">↺ Auto Reset</button>
+          </div>
+        </div>
+
         <div><label class="block font-bold text-stone-600 mb-1">Dish Name (English) *</label><input id="edit-dish-name" type="text" class="w-full px-3 py-2 rounded-xl border border-stone-300 font-bold" /></div>
         <div><label class="block font-bold text-stone-600 mb-1">मराठी नाव</label><input id="edit-dish-marathi" type="text" class="w-full px-3 py-2 rounded-xl border border-stone-300 font-bold" /></div>
         <div class="grid grid-cols-2 gap-2">
@@ -1763,6 +1782,8 @@
       measurementId: "G-XCWBHHFNJ5"
     };
 
+    const CURRENT_IMG_VERSION = 2;
+
     function safeReadJson(key, fallback) {
       try {
         const raw = localStorage.getItem(key);
@@ -1830,7 +1851,7 @@
     }
 
     // =========================================================================
-    // 1. DEFAULT OUTLETS, AUTHENTIC DISH IMAGES & PRE-FILLED MENU LIBRARY
+    // 1. DEFAULT OUTLETS, UNCROPPED UNIQUE DISH IMAGES (v2) & PRE-FILLED LIBRARY
     // =========================================================================
     const DEFAULT_OUTLETS = [
       { id: 'outlet_shreeganesh', name: 'ABC PARCEL SERVICE', city: 'Dahanu', phone: '+91 98220 12345', lat: 19.9905, lng: 72.7397, active: true, channel: 'PRODUCTION', billingModel: 'COMMISSION', commissionPct: 4, commissionCap: 2499, regFeeAmount: 1500, regFeePaid: false, rechargeEnabled: false, walletBalance: 1000, photoUploadEnabled: false, dineInEnabled: true, waiterRoleEnabled: false, preOrderEnabled: false, adStripEnabled: false },
@@ -1842,144 +1863,353 @@
       const bg1 = diet === 'NONVEG' ? '#fee2e2' : '#ffedd5';
       const bg2 = diet === 'NONVEG' ? '#fecaca' : '#fed7aa';
       const dot = diet === 'NONVEG' ? '#dc2626' : '#16a34a';
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400">
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
         <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${bg1}"/><stop offset="100%" stop-color="${bg2}"/></linearGradient></defs>
-        <rect width="600" height="400" fill="url(#g)"/>
-        <circle cx="300" cy="175" r="95" fill="#ffffff" stroke="#d6d3d1" stroke-width="8"/>
-        <circle cx="300" cy="175" r="68" fill="${bg1}" opacity="0.7"/>
-        <circle cx="300" cy="175" r="18" fill="${dot}"/>
-        <rect x="28" y="316" width="544" height="54" rx="16" fill="rgba(28,25,23,0.85)"/>
-        <text x="300" y="351" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="800" fill="#ffffff" text-anchor="middle">${cleanName}</text>
+        <rect width="600" height="600" fill="url(#g)"/>
+        <circle cx="300" cy="270" r="145" fill="#ffffff" stroke="#d6d3d1" stroke-width="10"/>
+        <circle cx="300" cy="270" r="102" fill="${bg1}" opacity="0.75"/>
+        <circle cx="300" cy="270" r="26" fill="${dot}"/>
+        <rect x="34" y="485" width="532" height="72" rx="20" fill="rgba(28,25,23,0.88)"/>
+        <text x="300" y="530" font-family="Inter, Arial, sans-serif" font-size="26" font-weight="800" fill="#ffffff" text-anchor="middle">${cleanName}</text>
       </svg>`;
       return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
     }
 
+    // Uncropped square thumbnail helper (NO c=7 SmartCrop so bottles & full plates never clip!)
+    function bingFoodImg(query) {
+      return `https://tse2.mm.bing.net/th?q=${encodeURIComponent(query)}&w=600&h=600&rs=1&p=0`;
+    }
+
     const REAL_DISH_PHOTOS = {
-      CHAPATI: 'https://tse2.mm.bing.net/th?q=Indian%20Chapati%20Roti%20Stack%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0',
-      BHAKRI: 'https://tse2.mm.bing.net/th?q=Jowar%20Bhakri%20Maharashtrian%20Flatbread&w=600&h=400&c=7&rs=1&p=0',
-      VADA_PAV: 'https://tse2.mm.bing.net/th?q=Mumbai%20Vada%20Pav%20Green%20Chilli&w=600&h=400&c=7&rs=1&p=0',
-      MISAL_PAV: 'https://tse2.mm.bing.net/th?q=Kolhapuri%20Misal%20Pav%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0',
-      SAMOSA: 'https://tse2.mm.bing.net/th?q=Punjabi%20Samosa%20Chutney%20Plate&w=600&h=400&c=7&rs=1&p=0',
-      POHA: 'https://tse2.mm.bing.net/th?q=Kanda%20Poha%20Sev%20Indian%20Breakfast&w=600&h=400&c=7&rs=1&p=0',
-      KOTHIMBIR_VADI: 'https://tse2.mm.bing.net/th?q=Kothimbir%20Vadi%20Maharashtrian&w=600&h=400&c=7&rs=1&p=0',
-      SABUDANA_KHICHDI: 'https://tse2.mm.bing.net/th?q=Sabudana%20Khichdi%20Dahi%20Plate&w=600&h=400&c=7&rs=1&p=0',
-      SABUDANA_VADA: 'https://tse2.mm.bing.net/th?q=Sabudana%20Vada%20Chutney%20Plate&w=600&h=400&c=7&rs=1&p=0',
-      PURAN_POLI: 'https://tse2.mm.bing.net/th?q=Maharashtrian%20Puran%20Poli%20Ghee&w=600&h=400&c=7&rs=1&p=0',
-      SOLKADHI: 'https://tse2.mm.bing.net/th?q=Kokum%20Solkadhi%20Glass&w=600&h=400&c=7&rs=1&p=0',
-      THALI_VEG: 'https://tse2.mm.bing.net/th?q=Maharashtrian%20Veg%20Thali%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0',
-      DAL_RICE: 'https://tse2.mm.bing.net/th?q=Dal%20Tadka%20Jeera%20Rice%20Plate&w=600&h=400&c=7&rs=1&p=0',
-      PANEER: 'https://tse2.mm.bing.net/th?q=Paneer%20Butter%20Masala%20Bowl&w=600&h=400&c=7&rs=1&p=0',
-      CHICKEN_LOLLIPOP: 'https://tse2.mm.bing.net/th?q=Crispy%20Chicken%20Lollipop%20Plate&w=600&h=400&c=7&rs=1&p=0',
-      CHICKEN_SUKKA: 'https://tse2.mm.bing.net/th?q=Malvani%20Chicken%20Sukka%20Plate&w=600&h=400&c=7&rs=1&p=0',
-      OMELETTE_PAV: 'https://tse2.mm.bing.net/th?q=Indian%20Masala%20Omelette%20Pav&w=600&h=400&c=7&rs=1&p=0',
-      NONVEG_THALI: 'https://tse2.mm.bing.net/th?q=Malvani%20Chicken%20Thali%20Plate&w=600&h=400&c=7&rs=1&p=0',
-      MUTTON_THALI: 'https://tse2.mm.bing.net/th?q=Kolhapuri%20Mutton%20Thali%20Plate&w=600&h=400&c=7&rs=1&p=0',
-      SEAFOOD: 'https://tse2.mm.bing.net/th?q=Surmai%20Kingfish%20Fry%20Thali&w=600&h=400&c=7&rs=1&p=0',
-      BIRYANI: 'https://tse2.mm.bing.net/th?q=Hyderabadi%20Chicken%20Dum%20Biryani&w=600&h=400&c=7&rs=1&p=0',
-      PAV_BHAJI: 'https://tse2.mm.bing.net/th?q=Mumbai%20Butter%20Pav%20Bhaji&w=600&h=400&c=7&rs=1&p=0',
-      DAHI_PURI: 'https://tse2.mm.bing.net/th?q=Dahi%20Puri%20Chaat%20Plate&w=600&h=400&c=7&rs=1&p=0',
-      PANI_PURI: 'https://tse2.mm.bing.net/th?q=Pani%20Puri%20Golgappa%20Plate&w=600&h=400&c=7&rs=1&p=0',
-      BHEL_PURI: 'https://tse2.mm.bing.net/th?q=Bhel%20Puri%20Chaat%20Plate&w=600&h=400&c=7&rs=1&p=0',
-      VEG_BURGER: 'https://tse2.mm.bing.net/th?q=Veg%20Cheese%20Burger%20Plate&w=600&h=400&c=7&rs=1&p=0',
-      PANEER_BURGER: 'https://tse2.mm.bing.net/th?q=Tandoori%20Paneer%20Burger%20Plate&w=600&h=400&c=7&rs=1&p=0',
-      VEG_SANDWICH: 'https://tse2.mm.bing.net/th?q=Bombay%20Grilled%20Cheese%20Sandwich&w=600&h=400&c=7&rs=1&p=0',
-      MARGHERITA_PIZZA: 'https://tse2.mm.bing.net/th?q=Margherita%20Cheese%20Pizza&w=600&h=400&c=7&rs=1&p=0',
-      PANEER_PIZZA: 'https://tse2.mm.bing.net/th?q=Paneer%20Tikka%20Pizza%20Indian&w=600&h=400&c=7&rs=1&p=0',
-      CORN_PIZZA: 'https://tse2.mm.bing.net/th?q=Corn%20Cheese%20Pizza&w=600&h=400&c=7&rs=1&p=0',
-      FRENCH_FRIES: 'https://tse2.mm.bing.net/th?q=Crispy%20French%20Fries%20Plate&w=600&h=400&c=7&rs=1&p=0',
-      VEG_FRANKIE: 'https://tse2.mm.bing.net/th?q=Veg%20Paneer%20Frankie%20Roll&w=600&h=400&c=7&rs=1&p=0',
-      MOMOS: 'https://tse2.mm.bing.net/th?q=Steamed%20Veg%20Momos%20Chutney&w=600&h=400&c=7&rs=1&p=0',
-      MASALA_DOSA: 'https://tse2.mm.bing.net/th?q=South%20Indian%20Masala%20Dosa&w=600&h=400&c=7&rs=1&p=0',
-      IDLI_SAMBAR: 'https://tse2.mm.bing.net/th?q=Idli%20Sambar%20Chutney%20Plate&w=600&h=400&c=7&rs=1&p=0',
-      TEA: 'https://tse2.mm.bing.net/th?q=Indian%20Masala%20Chai%20Tea%20Cup&w=600&h=400&c=7&rs=1&p=0',
-      COFFEE: 'https://tse2.mm.bing.net/th?q=Hot%20Indian%20Filter%20Coffee%20Cup&w=600&h=400&c=7&rs=1&p=0',
-      COCA_COLA: 'https://tse2.mm.bing.net/th?q=Coca%20Cola%20Chilled%20Bottle%20Glass&w=600&h=400&c=7&rs=1&p=0',
-      LIMCA: 'https://tse2.mm.bing.net/th?q=Limca%20Cold%20Drink%20Bottle&w=600&h=400&c=7&rs=1&p=0',
-      FANTA: 'https://tse2.mm.bing.net/th?q=Fanta%20Orange%20Cold%20Drink%20Bottle&w=600&h=400&c=7&rs=1&p=0',
-      SPRITE: 'https://tse2.mm.bing.net/th?q=Sprite%20Cold%20Drink%20Bottle&w=600&h=400&c=7&rs=1&p=0',
-      THUMS_UP: 'https://tse2.mm.bing.net/th?q=Thums%20Up%20Cold%20Drink%20Bottle&w=600&h=400&c=7&rs=1&p=0',
-      PEPSI: 'https://tse2.mm.bing.net/th?q=Pepsi%20Cold%20Drink%20Bottle&w=600&h=400&c=7&rs=1&p=0',
-      HAKKA_NOODLES: 'https://tse2.mm.bing.net/th?q=Veg%20Hakka%20Noodles%20Plate&w=600&h=400&c=7&rs=1&p=0',
-      SCHEZWAN_NOODLES: 'https://tse2.mm.bing.net/th?q=Schezwan%20Veg%20Noodles%20Plate&w=600&h=400&c=7&rs=1&p=0',
-      FRIED_RICE: 'https://tse2.mm.bing.net/th?q=Veg%20Fried%20Rice%20Plate&w=600&h=400&c=7&rs=1&p=0',
-      MANCHURIAN_DRY: 'https://tse2.mm.bing.net/th?q=Veg%20Manchurian%20Dry%20Plate&w=600&h=400&c=7&rs=1&p=0',
-      MANCHURIAN_GRAVY: 'https://tse2.mm.bing.net/th?q=Veg%20Manchurian%20Gravy%20Bowl&w=600&h=400&c=7&rs=1&p=0',
-      PANEER_CHILLI: 'https://tse2.mm.bing.net/th?q=Chilli%20Paneer%20Dry%20Plate&w=600&h=400&c=7&rs=1&p=0',
-      MANCHOW_SOUP: 'https://tse2.mm.bing.net/th?q=Veg%20Manchow%20Soup%20Bowl&w=600&h=400&c=7&rs=1&p=0',
-      SPRING_ROLL: 'https://tse2.mm.bing.net/th?q=Crispy%20Veg%20Spring%20Rolls&w=600&h=400&c=7&rs=1&p=0',
-      TRIPLE_RICE: 'https://tse2.mm.bing.net/th?q=Veg%20Triple%20Schezwan%20Rice&w=600&h=400&c=7&rs=1&p=0',
-      CHICKEN_NOODLES: 'https://tse2.mm.bing.net/th?q=Chicken%20Hakka%20Noodles%20Plate&w=600&h=400&c=7&rs=1&p=0',
-      CHICKEN_FRIED_RICE: 'https://tse2.mm.bing.net/th?q=Chicken%20Fried%20Rice%20Plate&w=600&h=400&c=7&rs=1&p=0',
-      CHICKEN_CHILLI: 'https://tse2.mm.bing.net/th?q=Chicken%20Chilli%20Dry%20Plate&w=600&h=400&c=7&rs=1&p=0',
-      CHICKEN_MANCHURIAN: 'https://tse2.mm.bing.net/th?q=Chicken%20Manchurian%20Gravy&w=600&h=400&c=7&rs=1&p=0',
-      CHICKEN_65: 'https://tse2.mm.bing.net/th?q=Crispy%20Chicken%2065%20Plate&w=600&h=400&c=7&rs=1&p=0',
-      PANEER_TIKKA: 'https://tse2.mm.bing.net/th?q=Tandoori%20Paneer%20Tikka%20Plate&w=600&h=400&c=7&rs=1&p=0',
-      VEG_KOLHAPURI: 'https://tse2.mm.bing.net/th?q=Veg%20Kolhapuri%20Curry%20Bowl&w=600&h=400&c=7&rs=1&p=0',
-      KAJU_MASALA: 'https://tse2.mm.bing.net/th?q=Kaju%20Curry%20Masala%20Bowl&w=600&h=400&c=7&rs=1&p=0',
-      PALAK_PANEER: 'https://tse2.mm.bing.net/th?q=Palak%20Paneer%20Bowl&w=600&h=400&c=7&rs=1&p=0',
-      BUTTER_NAAN: 'https://tse2.mm.bing.net/th?q=Butter%20Naan%20Garlic%20Naan&w=600&h=400&c=7&rs=1&p=0',
-      VEG_BIRYANI: 'https://tse2.mm.bing.net/th?q=Veg%20Dum%20Biryani%20Raita&w=600&h=400&c=7&rs=1&p=0',
-      VEG_PULAO: 'https://tse2.mm.bing.net/th?q=Veg%20Pulao%20Plate&w=600&h=400&c=7&rs=1&p=0',
-      CHICKEN_TANDOORI: 'https://tse2.mm.bing.net/th?q=Tandoori%20Chicken%20Plate&w=600&h=400&c=7&rs=1&p=0',
-      CHICKEN_TIKKA: 'https://tse2.mm.bing.net/th?q=Chicken%20Tikka%20Kebab%20Plate&w=600&h=400&c=7&rs=1&p=0',
-      CHICKEN_HANDI: 'https://tse2.mm.bing.net/th?q=Chicken%20Handi%20Curry&w=600&h=400&c=7&rs=1&p=0',
-      UNDHIYU: 'https://tse2.mm.bing.net/th?q=Gujarati%20Undhiyu%20Full%20Plate&w=600&h=400&c=7&rs=1&p=0',
-      METHI_LADDU: 'https://tse2.mm.bing.net/th?q=Methi%20Ke%20Laddu%20Homemade&w=600&h=400&c=7&rs=1&p=0',
-      RAVA_LADDU: 'https://tse2.mm.bing.net/th?q=Rava%20Ladoo%20Suji%20Laddu&w=600&h=400&c=7&rs=1&p=0',
-      BESAN_LADDU: 'https://tse2.mm.bing.net/th?q=Besan%20Ladoo%20Maharashtrian&w=600&h=400&c=7&rs=1&p=0',
-      DINK_LADDU: 'https://tse2.mm.bing.net/th?q=Dink%20Gond%20Ke%20Laddu&w=600&h=400&c=7&rs=1&p=0',
-      TIL_LADDU: 'https://tse2.mm.bing.net/th?q=Til%20Gul%20Ladoo&w=600&h=400&c=7&rs=1&p=0',
-      GUL_PAPDI: 'https://tse2.mm.bing.net/th?q=Sukhdi%20Gul%20Papdi%20Gujarati&w=600&h=400&c=7&rs=1&p=0',
-      SHENGDANA_CHIKKI: 'https://tse2.mm.bing.net/th?q=Peanut%20Chikki%20Shengdana&w=600&h=400&c=7&rs=1&p=0',
-      METHI_THEPLA: 'https://tse2.mm.bing.net/th?q=Gujarati%20Methi%20Thepla&w=600&h=400&c=7&rs=1&p=0',
-      THALIPEETH: 'https://tse2.mm.bing.net/th?q=Maharashtrian%20Thalipeeth&w=600&h=400&c=7&rs=1&p=0',
-      ALOO_PARATHA: 'https://tse2.mm.bing.net/th?q=Aloo%20Paratha%20Butter%20Curd&w=600&h=400&c=7&rs=1&p=0',
-      CHAKLI: 'https://tse2.mm.bing.net/th?q=Bhajnichi%20Chakli&w=600&h=400&c=7&rs=1&p=0',
-      CHIVDA: 'https://tse2.mm.bing.net/th?q=Poha%20Chivda%20Snack&w=600&h=400&c=7&rs=1&p=0',
-      SHANKARPALI: 'https://tse2.mm.bing.net/th?q=Sweet%20Shankarpali&w=600&h=400&c=7&rs=1&p=0',
-      KARANJI: 'https://tse2.mm.bing.net/th?q=Maharashtrian%20Karanji&w=600&h=400&c=7&rs=1&p=0',
-      MODAK: 'https://tse2.mm.bing.net/th?q=Ukadiche%20Modak%20Plate&w=600&h=400&c=7&rs=1&p=0'
+      // Cold Drinks & Beverages (Single bottle / clean glass, white background!)
+      COCA_COLA: bingFoodImg('coca cola 200ml pet bottle product white background'),
+      THUMS_UP: bingFoodImg('thums up pet bottle cold drink white background'),
+      LIMCA: bingFoodImg('limca cold drink pet bottle white background'),
+      FANTA: bingFoodImg('fanta orange pet bottle india white background'),
+      MIRINDA: bingFoodImg('mirinda orange pet bottle white background'),
+      SPRITE: bingFoodImg('sprite pet bottle cold drink white background'),
+      PEPSI: bingFoodImg('pepsi pet bottle cold drink white background'),
+      MOUNTAIN_DEW: bingFoodImg('mountain dew pet bottle white background'),
+      SEVEN_UP: bingFoodImg('7up pet bottle cold drink white background'),
+      MAAZA: bingFoodImg('maaza mango drink bottle white background'),
+      SLICE: bingFoodImg('slice mango drink bottle white background'),
+      WATER_BOTTLE: bingFoodImg('bisleri mineral water bottle white background'),
+      TEA: bingFoodImg('indian masala chai tea cup'),
+      COFFEE: bingFoodImg('south indian filter coffee brass tumbler'),
+      COLD_COFFEE: bingFoodImg('iced cold coffee tall glass cafe'),
+      ICED_TEA: bingFoodImg('lemon iced tea tall glass'),
+      LASSI: bingFoodImg('punjabi sweet lassi tall glass'),
+      MASALA_TAAK: bingFoodImg('indian masala chaas buttermilk white glass'),
+      KOKUM_SOLKADHI: bingFoodImg('konkani pink kokum solkadhi glass'),
+
+      // Pastas & Spaghetti (UNIQUE for every Veg AND Chicken variant!)
+      ALFREDO_PASTA: bingFoodImg('veg alfredo white sauce penne pasta bowl'),
+      ARRABIATA_PASTA: bingFoodImg('veg arrabiata red sauce penne pasta bowl'),
+      PARMA_ROSA_PASTA: bingFoodImg('veg pink sauce parma rosa penne pasta bowl'),
+      PESTO_PASTA: bingFoodImg('green basil pesto penne pasta bowl'),
+      SPAGHETTI_AGLIO: bingFoodImg('spaghetti aglio e olio garlic olive oil bowl'),
+      SPAGHETTI_MARINARA: bingFoodImg('spaghetti marinara tomato sauce bowl'),
+      SPAGHETTI_CARBONARA: bingFoodImg('creamy spaghetti carbonara pasta bowl'),
+      CHICKEN_ALFREDO_PASTA: bingFoodImg('grilled chicken alfredo penne pasta bowl'),
+      CHICKEN_ARRABIATA_PASTA: bingFoodImg('chicken arrabiata spicy red sauce penne bowl'),
+      CHICKEN_PARMA_ROSA_PASTA: bingFoodImg('chicken pink sauce rose penne pasta bowl'),
+      CHICKEN_PESTO_PASTA: bingFoodImg('chicken basil pesto penne pasta bowl'),
+      CHICKEN_SPAGHETTI_AGLIO: bingFoodImg('chicken spaghetti aglio olio bowl'),
+      CHICKEN_SPAGHETTI_MARINARA: bingFoodImg('chicken spaghetti marinara tomato sauce bowl'),
+      CHICKEN_SPAGHETTI_CARBONARA: bingFoodImg('chicken spaghetti carbonara creamy bowl'),
+      CHICKEN_PASTA: bingFoodImg('creamy chicken penne pasta bowl'),
+      VEG_PASTA: bingFoodImg('indian style veg masala penne pasta bowl'),
+      MAC_AND_CHEESE: bingFoodImg('baked macaroni and cheese bowl'),
+      LASAGNA: bingFoodImg('baked vegetable lasagna slice dish'),
+
+      // Pizzas (Flavor-specific)
+      MARGHERITA_PIZZA: bingFoodImg('margherita cheese pizza round isolated'),
+      PANEER_PIZZA: bingFoodImg('indian paneer tikka pizza round'),
+      PERI_PERI_PANEER_PIZZA: bingFoodImg('peri peri paneer spicy pizza round'),
+      CORN_PIZZA: bingFoodImg('golden corn cheese pizza round'),
+      FARMHOUSE_PIZZA: bingFoodImg('farmhouse vegetable pizza round'),
+      ONION_CAPSICUM_PIZZA: bingFoodImg('onion capsicum cheese pizza round'),
+      CHICKEN_PIZZA: bingFoodImg('tandoori chicken tikka pizza round'),
+
+      // Burgers, Fries, Sandwich, Rolls, Momos
+      VEG_BURGER: bingFoodImg('crispy veg cheese burger close up'),
+      ALOO_TIKKI_BURGER: bingFoodImg('indian aloo tikki burger close up'),
+      PANEER_BURGER: bingFoodImg('tandoori paneer burger close up'),
+      CHICKEN_BURGER: bingFoodImg('crispy chicken burger close up'),
+      FRENCH_FRIES: bingFoodImg('golden crispy french fries bowl'),
+      PERI_PERI_FRIES: bingFoodImg('peri peri masala french fries bowl'),
+      CHEESE_FRIES: bingFoodImg('loaded melted cheese french fries bowl'),
+      VEG_SANDWICH: bingFoodImg('bombay grilled vegetable cheese sandwich'),
+      PANEER_SANDWICH: bingFoodImg('grilled paneer tikka sandwich'),
+      CHICKEN_SANDWICH: bingFoodImg('grilled chicken cheese sandwich'),
+      VEG_FRANKIE: bingFoodImg('indian veg frankie kathi roll'),
+      PANEER_FRANKIE: bingFoodImg('paneer tikka kathi roll wrap'),
+      EGG_ROLL: bingFoodImg('kolkata egg kathi roll wrap'),
+      CHICKEN_ROLL: bingFoodImg('chicken tikka kathi roll wrap'),
+      SPRING_ROLL: bingFoodImg('crispy vegetable spring rolls'),
+      MOMOS: bingFoodImg('steamed white veg momos dumplings'),
+      FRIED_MOMOS: bingFoodImg('crispy fried veg momos'),
+      TANDOORI_MOMOS: bingFoodImg('orange tandoori masala momos'),
+      CHICKEN_MOMOS: bingFoodImg('steamed chicken momos dumplings'),
+
+      // Chaat & South Indian
+      PAV_BHAJI: bingFoodImg('mumbai butter pav bhaji dish'),
+      DAHI_PURI: bingFoodImg('dahi puri chaat dish'),
+      PANI_PURI: bingFoodImg('pani puri golgappa dish'),
+      BHEL_PURI: bingFoodImg('mumbai bhel puri bowl'),
+      SEV_PURI: bingFoodImg('mumbai sev puri chaat dish'),
+      CHHOLE_BHATURE: bingFoodImg('punjabi chole bhature dish'),
+      SADA_DOSA: bingFoodImg('crispy plain sada dosa golden'),
+      MYSORE_DOSA: bingFoodImg('red mysore masala dosa'),
+      CHEESE_DOSA: bingFoodImg('cheese masala dosa crispy'),
+      RAVA_DOSA: bingFoodImg('crispy lacy rava dosa'),
+      MASALA_DOSA: bingFoodImg('south indian golden masala dosa'),
+      RAVA_IDLI: bingFoodImg('steamed rava idli dish'),
+      FRIED_IDLI: bingFoodImg('crispy masala fried idli cubes'),
+      IDLI_SAMBAR: bingFoodImg('soft steamed white idli sambar bowl'),
+
+      // Chinese (Clean bowls, NO text-overlay recipe posters!)
+      MANCHOW_SOUP: bingFoodImg('veg manchow soup crispy noodles bowl'),
+      TOMATO_SOUP: bingFoodImg('creamy red tomato soup bowl'),
+      SWEET_CORN_SOUP: bingFoodImg('yellow sweet corn veg soup bowl'),
+      HOT_SOUR_SOUP: bingFoodImg('hot and sour chinese soup bowl'),
+      HAKKA_NOODLES: bingFoodImg('veg hakka noodles bowl'),
+      SCHEZWAN_NOODLES: bingFoodImg('spicy red veg schezwan noodles bowl'),
+      PANEER_NOODLES: bingFoodImg('paneer veg hakka noodles bowl'),
+      MUSHROOM_NOODLES: bingFoodImg('mushroom veg hakka noodles bowl'),
+      CHICKEN_NOODLES: bingFoodImg('chicken hakka noodles bowl'),
+      FRIED_RICE: bingFoodImg('veg fried rice wok bowl'),
+      SCHEZWAN_RICE: bingFoodImg('spicy veg schezwan fried rice bowl'),
+      TRIPLE_RICE: bingFoodImg('veg triple schezwan fried rice manchurian bowl'),
+      CHICKEN_TRIPLE_RICE: bingFoodImg('chicken triple schezwan fried rice bowl'),
+      MANCHURIAN_RICE: bingFoodImg('veg manchurian balls fried rice bowl'),
+      PANEER_FRIED_RICE: bingFoodImg('paneer cubes veg fried rice bowl'),
+      MUSHROOM_FRIED_RICE: bingFoodImg('mushroom veg fried rice bowl'),
+      CHICKEN_FRIED_RICE: bingFoodImg('chicken fried rice wok bowl'),
+      MANCHURIAN_DRY: bingFoodImg('veg manchurian dry balls dish'),
+      MANCHURIAN_GRAVY: bingFoodImg('veg manchurian dark gravy bowl'),
+      PANEER_MANCHURIAN: bingFoodImg('paneer manchurian dry bowl'),
+      MUSHROOM_MANCHURIAN: bingFoodImg('mushroom manchurian dry bowl'),
+      CHICKEN_MANCHURIAN: bingFoodImg('chicken manchurian gravy bowl'),
+      PANEER_CHILLI: bingFoodImg('chilli paneer dry capsicum bowl'),
+      MUSHROOM_CHILLI: bingFoodImg('chilli mushroom dry capsicum bowl'),
+      CHICKEN_CHILLI: bingFoodImg('chilli chicken dry capsicum bowl'),
+      CHICKEN_65: bingFoodImg('crispy red chicken 65 pieces'),
+
+      // Pulav & Biryani (Unique clean bowl for EACH variety — NO watermarks!)
+      VEG_PULAV: bingFoodImg('vegetable pulao basmati rice bowl homemade'),
+      PEAS_PULAV: bingFoodImg('green peas matar pulao rice bowl homemade'),
+      KASHMIRI_PULAV: bingFoodImg('kashmiri pulao saffron dry fruits nuts bowl'),
+      PANEER_PULAV: bingFoodImg('paneer cubes pulao basmati rice bowl homemade'),
+      MUSHROOM_PULAV: bingFoodImg('mushroom pulao basmati rice bowl homemade'),
+      VEG_BIRYANI: bingFoodImg('veg dum biryani saffron rice bowl'),
+      PANEER_BIRYANI: bingFoodImg('paneer dum biryani masala rice bowl'),
+      MUSHROOM_BIRYANI: bingFoodImg('mushroom dum biryani rice bowl'),
+      KAJU_BIRYANI: bingFoodImg('cashew kaju veg biryani bowl'),
+      JAIPURI_BIRYANI: bingFoodImg('jaipuri vegetable biryani rice bowl'),
+      EGG_BIRYANI: bingFoodImg('boiled egg dum biryani rice bowl'),
+      MUTTON_BIRYANI: bingFoodImg('hyderabadi mutton dum biryani bowl'),
+      PRAWNS_BIRYANI: bingFoodImg('malvani prawns shrimp biryani bowl'),
+      BIRYANI: bingFoodImg('hyderabadi chicken dum biryani bowl'),
+      JEERA_RICE: bingFoodImg('indian jeera cumin basmati rice bowl'),
+      STEAM_RICE: bingFoodImg('steamed plain white basmati rice bowl'),
+
+      // Breads (Separate Roti, Butter Roti, Chapati, Naans, Parathas — NO Alamy/text overlays!)
+      ROTI: bingFoodImg('whole wheat phulka roti stack homemade'),
+      BUTTER_ROTI: bingFoodImg('tandoori butter roti indian flatbread homemade'),
+      CHAPATI: bingFoodImg('soft wheat chapati poli stack homemade'),
+      BHAKRI: bingFoodImg('maharashtrian jowar bhakri flatbread'),
+      BUTTER_NAAN: bingFoodImg('indian tandoori butter naan flatbread'),
+      GARLIC_NAAN: bingFoodImg('garlic coriander naan flatbread'),
+      PLAIN_PARATHA: bingFoodImg('triangle plain wheat paratha homemade'),
+      ALOO_PARATHA: bingFoodImg('stuffed golden aloo paratha flatbread'),
+      PANEER_PARATHA: bingFoodImg('stuffed paneer paratha flatbread'),
+      GOBI_PARATHA: bingFoodImg('stuffed cauliflower gobi paratha flatbread'),
+      METHI_PARATHA: bingFoodImg('green methi paratha flatbread homemade'),
+      LACHHA_PARATHA: bingFoodImg('flaky layered lachha paratha'),
+      METHI_THEPLA: bingFoodImg('gujarati methi thepla stack'),
+      THALIPEETH: bingFoodImg('maharashtrian bhajani thalipeeth flatbread'),
+
+      // Dal & Veg Curries (Each distinct!)
+      DAL_TADKA: bingFoodImg('yellow dal tadka indian lentil bowl'),
+      DAL_FRY: bingFoodImg('punjabi dal fry lentil bowl'),
+      DAL_MAKHANI: bingFoodImg('creamy black dal makhani bowl'),
+      DAL_KHICHDI: bingFoodImg('yellow moong dal khichdi bowl'),
+      PANEER_BUTTER: bingFoodImg('paneer butter masala orange gravy bowl'),
+      PANEER_TIKKA: bingFoodImg('smoky tandoori paneer tikka skewers'),
+      PALAK_PANEER: bingFoodImg('green palak paneer spinach bowl'),
+      KADAI_PANEER: bingFoodImg('kadai paneer capsicum onion gravy bowl'),
+      MATAR_PANEER: bingFoodImg('matar paneer green peas gravy bowl'),
+      SHAHI_PANEER: bingFoodImg('creamy shahi paneer cashew gravy bowl'),
+      PANEER_BHURJI: bingFoodImg('scrambled paneer bhurji masala bowl'),
+      PANEER_HANDI: bingFoodImg('paneer handi rich masala bowl'),
+      MIXED_VEG: bingFoodImg('indian mix veg dry sabzi bowl'),
+      VEG_KOLHAPURI: bingFoodImg('spicy red veg kolhapuri curry bowl'),
+      KAJU_MASALA: bingFoodImg('punjabi kaju curry masala bowl'),
+      THALI_VEG: bingFoodImg('maharashtrian veg thali brass plate'),
+
+      // Non-Veg & Seafood (Specific isolated dishes — NOT thali unless named Thali!)
+      CHICKEN_LOLLIPOP: bingFoodImg('crispy fried chicken lollipop pieces'),
+      CHICKEN_SUKKA: bingFoodImg('dry malvani chicken sukka masala bowl'),
+      CHICKEN_TANDOORI: bingFoodImg('roasted red tandoori chicken piece'),
+      CHICKEN_TIKKA: bingFoodImg('charred chicken tikka kebab skewers'),
+      BUTTER_CHICKEN: bingFoodImg('creamy orange butter chicken curry bowl'),
+      CHICKEN_HANDI: bingFoodImg('chicken handi masala gravy pot'),
+      CHICKEN_FRY: bingFoodImg('spicy south indian chicken fry pieces'),
+      CHICKEN_CURRY: bingFoodImg('homestyle red chicken curry bowl'),
+      EGG_CURRY: bingFoodImg('indian boiled egg masala curry bowl'),
+      OMELETTE_PAV: bingFoodImg('indian masala egg omelette pav'),
+      MUTTON_CURRY: bingFoodImg('spicy kolhapuri mutton curry bowl'),
+      MUTTON_THALI: bingFoodImg('kolhapuri mutton thali brass plate'),
+      NONVEG_THALI: bingFoodImg('malvani chicken thali plate'),
+      SURMAI_FRY: bingFoodImg('crispy surmai kingfish tawa fry slice'),
+      POMFRET_FRY: bingFoodImg('whole fried pomfret fish tawa masala'),
+      PRAWNS_FRY: bingFoodImg('crispy masala prawns tawa fry'),
+      BANGDA_FRY: bingFoodImg('fried bangda mackerel fish slice'),
+      BOMBIL_FRY: bingFoodImg('crispy rava fried bombil bombay duck'),
+
+      // Maharashtrian Snacks, Upwas, Sweets & Faral
+      VADA_PAV: bingFoodImg('mumbai vada pav single bun'),
+      MISAL_PAV: bingFoodImg('kolhapuri misal pav farsan bowl'),
+      SAMOSA: bingFoodImg('crispy golden punjabi samosa'),
+      POHA: bingFoodImg('kanda poha yellow flattened rice bowl'),
+      KOTHIMBIR_VADI: bingFoodImg('sliced crispy kothimbir vadi'),
+      SABUDANA_KHICHDI: bingFoodImg('maharashtrian sabudana khichdi bowl'),
+      SABUDANA_VADA: bingFoodImg('golden crispy sabudana vada'),
+      PURAN_POLI: bingFoodImg('maharashtrian sweet puran poli'),
+      MODAK: bingFoodImg('steamed white ukadiche modak'),
+      UNDHIYU: bingFoodImg('gujarati winter undhiyu vegetable bowl'),
+      METHI_LADDU: bingFoodImg('brown methi dana laddu balls'),
+      RAVA_LADDU: bingFoodImg('white rava suji laddu balls'),
+      BESAN_LADDU: bingFoodImg('yellow besan laddu balls'),
+      DINK_LADDU: bingFoodImg('dry fruit gond dink laddu balls'),
+      TIL_LADDU: bingFoodImg('sesame til gul laddu balls'),
+      GUL_PAPDI: bingFoodImg('gujarati sukhdi gul papdi squares'),
+      SHENGDANA_CHIKKI: bingFoodImg('peanut jaggery chikki squares'),
+      CHAKLI: bingFoodImg('spiral bhajnichi chakli snack'),
+      CHIVDA: bingFoodImg('thin poha chivda roasted snack bowl'),
+      SHANKARPALI: bingFoodImg('sweet crispy diamond shankarpali'),
+      KARANJI: bingFoodImg('maharashtrian crescent sweet karanji')
     };
+
+    const IMG_VARIANT_SUFFIXES = [
+      'bowl homemade',
+      'food photography',
+      'fresh isolated dish',
+      'restaurant style',
+      'close up serving'
+    ];
 
     function getAuthenticDishImage(name = '', diet = 'VEG') {
       const n = String(name || '').toLowerCase();
-      // Cold Drinks & Beverages FIRST (prevents matching food defaults)
+
+      // 1. Cold Drinks & Beverages FIRST (prevents matching generic food/solkadhi!)
       if (n.includes('coca') || n.includes('coke')) return REAL_DISH_PHOTOS.COCA_COLA;
-      if (n.includes('limca')) return REAL_DISH_PHOTOS.LIMCA;
-      if (n.includes('fanta') || n.includes('mirinda')) return REAL_DISH_PHOTOS.FANTA;
-      if (n.includes('sprite')) return REAL_DISH_PHOTOS.SPRITE;
       if (n.includes('thums') || n.includes('thumbs')) return REAL_DISH_PHOTOS.THUMS_UP;
+      if (n.includes('limca')) return REAL_DISH_PHOTOS.LIMCA;
+      if (n.includes('fanta')) return REAL_DISH_PHOTOS.FANTA;
+      if (n.includes('mirinda')) return REAL_DISH_PHOTOS.MIRINDA;
+      if (n.includes('sprite')) return REAL_DISH_PHOTOS.SPRITE;
       if (n.includes('pepsi')) return REAL_DISH_PHOTOS.PEPSI;
-      if (n.includes('tea') || n.includes('chai')) return REAL_DISH_PHOTOS.TEA;
+      if (n.includes('mountain dew') || n.includes('mtn dew')) return REAL_DISH_PHOTOS.MOUNTAIN_DEW;
+      if (n.includes('7up') || n.includes('7 up')) return REAL_DISH_PHOTOS.SEVEN_UP;
+      if (n.includes('maaza')) return REAL_DISH_PHOTOS.MAAZA;
+      if (n.includes('slice')) return REAL_DISH_PHOTOS.SLICE;
+      if (n.includes('bisleri') || n.includes('mineral water') || n.includes('drinking water')) return REAL_DISH_PHOTOS.WATER_BOTTLE;
+      if (n.includes('butter milk') || n.includes('buttermilk') || n.includes('chhas') || n.includes('chaas') || n.includes('taak')) return REAL_DISH_PHOTOS.MASALA_TAAK;
+      if (n.includes('solkadhi') || n.includes('kokum')) return REAL_DISH_PHOTOS.KOKUM_SOLKADHI;
+      if (n.includes('lassi')) return REAL_DISH_PHOTOS.LASSI;
+      if (n.includes('cold coffee')) return REAL_DISH_PHOTOS.COLD_COFFEE;
+      if (n.includes('iced tea') || n.includes('ice tea')) return REAL_DISH_PHOTOS.ICED_TEA;
       if (n.includes('coffee')) return REAL_DISH_PHOTOS.COFFEE;
-      if (n.includes('solkadhi') || n.includes('taak') || n.includes('kokum')) return REAL_DISH_PHOTOS.SOLKADHI;
-      // Fast Food (Pizza, Burger, Fries, Sandwich, Frankie, Momos)
+      if (n.includes('tea') || n.includes('chai')) return REAL_DISH_PHOTOS.TEA;
+
+      // 2. Pasta & Spaghetti (UNIQUE for every Veg AND Chicken variant — BEFORE generic chicken fallback!)
+      if (n.includes('chicken') && n.includes('spaghetti') && n.includes('aglio')) return REAL_DISH_PHOTOS.CHICKEN_SPAGHETTI_AGLIO;
+      if (n.includes('chicken') && n.includes('spaghetti') && n.includes('marinara')) return REAL_DISH_PHOTOS.CHICKEN_SPAGHETTI_MARINARA;
+      if (n.includes('chicken') && n.includes('spaghetti') && n.includes('carbonara')) return REAL_DISH_PHOTOS.CHICKEN_SPAGHETTI_CARBONARA;
+      if (n.includes('chicken') && n.includes('alfredo')) return REAL_DISH_PHOTOS.CHICKEN_ALFREDO_PASTA;
+      if (n.includes('chicken') && n.includes('arrabiata')) return REAL_DISH_PHOTOS.CHICKEN_ARRABIATA_PASTA;
+      if (n.includes('chicken') && (n.includes('parma') || n.includes('rosa') || n.includes('pink sauce'))) return REAL_DISH_PHOTOS.CHICKEN_PARMA_ROSA_PASTA;
+      if (n.includes('chicken') && n.includes('pesto')) return REAL_DISH_PHOTOS.CHICKEN_PESTO_PASTA;
+      if (n.includes('chicken') && (n.includes('pasta') || n.includes('spaghetti') || n.includes('penne'))) return REAL_DISH_PHOTOS.CHICKEN_PASTA;
+      if (n.includes('spaghetti') && n.includes('aglio')) return REAL_DISH_PHOTOS.SPAGHETTI_AGLIO;
+      if (n.includes('spaghetti') && n.includes('marinara')) return REAL_DISH_PHOTOS.SPAGHETTI_MARINARA;
+      if (n.includes('spaghetti') && n.includes('carbonara')) return REAL_DISH_PHOTOS.SPAGHETTI_CARBONARA;
+      if (n.includes('alfredo')) return REAL_DISH_PHOTOS.ALFREDO_PASTA;
+      if (n.includes('arrabiata')) return REAL_DISH_PHOTOS.ARRABIATA_PASTA;
+      if (n.includes('parma') || n.includes('rosa') || n.includes('pink sauce')) return REAL_DISH_PHOTOS.PARMA_ROSA_PASTA;
+      if (n.includes('pesto')) return REAL_DISH_PHOTOS.PESTO_PASTA;
+      if (n.includes('mac') && n.includes('cheese')) return REAL_DISH_PHOTOS.MAC_AND_CHEESE;
+      if (n.includes('lasagna') || n.includes('lasagne')) return REAL_DISH_PHOTOS.LASAGNA;
+      if (n.includes('red sauce') && n.includes('pasta')) return REAL_DISH_PHOTOS.ARRABIATA_PASTA;
+      if (n.includes('white sauce') && n.includes('pasta')) return REAL_DISH_PHOTOS.ALFREDO_PASTA;
+      if (n.includes('pasta') || n.includes('spaghetti') || n.includes('penne')) return REAL_DISH_PHOTOS.VEG_PASTA;
+
+      // 3. Fast Food (Pizza, Burger, Fries, Sandwich, Frankie/Roll, Momos)
       if (n.includes('pizza')) {
+        if (n.includes('chicken')) return REAL_DISH_PHOTOS.CHICKEN_PIZZA;
+        if (n.includes('peri') && n.includes('paneer')) return REAL_DISH_PHOTOS.PERI_PERI_PANEER_PIZZA;
         if (n.includes('paneer')) return REAL_DISH_PHOTOS.PANEER_PIZZA;
+        if (n.includes('farmhouse')) return REAL_DISH_PHOTOS.FARMHOUSE_PIZZA;
+        if (n.includes('onion') && n.includes('capsicum')) return REAL_DISH_PHOTOS.ONION_CAPSICUM_PIZZA;
         if (n.includes('corn')) return REAL_DISH_PHOTOS.CORN_PIZZA;
         return REAL_DISH_PHOTOS.MARGHERITA_PIZZA;
       }
-      if (n.includes('burger')) return n.includes('paneer') ? REAL_DISH_PHOTOS.PANEER_BURGER : REAL_DISH_PHOTOS.VEG_BURGER;
-      if (n.includes('fries') || n.includes('french')) return REAL_DISH_PHOTOS.FRENCH_FRIES;
-      if (n.includes('sandwich')) return REAL_DISH_PHOTOS.VEG_SANDWICH;
-      if (n.includes('frankie') || n.includes('roll')) return n.includes('spring') ? REAL_DISH_PHOTOS.SPRING_ROLL : REAL_DISH_PHOTOS.VEG_FRANKIE;
-      if (n.includes('momo')) return REAL_DISH_PHOTOS.MOMOS;
-      // Chaat & South Indian
+      if (n.includes('burger')) {
+        if (n.includes('chicken')) return REAL_DISH_PHOTOS.CHICKEN_BURGER;
+        if (n.includes('aloo')) return REAL_DISH_PHOTOS.ALOO_TIKKI_BURGER;
+        if (n.includes('paneer')) return REAL_DISH_PHOTOS.PANEER_BURGER;
+        return REAL_DISH_PHOTOS.VEG_BURGER;
+      }
+      if (n.includes('fries') || n.includes('french')) {
+        if (n.includes('cheese') || n.includes('cheesy')) return REAL_DISH_PHOTOS.CHEESE_FRIES;
+        if (n.includes('peri')) return REAL_DISH_PHOTOS.PERI_PERI_FRIES;
+        return REAL_DISH_PHOTOS.FRENCH_FRIES;
+      }
+      if (n.includes('sandwich')) {
+        if (n.includes('chicken')) return REAL_DISH_PHOTOS.CHICKEN_SANDWICH;
+        if (n.includes('paneer')) return REAL_DISH_PHOTOS.PANEER_SANDWICH;
+        return REAL_DISH_PHOTOS.VEG_SANDWICH;
+      }
+      if (n.includes('spring') && n.includes('roll')) return REAL_DISH_PHOTOS.SPRING_ROLL;
+      if (n.includes('frankie') || n.includes('roll') || n.includes('wrap')) {
+        if (n.includes('chicken')) return REAL_DISH_PHOTOS.CHICKEN_ROLL;
+        if (n.includes('egg')) return REAL_DISH_PHOTOS.EGG_ROLL;
+        if (n.includes('paneer')) return REAL_DISH_PHOTOS.PANEER_FRANKIE;
+        return REAL_DISH_PHOTOS.VEG_FRANKIE;
+      }
+      if (n.includes('momo')) {
+        if (n.includes('chicken')) return REAL_DISH_PHOTOS.CHICKEN_MOMOS;
+        if (n.includes('tandoori')) return REAL_DISH_PHOTOS.TANDOORI_MOMOS;
+        if (n.includes('fried')) return REAL_DISH_PHOTOS.FRIED_MOMOS;
+        return REAL_DISH_PHOTOS.MOMOS;
+      }
+
+      // 4. Chaat & South Indian
+      if (n.includes('chhole') || n.includes('chole')) return REAL_DISH_PHOTOS.CHHOLE_BHATURE;
       if (n.includes('pav bhaji')) return REAL_DISH_PHOTOS.PAV_BHAJI;
       if (n.includes('dahi puri')) return REAL_DISH_PHOTOS.DAHI_PURI;
       if (n.includes('pani puri')) return REAL_DISH_PHOTOS.PANI_PURI;
+      if (n.includes('sev puri')) return REAL_DISH_PHOTOS.SEV_PURI;
       if (n.includes('bhel')) return REAL_DISH_PHOTOS.BHEL_PURI;
-      if (n.includes('dosa')) return REAL_DISH_PHOTOS.MASALA_DOSA;
-      if (n.includes('idli')) return REAL_DISH_PHOTOS.IDLI_SAMBAR;
-      // Maharashtrian / Snacks / Breads
+      if (n.includes('dosa')) {
+        if (n.includes('mysore')) return REAL_DISH_PHOTOS.MYSORE_DOSA;
+        if (n.includes('cheese')) return REAL_DISH_PHOTOS.CHEESE_DOSA;
+        if (n.includes('rava')) return REAL_DISH_PHOTOS.RAVA_DOSA;
+        if (n.includes('sada') || n.includes('plain')) return REAL_DISH_PHOTOS.SADA_DOSA;
+        return REAL_DISH_PHOTOS.MASALA_DOSA;
+      }
+      if (n.includes('idli')) {
+        if (n.includes('fried')) return REAL_DISH_PHOTOS.FRIED_IDLI;
+        if (n.includes('rava')) return REAL_DISH_PHOTOS.RAVA_IDLI;
+        return REAL_DISH_PHOTOS.IDLI_SAMBAR;
+      }
+
+      // 5. Maharashtrian / Upwas / Sweets & Faral
       if (n.includes('undhiyu') || n.includes('उंधियो')) return REAL_DISH_PHOTOS.UNDHIYU;
       if (n.includes('modak') || n.includes('मोदक')) return REAL_DISH_PHOTOS.MODAK;
       if (n.includes('puran') || n.includes('पुरण')) return REAL_DISH_PHOTOS.PURAN_POLI;
-      if (n.includes('chapati') || n.includes('poli')) return REAL_DISH_PHOTOS.CHAPATI;
-      if (n.includes('bhakri')) return REAL_DISH_PHOTOS.BHAKRI;
-      if (n.includes('thepla')) return REAL_DISH_PHOTOS.METHI_THEPLA;
-      if (n.includes('thalipeeth')) return REAL_DISH_PHOTOS.THALIPEETH;
-      if (n.includes('paratha')) return REAL_DISH_PHOTOS.ALOO_PARATHA;
       if (n.includes('omelette')) return REAL_DISH_PHOTOS.OMELETTE_PAV;
       if (n.includes('vada pav')) return REAL_DISH_PHOTOS.VADA_PAV;
       if (n.includes('misal')) return REAL_DISH_PHOTOS.MISAL_PAV;
@@ -1988,8 +2218,6 @@
       if (n.includes('kothimbir')) return REAL_DISH_PHOTOS.KOTHIMBIR_VADI;
       if (n.includes('sabudana vada')) return REAL_DISH_PHOTOS.SABUDANA_VADA;
       if (n.includes('sabudana')) return REAL_DISH_PHOTOS.SABUDANA_KHICHDI;
-      if (n.includes('naan')) return REAL_DISH_PHOTOS.BUTTER_NAAN;
-      // Sweets & Faral
       if (n.includes('methi lad')) return REAL_DISH_PHOTOS.METHI_LADDU;
       if (n.includes('rava lad')) return REAL_DISH_PHOTOS.RAVA_LADDU;
       if (n.includes('besan lad')) return REAL_DISH_PHOTOS.BESAN_LADDU;
@@ -2001,43 +2229,149 @@
       if (n.includes('chivda')) return REAL_DISH_PHOTOS.CHIVDA;
       if (n.includes('shankarpali')) return REAL_DISH_PHOTOS.SHANKARPALI;
       if (n.includes('karanji')) return REAL_DISH_PHOTOS.KARANJI;
-      // Chinese
-      if (n.includes('triple')) return REAL_DISH_PHOTOS.TRIPLE_RICE;
-      if (n.includes('manchow') || n.includes('soup')) return REAL_DISH_PHOTOS.MANCHOW_SOUP;
-      if (n.includes('chicken') && n.includes('noodle')) return REAL_DISH_PHOTOS.CHICKEN_NOODLES;
-      if (n.includes('chicken') && n.includes('fried rice')) return REAL_DISH_PHOTOS.CHICKEN_FRIED_RICE;
-      if (n.includes('schezwan') && n.includes('noodle')) return REAL_DISH_PHOTOS.SCHEZWAN_NOODLES;
-      if (n.includes('noodle')) return REAL_DISH_PHOTOS.HAKKA_NOODLES;
-      if (n.includes('fried rice')) return REAL_DISH_PHOTOS.FRIED_RICE;
-      if (n.includes('chicken') && n.includes('chilli')) return REAL_DISH_PHOTOS.CHICKEN_CHILLI;
-      if (n.includes('paneer') && n.includes('chilli')) return REAL_DISH_PHOTOS.PANEER_CHILLI;
-      if (n.includes('chicken') && n.includes('manchurian')) return REAL_DISH_PHOTOS.CHICKEN_MANCHURIAN;
-      if (n.includes('manchurian')) return n.includes('gravy') ? REAL_DISH_PHOTOS.MANCHURIAN_GRAVY : REAL_DISH_PHOTOS.MANCHURIAN_DRY;
+
+      // 6. Breads (Separate Roti, Butter Roti, Chapati, Naan, Paratha!)
+      if (n.includes('thepla')) return REAL_DISH_PHOTOS.METHI_THEPLA;
+      if (n.includes('thalipeeth')) return REAL_DISH_PHOTOS.THALIPEETH;
+      if (n.includes('paratha')) {
+        if (n.includes('aloo')) return REAL_DISH_PHOTOS.ALOO_PARATHA;
+        if (n.includes('paneer')) return REAL_DISH_PHOTOS.PANEER_PARATHA;
+        if (n.includes('gobi')) return REAL_DISH_PHOTOS.GOBI_PARATHA;
+        if (n.includes('methi')) return REAL_DISH_PHOTOS.METHI_PARATHA;
+        if (n.includes('lachha')) return REAL_DISH_PHOTOS.LACHHA_PARATHA;
+        return REAL_DISH_PHOTOS.PLAIN_PARATHA;
+      }
+      if (n.includes('naan')) return n.includes('garlic') ? REAL_DISH_PHOTOS.GARLIC_NAAN : REAL_DISH_PHOTOS.BUTTER_NAAN;
+      if (n.includes('roti')) return n.includes('butter') ? REAL_DISH_PHOTOS.BUTTER_ROTI : REAL_DISH_PHOTOS.ROTI;
+      if (n.includes('chapati') || n.includes('poli')) return REAL_DISH_PHOTOS.CHAPATI;
+      if (n.includes('bhakri')) return REAL_DISH_PHOTOS.BHAKRI;
+
+      // 7. Chinese (Handles haka/hakka, chilly/chilli, tripple/triple!)
+      if (n.includes('soup')) {
+        if (n.includes('tomato')) return REAL_DISH_PHOTOS.TOMATO_SOUP;
+        if (n.includes('corn')) return REAL_DISH_PHOTOS.SWEET_CORN_SOUP;
+        if (n.includes('hot') && n.includes('sour')) return REAL_DISH_PHOTOS.HOT_SOUR_SOUP;
+        return REAL_DISH_PHOTOS.MANCHOW_SOUP;
+      }
+      if (n.includes('triple') || n.includes('tripple')) {
+        return n.includes('chicken') ? REAL_DISH_PHOTOS.CHICKEN_TRIPLE_RICE : REAL_DISH_PHOTOS.TRIPLE_RICE;
+      }
+      if (n.includes('manchurian') && n.includes('rice')) return REAL_DISH_PHOTOS.MANCHURIAN_RICE;
+      if (n.includes('noodle')) {
+        if (n.includes('chicken')) return REAL_DISH_PHOTOS.CHICKEN_NOODLES;
+        if (n.includes('paneer')) return REAL_DISH_PHOTOS.PANEER_NOODLES;
+        if (n.includes('mushroom')) return REAL_DISH_PHOTOS.MUSHROOM_NOODLES;
+        if (n.includes('schezwan') || n.includes('schezuan')) return REAL_DISH_PHOTOS.SCHEZWAN_NOODLES;
+        return REAL_DISH_PHOTOS.HAKKA_NOODLES;
+      }
+      if (n.includes('fried rice')) {
+        if (n.includes('chicken')) return REAL_DISH_PHOTOS.CHICKEN_FRIED_RICE;
+        if (n.includes('paneer')) return REAL_DISH_PHOTOS.PANEER_FRIED_RICE;
+        if (n.includes('mushroom')) return REAL_DISH_PHOTOS.MUSHROOM_FRIED_RICE;
+        if (n.includes('schezwan') || n.includes('schezuan')) return REAL_DISH_PHOTOS.SCHEZWAN_RICE;
+        return REAL_DISH_PHOTOS.FRIED_RICE;
+      }
+      if ((n.includes('schezwan') || n.includes('schezuan')) && n.includes('rice')) return REAL_DISH_PHOTOS.SCHEZWAN_RICE;
+      if (n.includes('chilli') || n.includes('chilly')) {
+        if (n.includes('chicken')) return REAL_DISH_PHOTOS.CHICKEN_CHILLI;
+        if (n.includes('mushroom')) return REAL_DISH_PHOTOS.MUSHROOM_CHILLI;
+        if (n.includes('paneer')) return REAL_DISH_PHOTOS.PANEER_CHILLI;
+      }
+      if (n.includes('manchurian')) {
+        if (n.includes('chicken')) return REAL_DISH_PHOTOS.CHICKEN_MANCHURIAN;
+        if (n.includes('mushroom')) return REAL_DISH_PHOTOS.MUSHROOM_MANCHURIAN;
+        if (n.includes('paneer')) return REAL_DISH_PHOTOS.PANEER_MANCHURIAN;
+        return n.includes('gravy') ? REAL_DISH_PHOTOS.MANCHURIAN_GRAVY : REAL_DISH_PHOTOS.MANCHURIAN_DRY;
+      }
       if (n.includes('chicken 65')) return REAL_DISH_PHOTOS.CHICKEN_65;
-      // Restaurant & Non-Veg
+
+      // 8. Biryani, Pulav & Rice (Separate for EVERY variety — handles pulav/pulao & kasmiri/kashmiri!)
+      if (n.includes('biryani')) {
+        if (n.includes('prawn') || n.includes('shrimp')) return REAL_DISH_PHOTOS.PRAWNS_BIRYANI;
+        if (n.includes('mutton')) return REAL_DISH_PHOTOS.MUTTON_BIRYANI;
+        if (n.includes('egg')) return REAL_DISH_PHOTOS.EGG_BIRYANI;
+        if (n.includes('mushroom')) return REAL_DISH_PHOTOS.MUSHROOM_BIRYANI;
+        if (n.includes('paneer')) return REAL_DISH_PHOTOS.PANEER_BIRYANI;
+        if (n.includes('kaju')) return REAL_DISH_PHOTOS.KAJU_BIRYANI;
+        if (n.includes('jaipuri')) return REAL_DISH_PHOTOS.JAIPURI_BIRYANI;
+        if (n.includes('veg')) return REAL_DISH_PHOTOS.VEG_BIRYANI;
+        return REAL_DISH_PHOTOS.BIRYANI;
+      }
+      if (n.includes('pulao') || n.includes('pulav')) {
+        if (n.includes('kashmiri') || n.includes('kasmiri')) return REAL_DISH_PHOTOS.KASHMIRI_PULAV;
+        if (n.includes('peas') || n.includes('matar')) return REAL_DISH_PHOTOS.PEAS_PULAV;
+        if (n.includes('paneer')) return REAL_DISH_PHOTOS.PANEER_PULAV;
+        if (n.includes('mushroom')) return REAL_DISH_PHOTOS.MUSHROOM_PULAV;
+        return REAL_DISH_PHOTOS.VEG_PULAV;
+      }
+      if (n.includes('jeera rice')) return REAL_DISH_PHOTOS.JEERA_RICE;
+      if (n.includes('steam rice') || n.includes('plain rice')) return REAL_DISH_PHOTOS.STEAM_RICE;
+
+      // 9. Dal & Veg Curries
+      if (n.includes('dal makhani')) return REAL_DISH_PHOTOS.DAL_MAKHANI;
+      if (n.includes('dal khichdi') || n.includes('khichdi')) return REAL_DISH_PHOTOS.DAL_KHICHDI;
+      if (n.includes('dal fry')) return REAL_DISH_PHOTOS.DAL_FRY;
+      if (n.includes('dal')) return REAL_DISH_PHOTOS.DAL_TADKA;
       if (n.includes('paneer tikka')) return REAL_DISH_PHOTOS.PANEER_TIKKA;
       if (n.includes('palak paneer')) return REAL_DISH_PHOTOS.PALAK_PANEER;
+      if (n.includes('kadai paneer') || n.includes('kadhai paneer')) return REAL_DISH_PHOTOS.KADAI_PANEER;
+      if (n.includes('matar paneer') || n.includes('mutter paneer')) return REAL_DISH_PHOTOS.MATAR_PANEER;
+      if (n.includes('shahi paneer')) return REAL_DISH_PHOTOS.SHAHI_PANEER;
+      if (n.includes('paneer bhurji')) return REAL_DISH_PHOTOS.PANEER_BHURJI;
+      if (n.includes('paneer handi')) return REAL_DISH_PHOTOS.PANEER_HANDI;
+      if (n.includes('paneer')) return REAL_DISH_PHOTOS.PANEER_BUTTER;
+      if (n.includes('mixed veg') || n.includes('mix veg')) return REAL_DISH_PHOTOS.MIXED_VEG;
       if (n.includes('kaju')) return REAL_DISH_PHOTOS.KAJU_MASALA;
-      if (n.includes('kolhapuri')) return n.includes('mutton') ? REAL_DISH_PHOTOS.MUTTON_THALI : REAL_DISH_PHOTOS.VEG_KOLHAPURI;
-      if (n.includes('paneer')) return REAL_DISH_PHOTOS.PANEER;
-      if (n.includes('dal') || n.includes('jeera rice')) return REAL_DISH_PHOTOS.DAL_RICE;
-      if (n.includes('pulao')) return REAL_DISH_PHOTOS.VEG_PULAO;
+      if (n.includes('kolhapuri')) return n.includes('mutton') ? REAL_DISH_PHOTOS.MUTTON_CURRY : REAL_DISH_PHOTOS.VEG_KOLHAPURI;
+
+      // 10. Seafood & Non-Veg (Specific dishes BEFORE Thali!)
+      if (n.includes('surmai')) return REAL_DISH_PHOTOS.SURMAI_FRY;
+      if (n.includes('pomfret')) return REAL_DISH_PHOTOS.POMFRET_FRY;
+      if (n.includes('prawn') || n.includes('shrimp')) return REAL_DISH_PHOTOS.PRAWNS_FRY;
+      if (n.includes('bangda')) return REAL_DISH_PHOTOS.BANGDA_FRY;
+      if (n.includes('bombil')) return REAL_DISH_PHOTOS.BOMBIL_FRY;
+      if (n.includes('fish')) return REAL_DISH_PHOTOS.SURMAI_FRY;
       if (n.includes('lollipop')) return REAL_DISH_PHOTOS.CHICKEN_LOLLIPOP;
       if (n.includes('sukka')) return REAL_DISH_PHOTOS.CHICKEN_SUKKA;
       if (n.includes('tandoori chicken')) return REAL_DISH_PHOTOS.CHICKEN_TANDOORI;
       if (n.includes('chicken tikka')) return REAL_DISH_PHOTOS.CHICKEN_TIKKA;
-      if (n.includes('handi')) return REAL_DISH_PHOTOS.CHICKEN_HANDI;
-      if (n.includes('mutton')) return REAL_DISH_PHOTOS.MUTTON_THALI;
-      if (n.includes('surmai') || n.includes('fish') || n.includes('pomfret')) return REAL_DISH_PHOTOS.SEAFOOD;
-      if (n.includes('veg') && n.includes('biryani')) return REAL_DISH_PHOTOS.VEG_BIRYANI;
-      if (n.includes('biryani')) return REAL_DISH_PHOTOS.BIRYANI;
-      if (diet === 'NONVEG' || n.includes('chicken')) return REAL_DISH_PHOTOS.NONVEG_THALI;
-      if (n.includes('thali')) return REAL_DISH_PHOTOS.THALI_VEG;
-      // Automatic smart search thumbnail for brand-new custom dish names!
-      if (name && name.trim().length >= 3) {
-        return `https://tse2.mm.bing.net/th?q=${encodeURIComponent(name.trim() + ' Indian Food Dish')}&w=600&h=400&c=7&rs=1&p=0`;
+      if (n.includes('butter chicken')) return REAL_DISH_PHOTOS.BUTTER_CHICKEN;
+      if (n.includes('chicken') && n.includes('handi')) return REAL_DISH_PHOTOS.CHICKEN_HANDI;
+      if (n.includes('chicken') && n.includes('fry')) return REAL_DISH_PHOTOS.CHICKEN_FRY;
+      if (n.includes('egg')) return REAL_DISH_PHOTOS.EGG_CURRY;
+      if (n.includes('mutton') && n.includes('thali')) return REAL_DISH_PHOTOS.MUTTON_THALI;
+      if (n.includes('mutton')) return REAL_DISH_PHOTOS.MUTTON_CURRY;
+      if (n.includes('chicken') && n.includes('thali')) return REAL_DISH_PHOTOS.NONVEG_THALI;
+      if (n.includes('chicken')) return REAL_DISH_PHOTOS.CHICKEN_CURRY;
+      if (n.includes('thali')) return diet === 'NONVEG' ? REAL_DISH_PHOTOS.NONVEG_THALI : REAL_DISH_PHOTOS.THALI_VEG;
+
+      // 11. Smart Clean Dynamic Fallback (strips parenthetical weights/categories — NO blind "Indian Food Dish"!)
+      const cleanedBase = String(name || '').replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
+      if (cleanedBase.length >= 3) {
+        let contextHint = 'dish bowl';
+        if (/(shake|juice|mojito|soda|drink|cooler|mocktail|lemonade|smoothie)/.test(n)) contextHint = 'drink glass white background';
+        else if (/(cake|pastry|brownie|waffle|ice cream|cookie|dessert|mousse|donut)/.test(n)) contextHint = 'dessert plate';
+        else if (/(salad|soup|bowl|risotto)/.test(n)) contextHint = 'fresh bowl';
+        return bingFoodImg(`${cleanedBase} ${contextHint}`);
       }
       return REAL_DISH_PHOTOS.THALI_VEG;
+    }
+
+    // Single source of truth for displaying images everywhere (upgrades old c=7 / duplicate URLs live!)
+    function resolveDisplayDishImage(item) {
+      if (!item) return buildDynamicDishSvg('Dish', 'VEG');
+      const raw = String(item.img || '').trim();
+      const name = item.name || 'Dish';
+      const diet = (item.diet || 'VEG').toUpperCase();
+      // Preserve real owner-uploaded base64 photos (never overwrite JPEG/PNG/WEBP!)
+      if (raw.startsWith('data:image/') && !raw.startsWith('data:image/svg+xml')) return raw;
+      // Preserve custom keyword/variant photo chosen by owner inside Edit Modal
+      if (item.customImg === true && raw.startsWith('http')) return raw;
+      // Automatically upgrade missing, SVG, old c=7 SmartCrop, or pre-v2 Bing URLs
+      if (!raw || raw.startsWith('data:image/svg+xml') || raw.includes('unsplash.com') || raw.includes('wikimedia.org') || raw.includes('&c=7') || (raw.includes('tse2.mm.bing.net') && Number(item.imgVersion || 1) < CURRENT_IMG_VERSION)) {
+        return getAuthenticDishImage(name, diet);
+      }
+      return raw;
     }
 
     window.handleDishImgError = function(imgEl) {
@@ -2058,7 +2392,10 @@
       { id: 'pf_b3', diet: 'VEG', subCategory: 'Beverages & Cold Drinks', name: 'Coca Cola (200ml)', marathi: 'कोका कोला', price: 20, packing: 0 },
       { id: 'pf_b4', diet: 'VEG', subCategory: 'Beverages & Cold Drinks', name: 'Limca (200ml)', marathi: 'लिम्का', price: 20, packing: 0 },
       { id: 'pf_b5', diet: 'VEG', subCategory: 'Beverages & Cold Drinks', name: 'Fanta (200ml)', marathi: 'फॅन्टा', price: 20, packing: 0 },
-      { id: 'pf_b6', diet: 'VEG', subCategory: 'Beverages & Cold Drinks', name: 'Kokum Solkadhi', marathi: 'कोकम सोलकढी', price: 45, packing: 5 },
+      { id: 'pf_b6', diet: 'VEG', subCategory: 'Beverages & Cold Drinks', name: 'Thums Up (200ml)', marathi: 'थम्स अप', price: 20, packing: 0 },
+      { id: 'pf_b7', diet: 'VEG', subCategory: 'Beverages & Cold Drinks', name: 'Kokum Solkadhi', marathi: 'कोकम सोलकढी', price: 45, packing: 5 },
+      { id: 'pf_b8', diet: 'VEG', subCategory: 'Beverages & Cold Drinks', name: 'Masala Taak (Butter Milk)', marathi: 'मसाला ताक', price: 20, packing: 5 },
+      { id: 'pf_b9', diet: 'VEG', subCategory: 'Beverages & Cold Drinks', name: 'Punjabi Lassi', marathi: 'लस्सी', price: 40, packing: 5 },
       { id: 'pf_ff1', diet: 'VEG', subCategory: 'Fast Food Items', name: 'Butter Pav Bhaji (2 Pav)', marathi: 'बटर पाव भाजी', price: 110, packing: 10 },
       { id: 'pf_ff2', diet: 'VEG', subCategory: 'Fast Food Items', name: 'Veg Cheese Burger', marathi: 'व्हेज चीज बर्गर', price: 120, packing: 15 },
       { id: 'pf_ff3', diet: 'VEG', subCategory: 'Fast Food Items', name: 'Tandoori Paneer (Burger)', marathi: 'तंदुरी पनीर बर्गर', price: 149, packing: 15 },
@@ -2076,7 +2413,8 @@
       { id: 'pf_v6', diet: 'VEG', subCategory: 'Restaurant Items', name: 'Maharashtrian Veg Thali', marathi: 'घरगुती व्हेज थाळी', price: 160, packing: 15 },
       { id: 'pf_v7', diet: 'VEG', subCategory: 'Restaurant Items', name: 'Paneer Butter Masala', marathi: 'पनीर बटर मसाला', price: 190, packing: 15 },
       { id: 'pf_r1', diet: 'VEG', subCategory: 'Restaurant Items', name: 'Tandoori Paneer Tikka', marathi: 'तंदुरी पनीर टिक्का', price: 210, packing: 15 },
-      { id: 'pf_r2', diet: 'VEG', subCategory: 'Restaurant Items', name: 'Dal Tadka & Jeera Rice', marathi: 'डाळ तडका जिरा राईस', price: 130, packing: 10 },
+      { id: 'pf_r2', diet: 'VEG', subCategory: 'Restaurant Items', name: 'Dal Tadka', marathi: 'डाळ तडका', price: 120, packing: 10 },
+      { id: 'pf_r3', diet: 'VEG', subCategory: 'Restaurant Items', name: 'Jeera Rice', marathi: 'जिरा राईस', price: 95, packing: 10 },
       { id: 'pf_v8', diet: 'VEG', subCategory: 'Restaurant Items', name: 'Homemade Chapati / Poli (2 Pcs)', marathi: 'घरगुती चपाती (२ नग)', price: 30, packing: 5 },
       { id: 'pf_v9', diet: 'VEG', subCategory: 'Restaurant Items', name: 'Jowar / Bajra Bhakri (1 Pc)', marathi: 'ज्वारी / बाजरी भाकरी', price: 25, packing: 5 },
       { id: 'pf_hm1', diet: 'VEG', subCategory: 'घरगुती लाडू व गोड पदार्थ', name: 'Homemade Puran Poli (2 Pcs)', marathi: 'पुरणपोळी (२ नग)', price: 110, packing: 10 },
@@ -2086,9 +2424,9 @@
       { id: 'pf_nv2', diet: 'NONVEG', subCategory: 'Chicken Starters & Snacks', name: 'Malvani Chicken Sukka', marathi: 'मालवणी चिकन सुक्का', price: 190, packing: 15 },
       { id: 'pf_nv3', diet: 'NONVEG', subCategory: 'Non-Veg Thali & Curry', name: 'Special Malvani Chicken Thali', marathi: 'मालवणी चिकन थाळी', price: 240, packing: 20 },
       { id: 'pf_nv4', diet: 'NONVEG', subCategory: 'Non-Veg Thali & Curry', name: 'Kolhapuri Mutton Thali', marathi: 'कोल्हापुरी मटण थाळी', price: 320, packing: 20 },
-      { id: 'pf_nv5', diet: 'NONVEG', subCategory: 'Seafood & Biryani', name: 'Surmai Tawa Fry Thali', marathi: 'सुरमई तवा फ्राय थाळी', price: 340, packing: 20 },
+      { id: 'pf_nv5', diet: 'NONVEG', subCategory: 'Seafood & Biryani', name: 'Surmai Tawa Fry', marathi: 'सुरमई तवा फ्राय', price: 300, packing: 20 },
       { id: 'pf_nv6', diet: 'NONVEG', subCategory: 'Seafood & Biryani', name: 'Hyderabadi Chicken Dum Biryani', marathi: 'चिकन दम बिर्याणी', price: 210, packing: 15 }
-    ].map(it => ({ ...it, img: getAuthenticDishImage(it.name, it.diet) }));
+    ].map(it => ({ ...it, img: getAuthenticDishImage(it.name, it.diet), imgVersion: CURRENT_IMG_VERSION }));
 
     // =========================================================================
     // 2. APPLICATION STATE
@@ -2148,11 +2486,15 @@
     let customerCatalogueDiet = 'VEG';
     let customerCatalogueSubcat = 'ALL';
 
-    // Modal & Voice Runtime State
+    // Modal, Offer Edit, Photo Fixer & Voice Runtime State
     let activeSaResetPinOutletId = '';
     let activeSaAddonOutletId = '';
     let activeSaClearOutletId = '';
     let activeEditMenuIdx = -1;
+    let editDishImgUrlDraft = '';
+    let editDishCustomImgDraft = false;
+    let editDishImgVariantIdx = 0;
+    let editingSchemeId = '';
     let activeCloseOrderIds = [];
     let activeCloseTableName = '';
     let activeRejectOrderId = '';
@@ -2561,6 +2903,7 @@
       if (e.key === prefix + 'orders') { orders = safeReadJson(prefix + 'orders', orders); refreshCurrentView(); }
       if (e.key === prefix + 'settings') { settings = safeReadJson(prefix + 'settings', settings); updateHeaderBranding(); }
       if (e.key === prefix + 'menu') { menu = safeReadJson(prefix + 'menu', menu); refreshCurrentView(); }
+      if (e.key === prefix + 'schemes') { schemes = safeReadJson(prefix + 'schemes', schemes); refreshCurrentView(); }
       if (e.key === prefix + 'waiters') waiters = safeReadJson(prefix + 'waiters', waiters);
       if (e.key === prefix + 'preorders') { preOrderEvents = safeReadJson(prefix + 'preorders', preOrderEvents); refreshCurrentView(); }
       if (e.key === 'arekar_outlet_registry') { outletRegistry = safeReadJson('arekar_outlet_registry', outletRegistry); updateHeaderBranding(); }
@@ -2628,8 +2971,10 @@
 
       menu = safeReadJson(prefix + 'menu', []);
       menu.forEach(item => {
-        if (!item.img || item.img.startsWith('data:image/svg+xml') || item.img.includes('unsplash.com') || item.img.includes('wikimedia.org')) {
-          item.img = getAuthenticDishImage(item.name, item.diet);
+        const fresh = resolveDisplayDishImage(item);
+        if (item.img !== fresh && !item.customImg) {
+          item.img = fresh;
+          item.imgVersion = CURRENT_IMG_VERSION;
         }
         if (item.gstPct === undefined || item.gstPct === null || item.gstPct === '') {
           item.gstPct = getDefaultGstPct();
@@ -2653,6 +2998,7 @@
       cart = [];
       posCart = [];
       waiterCart = [];
+      editingSchemeId = '';
       processAutoCancelledTableBookings(true);
       updateHeaderBranding();
     }
@@ -2699,9 +3045,7 @@
           avEl.innerHTML = escapeHtml(marketplaceBrandName.slice(0, 2).toUpperCase());
         }
       } else {
-        // Hide • N OUTLETS badge outside Marketplace
         countBadge?.classList.add('hidden');
-        // Show "← All Outlets" ONLY for Super Admin OR Marketplace-originated customer
         const showBack = isSuperAdminUnlocked || (currentRole === 'customer' && enteredFromMarketplace && !hasExplicitOutletInUrl);
         if (backBtn) {
           backBtn.classList.toggle('hidden', !showBack);
@@ -3004,7 +3348,7 @@
               subCategory: item.subCategory || item.category || 'Specials',
               minPrice: Number(item.price || 0), outletCount: 1, anyAvailable: isAvail,
               anyDisabled: item.enabled === false,
-              img: (item.img && !item.img.startsWith('data:image/svg+xml')) ? item.img : getAuthenticDishImage(item.name, diet)
+              img: resolveDisplayDishImage(item)
             });
           } else {
             const ex = liveItemsMap.get(key);
@@ -3019,19 +3363,22 @@
       document.getElementById('mp-catalogue-subcat-pills').innerHTML = subcats.map(sc => `
         <button type="button" onclick="setCustomerCatalogueSubcat('${escapeJsSingle(sc)}')" class="px-3 py-1.5 rounded-full text-xs font-extrabold shrink-0 ${customerCatalogueSubcat === sc ? 'bg-stone-900 text-white' : 'bg-stone-100 text-stone-700'}">${sc === 'ALL' ? 'All' : escapeHtml(sc)}</button>`).join('');
       const filtered = dietItems.filter(i => customerCatalogueSubcat === 'ALL' || i.subCategory === customerCatalogueSubcat);
-      document.getElementById('mp-catalogue-dishes-grid').innerHTML = filtered.length ? filtered.map(item => `
+      document.getElementById('mp-catalogue-dishes-grid').innerHTML = filtered.length ? filtered.map(item => {
+        const showMarathi = item.marathi && item.marathi.trim().toLowerCase() !== item.name.trim().toLowerCase();
+        return `
         <button type="button" onclick="selectCatalogueDishForComparison('${escapeJsSingle(item.name)}')" class="text-left bg-stone-50 hover:bg-orange-50 rounded-2xl border border-stone-200 hover:border-orange-500 overflow-hidden shadow-sm transition flex flex-col ${!item.anyAvailable ? 'opacity-55 grayscale' : ''}">
-          <div class="w-full h-28 bg-white overflow-hidden relative p-1">
+          <div class="w-full h-32 bg-white overflow-hidden relative p-1.5 border-b border-stone-100">
             <img src="${escapeHtml(item.img)}" alt="" data-dish-name="${escapeHtml(item.name)}" data-dish-diet="${escapeHtml(item.diet)}" onerror="handleDishImgError(this)" class="w-full h-full object-contain" />
             <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-full text-[9px] font-black bg-white/95 border ${item.diet === 'VEG' ? 'text-emerald-700 border-emerald-200' : 'text-red-700 border-red-200'}">${item.diet === 'VEG' ? '🟢 VEG' : '🔴 NON-VEG'}</span>
             ${!item.anyAvailable ? `<span class="absolute inset-0 bg-stone-900/45 flex items-center justify-center"><span class="px-2 py-0.5 rounded-lg bg-stone-950 text-amber-300 text-[9px] font-black">${item.anyDisabled ? 'TEMP DISABLED' : 'SOLD OUT'}</span></span>` : ''}
           </div>
           <div class="p-2.5 space-y-0.5">
             <p class="font-black text-xs text-stone-900 line-clamp-1">${escapeHtml(item.name)}</p>
-            <p class="text-[11px] font-bold text-stone-500 line-clamp-1">${escapeHtml(item.marathi)}</p>
+            ${showMarathi ? `<p class="text-[11px] font-bold text-stone-500 line-clamp-1">${escapeHtml(item.marathi)}</p>` : ''}
             <p class="text-[11px] font-extrabold text-emerald-700 tabular-nums">From ₹${item.minPrice} • ${item.outletCount} Outlet${item.outletCount > 1 ? 's' : ''}</p>
           </div>
-        </button>`).join('') : `<p class="col-span-full bg-stone-50 rounded-2xl border p-6 text-center text-xs text-stone-500">सध्या कोणत्याही सक्रिय आउटलेटमध्ये या प्रकाराचे पदार्थ नाहीत.</p>`;
+        </button>`;
+      }).join('') : `<p class="col-span-full bg-stone-50 rounded-2xl border p-6 text-center text-xs text-stone-500">सध्या कोणत्याही सक्रिय आउटलेटमध्ये या प्रकाराचे पदार्थ नाहीत.</p>`;
     }
 
     window.selectCatalogueDishForComparison = function(dishName) {
@@ -3076,18 +3423,18 @@
         document.getElementById('mp-dish-results-count').textContent = `${matches.length} Found`;
         resGrid.innerHTML = matches.length ? matches.map(m => {
           const isUnavail = m.dish.enabled === false || m.dish.available === false;
-          const img = (m.dish.img && !m.dish.img.startsWith('data:image/svg+xml')) ? m.dish.img : getAuthenticDishImage(m.dish.name, m.dish.diet);
+          const img = resolveDisplayDishImage(m.dish);
           return `
             <div class="soft-card rounded-3xl p-4 flex flex-col justify-between gap-3 ${isUnavail ? 'opacity-55 grayscale' : ''}">
               <div class="flex items-start gap-3">
-                <img src="${escapeHtml(img)}" alt="" data-dish-name="${escapeHtml(m.dish.name)}" data-dish-diet="${escapeHtml(m.dish.diet || 'VEG')}" onerror="handleDishImgError(this)" class="w-20 h-20 rounded-2xl object-contain bg-white border p-0.5 shrink-0" />
+                <img src="${escapeHtml(img)}" alt="" data-dish-name="${escapeHtml(m.dish.name)}" data-dish-diet="${escapeHtml(m.dish.diet || 'VEG')}" onerror="handleDishImgError(this)" class="w-20 h-20 rounded-2xl object-contain bg-white border p-1 shrink-0" />
                 <div class="min-w-0 flex-1 space-y-1">
                   <div class="flex items-center justify-between gap-1">
                     <span class="px-2 py-0.5 rounded-full bg-orange-100 text-orange-800 text-[10px] font-black truncate">🏪 ${escapeHtml(m.outlet.name)}</span>
                     ${m.km ? `<span class="text-[10px] font-extrabold text-blue-600 shrink-0">${m.km} km</span>` : ''}
                   </div>
                   <h4 class="font-black text-sm text-stone-900 leading-snug">${escapeHtml(m.dish.name)}</h4>
-                  <p class="text-xs font-bold text-stone-500">${escapeHtml(m.dish.marathi || '')}</p>
+                  ${m.dish.marathi && m.dish.marathi.trim().toLowerCase() !== m.dish.name.trim().toLowerCase() ? `<p class="text-xs font-bold text-stone-500">${escapeHtml(m.dish.marathi)}</p>` : ''}
                   <p class="text-sm font-black text-emerald-700 tabular-nums">₹${m.dish.price}</p>
                 </div>
               </div>
@@ -3293,11 +3640,12 @@
       document.getElementById('cust-menu-grid').innerHTML = filtered.length ? filtered.map(item => {
         const isUnavail = item.enabled === false || item.available === false;
         const statusLbl = item.enabled === false ? 'CURRENTLY UNAVAILABLE' : 'SOLD OUT TODAY';
-        const img = (item.img && !item.img.startsWith('data:image/svg+xml')) ? item.img : getAuthenticDishImage(item.name, item.diet);
+        const img = resolveDisplayDishImage(item);
+        const showMarathi = item.marathi && item.marathi.trim().toLowerCase() !== item.name.trim().toLowerCase();
         return `
           <div class="soft-card rounded-3xl overflow-hidden flex flex-col justify-between transition ${isUnavail ? 'opacity-55 grayscale' : 'hover:border-orange-400'}">
             <div>
-              <div class="relative w-full h-36 bg-white p-1 border-b border-stone-100">
+              <div class="relative w-full h-40 bg-white p-1.5 border-b border-stone-100">
                 <img src="${escapeHtml(img)}" alt="" data-dish-name="${escapeHtml(item.name)}" data-dish-diet="${escapeHtml(item.diet || 'VEG')}" onerror="handleDishImgError(this)" class="w-full h-full object-contain" />
                 <div class="absolute top-2 left-2 flex items-center gap-1">
                   <span class="px-2 py-0.5 rounded-full bg-white/95 border text-[10px] font-black ${item.diet === 'NONVEG' ? 'text-red-700 border-red-200' : 'text-emerald-700 border-emerald-200'}">${item.diet === 'NONVEG' ? '🔴 NON-VEG' : '🟢 VEG'}</span>
@@ -3309,7 +3657,7 @@
                   <h4 class="font-black text-sm text-stone-900 leading-snug">${escapeHtml(item.name)}</h4>
                   <span class="font-black text-sm text-orange-600 shrink-0 tabular-nums">₹${item.price}</span>
                 </div>
-                ${item.marathi ? `<p class="text-xs font-bold text-stone-600">${escapeHtml(item.marathi)}</p>` : ''}
+                ${showMarathi ? `<p class="text-xs font-bold text-stone-600">${escapeHtml(item.marathi)}</p>` : ''}
                 <p class="text-[10px] text-stone-400 font-semibold">${escapeHtml(item.category || '')} • Packing: ₹${item.packing || 0}</p>
               </div>
             </div>
@@ -3413,7 +3761,6 @@
       let bestDiscount = 0, appliedScheme = null, freeDeliveryScheme = false, comboHint = '';
 
       if (subtotal > 0 && schemes.length) {
-        // Evaluate ALL schemes and pick BEST discount automatically (multi-qty ITEM_COMBO supported!)
         schemes.forEach(s => {
           if (subtotal < Number(s.minOrder || 0)) return;
           if (s.type === 'ITEM_COMBO') {
@@ -3547,7 +3894,6 @@
       sessionPlacedOrderIds.unshift(newOrder.id);
       localStorage.setItem('arekar_session_order_ids', JSON.stringify(sessionPlacedOrderIds.slice(0, 20)));
 
-      // Prepaid wallet auto-deduct if enabled
       const regMeta = outletRegistry.find(o => o.id === currentOutletId);
       if (regMeta && regMeta.rechargeEnabled && regMeta.billingModel === 'COMMISSION') {
         const mKey = newOrder.date.slice(0, 7);
@@ -3792,15 +4138,15 @@
     // =========================================================================
     const VOICE_SYNONYM_MAP = [
       ['पनीर', 'paneer'], ['टिक्का', 'tikka'], ['पिझ्झा', 'pizza'], ['पिज्जा', 'pizza'],
-      ['बर्गर', 'burger'], ['चहा', 'tea chai'], ['चाय', 'tea chai'], ['कॉफी', 'coffee'],
+      ['पास्ता', 'pasta'], ['बर्गर', 'burger'], ['चहा', 'tea chai'], ['चाय', 'tea chai'], ['कॉफी', 'coffee'],
       ['कोक', 'coca cola'], ['कोका', 'coca'], ['लिम्का', 'limca'], ['फॅन्टा', 'fanta'],
       ['वडापाव', 'vada pav'], ['वडा', 'vada'], ['मिसळ', 'misal'], ['पोहे', 'poha'],
       ['समोसा', 'samosa'], ['थाली', 'thali'], ['थाळी', 'thali'], ['बिर्याणी', 'biryani'],
-      ['चिकन', 'chicken'], ['मटण', 'mutton'], ['सुरमई', 'surmai'], ['नूडल्स', 'noodles'],
+      ['पुलाव', 'pulav pulao'], ['चिकन', 'chicken'], ['मटण', 'mutton'], ['सुरमई', 'surmai'], ['नूडल्स', 'noodles'],
       ['राईस', 'rice'], ['भाकरी', 'bhakri'], ['चपाती', 'chapati'], ['सोलकढी', 'solkadhi'],
-      ['मोदक', 'modak'], ['पुरणपोळी', 'puran poli'], ['डोसा', 'dosa'], ['इडली', 'idli'],
-      ['फ्राईज', 'fries'], ['सँडविच', 'sandwich'], ['पावभाजी', 'pav bhaji'], ['साबुदाणा', 'sabudana'],
-      ['मंचुरियन', 'manchurian'], ['उंधियो', 'undhiyu']
+      ['ताक', 'taak buttermilk'], ['लस्सी', 'lassi'], ['मोदक', 'modak'], ['पुरणपोळी', 'puran poli'],
+      ['डोसा', 'dosa'], ['इडली', 'idli'], ['फ्राईज', 'fries'], ['सँडविच', 'sandwich'],
+      ['पावभाजी', 'pav bhaji'], ['साबुदाणा', 'sabudana'], ['मंचुरियन', 'manchurian'], ['उंधियो', 'undhiyu']
     ];
 
     const VOICE_QTY_WORDS = {
@@ -3976,7 +4322,7 @@
         const btn = document.getElementById(`own-tab-${t}`);
         if (btn) btn.className = t === tabName ? 'px-3.5 py-2 rounded-2xl bg-orange-600 text-white text-xs font-extrabold transition shadow-sm' : 'px-3.5 py-2 rounded-2xl bg-white border border-stone-300 text-stone-700 text-xs font-extrabold transition';
       });
-      if (tabName === 'schemes') updateSchemeValuePlaceholder();
+      if (tabName === 'schemes' && !editingSchemeId) updateSchemeValuePlaceholder();
       if (tabName === 'preorder') renderOwnerPreOrdersPanel();
       if (tabName === 'reports') renderGstReportsPanel();
     };
@@ -4219,11 +4565,12 @@
 
       const canUploadPhoto = isOutletPhotoUploadAllowed(currentOutletId);
       document.getElementById('owner-menu-list').innerHTML = menu.map((item, idx) => {
-        const img = (item.img && !item.img.startsWith('data:image/svg+xml')) ? item.img : getAuthenticDishImage(item.name, item.diet);
+        const img = resolveDisplayDishImage(item);
         const photoTile = canUploadPhoto
-          ? `<label class="relative w-16 h-16 rounded-2xl overflow-hidden bg-white shrink-0 cursor-pointer group border border-stone-200" title="Click to upload photo"><img src="${escapeHtml(img)}" alt="" data-dish-name="${escapeHtml(item.name)}" data-dish-diet="${escapeHtml(item.diet || 'VEG')}" onerror="handleDishImgError(this)" class="w-full h-full object-contain p-0.5" /><span class="absolute inset-0 bg-black/50 text-white text-[9px] font-extrabold flex items-center justify-center opacity-0 group-hover:opacity-100 transition">📷</span><input type="file" accept="image/*" onchange="uploadDishPhoto(${idx}, this)" class="hidden" /></label>`
-          : `<div class="w-16 h-16 rounded-2xl overflow-hidden bg-white shrink-0 border border-stone-200" title="Photo upload controlled by Super Admin"><img src="${escapeHtml(img)}" alt="" data-dish-name="${escapeHtml(item.name)}" data-dish-diet="${escapeHtml(item.diet || 'VEG')}" onerror="handleDishImgError(this)" class="w-full h-full object-contain p-0.5" /></div>`;
+          ? `<label class="relative w-16 h-16 rounded-2xl overflow-hidden bg-white shrink-0 cursor-pointer group border border-stone-200" title="Click to upload photo"><img src="${escapeHtml(img)}" alt="" data-dish-name="${escapeHtml(item.name)}" data-dish-diet="${escapeHtml(item.diet || 'VEG')}" onerror="handleDishImgError(this)" class="w-full h-full object-contain p-1" /><span class="absolute inset-0 bg-black/50 text-white text-[9px] font-extrabold flex items-center justify-center opacity-0 group-hover:opacity-100 transition">📷</span><input type="file" accept="image/*" onchange="uploadDishPhoto(${idx}, this)" class="hidden" /></label>`
+          : `<div class="w-16 h-16 rounded-2xl overflow-hidden bg-white shrink-0 border border-stone-200" title="Use ✏️ Edit to change auto-search photo"><img src="${escapeHtml(img)}" alt="" data-dish-name="${escapeHtml(item.name)}" data-dish-diet="${escapeHtml(item.diet || 'VEG')}" onerror="handleDishImgError(this)" class="w-full h-full object-contain p-1" /></div>`;
         const gstPct = item.gstPct !== undefined ? Number(item.gstPct) : getDefaultGstPct();
+        const showMarathi = item.marathi && item.marathi.trim().toLowerCase() !== item.name.trim().toLowerCase();
         return `
           <div class="soft-card rounded-3xl p-3.5 flex items-center gap-3 text-xs ${item.enabled === false ? 'opacity-65 bg-stone-50' : ''}">
             ${photoTile}
@@ -4235,7 +4582,7 @@
                   <span>Enable</span>
                 </label>
               </div>
-              <p class="text-[11px] font-bold text-stone-500 truncate">${escapeHtml(item.marathi || '')} • ${escapeHtml(item.category)} • ${item.diet === 'NONVEG' ? '🔴 Non-Veg' : '🟢 Veg'}</p>
+              <p class="text-[11px] font-bold text-stone-500 truncate">${showMarathi ? `${escapeHtml(item.marathi)} • ` : ''}${escapeHtml(item.category)} • ${item.diet === 'NONVEG' ? '🔴 Non-Veg' : '🟢 Veg'}</p>
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="font-black text-orange-600 text-sm tabular-nums">₹${item.price}</span>
                 <span class="px-1.5 py-0.5 rounded bg-stone-100 border border-stone-200 font-bold text-[10px]">Pack ₹${item.packing || 0}</span>
@@ -4257,6 +4604,16 @@
     window.openEditMenuItemModal = function(idx) {
       const it = menu[idx]; if (!it) return;
       activeEditMenuIdx = idx;
+      editDishImgUrlDraft = resolveDisplayDishImage(it);
+      editDishCustomImgDraft = Boolean(it.customImg);
+      editDishImgVariantIdx = 0;
+      const prevEl = document.getElementById('edit-dish-img-preview');
+      if (prevEl) {
+        prevEl.dataset.dishName = it.name || 'Dish';
+        prevEl.dataset.dishDiet = it.diet || 'VEG';
+        prevEl.src = editDishImgUrlDraft;
+      }
+      document.getElementById('edit-dish-img-query').value = String(it.name || '').replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
       document.getElementById('edit-dish-name').value = it.name || '';
       document.getElementById('edit-dish-marathi').value = it.marathi || '';
       document.getElementById('edit-dish-cat').value = it.category || 'Main Course Meals';
@@ -4267,11 +4624,47 @@
       document.getElementById('modal-edit-menu-item')?.classList.remove('hidden');
     };
 
+    window.applyEditDishCustomPhotoQuery = function() {
+      const kw = (document.getElementById('edit-dish-img-query')?.value || '').trim()
+        || (document.getElementById('edit-dish-name')?.value || '').trim();
+      if (!kw) return showToast('Enter a search keyword first.', 'error');
+      editDishImgUrlDraft = bingFoodImg(kw);
+      editDishCustomImgDraft = true;
+      const prevEl = document.getElementById('edit-dish-img-preview');
+      if (prevEl) prevEl.src = editDishImgUrlDraft;
+      showToast('Preview updated! Click Save Changes to keep.', 'info');
+    };
+
+    window.cycleEditDishAlternativePhoto = function() {
+      const base = (document.getElementById('edit-dish-img-query')?.value || '').trim()
+        || String(document.getElementById('edit-dish-name')?.value || '').replace(/\([^)]*\)/g, ' ').trim();
+      if (!base) return;
+      const suffix = IMG_VARIANT_SUFFIXES[editDishImgVariantIdx % IMG_VARIANT_SUFFIXES.length];
+      editDishImgVariantIdx += 1;
+      editDishImgUrlDraft = bingFoodImg(`${base} ${suffix}`);
+      editDishCustomImgDraft = true;
+      const prevEl = document.getElementById('edit-dish-img-preview');
+      if (prevEl) prevEl.src = editDishImgUrlDraft;
+      showToast(`Trying photo option #${((editDishImgVariantIdx - 1) % IMG_VARIANT_SUFFIXES.length) + 1} (${suffix})`, 'info');
+    };
+
+    window.resetEditDishAutoPhoto = function() {
+      const nm = (document.getElementById('edit-dish-name')?.value || '').trim();
+      const dt = document.getElementById('edit-dish-diet')?.value || 'VEG';
+      editDishImgUrlDraft = getAuthenticDishImage(nm, dt);
+      editDishCustomImgDraft = false;
+      const prevEl = document.getElementById('edit-dish-img-preview');
+      if (prevEl) prevEl.src = editDishImgUrlDraft;
+      showToast('Reset to automatic dish photo.', 'info');
+    };
+
     window.saveEditedMenuItem = function() {
       const it = menu[activeEditMenuIdx]; if (!it) return;
       const name = document.getElementById('edit-dish-name').value.trim();
       const price = Number(document.getElementById('edit-dish-price').value || 0);
       if (!name || price <= 0) return showToast('Enter valid dish name and price.', 'error');
+      const oldName = it.name;
+      const oldDiet = it.diet;
       it.name = name;
       it.marathi = document.getElementById('edit-dish-marathi').value.trim();
       it.category = document.getElementById('edit-dish-cat').value.trim() || 'Main Course Meals';
@@ -4279,6 +4672,16 @@
       it.price = price;
       it.packing = Math.max(0, Number(document.getElementById('edit-dish-packing').value || 0));
       it.gstPct = Number(document.getElementById('edit-dish-gst').value ?? getDefaultGstPct());
+      const hasUploadedBase64 = String(it.img || '').startsWith('data:image/') && !String(it.img || '').startsWith('data:image/svg+xml');
+      if (editDishCustomImgDraft && editDishImgUrlDraft) {
+        it.img = editDishImgUrlDraft;
+        it.customImg = true;
+        it.imgVersion = CURRENT_IMG_VERSION;
+      } else if (!hasUploadedBase64 && (oldName !== it.name || oldDiet !== it.diet || !it.img || Number(it.imgVersion || 1) < CURRENT_IMG_VERSION)) {
+        it.img = getAuthenticDishImage(it.name, it.diet);
+        it.customImg = false;
+        it.imgVersion = CURRENT_IMG_VERSION;
+      }
       persistAllState(); closeModal('modal-edit-menu-item');
       renderOwnerMenuList(); renderCounterPosMenu();
       showToast(`"${it.name}" updated!`, 'success');
@@ -4310,7 +4713,7 @@
       if (!isOutletPhotoUploadAllowed(currentOutletId)) { if (input) input.value = ''; return showToast('Photo upload is disabled by Super Admin.', 'error'); }
       const file = input.files && input.files[0]; if (!file) return;
       const reader = new FileReader();
-      reader.onload = e => { menu[idx].img = e.target.result; persistAllState(); renderOwnerMenuList(); showToast('Dish photo updated!', 'success'); };
+      reader.onload = e => { menu[idx].img = e.target.result; menu[idx].customImg = true; menu[idx].imgVersion = CURRENT_IMG_VERSION; persistAllState(); renderOwnerMenuList(); showToast('Dish photo updated!', 'success'); };
       reader.readAsDataURL(file);
     };
 
@@ -4323,7 +4726,7 @@
       const packing = Math.max(0, Number(document.getElementById('new-dish-packing').value || 0));
       const gstPct = Number(document.getElementById('new-dish-gst').value ?? getDefaultGstPct());
       if (!name || price <= 0) return showToast('Enter dish name and price.', 'error');
-      menu.push({ id: 'd_' + Date.now(), name, marathi, category, diet, price, packing, gstPct, enabled: true, available: true, img: getAuthenticDishImage(name, diet) });
+      menu.push({ id: 'd_' + Date.now(), name, marathi, category, diet, price, packing, gstPct, enabled: true, available: true, img: getAuthenticDishImage(name, diet), imgVersion: CURRENT_IMG_VERSION });
       document.getElementById('new-dish-name').value = '';
       document.getElementById('new-dish-marathi').value = '';
       document.getElementById('new-dish-price').value = '';
@@ -4354,7 +4757,7 @@
             id: 'csv_' + Date.now() + '_' + idx, name: dishName, marathi: (cols[1] || '').trim(),
             category: (cols[2] || 'Main Course Meals').trim(), diet: diet === 'NONVEG' ? 'NONVEG' : 'VEG',
             price, packing: Number(cols[5] || 10), gstPct: cols[6] !== undefined ? Number(cols[6]) : getDefaultGstPct(),
-            enabled: true, available: true, img: getAuthenticDishImage(dishName, diet)
+            enabled: true, available: true, img: getAuthenticDishImage(dishName, diet), imgVersion: CURRENT_IMG_VERSION
           });
           added++;
         });
@@ -4396,7 +4799,7 @@
       document.getElementById('prefilled-master-catalog-list').innerHTML = finalItems.map(item => `
         <div class="bg-white rounded-2xl border ${item.selected ? 'border-emerald-500 ring-1 ring-emerald-400' : 'border-stone-200'} p-2.5 flex items-center gap-2.5">
           <input type="checkbox" ${item.selected ? 'checked' : ''} onchange="prefilledCatalogDrafts['${item.id}'].selected=this.checked;renderPrefilledMasterCatalog()" class="w-4 h-4 accent-emerald-600 shrink-0" />
-          <img src="${escapeHtml(item.img)}" alt="" data-dish-name="${escapeHtml(item.name)}" data-dish-diet="${escapeHtml(item.diet)}" onerror="handleDishImgError(this)" class="w-14 h-14 rounded-xl object-contain bg-white border p-0.5 shrink-0" />
+          <img src="${escapeHtml(item.img)}" alt="" data-dish-name="${escapeHtml(item.name)}" data-dish-diet="${escapeHtml(item.diet)}" onerror="handleDishImgError(this)" class="w-14 h-14 rounded-xl object-contain bg-white border p-1 shrink-0" />
           <div class="min-w-0 flex-1 space-y-1">
             <input type="text" value="${escapeHtml(item.name)}" onchange="prefilledCatalogDrafts['${item.id}'].name=this.value" class="w-full px-1.5 py-0.5 rounded border border-stone-200 font-black text-xs" />
             <input type="text" value="${escapeHtml(item.marathi)}" onchange="prefilledCatalogDrafts['${item.id}'].marathi=this.value" placeholder="मराठी नाव" class="w-full px-1.5 py-0.5 rounded border border-stone-200 text-[11px]" />
@@ -4412,7 +4815,7 @@
       const chosen = Object.values(prefilledCatalogDrafts).filter(d => d.selected && d.price > 0);
       if (!chosen.length) return showToast('Tick at least one dish.', 'error');
       chosen.forEach((d, i) => {
-        menu.push({ id: 'd_' + Date.now() + '_' + i, name: d.name.trim(), marathi: d.marathi.trim(), category: d.subCategory, diet: d.diet, price: d.price, packing: Math.max(0, d.packing), gstPct: getDefaultGstPct(), enabled: true, available: true, img: d.img });
+        menu.push({ id: 'd_' + Date.now() + '_' + i, name: d.name.trim(), marathi: d.marathi.trim(), category: d.subCategory, diet: d.diet, price: d.price, packing: Math.max(0, d.packing), gstPct: getDefaultGstPct(), enabled: true, available: true, img: getAuthenticDishImage(d.name.trim(), d.diet), imgVersion: CURRENT_IMG_VERSION });
         d.selected = false;
       });
       persistAllState(); renderOwnerDashboard(); togglePrefilledMasterCatalogDrawer();
@@ -4430,7 +4833,7 @@
         const om = safeReadJson(`arekar_pos_${o.id}_menu`, []);
         om.forEach(item => {
           const key = `${o.id}_${item.id}`;
-          if (!catalogDraftEdits[key]) catalogDraftEdits[key] = { selected: false, name: item.name, marathi: item.marathi || '', category: item.category || 'Specials', diet: item.diet || 'VEG', price: Number(item.price || 50), packing: Number(item.packing || 10), img: item.img };
+          if (!catalogDraftEdits[key]) catalogDraftEdits[key] = { selected: false, name: item.name, marathi: item.marathi || '', category: item.category || 'Specials', diet: item.diet || 'VEG', price: Number(item.price || 50), packing: Number(item.packing || 10), img: resolveDisplayDishImage(item) };
           rows.push({ key, d: catalogDraftEdits[key], src: o.name });
         });
       });
@@ -4445,19 +4848,19 @@
     window.importSelectedCatalogDishes = function() {
       const chosen = Object.values(catalogDraftEdits).filter(d => d.selected && d.price > 0);
       if (!chosen.length) return showToast('Tick at least one dish.', 'error');
-      chosen.forEach((d, i) => menu.push({ id: 'imp_' + Date.now() + '_' + i, name: d.name, marathi: d.marathi, category: d.category, diet: d.diet, price: d.price, packing: d.packing, gstPct: getDefaultGstPct(), enabled: true, available: true, img: d.img }));
+      chosen.forEach((d, i) => menu.push({ id: 'imp_' + Date.now() + '_' + i, name: d.name, marathi: d.marathi, category: d.category, diet: d.diet, price: d.price, packing: d.packing, gstPct: getDefaultGstPct(), enabled: true, available: true, img: d.img, imgVersion: CURRENT_IMG_VERSION }));
       persistAllState(); renderOwnerDashboard(); toggleCrossOutletCatalogDrawer();
       showToast(`${chosen.length} dishes imported!`, 'success');
     };
 
-    // Schemes & Offers (ITEM_COMBO)
+    // Schemes & Offers (LAUNCH + FULL EDIT + DELETE!)
     window.updateSchemeValuePlaceholder = function() {
       const t = document.getElementById('sch-type')?.value;
       const inp = document.getElementById('sch-value');
       const cb = document.getElementById('sch-combo-fields');
       if (!inp || !cb) return;
       if (t === 'ITEM_COMBO') {
-        inp.disabled = true; inp.placeholder = 'Auto from below'; cb.classList.remove('hidden');
+        inp.disabled = true; inp.value = ''; inp.placeholder = 'Auto from below'; cb.classList.remove('hidden');
         const opts = menu.map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)} (₹${m.price})</option>`).join('');
         document.getElementById('sch-buy-item').innerHTML = opts;
         document.getElementById('sch-target-item').innerHTML = opts;
@@ -4467,11 +4870,50 @@
       }
     };
 
+    window.resetSchemeForm = function() {
+      editingSchemeId = '';
+      document.getElementById('sch-form-heading').textContent = '🎁 Promotional Schemes & Customer Offers';
+      document.getElementById('btn-sch-submit').textContent = '+ Launch Offer';
+      document.getElementById('btn-sch-cancel-edit')?.classList.add('hidden');
+      document.getElementById('sch-title').value = '';
+      document.getElementById('sch-min-order').value = '0';
+      document.getElementById('sch-value').value = '';
+      document.getElementById('sch-combo-disc-val').value = '';
+      updateSchemeValuePlaceholder();
+    };
+
+    window.editScheme = function(idx) {
+      const s = schemes[idx];
+      if (!s) return;
+      editingSchemeId = s.id;
+      document.getElementById('sch-form-heading').textContent = '✏️ Edit Offer / ऑफर दुरुस्त करा';
+      document.getElementById('btn-sch-submit').textContent = '💾 Update Offer';
+      document.getElementById('btn-sch-cancel-edit')?.classList.remove('hidden');
+      document.getElementById('sch-type').value = s.type || 'FLAT_OFF';
+      updateSchemeValuePlaceholder();
+      document.getElementById('sch-title').value = s.title || '';
+      document.getElementById('sch-min-order').value = String(s.minOrder ?? 0);
+      if (s.type === 'ITEM_COMBO') {
+        const buySel = document.getElementById('sch-buy-item');
+        const tgtSel = document.getElementById('sch-target-item');
+        if (buySel && s.buyItemId) buySel.value = s.buyItemId;
+        if (tgtSel && s.targetItemId) tgtSel.value = s.targetItemId;
+        document.getElementById('sch-combo-disc-type').value = s.comboDiscType || 'FLAT';
+        document.getElementById('sch-combo-disc-val').value = String(s.comboDiscVal ?? '');
+      } else {
+        document.getElementById('sch-value').value = s.value || '';
+      }
+      document.getElementById('owner-panel-schemes')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setTimeout(() => document.getElementById('sch-title')?.focus(), 80);
+    };
+
     window.addNewScheme = function() {
       const type = document.getElementById('sch-type').value;
       const title = document.getElementById('sch-title').value.trim();
       const minOrder = Number(document.getElementById('sch-min-order').value || 0);
       if (!title) return showToast('Enter offer title.', 'error');
+
+      let payload;
       if (type === 'ITEM_COMBO') {
         const buyItemId = document.getElementById('sch-buy-item').value;
         const targetItemId = document.getElementById('sch-target-item').value;
@@ -4480,26 +4922,47 @@
         if (!buyItemId || !targetItemId || comboDiscVal <= 0) return showToast('दोन्ही पदार्थ व सूट रक्कम/% टाका.', 'error');
         const buyItemName = menu.find(m => m.id === buyItemId)?.name || 'Item';
         const targetItemName = menu.find(m => m.id === targetItemId)?.name || 'Item';
-        schemes.push({ id: 'sch_' + Date.now(), type, title, minOrder, buyItemId, targetItemId, buyItemName, targetItemName, comboDiscType, comboDiscVal });
+        payload = { id: editingSchemeId || ('sch_' + Date.now()), type, title, minOrder, buyItemId, targetItemId, buyItemName, targetItemName, comboDiscType, comboDiscVal };
       } else {
-        schemes.push({ id: 'sch_' + Date.now(), type, title, minOrder, value: document.getElementById('sch-value').value.trim() });
+        payload = { id: editingSchemeId || ('sch_' + Date.now()), type, title, minOrder, value: document.getElementById('sch-value').value.trim() };
       }
-      document.getElementById('sch-title').value = '';
+
+      if (editingSchemeId) {
+        const exIdx = schemes.findIndex(x => x.id === editingSchemeId);
+        if (exIdx >= 0) schemes[exIdx] = payload;
+        else schemes.push(payload);
+        persistAllState(); resetSchemeForm(); renderSchemesPanel(); renderOwnerMenuList();
+        showToast('✅ Offer updated successfully!', 'success');
+      } else {
+        schemes.push(payload);
+        persistAllState(); resetSchemeForm(); renderSchemesPanel(); renderOwnerMenuList();
+        showToast('Offer launched!', 'success');
+      }
+    };
+
+    window.removeScheme = function(idx) {
+      const removed = schemes[idx];
+      if (!removed) return;
+      if (editingSchemeId && removed.id === editingSchemeId) resetSchemeForm();
+      schemes.splice(idx, 1);
       persistAllState(); renderSchemesPanel(); renderOwnerMenuList();
-      showToast('Offer launched!', 'success');
+      showToast('Offer removed.', 'info');
     };
 
     function renderSchemesPanel() {
       const el = document.getElementById('owner-schemes-list');
       if (!el) return;
       el.innerHTML = schemes.length ? schemes.map((s, idx) => `
-        <div class="soft-card rounded-3xl p-4 flex items-center justify-between text-xs">
-          <div>
+        <div class="soft-card rounded-3xl p-4 flex items-center justify-between gap-3 text-xs ${editingSchemeId === s.id ? 'border-2 border-blue-500 bg-blue-50/30' : ''}">
+          <div class="min-w-0 flex-1">
             <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-black text-[10px]">${s.type === 'ITEM_COMBO' ? 'ITEM COMBO' : escapeHtml(s.type)}</span>
-            <h4 class="font-black text-sm text-stone-900 mt-1">${escapeHtml(s.title)}</h4>
+            <h4 class="font-black text-sm text-stone-900 mt-1 break-words">${escapeHtml(s.title)}</h4>
             <p class="text-stone-500">${s.type === 'ITEM_COMBO' ? `Buy <strong>${escapeHtml(s.buyItemName)}</strong> → <strong>${s.comboDiscType === 'PERCENT' ? s.comboDiscVal + '%' : '₹' + s.comboDiscVal} Off</strong> on <strong>${escapeHtml(s.targetItemName)}</strong>` : `Min ₹${s.minOrder} • ${escapeHtml(s.value || 'Free Delivery')}`}</p>
           </div>
-          <button type="button" onclick="schemes.splice(${idx},1);persistAllState();renderSchemesPanel();renderOwnerMenuList()" class="px-3 py-1.5 rounded-xl bg-red-50 text-red-600 font-extrabold">Remove</button>
+          <div class="flex flex-col sm:flex-row gap-1.5 shrink-0">
+            <button type="button" onclick="editScheme(${idx})" class="px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 font-extrabold">✏️ Edit</button>
+            <button type="button" onclick="removeScheme(${idx})" class="px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 font-extrabold">Remove</button>
+          </div>
         </div>`).join('') : `<p class="col-span-full soft-card rounded-3xl p-6 text-center text-xs text-stone-400">No active offers yet.</p>`;
     }
 
