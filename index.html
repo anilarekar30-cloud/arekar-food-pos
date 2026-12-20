@@ -545,9 +545,16 @@
                   <div class="flex justify-between font-black text-emerald-800"><span id="part-pay-now-lbl">📱 Pay Online Now (50%):</span><span id="part-pay-now-amt">₹0</span></div>
                   <div class="flex justify-between font-bold text-stone-600"><span>💵 Balance at Pickup / Counter:</span><span id="part-pay-bal-amt">₹0</span></div>
                 </div>
-                <div class="flex items-center justify-between gap-2 text-[11px] font-bold text-emerald-900 flex-wrap">
-                  <span class="truncate">UPI: <strong id="cust-upi-id-label">arekarfood@upi</strong></span>
-                  <a id="cust-upi-deeplink" href="#" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-extrabold shrink-0">Pay via UPI App</a>
+                <div class="space-y-1.5">
+                  <div class="flex items-center justify-between gap-2 text-[11px] font-bold text-emerald-900">
+                    <span class="truncate">UPI: <strong id="cust-upi-id-label" class="font-mono select-all">arekarfood@upi</strong></span>
+                    <button type="button" onclick="copyOutletUpiId()" class="px-2 py-0.5 rounded-lg bg-white border border-emerald-300 hover:bg-emerald-100 text-emerald-900 text-[10px] font-extrabold shrink-0">📋 Copy</button>
+                  </div>
+                  <div class="grid grid-cols-2 gap-1.5">
+                    <a id="cust-upi-deeplink" href="#" onclick="return handleUpiAppLinkClick('CART')" class="py-2 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-[11px] text-center flex items-center justify-center gap-1 transition">📲 Pay via UPI App</a>
+                    <button type="button" onclick="openPaymentQrModal('CART')" class="py-2 px-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-amber-300 font-extrabold text-[11px] flex items-center justify-center gap-1 transition">📷 Show Payment QR</button>
+                  </div>
+                  <p class="text-[10px] text-emerald-800 font-semibold leading-snug">या फोनमध्ये पेमेंट अ‍ॅप नसल्यास <strong>Show Payment QR</strong> दाबून दुसऱ्या मोबाईलवरून स्कॅन करा.</p>
                 </div>
                 <input id="cust-utr-input" type="text" maxlength="16" autocomplete="off" placeholder="Enter 8–12 Digit UPI UTR / Ref No. *" class="w-full px-3 py-1.5 rounded-xl border border-emerald-300 bg-white text-xs font-mono" />
               </div>
@@ -1723,9 +1730,13 @@
           <button id="poc-pay-COD" type="button" onclick="setPreOrderPayMethod('COD')" class="py-2 rounded-xl border border-stone-200 bg-white text-stone-700 font-extrabold text-[11px]">💵 Cash</button>
         </div>
         <div id="poc-upi-box" class="space-y-1.5 p-2.5 rounded-2xl bg-emerald-50 border border-emerald-200">
-          <div class="flex items-center justify-between gap-2 font-bold text-emerald-900 flex-wrap">
-            <span>UPI: <strong id="poc-upi-id"></strong></span>
-            <a id="poc-upi-link" href="#" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-extrabold">Pay via UPI App</a>
+          <div class="flex items-center justify-between gap-2 font-bold text-emerald-900">
+            <span class="truncate">UPI: <strong id="poc-upi-id" class="font-mono select-all"></strong></span>
+            <button type="button" onclick="copyOutletUpiId()" class="px-2 py-0.5 rounded-lg bg-white border border-emerald-300 hover:bg-emerald-100 text-emerald-900 text-[10px] font-extrabold shrink-0">📋 Copy</button>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <a id="poc-upi-link" href="#" onclick="return handleUpiAppLinkClick('PREORDER')" class="py-2 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-[11px] text-center transition">📲 Pay via UPI App</a>
+            <button type="button" onclick="openPaymentQrModal('PREORDER')" class="py-2 px-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-amber-300 font-extrabold text-[11px] transition">📷 Show Payment QR</button>
           </div>
           <input id="poc-utr" type="text" maxlength="16" autocomplete="off" placeholder="Enter 8–12 Digit UPI UTR / Ref No. *" class="w-full px-3 py-1.5 rounded-xl border border-emerald-300 bg-white font-mono" />
         </div>
@@ -1772,6 +1783,44 @@
     </div>
   </div>
 
+  <!-- PAYMENT UPI QR POPUP MODAL (For Scanning From Another Phone!) -->
+  <div id="modal-payment-qr" class="hidden fixed inset-0 z-[60] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-5 space-y-3.5 text-center shadow-2xl border border-emerald-200">
+      <div class="flex items-start justify-between gap-2 border-b border-stone-100 pb-2">
+        <div class="text-left min-w-0">
+          <h3 class="font-black text-base text-stone-900">📷 Scan &amp; Pay via UPI QR</h3>
+          <p id="pay-qr-subtitle" class="text-[11px] font-bold text-stone-500 truncate">Scan from any other mobile</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-payment-qr')" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 font-bold shrink-0">✕</button>
+      </div>
+
+      <div class="p-2.5 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-2 text-xs tabular-nums">
+        <span class="font-bold text-emerald-900">Payable Amount:</span>
+        <strong id="pay-qr-amount" class="text-lg font-black text-emerald-800">₹0.00</strong>
+      </div>
+
+      <div class="w-56 h-56 mx-auto rounded-2xl border-2 border-stone-200 p-2 bg-white flex items-center justify-center relative shadow-inner">
+        <img id="pay-qr-image" src="" alt="UPI Payment QR Code" onerror="handlePayQrImgError(this)" class="w-full h-full object-contain" />
+        <p id="pay-qr-error-note" class="hidden text-[11px] font-bold text-rose-700 px-3">QR लोड होऊ शकला नाही. कृपया खालील UPI ID कॉपी करून पेमेंट करा.</p>
+      </div>
+
+      <div class="p-2.5 rounded-2xl bg-stone-50 border border-stone-200 space-y-1.5 text-xs">
+        <p class="text-[10px] font-bold text-stone-500 uppercase">Outlet UPI ID (Check Before Paying)</p>
+        <div class="flex items-center justify-center gap-2 flex-wrap">
+          <strong id="pay-qr-upi-id" class="font-mono text-xs sm:text-sm text-stone-900 break-all select-all"></strong>
+          <button type="button" onclick="copyOutletUpiId()" class="px-2.5 py-1 rounded-lg bg-stone-900 hover:bg-stone-800 text-white text-[10px] font-extrabold shrink-0">📋 Copy</button>
+        </div>
+      </div>
+
+      <p class="text-[11px] text-stone-600 font-semibold leading-snug">दुसऱ्या मोबाईलवर <strong>GPay / PhonePe / Paytm / BHIM</strong> ने हा QR स्कॅन करा. पेमेंट पूर्ण झाल्यावर <strong>8–12 अंकी UTR / Ref No.</strong> खालील बॉक्समध्ये टाका.</p>
+
+      <div class="grid grid-cols-2 gap-2">
+        <a id="pay-qr-open-app" href="#" class="py-2.5 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center justify-center">📲 Open UPI App</a>
+        <button type="button" onclick="closePayQrAndFocusUtr()" class="py-2.5 px-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-black">✅ Done, Enter UTR</button>
+      </div>
+    </div>
+  </div>
+
   <!-- CUSTOMER ORDER TRACKER MODAL -->
   <div id="modal-tracker" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-5 space-y-4 shadow-2xl">
@@ -1810,7 +1859,11 @@
       <div class="p-3 rounded-2xl bg-amber-50 border border-amber-300 space-y-2">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <span class="font-black text-amber-950">Deposit Payable Now: <strong id="book-deposit-display" class="text-sm text-orange-700">₹200</strong></span>
-          <a id="book-upi-pay-link" href="#" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-extrabold">📲 Pay Deposit via UPI</a>
+          <button type="button" onclick="copyOutletUpiId()" class="px-2 py-0.5 rounded-lg bg-white border border-amber-300 text-amber-950 text-[10px] font-extrabold">📋 Copy UPI: <span id="book-upi-id-lbl" class="font-mono"></span></button>
+        </div>
+        <div class="grid grid-cols-2 gap-1.5">
+          <a id="book-upi-pay-link" href="#" onclick="return handleUpiAppLinkClick('BOOKING')" class="py-2 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-[11px] text-center">📲 Pay Deposit via UPI</a>
+          <button type="button" onclick="openPaymentQrModal('BOOKING')" class="py-2 px-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-amber-300 font-extrabold text-[11px]">📷 Show Deposit QR</button>
         </div>
         <input id="book-utr-input" type="text" maxlength="16" autocomplete="off" placeholder="Enter 8–12 Digit UPI Deposit UTR / Ref No. *" class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white font-mono" />
       </div>
@@ -1857,6 +1910,135 @@
     function escapeJsSingle(str) {
       return String(str ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
     }
+
+    // Clean spaces & invisible zero-width chars from UPI ID so wallets never alter or reject it
+    function cleanUpiId(raw = '') {
+      return String(raw || '')
+        .replace(/[\s\u200B-\u200D\uFEFF\u00A0]/g, '')
+        .trim();
+    }
+
+    function isValidUpiId(raw = '') {
+      const id = cleanUpiId(raw);
+      return /^[a-zA-Z0-9._\-+]+@[a-zA-Z0-9.\-]+$/.test(id);
+    }
+
+    // Standard NPCI UPI Deep-Link Builder: keeps '@' literal in pa= (fixes '%40' bug in UPI wallets!)
+    function buildUpiPayUri(rawUpiId, payeeName, amount, note = '') {
+      const pa = cleanUpiId(rawUpiId);
+      if (!isValidUpiId(pa)) return '';
+      const safePa = encodeURIComponent(pa).replace(/%40/gi, '@');
+      // Strip emojis/special symbols from payee name so wallet URI parsers never split or alter params
+      const cleanPn = String(payeeName || 'Food Outlet')
+        .replace(/[^a-zA-Z0-9 .\-]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .slice(0, 40) || 'Food Outlet';
+      const amt = Math.max(0, Number(amount || 0));
+      const parts = [`pa=${safePa}`, `pn=${encodeURIComponent(cleanPn)}`];
+      if (amt > 0) parts.push(`am=${amt.toFixed(2)}`);
+      parts.push('cu=INR');
+      if (note) {
+        const cleanNote = String(note).replace(/[^a-zA-Z0-9 .#\-]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40);
+        if (cleanNote) parts.push(`tn=${encodeURIComponent(cleanNote)}`);
+      }
+      return `upi://pay?${parts.join('&')}`;
+    }
+
+    let activePayQrSource = 'CART';
+
+    window.copyOutletUpiId = function() {
+      const upi = cleanUpiId(settings.upiId);
+      if (!isValidUpiId(upi)) return showToast('या आउटलेटचा वैध UPI ID सेट केलेला नाही.', 'error');
+      copyTextValue(upi, `UPI ID copied: ${upi}`);
+    };
+
+    function getPaymentContextDetails(source = 'CART') {
+      const upi = cleanUpiId(settings.upiId);
+      if (source === 'PREORDER') {
+        const calc = recalculatePreOrderTotals();
+        const evt = preOrderEvents.find(e => e.id === activePreOrderBookingEventId);
+        return {
+          upi,
+          amount: Number(calc.payNow || 0),
+          label: `${settings.name || 'Outlet'} • ${evt ? evt.title : 'Pre-Order'}`,
+          note: `PreOrder ${evt ? evt.title : ''}`,
+          utrInputId: 'poc-utr'
+        };
+      }
+      if (source === 'BOOKING') {
+        const dep = Number(settings.tableDepositAmount ?? 200);
+        return {
+          upi,
+          amount: dep,
+          label: `${settings.name || 'Outlet'} • Table Deposit`,
+          note: 'Table Booking Deposit',
+          utrInputId: 'book-utr-input'
+        };
+      }
+      const t = getCartTotals();
+      const isPart = currentPaymentMethod === 'PART';
+      return {
+        upi,
+        amount: Number(isPart ? t.payNow : t.grand),
+        label: `${settings.name || 'Outlet'} • ${isPart ? `Part Pay (${t.partPct}%)` : 'Online Order'}`,
+        note: isPart ? `PartPay ${t.partPct}%` : 'Food Order',
+        utrInputId: 'cust-utr-input'
+      };
+    }
+
+    window.handleUpiAppLinkClick = function(source = 'CART') {
+      const ctx = getPaymentContextDetails(source);
+      if (!isValidUpiId(ctx.upi)) {
+        showToast('या आउटलेटचा वैध UPI ID सेव्ह केलेला नाही. कृपया Owner शी संपर्क साधा.', 'error');
+        return false;
+      }
+      if (ctx.amount <= 0) {
+        showToast('कृपया आधी किमान एक आयटम निवडा.', 'error');
+        return false;
+      }
+      return true;
+    };
+
+    window.openPaymentQrModal = function(source = 'CART') {
+      const ctx = getPaymentContextDetails(source);
+      if (!isValidUpiId(ctx.upi)) {
+        return showToast('या आउटलेटचा वैध UPI ID सेव्ह केलेला नाही. कृपया Settings मध्ये UPI ID तपासा.', 'error');
+      }
+      if (ctx.amount <= 0) {
+        return showToast('QR दाखवण्यासाठी आधी कार्टमध्ये पदार्थ निवडा (रक्कम > ₹0 असावी).', 'error');
+      }
+      const upiUri = buildUpiPayUri(ctx.upi, settings.name || 'Food Outlet', ctx.amount, ctx.note);
+      activePayQrSource = source;
+      document.getElementById('pay-qr-subtitle').textContent = ctx.label;
+      document.getElementById('pay-qr-amount').textContent = `₹${ctx.amount.toFixed(2)}`;
+      document.getElementById('pay-qr-upi-id').textContent = ctx.upi;
+      document.getElementById('pay-qr-open-app').href = upiUri;
+
+      const imgEl = document.getElementById('pay-qr-image');
+      const errEl = document.getElementById('pay-qr-error-note');
+      if (errEl) errEl.classList.add('hidden');
+      if (imgEl) {
+        imgEl.classList.remove('hidden');
+        imgEl.src = `https://api.qrserver.com/v1/create-qr-code/?size=280x280&margin=6&data=${encodeURIComponent(upiUri)}`;
+      }
+      document.getElementById('modal-payment-qr')?.classList.remove('hidden');
+    };
+
+    window.handlePayQrImgError = function(imgEl) {
+      if (imgEl) imgEl.classList.add('hidden');
+      document.getElementById('pay-qr-error-note')?.classList.remove('hidden');
+    };
+
+    window.closePayQrAndFocusUtr = function() {
+      const ctx = getPaymentContextDetails(activePayQrSource);
+      closeModal('modal-payment-qr');
+      const inp = document.getElementById(ctx.utrInputId);
+      if (inp) {
+        inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(() => inp.focus(), 180);
+      }
+    };
 
     let cloudDb = null;
     let unsubscribeSystemListener = null;
@@ -3128,6 +3310,7 @@
 
       if (od.settings && cloudIsNewerOrEqual) {
         settings = { ...settings, ...od.settings };
+        if (settings.upiId) settings.upiId = cleanUpiId(settings.upiId);
       }
       if (Array.isArray(od.menu) && cloudIsNewerOrEqual) {
         menu = od.menu;
@@ -3321,6 +3504,7 @@
         kitchenPin: '1111',
         ...safeReadJson(prefix + 'settings', {})
       };
+      if (settings.upiId) settings.upiId = cleanUpiId(settings.upiId);
 
       menu = safeReadJson(prefix + 'menu', []);
       menu.forEach(item => {
@@ -3979,7 +4163,7 @@
       } else tblBadge?.classList.add('hidden');
 
       document.getElementById('cust-table-select').innerHTML = diningTables.map(t => `<option value="${escapeHtml(t.name)}" ${scannedTableParam === t.name ? 'selected' : ''}>🪑 ${escapeHtml(t.name)} (${escapeHtml(t.zone || 'Main Hall')} • ${t.seats} Seats)</option>`).join('');
-      document.getElementById('cust-upi-id-label').textContent = settings.upiId || 'arekarfood@upi';
+      document.getElementById('cust-upi-id-label').textContent = cleanUpiId(settings.upiId) || 'Not Set';
 
       const offerStrip = document.getElementById('cust-active-offers-strip');
       if (schemes.length) {
@@ -4274,7 +4458,14 @@
         partBox?.classList.add('hidden'); pnRow?.classList.add('hidden');
       }
 
-      document.getElementById('cust-upi-deeplink').href = `upi://pay?pa=${encodeURIComponent(settings.upiId || 'arekarfood@upi')}&pn=${encodeURIComponent(settings.name || 'Food Outlet')}&am=${currentPaymentMethod === 'PART' ? t.payNow : t.grand}&cu=INR`;
+      const cleanCartUpi = cleanUpiId(settings.upiId);
+      const cartPayAmt = currentPaymentMethod === 'PART' ? t.payNow : t.grand;
+      const cartUpiLbl = document.getElementById('cust-upi-id-label');
+      if (cartUpiLbl) cartUpiLbl.textContent = cleanCartUpi || 'Not Set';
+      const cartUpiLink = document.getElementById('cust-upi-deeplink');
+      if (cartUpiLink) {
+        cartUpiLink.href = buildUpiPayUri(cleanCartUpi, settings.name || 'Food Outlet', cartPayAmt, currentPaymentMethod === 'PART' ? `PartPay ${t.partPct}%` : 'Food Order') || '#';
+      }
       updateMobileStickyCartBar();
     };
 
@@ -4406,7 +4597,7 @@
       document.getElementById('poc-pay-COD').classList.toggle('hidden', evt.payRule !== 'CASH_ALLOWED');
       if (evt.payRule === 'PART_PAY') { document.getElementById('poc-pay-PART').textContent = `🌗 ${evt.advancePct || 50}% Advance`; setPreOrderPayMethod('PART'); }
       else { document.getElementById('poc-pay-PART').textContent = '🌗 Advance %'; setPreOrderPayMethod('UPI'); }
-      document.getElementById('poc-upi-id').textContent = settings.upiId || 'arekarfood@upi';
+      document.getElementById('poc-upi-id').textContent = cleanUpiId(settings.upiId) || 'Not Set';
       document.getElementById('poc-utr').value = '';
 
       // Prefill from saved customer profile
@@ -4499,7 +4690,9 @@
       document.getElementById('poc-bal-row').classList.toggle('hidden', preOrderPayMethod !== 'PART');
       document.getElementById('poc-adv-amt').textContent = `₹${payNow}`;
       document.getElementById('poc-bal-amt').textContent = `₹${balDue}`;
-      document.getElementById('poc-upi-link').href = `upi://pay?pa=${encodeURIComponent(settings.upiId || 'arekarfood@upi')}&pn=${encodeURIComponent(settings.name || 'Food Outlet')}&am=${payNow}&cu=INR`;
+      const cleanPoUpi = cleanUpiId(settings.upiId);
+      document.getElementById('poc-upi-id').textContent = cleanPoUpi || 'Not Set';
+      document.getElementById('poc-upi-link').href = buildUpiPayUri(cleanPoUpi, settings.name || 'Food Outlet', payNow, `PreOrder ${evt.title || ''}`) || '#';
       return { subtotal, packing, delivery, grand, payNow, balDue, totalQty, items, advPct };
     }
 
@@ -5959,7 +6152,12 @@
       settings.name = document.getElementById('set-outlet-name').value.trim() || settings.name;
       settings.address = document.getElementById('set-outlet-address').value.trim();
       settings.phone = document.getElementById('set-outlet-phone').value.trim();
-      settings.upiId = document.getElementById('set-outlet-upi').value.trim();
+      const cleanedSaveUpi = cleanUpiId(document.getElementById('set-outlet-upi').value);
+      if (cleanedSaveUpi && !isValidUpiId(cleanedSaveUpi)) {
+        return showToast('कृपया वैध UPI ID टाका (उदा. name@okaxis किंवा 98xxxxxxxx@ybl).', 'error');
+      }
+      settings.upiId = cleanedSaveUpi;
+      document.getElementById('set-outlet-upi').value = cleanedSaveUpi;
       settings.gstNo = document.getElementById('set-outlet-gst').value.trim().toUpperCase();
       settings.defaultGstPct = Number(document.getElementById('set-default-gst-pct').value ?? 5);
       settings.fssaiNo = document.getElementById('set-outlet-fssai').value.trim();
@@ -6509,7 +6707,10 @@
       const grace = Number(settings.tableGraceMinutes ?? 15);
       document.getElementById('booking-policy-banner').textContent = `Compulsory Deposit: ₹${dep} (Adjusted in final bill • Grace: ${grace} mins)`;
       document.getElementById('book-deposit-display').textContent = `₹${dep}`;
-      document.getElementById('book-upi-pay-link').href = `upi://pay?pa=${encodeURIComponent(settings.upiId || 'arekarfood@upi')}&pn=${encodeURIComponent(settings.name)}&am=${dep}&cu=INR`;
+      const cleanBkUpi = cleanUpiId(settings.upiId);
+      const bkUpiLbl = document.getElementById('book-upi-id-lbl');
+      if (bkUpiLbl) bkUpiLbl.textContent = cleanBkUpi || 'Not Set';
+      document.getElementById('book-upi-pay-link').href = buildUpiPayUri(cleanBkUpi, settings.name || 'Food Outlet', dep, 'Table Booking Deposit') || '#';
       selectedBookingTableId = ''; renderTheaterSeatingMap();
       document.getElementById('modal-booking')?.classList.remove('hidden');
     };
