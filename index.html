@@ -482,6 +482,10 @@
                 <span class="truncate">UPI: <strong id="cust-upi-id-label" class="font-mono">arekarfood@upi</strong></span>
                 <span id="cust-upi-type-pill" class="px-1.5 py-0.5 rounded bg-white border border-emerald-300 text-[9px] font-black">PERSONAL</span>
               </div>
+              <div id="cust-upi-mobile-row" class="hidden flex items-center justify-between gap-2 text-[11px] font-bold text-emerald-900 bg-white/80 px-2.5 py-1.5 rounded-xl border border-emerald-200">
+                <span class="truncate">📱 UPI Mobile: <strong id="cust-upi-mobile-label" class="font-mono"></strong></span>
+                <button type="button" onclick="copyTextValue(String(settings.upiMobile || ''), 'UPI Mobile नंबर कॉपी झाला!')" class="px-2 py-0.5 rounded-lg bg-emerald-600 text-white text-[10px] font-extrabold shrink-0">Copy No.</button>
+              </div>
               <div class="flex flex-wrap gap-1.5">
                 <button id="btn-cust-pay-action" type="button" onclick="handleSmartUpiPayClick('CART')" class="flex-1 min-w-[130px] py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold shadow-sm">📋 Copy UPI & Pay</button>
                 <a id="cust-upi-deeplink" href="#" class="hidden flex-1 min-w-[130px] py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold text-center shadow-sm">📲 Pay via UPI App</a>
@@ -995,15 +999,17 @@
                 <option value="Sunday">Sunday (रविवार)</option>
               </select>
             </div>
-            <div><label class="block font-bold text-amber-950 mb-1">Timing Note (ऐच्छिक)</label><input id="set-timing-note" type="text" placeholder="e.g., Break 3–5 PM" class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white" /></div>
+            <div><label class="block font-bold text-amber-950 mb-1">📝 Timing Note (ऐच्छिक)</label><input id="set-timing-note" type="text" placeholder="e.g., Break 3–5 PM" class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white font-semibold" /></div>
           </div>
 
-          <!-- UPI Type (Personal vs Merchant) & Official Merchant QR Upload -->
-          <div class="grid grid-cols-1 md:grid-cols-12 gap-3 p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200 items-center">
+          <!-- UPI Type (Personal vs Merchant), Mobile No., QR Upload & Bank Safety Guide -->
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3 p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200 items-start">
             <div class="md:col-span-5 space-y-2">
               <label class="block font-bold text-emerald-950">💳 UPI ID (कोणत्याही अपडेटमध्ये बदलणार नाही)</label>
               <input id="set-outlet-upi" type="text" placeholder="yourname@okaxis" class="w-full px-3 py-2 rounded-xl border border-emerald-300 bg-white font-mono font-bold" />
-              <label class="block font-bold text-emerald-950 pt-1">UPI खात्याचा प्रकार (Payment Flow):</label>
+              <label class="block font-bold text-emerald-950 pt-0.5">📱 UPI Linked Mobile No. (ऐच्छिक — ग्राहकांसाठी सोपे)</label>
+              <input id="set-upi-mobile" type="tel" maxlength="10" placeholder="10-Digit GPay/PhonePe Mobile" class="w-full px-3 py-2 rounded-xl border border-emerald-300 bg-white font-mono font-bold" />
+              <label class="block font-bold text-emerald-950 pt-0.5">UPI खात्याचा प्रकार (Payment Flow):</label>
               <select id="set-upi-account-type" class="w-full px-3 py-2 rounded-xl border border-emerald-300 bg-white font-bold">
                 <option value="PERSONAL">👤 Personal UPI ID (Auto-Copy + OK Popup)</option>
                 <option value="MERCHANT">🏢 Merchant / Business UPI (Direct Pay + QR)</option>
@@ -1011,11 +1017,11 @@
             </div>
             <div class="md:col-span-7 flex flex-wrap items-center gap-3 bg-white p-3 rounded-2xl border border-emerald-200">
               <div class="w-20 h-20 rounded-xl border border-stone-300 bg-stone-50 overflow-hidden shrink-0 flex items-center justify-center">
-                <img id="set-merchant-qr-preview" src="https://placehold.co/120x120/ecfdf5/065f46?text=QR" alt="Merchant QR" class="w-full h-full object-contain" />
+                <img id="set-merchant-qr-preview" src="https://placehold.co/120x120/ecfdf5/065f46?text=QR" alt="Payment QR" class="w-full h-full object-contain" />
               </div>
               <div class="space-y-1.5 min-w-0 flex-1">
-                <p class="font-extrabold text-emerald-950">📷 Official Merchant QR Photo (PhonePe / GPay / Paytm Business)</p>
-                <p class="text-[10px] text-stone-500">हा फोटो अपलोड केल्यास ग्राहकांना बँक-व्हेरिफाईड QR स्कॅन करायला दिसेल (पेमेंट फेल होत नाही).</p>
+                <p class="font-extrabold text-emerald-950">📷 Payment QR Photo (Official Merchant किंवा Personal My QR)</p>
+                <p class="text-[10px] text-stone-500">तुमच्या PhonePe / GPay / Paytm मधील खरा QR फोटो अपलोड करा. <strong>PERSONAL</strong> निवडलेले असल्यास QR अपलोड केल्यावरही प्रकार PERSONAL च सुरक्षित राहील.</p>
                 <div class="flex flex-wrap gap-2">
                   <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold inline-block">
                     Upload QR Photo
@@ -1024,6 +1030,14 @@
                   <button type="button" onclick="removeMerchantQrPhoto()" class="px-3 py-1.5 rounded-xl bg-red-50 text-red-700 border border-red-200 font-bold">Remove QR</button>
                 </div>
               </div>
+            </div>
+            <div class="md:col-span-12 rounded-2xl bg-amber-50 border border-amber-300 p-3 text-[11px] text-amber-950 space-y-1 leading-relaxed">
+              <p class="font-black text-amber-900">💡 आउटलेट ओनर्स व घरगुती शेफ्ससाठी महत्त्वाची बँक / QR मार्गदर्शन सूचना:</p>
+              <ul class="list-disc list-inside space-y-0.5 text-stone-800 font-medium">
+                <li><strong>GST शिवाय मोफत Merchant QR:</strong> PAN, आधार, बँक व KYC ने <strong>PhonePe / GPay / Paytm Business</strong> वर मोफत <strong>P2PM Merchant QR</strong> घेता येतो (₹1 लाख/महिना पर्यंत ₹0 MDR).</li>
+                <li><strong>Personal UPI चे धोके:</strong> वैयक्तिक बचत खात्यात रोज अनोळखी ग्राहकांचे नियमित पेमेंट वाढल्यास बँकेकडून <strong>Account Freeze / Debit Hold</strong>, <strong>Current Account नोटीस</strong>, सायबर फ्रॉड साखळीत रक्कम अडकणे व <strong>ITR चौकशी</strong> येऊ शकते.</li>
+                <li><strong>सुरक्षित सल्ला:</strong> मुख्य कौटुंबिक खाते न वापरता वेगळे बँक खाते किंवा लवकरात लवकर <strong>Official Merchant QR</strong> अपलोड करा. *(₹2,000+ गॅलरी QR स्कॅनवर मर्यादा असल्याने ग्राहकास UPI ID / Mobile No. Copy पर्याय आपोआप दिसतो.)*</li>
+              </ul>
             </div>
           </div>
 
@@ -1223,6 +1237,11 @@
           <span id="p-upi-guide-id" class="font-mono font-black text-stone-900 truncate">arekarfood@upi</span>
           <button type="button" onclick="copyTextValue(document.getElementById('p-upi-guide-id').textContent, 'UPI ID पुन्हा कॉपी झाला!')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-extrabold shrink-0">Copy</button>
         </div>
+        <div id="p-upi-guide-mobile-wrap" class="hidden flex justify-between items-center gap-2 bg-white px-3 py-2 rounded-xl border border-sky-200">
+          <span class="font-bold text-stone-700 truncate">📱 Mobile: <strong id="p-upi-guide-mobile" class="font-mono text-stone-900"></strong></span>
+          <button type="button" onclick="copyTextValue(document.getElementById('p-upi-guide-mobile').textContent, 'UPI Mobile नंबर कॉपी झाला!')" class="px-2.5 py-1 rounded-lg bg-sky-600 text-white font-extrabold shrink-0">Copy No.</button>
+        </div>
+        <p id="p-upi-guide-2000-warn" class="hidden p-2 rounded-xl bg-amber-100 border border-amber-300 text-[10px] font-bold text-amber-950">⚠️ ₹2,000 पेक्षा मोठ्या रकमेसाठी गॅलरीतून QR स्कॅन करू नका — वरील UPI ID किंवा Mobile Number Paste करून पेमेंट करा.</p>
         <ol class="list-decimal list-inside space-y-1 text-stone-700 font-medium pt-1">
           <li>तुमचे <strong>GPay / PhonePe / Paytm</strong> अ‍ॅप उघडा.</li>
           <li><strong>"Pay UPI ID"</strong> पर्यायात जाऊन हा कॉपी केलेला ID <strong>Paste</strong> करा.</li>
@@ -1253,9 +1272,14 @@
         <p id="pay-qr-modal-amt" class="text-2xl font-black text-emerald-900">₹0.00</p>
       </div>
       <img id="pay-qr-modal-img" src="" alt="Payment QR" class="w-56 h-56 mx-auto rounded-2xl border border-stone-200 p-2 bg-white object-contain" />
+      <p id="pay-qr-2000-warning" class="hidden p-2.5 rounded-xl bg-amber-50 border border-amber-300 text-[11px] font-bold text-amber-950 text-left">⚠️ ₹2,000 पेक्षा जास्त रकमेसाठी गॅलरीतून QR स्कॅन केल्यास पेमेंट फेल होऊ शकते — कृपया दुसऱ्या मोबाईलच्या कॅमेऱ्याने स्कॅन करा किंवा खालील UPI ID / Mobile No. Copy करून पेमेंट करा.</p>
       <div class="flex items-center justify-between gap-2 bg-stone-50 px-3 py-2 rounded-xl border border-stone-200 text-xs">
         <span id="pay-qr-modal-upi" class="font-mono font-bold truncate">arekarfood@upi</span>
         <button type="button" onclick="copyTextValue(document.getElementById('pay-qr-modal-upi').textContent, 'UPI ID copied!')" class="px-2.5 py-1 rounded-lg bg-stone-900 text-white font-extrabold shrink-0">📋 Copy</button>
+      </div>
+      <div id="pay-qr-modal-mobile-wrap" class="hidden flex items-center justify-between gap-2 bg-sky-50 px-3 py-2 rounded-xl border border-sky-200 text-xs">
+        <span class="font-bold text-sky-900 truncate">📱 <strong id="pay-qr-modal-mobile" class="font-mono"></strong></span>
+        <button type="button" onclick="copyTextValue(document.getElementById('pay-qr-modal-mobile').textContent, 'UPI Mobile नंबर कॉपी झाला!')" class="px-2.5 py-1 rounded-lg bg-sky-600 text-white font-extrabold shrink-0">Copy No.</button>
       </div>
       <button type="button" onclick="donePaymentQrFocusUtr()" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs">✅ Done, Enter UTR Number</button>
     </div>
@@ -1588,7 +1612,7 @@
   <!-- ===================================================================== -->
   <script>
     // =========================================================================
-    // 0. SAFE STORAGE, ESCAPING, IMAGE COMPRESSION & AUDIO HELPERS
+    // 0. SAFE STORAGE, ESCAPE, AUDIO, IMAGE COMPRESSION & UPI HELPERS
     // =========================================================================
     function safeReadJson(key, fallback) {
       try {
@@ -1678,7 +1702,7 @@
       reader.readAsDataURL(file);
     }
 
-    // UPI Clean Helpers (Fixes %40 encoding & hidden whitespace bugs!)
+    // UPI Clean Helpers (Fixes %40 encoding, mc=5814 mismatch & unsigned tr= risk blocks!)
     function cleanUpiId(raw = '') {
       return String(raw || '').replace(/[\s\u200B-\u200D\uFEFF]+/g, '').trim().toLowerCase();
     }
@@ -1688,13 +1712,19 @@
       return /^[a-z0-9.\-_]{2,}@[a-z0-9.\-]{2,}$/i.test(c);
     }
 
-    function buildUpiPayUri(upiId, payeeName, amount, trRef = '') {
+    function buildUpiPayUri(upiId, payeeName, amount, trRef = '', accountType = null, forceStatic = false) {
       const pa = cleanUpiId(upiId) || 'arekarfood@upi';
       const pn = encodeURIComponent(String(payeeName || 'Food Outlet').replace(/[^\w\s.\-]/g, '').trim().slice(0, 40) || 'Food Outlet');
+      const effectiveType = accountType || (typeof settings !== 'undefined' && settings.upiAccountType) || 'PERSONAL';
+      // Keep '@' literal inside pa= so GPay/PhonePe/Paytm never fail on %40.
+      // For PERSONAL accounts or Static QR: omit mc=5814, tr= and am= so apps scan cleanly like a standard QR.
+      if (forceStatic || effectiveType !== 'MERCHANT') {
+        return `upi://pay?pa=${pa}&pn=${pn}&cu=INR`;
+      }
       const am = Number(amount || 0).toFixed(2);
-      const tr = encodeURIComponent(trRef || ('ORD' + Date.now()));
-      // Keep '@' literal inside pa= so GPay/PhonePe/Paytm never fail on %40
-      return `upi://pay?pa=${pa}&pn=${pn}&am=${am}&cu=INR&mc=5814&tr=${tr}`;
+      // Omit hardcoded mc=5814 (avoids MCC mismatch) and attach tr= only when explicitly provided.
+      const base = `upi://pay?pa=${pa}&pn=${pn}&am=${am}&cu=INR`;
+      return trRef ? `${base}&tr=${encodeURIComponent(trRef)}` : base;
     }
 
     // =========================================================================
@@ -1800,6 +1830,7 @@
       if (od.settings && typeof od.settings === 'object' && cloudIsNewerOrEqual) {
         settings = { ...settings, ...od.settings };
         if (settings.upiId) settings.upiId = cleanUpiId(settings.upiId);
+        if (settings.upiMobile !== undefined) settings.upiMobile = String(settings.upiMobile || '').replace(/\D/g, '').slice(0, 10);
         if (!settings.upiAccountType) {
           settings.upiAccountType = settings.merchantQrUrl ? 'MERCHANT' : 'PERSONAL';
         }
@@ -2149,6 +2180,7 @@
     let currentRole = explicitOutletParam ? 'customer' : 'marketplace';
     let enteredFromMarketplace = !explicitOutletParam;
     let isSuperAdminUnlocked = false;
+    let preOrderAutoOpened = false;
 
     let currentOrderMode = 'PICKUP';
     let currentPaymentMethod = 'UPI';
@@ -2390,6 +2422,7 @@
         fssaiNo: '',
         defaultGstPct: 5,
         upiId: 'arekarfood@upi',
+        upiMobile: '',
         upiAccountType: 'PERSONAL',
         merchantQrUrl: '',
         partPayPercent: 50,
@@ -2421,6 +2454,7 @@
         lastOrdersClearedAt: ''
       };
       if (settings.upiId) settings.upiId = cleanUpiId(settings.upiId);
+      if (settings.upiMobile) settings.upiMobile = String(settings.upiMobile).replace(/\D/g, '').slice(0, 10);
       if (!settings.upiAccountType) settings.upiAccountType = settings.merchantQrUrl ? 'MERCHANT' : 'PERSONAL';
 
       selectedCategory = 'ALL';
@@ -3127,13 +3161,22 @@
       document.getElementById('cust-table-select').innerHTML = diningTables.map(t => `<option value="${escapeHtml(t.name)}" ${scannedTableParam === t.name ? 'selected' : ''}>🪑 ${escapeHtml(t.name)} (${escapeHtml(t.zone || 'Main Hall')} • ${t.seats} Seats)</option>`).join('');
 
       document.getElementById('cust-upi-id-label').textContent = cleanUpiId(settings.upiId) || 'arekarfood@upi';
+      const mobRow = document.getElementById('cust-upi-mobile-row');
+      const mobLbl = document.getElementById('cust-upi-mobile-label');
+      if (mobRow && mobLbl) {
+        const mob = String(settings.upiMobile || '').replace(/\D/g, '');
+        mobLbl.textContent = mob;
+        mobRow.classList.toggle('hidden', mob.length < 10);
+      }
 
       const offerStrip = document.getElementById('cust-active-offers-strip');
       if (offerStrip) {
         if (schemes.length) {
           offerStrip.classList.remove('hidden');
           offerStrip.innerHTML = schemes.map(s => `<span class="px-3 py-1.5 rounded-2xl bg-amber-100 border border-amber-300 text-amber-950 text-xs font-extrabold shrink-0">🎁 ${escapeHtml(s.title)}${Number(s.minOrder || 0) > 0 ? ` (Min ₹${s.minOrder})` : ''}</span>`).join('');
-        } else offerStrip.classList.add('hidden');
+        } else {
+          offerStrip.classList.add('hidden');
+        }
       }
 
       const annBanner = document.getElementById('cust-announcement-banner');
@@ -3151,7 +3194,8 @@
       try { renderCartItems(); } catch (e) { console.warn('Cart render:', e); }
       try { toggleCustomerMenuVisibility(isCustomerMenuHidden); } catch {}
 
-      if (preOrderParam && preOrderEvents.some(e => e.id === preOrderParam && e.active !== false)) {
+      if (!preOrderAutoOpened && preOrderParam && preOrderEvents.some(e => e.id === preOrderParam && e.active !== false)) {
+        preOrderAutoOpened = true;
         openPreOrderCheckoutModal(preOrderParam);
       }
     }
@@ -3175,7 +3219,8 @@
     }
 
     function updateSingleMenuCardUI(dishId) {
-      const card = document.querySelector(`[data-card-dish-id="${CSS.escape(String(dishId))}"]`);
+      const escId = (typeof CSS !== 'undefined' && CSS.escape) ? CSS.escape(String(dishId)) : String(dishId).replace(/"/g, '\\"');
+      const card = document.querySelector(`[data-card-dish-id="${escId}"]`);
       const item = menu.find(m => m && String(m.id ?? '') === String(dishId));
       if (!card || !item) return;
       const inCart = cart.find(c => String(c.id ?? '') === String(dishId));
@@ -3431,7 +3476,7 @@
     function syncUpiPayButtonsUI(context, payableAmt) {
       const isMerchant = settings.upiAccountType === 'MERCHANT';
       const upi = cleanUpiId(settings.upiId) || 'arekarfood@upi';
-      const uri = buildUpiPayUri(upi, settings.name, payableAmt, `${context}_${Date.now()}`);
+      const uri = buildUpiPayUri(upi, settings.name, payableAmt, '', isMerchant ? 'MERCHANT' : 'PERSONAL', !isMerchant);
       if (context === 'CART') {
         const pill = document.getElementById('cust-upi-type-pill');
         if (pill) pill.textContent = isMerchant ? 'MERCHANT' : 'PERSONAL';
@@ -3439,7 +3484,18 @@
         const dl = document.getElementById('cust-upi-deeplink');
         if (dl) { dl.href = uri; dl.classList.toggle('hidden', !isMerchant); }
         const qrBtn = document.getElementById('btn-cust-show-qr');
-        if (qrBtn) qrBtn.textContent = settings.merchantQrUrl ? '📷 Show Official QR' : '📷 Show QR';
+        if (qrBtn) {
+          qrBtn.textContent = settings.merchantQrUrl
+            ? (isMerchant ? '📷 Show Official QR' : '📷 Show Personal QR')
+            : '📷 Show QR';
+        }
+        const mobRow = document.getElementById('cust-upi-mobile-row');
+        const mobLbl = document.getElementById('cust-upi-mobile-label');
+        if (mobRow && mobLbl) {
+          const mob = String(settings.upiMobile || '').replace(/\D/g, '');
+          mobLbl.textContent = mob;
+          mobRow.classList.toggle('hidden', mob.length < 10);
+        }
       } else if (context === 'PREORDER') {
         document.getElementById('po-pay-copy-btn')?.classList.toggle('hidden', isMerchant);
         const dl = document.getElementById('po-pay-deeplink');
@@ -3508,9 +3564,17 @@
       activePersonalUpiContext = ctx;
       const upi = cleanUpiId(settings.upiId) || 'arekarfood@upi';
       const amt = getPayableAmountByContext(ctx);
+      const mob = String(settings.upiMobile || '').replace(/\D/g, '');
       copyTextValue(upi, `UPI ID "${upi}" कॉपी झाला आहे!`);
       document.getElementById('p-upi-guide-id').textContent = upi;
       document.getElementById('p-upi-guide-amt').textContent = `₹${Number(amt || 0).toFixed(2)}`;
+      const mobWrap = document.getElementById('p-upi-guide-mobile-wrap');
+      const mobEl = document.getElementById('p-upi-guide-mobile');
+      if (mobWrap && mobEl) {
+        mobEl.textContent = mob;
+        mobWrap.classList.toggle('hidden', mob.length < 10);
+      }
+      document.getElementById('p-upi-guide-2000-warn')?.classList.toggle('hidden', Number(amt || 0) <= 2000);
       document.getElementById('modal-personal-upi-guide')?.classList.remove('hidden');
     };
 
@@ -3524,15 +3588,33 @@
       activeQrContext = ctx;
       const upi = cleanUpiId(settings.upiId) || 'arekarfood@upi';
       const amt = getPayableAmountByContext(ctx);
-      const uri = buildUpiPayUri(upi, settings.name, amt, `${ctx}_${Date.now()}`);
+      const isMerchant = settings.upiAccountType === 'MERCHANT';
+      const hasUploadedQr = Boolean(settings.merchantQrUrl);
+      const mob = String(settings.upiMobile || '').replace(/\D/g, '');
+      // Fallback QR uses clean Static URI (no mc=5814, no tr=, and no am= for PERSONAL)
+      const uri = buildUpiPayUri(upi, settings.name, amt, '', isMerchant ? 'MERCHANT' : 'PERSONAL', !isMerchant);
       document.getElementById('pay-qr-modal-amt').textContent = `₹${Number(amt || 0).toFixed(2)}`;
       document.getElementById('pay-qr-modal-upi').textContent = upi;
-      const hasOfficial = Boolean(settings.merchantQrUrl);
-      document.getElementById('pay-qr-modal-title').textContent = hasOfficial ? '🏢 Official Merchant QR' : '📷 Scan & Pay UPI QR';
-      document.getElementById('pay-qr-modal-subtitle').textContent = hasOfficial ? 'बँक-व्हेरिफाईड Merchant QR (रक्कम स्वतः टाका)' : 'दुसऱ्या मोबाईलवरून स्कॅन करून पेमेंट करा';
-      document.getElementById('pay-qr-modal-img').src = hasOfficial
+      if (hasUploadedQr && isMerchant) {
+        document.getElementById('pay-qr-modal-title').textContent = '🏢 Official Merchant QR';
+        document.getElementById('pay-qr-modal-subtitle').textContent = 'बँक-व्हेरिफाईड Merchant QR (रक्कम वरीलप्रमाणे भरा)';
+      } else if (hasUploadedQr) {
+        document.getElementById('pay-qr-modal-title').textContent = '👤 Personal UPI QR Photo';
+        document.getElementById('pay-qr-modal-subtitle').textContent = 'ओनरचा खरा GPay / PhonePe QR (रक्कम वरीलप्रमाणे भरा)';
+      } else {
+        document.getElementById('pay-qr-modal-title').textContent = isMerchant ? '📷 Scan & Pay Merchant QR' : '📷 Static Scan & Pay QR';
+        document.getElementById('pay-qr-modal-subtitle').textContent = isMerchant ? 'दुसऱ्या मोबाईलवरून स्कॅन करून पेमेंट करा' : 'साधा सुरक्षित Static QR (रक्कम स्वतः टाका)';
+      }
+      document.getElementById('pay-qr-modal-img').src = hasUploadedQr
         ? settings.merchantQrUrl
         : `https://api.qrserver.com/v1/create-qr-code/?size=280x280&data=${encodeURIComponent(uri)}`;
+      const qrMobWrap = document.getElementById('pay-qr-modal-mobile-wrap');
+      const qrMobEl = document.getElementById('pay-qr-modal-mobile');
+      if (qrMobWrap && qrMobEl) {
+        qrMobEl.textContent = mob;
+        qrMobWrap.classList.toggle('hidden', mob.length < 10);
+      }
+      document.getElementById('pay-qr-2000-warning')?.classList.toggle('hidden', Number(amt || 0) <= 2000);
       document.getElementById('modal-payment-qr')?.classList.remove('hidden');
     };
 
@@ -3918,7 +4000,10 @@
     window.renderOwnerLiveOrders = function() {
       ['ALL', 'NEW', 'PREPARING', 'READY', 'SERVED', 'DELIVERED'].forEach(f => {
         const b = document.getElementById(`ofilt-${f}`);
-        if (b) b.classList.toggle('ring-2', ownerOrderFilter === f), b.classList.toggle('ring-orange-500', ownerOrderFilter === f);
+        if (b) {
+          b.classList.toggle('ring-2', ownerOrderFilter === f);
+          b.classList.toggle('ring-orange-500', ownerOrderFilter === f);
+        }
       });
       const list = document.getElementById('owner-orders-list');
       const filtered = orders.filter(o => ownerOrderFilter === 'ALL' || o.status === ownerOrderFilter);
@@ -4693,6 +4778,8 @@
       document.getElementById('set-weekly-off').value = settings.weeklyOff || 'NONE';
       document.getElementById('set-timing-note').value = settings.timingNote || '';
       document.getElementById('set-outlet-upi').value = cleanUpiId(settings.upiId) || '';
+      const upiMobEl = document.getElementById('set-upi-mobile');
+      if (upiMobEl) upiMobEl.value = settings.upiMobile || '';
       document.getElementById('set-upi-account-type').value = settings.upiAccountType || 'PERSONAL';
       document.getElementById('set-merchant-qr-preview').src = settings.merchantQrUrl || 'https://placehold.co/120x120/ecfdf5/065f46?text=QR';
       document.getElementById('set-part-pay-pct').value = settings.partPayPercent ?? 50;
@@ -4725,20 +4812,23 @@
     window.handleMerchantQrUpload = function(input) {
       const file = input.files?.[0];
       if (!file) return;
+      // Preserve the selected UPI account type so Personal QR uploads stay PERSONAL!
+      const selectedType = document.getElementById('set-upi-account-type')?.value || settings.upiAccountType || 'PERSONAL';
       compressImageFile(file, 420, 0.78, dataUrl => {
         settings.merchantQrUrl = dataUrl;
-        settings.upiAccountType = 'MERCHANT';
+        settings.upiAccountType = selectedType;
         document.getElementById('set-merchant-qr-preview').src = dataUrl;
-        document.getElementById('set-upi-account-type').value = 'MERCHANT';
+        const typeSel = document.getElementById('set-upi-account-type');
+        if (typeSel) typeSel.value = selectedType;
         persistAllState();
-        showToast('Official Merchant QR uploaded & saved!', 'success');
+        showToast(selectedType === 'MERCHANT' ? 'Official Merchant QR uploaded & saved!' : 'Personal UPI QR uploaded (PERSONAL flow सुरक्षित ठेवला)!', 'success');
       });
     };
 
     window.removeMerchantQrPhoto = function() {
       settings.merchantQrUrl = '';
       document.getElementById('set-merchant-qr-preview').src = 'https://placehold.co/120x120/ecfdf5/065f46?text=QR';
-      persistAllState(); showToast('Merchant QR removed.', 'info');
+      persistAllState(); showToast('Payment QR photo removed.', 'info');
     };
 
     window.previewLogoAdjustments = function() {
@@ -4779,6 +4869,8 @@
     window.saveOutletSettings = function() {
       const upiRaw = cleanUpiId(document.getElementById('set-outlet-upi').value);
       if (upiRaw && !isValidUpiId(upiRaw)) return showToast('कृपया योग्य UPI ID टाका (उदा. name@okaxis).', 'error');
+      const upiMobRaw = String(document.getElementById('set-upi-mobile')?.value || '').replace(/\D/g, '');
+      if (upiMobRaw && upiMobRaw.length !== 10) return showToast('कृपया योग्य 10 अंकी UPI Mobile नंबर टाका (किंवा रिकामा ठेवा).', 'error');
       settings.name = String(document.getElementById('set-outlet-name').value || '').trim() || settings.name;
       settings.address = String(document.getElementById('set-outlet-address').value || '').trim();
       settings.phone = String(document.getElementById('set-outlet-phone').value || '').trim();
@@ -4790,6 +4882,7 @@
       settings.weeklyOff = document.getElementById('set-weekly-off').value || 'NONE';
       settings.timingNote = String(document.getElementById('set-timing-note').value || '').trim();
       settings.upiId = upiRaw;
+      settings.upiMobile = upiMobRaw;
       settings.upiAccountType = document.getElementById('set-upi-account-type').value || 'PERSONAL';
       settings.partPayPercent = Math.min(90, Math.max(10, Number(document.getElementById('set-part-pay-pct').value || 50)));
       settings.freeDeliveryAbove = Number(document.getElementById('set-free-del').value || 500);
@@ -4986,6 +5079,12 @@
       cloudSaveSystemRegistry();
       document.getElementById('btn-release-testing').className = channel === 'TESTING' ? 'px-3 py-1.5 rounded-xl text-xs font-extrabold bg-amber-400 text-stone-950' : 'px-3 py-1.5 rounded-xl text-xs font-extrabold bg-stone-800 text-stone-300';
       document.getElementById('btn-release-all').className = channel === 'ALL' ? 'px-3 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-500 text-stone-950' : 'px-3 py-1.5 rounded-xl text-xs font-extrabold bg-stone-800 text-stone-300';
+      const desc = document.getElementById('sa-release-desc');
+      if (desc) {
+        desc.textContent = channel === 'TESTING'
+          ? 'Testing new updates ONLY on 🧪 Testing Outlets. Production live outlets remain safe.'
+          : '🚀 New features are LIVE across ALL registered outlets.';
+      }
       if (!silent) showToast(`Release Channel → ${channel}`, 'success');
     };
 
