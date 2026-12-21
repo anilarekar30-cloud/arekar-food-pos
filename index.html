@@ -1272,6 +1272,13 @@
         <p id="pay-qr-modal-amt" class="text-2xl font-black text-emerald-900">₹0.00</p>
       </div>
       <img id="pay-qr-modal-img" src="" alt="Payment QR" class="w-56 h-56 mx-auto rounded-2xl border border-stone-200 p-2 bg-white object-contain" />
+      <div id="pay-qr-autofill-wrap" class="hidden text-left p-2.5 rounded-xl bg-stone-50 border border-stone-200 space-y-1">
+        <label class="flex items-center justify-between gap-2 text-[11px] font-extrabold text-stone-800 cursor-pointer select-none">
+          <span>रक्कम आपोआप भरा (Auto-Fill ₹)</span>
+          <input id="pay-qr-autofill-chk" type="checkbox" checked onchange="togglePaymentQrAutoFill(this.checked)" class="w-4 h-4 accent-emerald-600 rounded shrink-0" />
+        </label>
+        <p id="pay-qr-personal-am-note" class="hidden text-[10px] font-semibold text-amber-800 leading-snug">काही बँका Personal UPI वर Auto-Fill रक्कम ब्लॉक करू शकतात — पेमेंट अडकल्यास ही टिक काढून Static QR वापरा.</p>
+      </div>
       <p id="pay-qr-2000-warning" class="hidden p-2.5 rounded-xl bg-amber-50 border border-amber-300 text-[11px] font-bold text-amber-950 text-left">⚠️ ₹2,000 पेक्षा जास्त रकमेसाठी गॅलरीतून QR स्कॅन केल्यास पेमेंट फेल होऊ शकते — कृपया दुसऱ्या मोबाईलच्या कॅमेऱ्याने स्कॅन करा किंवा खालील UPI ID / Mobile No. Copy करून पेमेंट करा.</p>
       <div class="flex items-center justify-between gap-2 bg-stone-50 px-3 py-2 rounded-xl border border-stone-200 text-xs">
         <span id="pay-qr-modal-upi" class="font-mono font-bold truncate">arekarfood@upi</span>
@@ -1712,19 +1719,24 @@
       return /^[a-z0-9.\-_]{2,}@[a-z0-9.\-]{2,}$/i.test(c);
     }
 
-    function buildUpiPayUri(upiId, payeeName, amount, trRef = '', accountType = null, forceStatic = false) {
+    function buildUpiPayUri(upiId, payeeName, amount, trRef = '', accountType = null, forceStatic = false, includeAmount = null) {
       const pa = cleanUpiId(upiId) || 'arekarfood@upi';
       const pn = encodeURIComponent(String(payeeName || 'Food Outlet').replace(/[^\w\s.\-]/g, '').trim().slice(0, 40) || 'Food Outlet');
       const effectiveType = accountType || (typeof settings !== 'undefined' && settings.upiAccountType) || 'PERSONAL';
+      const numericAmt = Number(amount || 0);
       // Keep '@' literal inside pa= so GPay/PhonePe/Paytm never fail on %40.
-      // For PERSONAL accounts or Static QR: omit mc=5814, tr= and am= so apps scan cleanly like a standard QR.
-      if (forceStatic || effectiveType !== 'MERCHANT') {
-        return `upi://pay?pa=${pa}&pn=${pn}&cu=INR`;
+      // Always omit hardcoded mc=5814 to avoid MCC mismatch blocks on Personal & other-category Merchant UPIs.
+      const shouldIncludeAm = !forceStatic && numericAmt > 0 && (includeAmount !== null ? Boolean(includeAmount) : effectiveType === 'MERCHANT');
+      let uri = `upi://pay?pa=${pa}&pn=${pn}`;
+      if (shouldIncludeAm) {
+        uri += `&am=${numericAmt.toFixed(2)}`;
       }
-      const am = Number(amount || 0).toFixed(2);
-      // Omit hardcoded mc=5814 (avoids MCC mismatch) and attach tr= only when explicitly provided.
-      const base = `upi://pay?pa=${pa}&pn=${pn}&am=${am}&cu=INR`;
-      return trRef ? `${base}&tr=${encodeURIComponent(trRef)}` : base;
+      uri += `&cu=INR`;
+      // Attach tr= only for MERCHANT accounts when explicitly passed.
+      if (effectiveType === 'MERCHANT' && !forceStatic && trRef) {
+        uri += `&tr=${encodeURIComponent(trRef)}`;
+      }
+      return uri;
     }
 
     // =========================================================================
@@ -2223,6 +2235,7 @@
     let activePreOrderCheckoutEventId = '';
     let preOrderCheckoutQty = 1;
     let activeQrContext = 'CART';
+    let qrAutoFillAmount = true;
     let activePersonalUpiContext = 'CART';
     let voiceLang = 'mr-IN';
     let voiceContext = 'customer';
@@ -3584,16 +3597,37 @@
       document.getElementById(targetId)?.focus();
     };
 
-    window.openPaymentQrModal = function(ctx = 'CART') {
-      activeQrContext = ctx;
+    function renderPaymentQrModalContent() {
+      const ctx = activeQrContext || 'CART';
       const upi = cleanUpiId(settings.upiId) || 'arekarfood@upi';
-      const amt = getPayableAmountByContext(ctx);
+      const amt = Number(getPayableAmountByContext(ctx) || 0);
       const isMerchant = settings.upiAccountType === 'MERCHANT';
       const hasUploadedQr = Boolean(settings.merchantQrUrl);
       const mob = String(settings.upiMobile || '').replace(/\D/g, '');
-      // Fallback QR uses clean Static URI (no mc=5814, no tr=, and no am= for PERSONAL)
-      const uri = buildUpiPayUri(upi, settings.name, amt, '', isMerchant ? 'MERCHANT' : 'PERSONAL', !isMerchant);
-      document.getElementById('pay-qr-modal-amt').textContent = `₹${Number(amt || 0).toFixed(2)}`;
+
+      // Show Auto-Fill ₹ toggle only for generated QR codes (uploaded QR photos are static images).
+      const showAutoFillToggle = !hasUploadedQr && amt > 0;
+      const useAutoFill = showAutoFillToggle && Boolean(qrAutoFillAmount);
+
+      const autoFillWrap = document.getElementById('pay-qr-autofill-wrap');
+      const autoFillChk = document.getElementById('pay-qr-autofill-chk');
+      const personalAmNote = document.getElementById('pay-qr-personal-am-note');
+      if (autoFillWrap) autoFillWrap.classList.toggle('hidden', !showAutoFillToggle);
+      if (autoFillChk) autoFillChk.checked = Boolean(qrAutoFillAmount);
+      if (personalAmNote) personalAmNote.classList.toggle('hidden', !useAutoFill || isMerchant);
+
+      // Generated QR omits mc=5814 & tr= for maximum app compatibility; includes am= when Auto-Fill is ON.
+      const uri = buildUpiPayUri(
+        upi,
+        settings.name,
+        amt,
+        '',
+        isMerchant ? 'MERCHANT' : 'PERSONAL',
+        !useAutoFill,
+        useAutoFill
+      );
+
+      document.getElementById('pay-qr-modal-amt').textContent = `₹${amt.toFixed(2)}`;
       document.getElementById('pay-qr-modal-upi').textContent = upi;
       if (hasUploadedQr && isMerchant) {
         document.getElementById('pay-qr-modal-title').textContent = '🏢 Official Merchant QR';
@@ -3601,20 +3635,41 @@
       } else if (hasUploadedQr) {
         document.getElementById('pay-qr-modal-title').textContent = '👤 Personal UPI QR Photo';
         document.getElementById('pay-qr-modal-subtitle').textContent = 'ओनरचा खरा GPay / PhonePe QR (रक्कम वरीलप्रमाणे भरा)';
+      } else if (useAutoFill) {
+        document.getElementById('pay-qr-modal-title').textContent = isMerchant ? '📷 Auto-Fill Merchant QR' : '📷 Auto-Fill Scan & Pay QR';
+        document.getElementById('pay-qr-modal-subtitle').textContent = `स्कॅन करताच ₹${amt.toFixed(2)} अ‍ॅपमध्ये आपोआप भरेल`;
       } else {
-        document.getElementById('pay-qr-modal-title').textContent = isMerchant ? '📷 Scan & Pay Merchant QR' : '📷 Static Scan & Pay QR';
-        document.getElementById('pay-qr-modal-subtitle').textContent = isMerchant ? 'दुसऱ्या मोबाईलवरून स्कॅन करून पेमेंट करा' : 'साधा सुरक्षित Static QR (रक्कम स्वतः टाका)';
+        document.getElementById('pay-qr-modal-title').textContent = isMerchant ? '📷 Static Merchant QR' : '📷 Static Scan & Pay QR';
+        document.getElementById('pay-qr-modal-subtitle').textContent = 'साधा सुरक्षित Static QR (रक्कम स्वतः टाका)';
       }
+
       document.getElementById('pay-qr-modal-img').src = hasUploadedQr
         ? settings.merchantQrUrl
         : `https://api.qrserver.com/v1/create-qr-code/?size=280x280&data=${encodeURIComponent(uri)}`;
+
       const qrMobWrap = document.getElementById('pay-qr-modal-mobile-wrap');
       const qrMobEl = document.getElementById('pay-qr-modal-mobile');
       if (qrMobWrap && qrMobEl) {
         qrMobEl.textContent = mob;
         qrMobWrap.classList.toggle('hidden', mob.length < 10);
       }
-      document.getElementById('pay-qr-2000-warning')?.classList.toggle('hidden', Number(amt || 0) <= 2000);
+      document.getElementById('pay-qr-2000-warning')?.classList.toggle('hidden', amt <= 2000);
+    }
+
+    window.togglePaymentQrAutoFill = function(enabled) {
+      qrAutoFillAmount = Boolean(enabled);
+      renderPaymentQrModalContent();
+      showToast(
+        qrAutoFillAmount
+          ? 'Auto-Fill ₹ चालू — QR मध्ये रक्कम आपोआप भरेल.'
+          : 'Static QR चालू — अ‍ॅपमध्ये रक्कम स्वतः टाका.',
+        'info'
+      );
+    };
+
+    window.openPaymentQrModal = function(ctx = 'CART') {
+      activeQrContext = ctx;
+      renderPaymentQrModalContent();
       document.getElementById('modal-payment-qr')?.classList.remove('hidden');
     };
 
