@@ -70,7 +70,7 @@
 
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 flex-wrap">
-            <h1 id="header-brand-title" class="font-black text-sm sm:text-base tracking-tight text-stone-900 truncate">DAHANU FOOD MARKET PLACE</h1>
+            <h1 id="header-brand-title" class="font-black text-sm sm:text-base tracking-tight text-stone-900 truncate">DAHANU FOOD MARKET HUB</h1>
             <span id="header-outlet-count-badge" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold shrink-0">• 2 OUTLETS</span>
             <span id="header-sync-badge" class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold shrink-0">• Connecting...</span>
           </div>
@@ -82,7 +82,7 @@
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <button id="btn-header-my-carts" type="button" onclick="openMyCartsDrawer()" class="hidden px-2.5 py-1.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-extrabold items-center gap-1 shadow-sm transition">
           <span>🛒 My Carts</span>
-          <span id="header-my-carts-count" class="px-1.5 py-0.2 rounded-full bg-white text-orange-700 text-[10px] font-black">0</span>
+          <span id="header-my-carts-count" class="px-1.5 py-0.5 rounded-full bg-white text-orange-700 text-[10px] font-black leading-none">0</span>
         </button>
         <button id="btn-header-exit-sa" type="button" onclick="exitSuperAdminSession()" class="hidden px-2.5 py-1.5 rounded-xl bg-stone-900 text-amber-300 text-xs font-extrabold hover:bg-stone-800">
           🔒 Exit SA
@@ -107,9 +107,9 @@
         <div>
           <div class="flex items-center gap-2">
             <span class="text-amber-400 text-sm">🛡️</span>
-            <h2 class="font-black text-xs sm:text-sm tracking-wide text-amber-400 uppercase">Super Admin Master Registry, Billing & Ad Control</h2>
+            <h2 class="font-black text-xs sm:text-sm tracking-wide text-amber-400 uppercase">Super Admin Master Registry, Billing, Reviews & Ad Control</h2>
           </div>
-          <p class="text-[11px] text-stone-400">Outlet-wise Commission %, Reg Fee ₹1500, Dine-In / Waiter / Photo Upload Locks, Clear Test Txns & Dynamic Ad Rate Card.</p>
+          <p class="text-[11px] text-stone-400">Outlet-wise Commission %, Reg Fee ₹1500, Dine-In / Waiter / Photo Upload Locks, Reviews Moderation, Clear Test Txns & Dynamic Ad Rate Card.</p>
         </div>
         <div class="flex items-center gap-2">
           <button type="button" onclick="toggleSuperAdminCompact()" id="btn-sa-minimize" class="px-2.5 py-1.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-bold">🔼 Minimize</button>
@@ -232,57 +232,39 @@
   <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 space-y-4">
 
     <!-- ================================================================= -->
-    <!-- VIEW 1: MULTI-OUTLET MARKETPLACE HOME                             -->
+    <!-- VIEW 1: CLEAN OUTLET-FIRST MULTI-OUTLET MARKETPLACE               -->
     <!-- ================================================================= -->
     <div id="view-marketplace" class="space-y-4">
-      <!-- Paid Featured Ads / Pre-Order Strip -->
-      <div id="mp-featured-ads-strip" class="hidden space-y-2">
-        <div class="flex items-center justify-between">
-          <h3 class="font-black text-xs sm:text-sm text-orange-800 uppercase tracking-wide">📣 Featured Specials & Pre-Order Events</h3>
-        </div>
-        <div id="mp-featured-ads-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
-      </div>
-
-      <!-- Hero Banner -->
+      <!-- Hero Search Banner -->
       <div class="rounded-3xl bg-gradient-to-r from-orange-600 via-orange-600 to-amber-500 text-white px-4 py-4 sm:px-6 sm:py-5 shadow-sm space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 id="mp-hero-heading" class="text-lg sm:text-2xl font-black tracking-tight">Discover Dishes Across All Over Dahanu.</h2>
-          <p id="mp-gps-status-text" class="text-[11px] text-amber-100 font-semibold hidden md:block">Browse Veg/Non-Veg Catalogue or sort outlets by KM.</p>
+          <p id="mp-gps-status-text" class="text-[11px] text-amber-100 font-semibold hidden md:block">कोणताही पदार्थ शोधा — आत्ता चालू असलेली दुकाने व ऑफर्स लगेच दिसतील!</p>
         </div>
 
         <div class="relative w-full">
-          <input id="mp-search-input" type="text" autocomplete="off" oninput="renderMarketplaceView()" placeholder="Search any dish or outlet across all shops (e.g., Chapati, Misal, Pizza, Pasta, Vada, Thali)..." class="w-full pl-4 pr-16 py-2.5 rounded-2xl bg-white text-stone-900 placeholder-stone-400 text-xs sm:text-sm font-semibold shadow-sm focus:outline-none focus:ring-2 focus:ring-amber-300" />
+          <input id="mp-search-input" type="text" autocomplete="off" oninput="renderMarketplaceView()" placeholder="पदार्थ किंवा आउटलेट शोधा (उदा. Misal, Biryani, Pizza, Pasta, Vada Pav, चपाती)..." class="w-full pl-4 pr-16 py-2.5 rounded-2xl bg-white text-stone-900 placeholder-stone-400 text-xs sm:text-sm font-semibold shadow-sm focus:outline-none focus:ring-2 focus:ring-amber-300" />
           <button type="button" onclick="clearMarketplaceDishResults()" class="absolute right-1.5 top-1/2 -translate-y-1/2 px-3 py-1 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-extrabold">Clear</button>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <button type="button" onclick="toggleOrderThroughCatalogueDrawer()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition">
-            <span>📖 Order Through Catalogue</span>
-          </button>
           <button type="button" onclick="findNearbyOutletsGps()" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition">
             <span>📍 Outlets Near Me</span>
           </button>
           <button type="button" onclick="toggleMarketplaceMapView()" class="px-3.5 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition">
             <span>🗺️ Google Map</span>
           </button>
+          <span id="mp-cloud-cache-status" class="px-2.5 py-1 rounded-xl bg-white/15 text-amber-100 text-[10px] font-bold hidden sm:inline-block">🔄 Live Search Synced</span>
         </div>
       </div>
 
-      <!-- Visual Food Catalogue Drawer -->
-      <div id="mp-order-catalogue-drawer" class="hidden soft-card rounded-3xl p-4 space-y-3">
+      <!-- Paid Featured Ads / Pre-Order Strip (Option B: Below Search & Above Outlets) -->
+      <div id="mp-featured-ads-strip" class="hidden space-y-2">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h4 class="font-black text-sm text-stone-900">📖 Visual Food Catalogue — Live Dishes Across Active Outlets</h4>
-            <p class="text-[11px] text-stone-500">फक्त सक्रिय आउटलेट्सचेच पदार्थ दिसतात (तात्पुरते बंद पदार्थ faint रंगात दिसतील).</p>
-          </div>
-          <button type="button" onclick="toggleOrderThroughCatalogueDrawer()" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-extrabold">✕ Close Catalogue</button>
+          <h3 class="font-black text-xs sm:text-sm text-orange-800 uppercase tracking-wide">📣 Featured Specials & Pre-Order Events</h3>
+          <span id="mp-featured-demo-note" class="hidden px-2 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-[10px] font-extrabold">DEMO PREVIEW • Super Admin मधून बदलता किंवा बंद करता येते</span>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <button type="button" id="cat-diet-VEG" onclick="setCustomerCatalogueDiet('VEG')" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 text-white shadow-sm transition">🟢 Pure Veg</button>
-          <button type="button" id="cat-diet-NONVEG" onclick="setCustomerCatalogueDiet('NONVEG')" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-white border border-red-300 text-red-800 hover:bg-red-50 transition">🔴 Non-Veg</button>
-        </div>
-        <div id="mp-catalogue-subcat-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"></div>
-        <div id="mp-catalogue-dishes-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3"></div>
+        <div id="mp-featured-ads-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
       </div>
 
       <!-- Marketplace Google Map -->
@@ -297,14 +279,18 @@
         </div>
       </div>
 
-      <!-- Marketplace Search Results -->
+      <!-- Marketplace Search Results (SHOWN ONLY WHEN USER SEARCHES!) -->
       <div id="mp-dish-results-section" class="hidden space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 id="mp-dish-results-title" class="font-black text-base text-stone-900">🍽️ Matching Dishes Across Outlets</h3>
-            <p class="text-xs text-stone-500">Compare outlet rates and tap "Order From..." to place your order.</p>
+            <p class="text-xs text-stone-500">फक्त सध्या उपलब्ध असलेले पदार्थ व त्यावरील सक्रिय Offers / Schemes दर्शविले आहेत.</p>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
+            <label id="mp-show-closed-wrap" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-stone-100 border border-stone-300 text-[11px] font-bold text-stone-700 cursor-pointer">
+              <input id="mp-show-closed-chk" type="checkbox" onchange="mpShowClosedInSearch=this.checked;renderMarketplaceView()" class="w-3.5 h-3.5 accent-orange-600 rounded" />
+              <span id="mp-show-closed-lbl">Show Closed Outlets (0)</span>
+            </label>
             <span id="mp-dish-results-count" class="px-2.5 py-1 rounded-full bg-orange-100 text-orange-800 text-xs font-extrabold">0 Found</span>
             <button type="button" onclick="clearMarketplaceDishResults()" class="px-3 py-1 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-800 text-xs font-extrabold">✕ Clear</button>
           </div>
@@ -312,7 +298,7 @@
         <div id="mp-dish-results-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
       </div>
 
-      <!-- Outlets Grid -->
+      <!-- Outlets Grid (Default Marketplace View — Clean, Fast, Outlets Only!) -->
       <div class="space-y-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h3 class="font-black text-sm sm:text-base text-stone-900">🏪 All Registered Outlets</h3>
@@ -337,6 +323,7 @@
         <div class="space-y-1.5 min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
             <span id="cust-store-status-pill" class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[11px] font-extrabold">● OPEN FOR ORDERS</span>
+            <button id="cust-rating-pill" type="button" onclick="openViewReviewsModal(currentOutletId)" class="px-2.5 py-0.5 rounded-full bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400/40 text-amber-200 text-[11px] font-extrabold transition">⭐ New • Reviews</button>
             <span id="cust-table-badge" class="hidden px-2.5 py-0.5 rounded-full bg-amber-400 text-stone-950 text-[11px] font-black">Table 1</span>
             <span id="cust-gst-badge" class="hidden px-2 py-0.5 rounded-full bg-white/10 text-stone-200 text-[10px] font-bold">GSTIN</span>
             <span id="cust-fssai-badge" class="hidden px-2 py-0.5 rounded-full bg-white/10 text-stone-200 text-[10px] font-bold">FSSAI</span>
@@ -549,6 +536,7 @@
         <button id="own-tab-preorders" type="button" onclick="switchOwnerTab('preorders')" class="hidden px-3.5 py-2 rounded-2xl bg-white border border-purple-200 text-purple-800 text-xs font-extrabold">📅 Pre-Orders</button>
         <button id="own-tab-menu" type="button" onclick="switchOwnerTab('menu')" class="px-3.5 py-2 rounded-2xl bg-white border border-stone-200 text-stone-700 text-xs font-extrabold">🍽️ Menu & Stock</button>
         <button id="own-tab-schemes" type="button" onclick="switchOwnerTab('schemes')" class="px-3.5 py-2 rounded-2xl bg-white border border-stone-200 text-stone-700 text-xs font-extrabold">🎁 Offers</button>
+        <button id="own-tab-reviews" type="button" onclick="switchOwnerTab('reviews')" class="px-3.5 py-2 rounded-2xl bg-white border border-amber-200 text-amber-800 text-xs font-extrabold">⭐ Reviews</button>
         <button id="own-tab-tables" type="button" onclick="switchOwnerTab('tables')" class="px-3.5 py-2 rounded-2xl bg-white border border-stone-200 text-stone-700 text-xs font-extrabold">🪑 Tables & QR</button>
         <button id="own-tab-riders" type="button" onclick="switchOwnerTab('riders')" class="px-3.5 py-2 rounded-2xl bg-white border border-stone-200 text-stone-700 text-xs font-extrabold">🛵 Riders & Waiters</button>
         <button id="own-tab-reports" type="button" onclick="switchOwnerTab('reports')" class="px-3.5 py-2 rounded-2xl bg-white border border-stone-200 text-stone-700 text-xs font-extrabold">📊 GST & Daily Reports</button>
@@ -792,6 +780,18 @@
           </div>
         </div>
         <div id="owner-schemes-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+
+      <!-- OWNER PANEL: CUSTOMER REVIEWS & REPLY -->
+      <div id="owner-panel-reviews" class="hidden space-y-4">
+        <div class="soft-card rounded-3xl p-4 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div>
+            <h3 class="font-black text-sm text-stone-900">⭐ Customer Reviews & Ratings (Verified Orders)</h3>
+            <p class="text-[11px] text-stone-500">ग्राहकांचे रिव्ह्यू फक्त पूर्ण झालेल्या (`SERVED / DELIVERED`) ऑर्डर्सवरूनच घेतले जातात — येथे तुम्ही त्यांना आभार / उत्तर देऊ शकता.</p>
+          </div>
+          <span id="owner-reviews-summary-pill" class="px-3 py-1.5 rounded-xl bg-amber-100 border border-amber-300 text-amber-950 font-black">⭐ New (0 Reviews)</span>
+        </div>
+        <div id="owner-reviews-list" class="space-y-3 text-xs"></div>
       </div>
 
       <!-- OWNER PANEL: TABLES & QR -->
@@ -1215,6 +1215,58 @@
   <!-- MODALS                                                                -->
   <!-- ===================================================================== -->
 
+  <!-- CUSTOMER: ADD VERIFIED REVIEW MODAL -->
+  <div id="modal-add-review" class="hidden fixed inset-0 z-[65] bg-black/65 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 space-y-4 shadow-2xl text-xs">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="font-black text-base text-stone-900">⭐ तुमचा अनुभव शेअर करा (Rate & Review)</h3>
+          <p id="add-rev-order-lbl" class="text-[11px] font-bold text-stone-500">Order #</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-add-review')" class="w-8 h-8 rounded-full bg-stone-100 font-bold">✕</button>
+      </div>
+      <div class="space-y-2 text-center bg-amber-50 p-3 rounded-2xl border border-amber-200">
+        <p class="font-bold text-amber-950">या ऑर्डरला किती स्टार्स द्याल?</p>
+        <div id="add-rev-stars" class="flex items-center justify-center gap-2 text-3xl select-none"></div>
+        <p id="add-rev-star-lbl" class="text-[11px] font-extrabold text-amber-800">5 / 5 — खूप छान!</p>
+      </div>
+      <div class="space-y-2">
+        <label class="block font-bold text-stone-600">कोणता पदार्थ खास आवडला? (ऐच्छिक)</label>
+        <select id="add-rev-dish-tag" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white font-bold"></select>
+        <label class="block font-bold text-stone-600 pt-1">तुमचा अभिप्राय (मराठी किंवा इंग्रजी):</label>
+        <textarea id="add-rev-comment" rows="3" maxlength="400" placeholder="उदा. जेवण गरम व चविष्ट होते, पॅकिंग खूप छान होते!" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white"></textarea>
+      </div>
+      <button type="button" onclick="submitCustomerReview()" class="w-full py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-stone-950 font-black text-sm">✅ Submit Review</button>
+    </div>
+  </div>
+
+  <!-- CUSTOMER: VIEW OUTLET REVIEWS MODAL -->
+  <div id="modal-view-reviews" class="hidden fixed inset-0 z-[60] bg-black/65 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 space-y-4 shadow-2xl text-xs max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-stone-100 pb-2.5 shrink-0">
+        <div>
+          <h3 id="view-rev-outlet-name" class="font-black text-base text-stone-900">Outlet Reviews</h3>
+          <p class="text-[11px] text-stone-500 font-bold">Verified Customer Ratings & Owner Replies</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-view-reviews')" class="w-8 h-8 rounded-full bg-stone-100 font-bold">✕</button>
+      </div>
+      <div id="view-rev-summary" class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 shrink-0"></div>
+      <div id="view-rev-list" class="space-y-2.5 overflow-y-auto flex-1 pr-1"></div>
+    </div>
+  </div>
+
+  <!-- SUPER ADMIN: REVIEWS MODERATION MODAL -->
+  <div id="modal-sa-reviews" class="hidden fixed inset-0 z-[65] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-5 space-y-3 shadow-2xl text-xs max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-stone-100 pb-2 shrink-0">
+        <h3 id="sa-rev-modal-title" class="font-black text-base text-stone-900">⭐ Moderate Reviews</h3>
+        <button type="button" onclick="closeModal('modal-sa-reviews')" class="w-8 h-8 rounded-full bg-stone-100 font-bold">✕</button>
+      </div>
+      <p class="text-[11px] text-stone-500 shrink-0">स्पॅम किंवा अपमानास्पद रिव्ह्यू तुम्ही लपवू (Hide) किंवा कायमचे काढू (Delete) शकता.</p>
+      <div id="sa-rev-list" class="space-y-2.5 overflow-y-auto flex-1 pr-1"></div>
+    </div>
+  </div>
+
   <!-- PERSONAL UPI AUTO-COPY & GUIDED OK POPUP -->
   <div id="modal-personal-upi-guide" class="hidden fixed inset-0 z-[65] bg-black/65 backdrop-blur-sm flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-3xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-emerald-200">
@@ -1257,7 +1309,7 @@
     </div>
   </div>
 
-  <!-- PAYMENT QR POPUP (OFFICIAL MERCHANT QR OR DYNAMIC QR) -->
+  <!-- PAYMENT QR POPUP (OFFICIAL MERCHANT QR OR DYNAMIC AUTO-FILL / STATIC QR) -->
   <div id="modal-payment-qr" class="hidden fixed inset-0 z-[65] bg-black/65 backdrop-blur-sm flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-3xl max-w-sm w-full p-5 space-y-3.5 text-center shadow-2xl">
       <div class="flex items-center justify-between">
@@ -1420,6 +1472,7 @@
       <div class="space-y-2 font-bold">
         <label class="flex items-center gap-2"><input id="chk-clear-orders" type="checkbox" checked class="w-4 h-4 accent-red-600" /> Clear All Orders (ऑर्डर्स साफ करा)</label>
         <label class="flex items-center gap-2"><input id="chk-clear-bookings" type="checkbox" checked class="w-4 h-4 accent-red-600" /> Clear Table Bookings (बुकिंग्स साफ करा)</label>
+        <label class="flex items-center gap-2 text-stone-600"><input id="chk-clear-reviews" type="checkbox" class="w-4 h-4 accent-red-600" /> Also Clear Reviews (रिव्ह्यूज साफ करा — ऐच्छिक)</label>
       </div>
       <div class="flex gap-2">
         <button type="button" onclick="closeModal('modal-sa-clear-txns')" class="flex-1 py-2.5 rounded-xl bg-stone-100 font-extrabold">Cancel</button>
@@ -1619,7 +1672,7 @@
   <!-- ===================================================================== -->
   <script>
     // =========================================================================
-    // 0. SAFE STORAGE, ESCAPE, AUDIO, IMAGE COMPRESSION & UPI HELPERS
+    // 0. SAFE STORAGE, ESCAPE, AUDIO, SCHEDULE, IMAGE & UPI HELPERS
     // =========================================================================
     function safeReadJson(key, fallback) {
       try {
@@ -1663,6 +1716,31 @@
       const ampm = h >= 12 ? 'PM' : 'AM';
       h = h % 12 || 12;
       return `${h}:${mStr} ${ampm}`;
+    }
+
+    function isOutletOpenNowBySchedule(oSet = {}) {
+      if (oSet.isOpen === false) return { open: false, reason: 'CLOSED' };
+      const now = new Date();
+      const dayName = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][now.getDay()];
+      if (oSet.weeklyOff && oSet.weeklyOff !== 'NONE' && String(oSet.weeklyOff).toLowerCase() === dayName.toLowerCase()) {
+        return { open: false, reason: `WEEKLY OFF (${dayName})` };
+      }
+      if (oSet.openTime && oSet.closeTime && String(oSet.openTime).includes(':') && String(oSet.closeTime).includes(':')) {
+        const [oh, om] = String(oSet.openTime).split(':').map(Number);
+        const [ch, cm] = String(oSet.closeTime).split(':').map(Number);
+        if (!isNaN(oh) && !isNaN(ch)) {
+          const openM = oh * 60 + (om || 0);
+          const closeM = ch * 60 + (cm || 0);
+          const curM = now.getHours() * 60 + now.getMinutes();
+          const inside = closeM >= openM
+            ? (curM >= openM && curM <= closeM)
+            : (curM >= openM || curM <= closeM);
+          if (!inside) {
+            return { open: false, reason: `OPENS ${format12HourTime(oSet.openTime)}` };
+          }
+        }
+      }
+      return { open: true, reason: 'OPEN' };
     }
 
     function playAlertChime() {
@@ -1724,23 +1802,16 @@
       const pn = encodeURIComponent(String(payeeName || 'Food Outlet').replace(/[^\w\s.\-]/g, '').trim().slice(0, 40) || 'Food Outlet');
       const effectiveType = accountType || (typeof settings !== 'undefined' && settings.upiAccountType) || 'PERSONAL';
       const numericAmt = Number(amount || 0);
-      // Keep '@' literal inside pa= so GPay/PhonePe/Paytm never fail on %40.
-      // Always omit hardcoded mc=5814 to avoid MCC mismatch blocks on Personal & other-category Merchant UPIs.
       const shouldIncludeAm = !forceStatic && numericAmt > 0 && (includeAmount !== null ? Boolean(includeAmount) : effectiveType === 'MERCHANT');
       let uri = `upi://pay?pa=${pa}&pn=${pn}`;
-      if (shouldIncludeAm) {
-        uri += `&am=${numericAmt.toFixed(2)}`;
-      }
+      if (shouldIncludeAm) uri += `&am=${numericAmt.toFixed(2)}`;
       uri += `&cu=INR`;
-      // Attach tr= only for MERCHANT accounts when explicitly passed.
-      if (effectiveType === 'MERCHANT' && !forceStatic && trRef) {
-        uri += `&tr=${encodeURIComponent(trRef)}`;
-      }
+      if (effectiveType === 'MERCHANT' && !forceStatic && trRef) uri += `&tr=${encodeURIComponent(trRef)}`;
       return uri;
     }
 
     // =========================================================================
-    // 1. FIREBASE CLOUD FIRESTORE INITIALIZATION & REAL-TIME ONSNAPSHOT SYNC
+    // 1. FIREBASE CLOUD FIRESTORE INITIALIZATION & REAL-TIME SYNC
     // =========================================================================
     const FIREBASE_CONFIG = {
       apiKey: "AIzaSyCtpnit35rJO7WAmA-NxGF3J_cuT7pdarE",
@@ -1755,6 +1826,7 @@
     let cloudDb = null;
     let unsubscribeSystem = null;
     let unsubscribeOutlet = null;
+    let mpCloudCache = {}; // Live Search + Ratings + Offers Cache per outlet
 
     function updateSyncBadge(status) {
       const badge = document.getElementById('header-sync-badge');
@@ -1817,6 +1889,7 @@
           menu,
           orders,
           schemes,
+          reviews,
           diningTables,
           tableBookings,
           riders,
@@ -1832,6 +1905,52 @@
       }
     }
 
+    // Hydrate ALL active outlets' menu, schemes, settings & reviews from Cloud for accurate Marketplace Search!
+    async function refreshMarketplaceCloudCache() {
+      const statusEl = document.getElementById('mp-cloud-cache-status');
+      if (!cloudDb) {
+        if (statusEl) statusEl.textContent = '💾 Local Search Active';
+        return;
+      }
+      try {
+        if (statusEl) statusEl.textContent = '🔄 Syncing Outlets...';
+        const snap = await cloudDb.collection('outlets').get();
+        let syncedCount = 0;
+        snap.forEach(doc => {
+          const oid = doc.id;
+          const od = doc.data() || {};
+          mpCloudCache[oid] = {
+            settings: od.settings || safeReadJson(`arekar_pos_${oid}_settings`, {}),
+            menu: Array.isArray(od.menu) ? od.menu : safeReadJson(`arekar_pos_${oid}_menu`, []),
+            schemes: Array.isArray(od.schemes) ? od.schemes : safeReadJson(`arekar_pos_${oid}_schemes`, []),
+            reviews: Array.isArray(od.reviews) ? od.reviews : safeReadJson(`arekar_pos_${oid}_reviews`, []),
+            preOrderEvents: Array.isArray(od.preOrderEvents) ? od.preOrderEvents : safeReadJson(`arekar_pos_${oid}_preorders`, [])
+          };
+          syncedCount++;
+        });
+        if (statusEl) statusEl.textContent = `✅ Live Search (${syncedCount} Outlets)`;
+        if (currentRole === 'marketplace') renderMarketplaceView();
+      } catch (err) {
+        console.warn('Marketplace cloud cache fallback:', err);
+        if (statusEl) statusEl.textContent = '💾 Local Search Active';
+      }
+    }
+
+    function getCachedOutletSnapshot(oid) {
+      if (oid === currentOutletId) {
+        return { settings, menu, schemes, reviews, preOrderEvents };
+      }
+      const cached = mpCloudCache[oid];
+      if (cached) return cached;
+      return {
+        settings: safeReadJson(`arekar_pos_${oid}_settings`, {}) || {},
+        menu: safeReadJson(`arekar_pos_${oid}_menu`, []) || [],
+        schemes: safeReadJson(`arekar_pos_${oid}_schemes`, []) || [],
+        reviews: safeReadJson(`arekar_pos_${oid}_reviews`, []) || [],
+        preOrderEvents: safeReadJson(`arekar_pos_${oid}_preorders`, []) || []
+      };
+    }
+
     function applyCloudOutletData(oid, od) {
       if (!od || typeof od !== 'object') return;
       const prefix = `arekar_pos_${oid}_`;
@@ -1843,9 +1962,7 @@
         settings = { ...settings, ...od.settings };
         if (settings.upiId) settings.upiId = cleanUpiId(settings.upiId);
         if (settings.upiMobile !== undefined) settings.upiMobile = String(settings.upiMobile || '').replace(/\D/g, '').slice(0, 10);
-        if (!settings.upiAccountType) {
-          settings.upiAccountType = settings.merchantQrUrl ? 'MERCHANT' : 'PERSONAL';
-        }
+        if (!settings.upiAccountType) settings.upiAccountType = settings.merchantQrUrl ? 'MERCHANT' : 'PERSONAL';
       }
       if (Array.isArray(od.menu) && cloudIsNewerOrEqual) {
         menu = od.menu.filter(item => item && typeof item === 'object');
@@ -1877,16 +1994,22 @@
       }
 
       if (Array.isArray(od.schemes) && cloudIsNewerOrEqual) schemes = od.schemes;
+      if (Array.isArray(od.reviews) && cloudIsNewerOrEqual) reviews = od.reviews;
       if (Array.isArray(od.diningTables) && od.diningTables.length && cloudIsNewerOrEqual) diningTables = od.diningTables;
       if (Array.isArray(od.tableBookings) && cloudIsNewerOrEqual) tableBookings = od.tableBookings;
       if (Array.isArray(od.riders) && od.riders.length && cloudIsNewerOrEqual) riders = od.riders;
       if (Array.isArray(od.waiters) && od.waiters.length && cloudIsNewerOrEqual) waiters = od.waiters;
       if (Array.isArray(od.preOrderEvents) && cloudIsNewerOrEqual) preOrderEvents = od.preOrderEvents;
 
+      ensureDemoPreOrdersSeeded(oid);
+
+      mpCloudCache[oid] = { settings, menu, schemes, reviews, preOrderEvents };
+
       safeSetLocal(prefix + 'settings', JSON.stringify(settings));
       safeSetLocal(prefix + 'menu', JSON.stringify(menu));
       safeSetLocal(prefix + 'orders', JSON.stringify(orders));
       safeSetLocal(prefix + 'schemes', JSON.stringify(schemes));
+      safeSetLocal(prefix + 'reviews', JSON.stringify(reviews));
       safeSetLocal(prefix + 'tables', JSON.stringify(diningTables));
       safeSetLocal(prefix + 'bookings', JSON.stringify(tableBookings));
       safeSetLocal(prefix + 'riders', JSON.stringify(riders));
@@ -1905,6 +2028,7 @@
           if (!localSysTs || !d.updatedAt || d.updatedAt >= localSysTs) {
             if (Array.isArray(d.outletRegistry) && d.outletRegistry.length) {
               outletRegistry = d.outletRegistry;
+              ensureDemoAdsSeeded();
               safeSetLocal('arekar_outlet_registry', JSON.stringify(outletRegistry));
             }
             if (d.marketplaceBrandName) { marketplaceBrandName = d.marketplaceBrandName; safeSetLocal('arekar_mp_brand_name', marketplaceBrandName); }
@@ -1952,7 +2076,7 @@
     // Same-browser Multi-Tab real-time sync fallback
     window.addEventListener('storage', e => {
       if (!e.key) return;
-      if (e.key === `arekar_pos_${currentOutletId}_orders` || e.key === `arekar_pos_${currentOutletId}_menu` || e.key === `arekar_pos_${currentOutletId}_settings`) {
+      if (e.key === `arekar_pos_${currentOutletId}_orders` || e.key === `arekar_pos_${currentOutletId}_menu` || e.key === `arekar_pos_${currentOutletId}_settings` || e.key === `arekar_pos_${currentOutletId}_reviews`) {
         loadOutletState(currentOutletId);
         if (currentRole === 'customer') renderCustomerStorefront(false);
         else if (currentRole === 'owner') renderOwnerDashboard();
@@ -2165,14 +2289,96 @@
     ];
 
     // =========================================================================
-    // 3. GLOBAL APPLICATION STATE
+    // 3. GLOBAL APPLICATION STATE + DUMMY DEMO ADS & PRE-ORDERS FOR PREVIEW
     // =========================================================================
+    const DEMO_ADS_BY_OUTLET = {
+      outlet_shreeganesh: {
+        pkgName: 'Demo Holi/Festive Combo',
+        headline: 'होळी व संकष्टी स्पेशल पुरणपोळी प्री-ऑर्डर सुरू! साजूक तुपातील घरगुती बॅच.',
+        startDate: '2026-12-20',
+        endDate: '2027-01-31',
+        fee: 399,
+        paidStatus: 'PAID',
+        showAdStrip: true,
+        enablePreOrder: true,
+        isDummyDemo: true
+      },
+      outlet_testing_online_orders_9532: {
+        pkgName: 'Demo Featured Ad Combo',
+        headline: 'विंटर स्पेशल गुजराती उंधियो व ताजे स्नॅक्स — मर्यादित बॅच बुकिंग सुरू!',
+        startDate: '2026-12-20',
+        endDate: '2027-01-31',
+        fee: 299,
+        paidStatus: 'PAID',
+        showAdStrip: true,
+        enablePreOrder: true,
+        isDummyDemo: true
+      }
+    };
+
+    const DEMO_PREORDER_EVENTS_BY_OUTLET = {
+      outlet_shreeganesh: {
+        id: 'demo_po_abc_1',
+        title: 'संकष्टी / विकेंड स्पेशल: साजूक तुपातील पुरणपोळी (Puran Poli)',
+        deliveryDate: '2026-12-27',
+        slot: '11:00 AM - 2:00 PM',
+        cutoff: '2026-12-26T20:00',
+        maxQty: 30,
+        bookedQty: 8,
+        payRule: 'PART',
+        variants: [
+          { label: '2 Pcs Pack', price: 120 },
+          { label: '5 Pcs Family Pack', price: 280 },
+          { label: '10 Pcs Box', price: 540 }
+        ],
+        active: true,
+        isDemo: true
+      },
+      outlet_testing_online_orders_9532: {
+        id: 'demo_po_test_1',
+        title: 'Sunday Special: Authentic Gujarati Undhiyo (गुजराती उंधियो)',
+        deliveryDate: '2026-12-27',
+        slot: '12:00 PM - 3:00 PM',
+        cutoff: '2026-12-26T18:00',
+        maxQty: 25,
+        bookedQty: 11,
+        payRule: 'UPI_FULL',
+        variants: [
+          { label: '250g Pack', price: 160 },
+          { label: '500g Pack', price: 300 },
+          { label: '1kg Family Pack', price: 580 }
+        ],
+        active: true,
+        isDemo: true
+      }
+    };
+
     const DEFAULT_OUTLETS = [
       { id: 'outlet_shreeganesh', name: 'ABC PARCEL SERVICE', city: 'Dahanu', phone: '+91 98220 12345', lat: 19.9905, lng: 72.7397, active: true, channel: 'PRODUCTION', billingModel: 'COMMISSION', regFee: 1500, regFeePaid: false, commissionPct: 4, commissionCap: 2499, rechargeEnabled: false, walletBalance: 1000, dineInEnabled: true, waiterEnabled: false, photoUploadEnabled: false },
       { id: 'outlet_testing_online_orders_9532', name: 'TESTING ONLINE ORDERS', city: 'Dahanu', phone: '+91 98691 07243', lat: 19.9962, lng: 72.7448, active: true, channel: 'TESTING', billingModel: 'COMMISSION', regFee: 1500, regFeePaid: true, commissionPct: 4, commissionCap: 2499, rechargeEnabled: true, walletBalance: 1000, dineInEnabled: true, waiterEnabled: true, photoUploadEnabled: true }
     ];
 
+    function ensureDemoAdsSeeded() {
+      outletRegistry.forEach(o => {
+        if (!o || !DEMO_ADS_BY_OUTLET[o.id]) return;
+        // Only show demo ad if Super Admin has NOT explicitly saved a real plan or clicked Disable
+        if (o.adPlan === undefined && !o.demoAdDismissed) {
+          o.adPlan = { ...DEMO_ADS_BY_OUTLET[o.id] };
+        }
+      });
+    }
+
+    function ensureDemoPreOrdersSeeded(oid) {
+      if (oid !== currentOutletId) return;
+      const demoEv = DEMO_PREORDER_EVENTS_BY_OUTLET[oid];
+      if (!demoEv) return;
+      if ((!Array.isArray(preOrderEvents) || preOrderEvents.length === 0) && !settings.demoPreOrderDismissed) {
+        preOrderEvents = [JSON.parse(JSON.stringify(demoEv))];
+      }
+    }
+
     let outletRegistry = safeReadJson('arekar_outlet_registry', null) || JSON.parse(JSON.stringify(DEFAULT_OUTLETS));
+    ensureDemoAdsSeeded();
     let marketplaceBrandName = localStorage.getItem('arekar_mp_brand_name') || 'DAHANU FOOD MARKET HUB';
     let marketplaceHeroTitle = localStorage.getItem('arekar_mp_hero_title') || 'Discover Dishes Across All Over Dahanu.';
     let superAdminPin = localStorage.getItem('arekar_super_admin_pin') || '9999';
@@ -2201,6 +2407,7 @@
     let selectedBookingTableId = '';
     let mpOutletFilter = 'ALL';
     let mpVisibleOutletLimit = 6;
+    let mpShowClosedInSearch = false;
     let isCustomerMenuHidden = false;
     let customerGpsUrl = '';
     let ownerOrderFilter = 'ALL';
@@ -2209,6 +2416,7 @@
     let menu = [];
     let orders = [];
     let schemes = [];
+    let reviews = [];
     let diningTables = [];
     let tableBookings = [];
     let riders = [];
@@ -2232,6 +2440,9 @@
     let saClearTargetOid = '';
     let saResetPinsTargetOid = '';
     let saAdsTargetOid = '';
+    let saReviewsTargetOid = '';
+    let reviewOrderTargetId = '';
+    let selectedReviewStars = 5;
     let activePreOrderCheckoutEventId = '';
     let preOrderCheckoutQty = 1;
     let activeQrContext = 'CART';
@@ -2245,8 +2456,6 @@
     let prefilledCatalogDrafts = {};
     let activePrefilledDiet = 'ALL';
     let activePrefilledSubcat = 'ALL';
-    let customerCatalogueDiet = 'VEG';
-    let customerCatalogueSubcat = 'ALL';
 
     // Feature Gating Helpers
     function isFeatureReleasedForOutlet(oid = currentOutletId) {
@@ -2491,6 +2700,7 @@
       orders = Array.isArray(rawOrders) ? rawOrders.filter(o => o && typeof o === 'object') : [];
       lastKnownOrderIds = new Set(orders.map(o => o.id));
       schemes = Array.isArray(safeReadJson(prefix + 'schemes', [])) ? safeReadJson(prefix + 'schemes', []) : [];
+      reviews = Array.isArray(safeReadJson(prefix + 'reviews', [])) ? safeReadJson(prefix + 'reviews', []) : [];
       const rawTables = safeReadJson(prefix + 'tables', null);
       diningTables = (Array.isArray(rawTables) && rawTables.length) ? rawTables : [
         { id: 't1', name: 'Table 1', zone: 'Main Hall', shape: 'SQUARE', seats: 4 },
@@ -2504,9 +2714,11 @@
       const rawWaiters = safeReadJson(prefix + 'waiters', null);
       waiters = (Array.isArray(rawWaiters) && rawWaiters.length) ? rawWaiters : [{ id: 'w1', name: 'Suresh', no: 1, phone: '9822033331', pin: '3001' }];
       preOrderEvents = Array.isArray(safeReadJson(prefix + 'preorders', [])) ? safeReadJson(prefix + 'preorders', []) : [];
+      ensureDemoPreOrdersSeeded(oid);
       if (diningTables.length) waiterSelectedTableName = diningTables[0].name;
 
-      // Restore Saved Cart Draft for this Outlet (do NOT wipe on refresh!)
+      mpCloudCache[oid] = { settings, menu, schemes, reviews, preOrderEvents };
+
       loadSavedCartsMap();
       cart = savedCartsMap[oid] ? JSON.parse(JSON.stringify(savedCartsMap[oid].items || [])) : [];
       revalidateCartAgainstMenu(true);
@@ -2524,16 +2736,207 @@
       safeSetLocal(prefix + 'menu', JSON.stringify(menu));
       safeSetLocal(prefix + 'orders', JSON.stringify(orders));
       safeSetLocal(prefix + 'schemes', JSON.stringify(schemes));
+      safeSetLocal(prefix + 'reviews', JSON.stringify(reviews));
       safeSetLocal(prefix + 'tables', JSON.stringify(diningTables));
       safeSetLocal(prefix + 'bookings', JSON.stringify(tableBookings));
       safeSetLocal(prefix + 'riders', JSON.stringify(riders));
       safeSetLocal(prefix + 'waiters', JSON.stringify(waiters));
       safeSetLocal(prefix + 'preorders', JSON.stringify(preOrderEvents));
+      mpCloudCache[currentOutletId] = { settings, menu, schemes, reviews, preOrderEvents };
       cloudSaveOutletState(currentOutletId);
     }
 
     // =========================================================================
-    // 5. HEADER, NAVIGATION, STEALTH LOGIN & SECURITY RECOVERY
+    // 5. CUSTOMER REVIEWS & STAR RATINGS (VERIFIED ORDERS + OWNER REPLY + SA)
+    // =========================================================================
+    function getOutletRatingStats(oReviews = []) {
+      const visible = (Array.isArray(oReviews) ? oReviews : []).filter(r => r && !r.hidden && Number(r.rating) >= 1 && Number(r.rating) <= 5);
+      if (!visible.length) return { avg: '', count: 0, dist: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 } };
+      const dist = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+      let sum = 0;
+      visible.forEach(r => { const n = Math.min(5, Math.max(1, Math.round(Number(r.rating)))); dist[n]++; sum += n; });
+      return { avg: (sum / visible.length).toFixed(1), count: visible.length, dist };
+    }
+
+    const STAR_LABELS = { 1: 'खूपच वाईट (Poor)', 2: 'सुधारणा हवी (Fair)', 3: 'ठीकठाक (Good)', 4: 'छान! (Very Good)', 5: 'उत्कृष्ट! (Excellent)' };
+
+    window.setAddReviewStars = function(n) {
+      selectedReviewStars = Math.min(5, Math.max(1, Number(n || 5)));
+      const box = document.getElementById('add-rev-stars');
+      if (box) {
+        box.innerHTML = [1, 2, 3, 4, 5].map(i => `<button type="button" onclick="setAddReviewStars(${i})" class="transition hover:scale-110 ${i <= selectedReviewStars ? 'text-amber-500' : 'text-stone-300'}">★</button>`).join('');
+      }
+      const lbl = document.getElementById('add-rev-star-lbl');
+      if (lbl) lbl.textContent = `${selectedReviewStars} / 5 — ${STAR_LABELS[selectedReviewStars]}`;
+    };
+
+    window.openAddReviewModal = function(orderId) {
+      const ord = orders.find(o => o.id === orderId);
+      if (!ord) return;
+      if (reviews.some(r => r.orderId === orderId)) return showToast('तुम्ही या ऑर्डरसाठी आधीच रिव्ह्यू दिला आहे.', 'info');
+      reviewOrderTargetId = orderId;
+      document.getElementById('add-rev-order-lbl').textContent = `Order #${ord.id} • ${settings.name}`;
+      const sel = document.getElementById('add-rev-dish-tag');
+      if (sel) {
+        sel.innerHTML = `<option value="">-- सर्वसाधारण अनुभव --</option>` + (ord.items || []).map(i => `<option value="${escapeHtml(i.name)}">${escapeHtml(i.name)}</option>`).join('');
+      }
+      document.getElementById('add-rev-comment').value = '';
+      setAddReviewStars(5);
+      document.getElementById('modal-add-review')?.classList.remove('hidden');
+    };
+
+    window.submitCustomerReview = function() {
+      const ord = orders.find(o => o.id === reviewOrderTargetId);
+      if (!ord) return;
+      const comment = String(document.getElementById('add-rev-comment')?.value || '').trim();
+      const dishTag = String(document.getElementById('add-rev-dish-tag')?.value || '').trim();
+      reviews.unshift({
+        id: 'rev_' + Date.now(),
+        orderId: ord.id,
+        customerName: ord.customerName || 'Verified Guest',
+        rating: selectedReviewStars,
+        comment,
+        dishTag,
+        date: new Date().toISOString().slice(0, 10),
+        createdAt: new Date().toISOString(),
+        reply: '',
+        replyAt: '',
+        hidden: false
+      });
+      persistAllState();
+      closeModal('modal-add-review');
+      renderCustomerTrackedOrders();
+      updateCustomerBannerRatingPill();
+      showToast('⭐ धन्यवाद! तुमचा अभिप्राय सेव्ह झाला आहे.', 'success');
+    };
+
+    function updateCustomerBannerRatingPill() {
+      const pill = document.getElementById('cust-rating-pill');
+      if (!pill) return;
+      const st = getOutletRatingStats(reviews);
+      pill.textContent = st.count > 0 ? `⭐ ${st.avg} (${st.count} Reviews)` : '⭐ New • Reviews';
+    }
+
+    window.openViewReviewsModal = function(oid = currentOutletId) {
+      const meta = outletRegistry.find(o => o.id === oid) || { name: settings.name };
+      const snap = getCachedOutletSnapshot(oid);
+      const oReviews = (Array.isArray(snap.reviews) ? snap.reviews : []).filter(r => r && !r.hidden);
+      const st = getOutletRatingStats(oReviews);
+      document.getElementById('view-rev-outlet-name').textContent = `⭐ ${snap.settings?.name || meta.name} — Reviews`;
+      document.getElementById('view-rev-summary').innerHTML = st.count > 0 ? `
+        <div class="flex items-center gap-4">
+          <div class="text-center shrink-0">
+            <p class="text-3xl font-black text-amber-900 leading-none">${st.avg}</p>
+            <p class="text-amber-500 text-sm">${'★'.repeat(Math.round(Number(st.avg)))}${'☆'.repeat(5 - Math.round(Number(st.avg)))}</p>
+            <p class="text-[10px] font-bold text-stone-600 mt-0.5">${st.count} Verified</p>
+          </div>
+          <div class="flex-1 space-y-1 text-[10px] font-bold text-stone-700">
+            ${[5, 4, 3, 2, 1].map(k => {
+              const pct = Math.round((st.dist[k] / st.count) * 100);
+              return `<div class="flex items-center gap-1.5"><span class="w-4">${k}★</span><div class="flex-1 h-2 bg-amber-100 rounded-full overflow-hidden"><div style="width:${pct}%" class="h-full bg-amber-500 rounded-full"></div></div><span class="w-5 text-right">${st.dist[k]}</span></div>`;
+            }).join('')}
+          </div>
+        </div>` : `<p class="text-center text-stone-600 font-bold">अजून कोणताही रिव्ह्यू नाही. ऑर्डर पूर्ण झाल्यावर "Track My Orders & Bills" मधून पहिला रिव्ह्यू द्या!</p>`;
+
+      document.getElementById('view-rev-list').innerHTML = oReviews.length ? oReviews.map(r => `
+        <div class="p-3 rounded-2xl bg-stone-50 border border-stone-200 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-black text-stone-900">${escapeHtml(r.customerName)} <span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[9px] font-black ml-1">✓ Verified</span></span>
+            <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-black text-[10px]">${'★'.repeat(r.rating)} ${r.rating}.0</span>
+          </div>
+          <p class="text-[10px] text-stone-400 font-semibold">${escapeHtml(r.date)}${r.dishTag ? ` • 🍽️ ${escapeHtml(r.dishTag)}` : ''}</p>
+          ${r.comment ? `<p class="text-stone-700 leading-relaxed">${escapeHtml(r.comment)}</p>` : ''}
+          ${r.reply ? `<div class="mt-1.5 p-2 rounded-xl bg-orange-50 border border-orange-200 text-[11px]"><p class="font-black text-orange-900">🏪 Owner Reply:</p><p class="text-stone-700">${escapeHtml(r.reply)}</p></div>` : ''}
+        </div>`).join('') : '';
+      document.getElementById('modal-view-reviews')?.classList.remove('hidden');
+    };
+
+    function renderOwnerReviewsPanel() {
+      const list = document.getElementById('owner-reviews-list');
+      const pill = document.getElementById('owner-reviews-summary-pill');
+      const tabBtn = document.getElementById('own-tab-reviews');
+      const st = getOutletRatingStats(reviews);
+      if (pill) pill.textContent = st.count > 0 ? `⭐ ${st.avg} (${st.count} Reviews)` : '⭐ New (0 Reviews)';
+      if (tabBtn) tabBtn.textContent = st.count > 0 ? `⭐ Reviews (${st.count})` : '⭐ Reviews';
+      if (!list) return;
+      list.innerHTML = reviews.length ? reviews.map((r, idx) => `
+        <div class="soft-card rounded-3xl p-4 space-y-2 ${r.hidden ? 'opacity-65 bg-red-50/40 border-red-200' : ''}">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="font-black text-sm text-stone-900">${escapeHtml(r.customerName)}</span>
+              <span class="text-[10px] text-stone-500 ml-1">(#${escapeHtml(r.orderId)} • ${escapeHtml(r.date)})</span>
+              ${r.hidden ? `<span class="ml-1 px-2 py-0.5 rounded bg-red-100 text-red-700 text-[9px] font-black">HIDDEN BY SA</span>` : ''}
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 font-black">${'★'.repeat(r.rating)} ${r.rating}.0</span>
+          </div>
+          ${r.dishTag ? `<p class="text-[11px] font-bold text-orange-700">🍽️ ${escapeHtml(r.dishTag)}</p>` : ''}
+          ${r.comment ? `<p class="text-stone-700 font-medium">${escapeHtml(r.comment)}</p>` : `<p class="text-stone-400 italic">(फक्त स्टार रेटिंग दिले आहे)</p>`}
+          <div class="flex gap-2 pt-1">
+            <input id="own-rev-reply-${idx}" type="text" value="${escapeHtml(r.reply || '')}" placeholder="ग्राहकाला आभार / उत्तर लिहा..." class="flex-1 px-3 py-1.5 rounded-xl border border-stone-300 bg-white" />
+            <button type="button" onclick="saveOwnerReviewReply(${idx})" class="px-3.5 py-1.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white font-extrabold shrink-0">💾 Save Reply</button>
+          </div>
+        </div>`).join('') : `<p class="soft-card rounded-3xl p-8 text-center text-stone-500">अजून कोणताही कस्टमर रिव्ह्यू आलेला नाही. ऑर्डर पूर्ण झाल्यावर ग्राहक रिव्ह्यू देऊ शकतील.</p>`;
+    }
+
+    window.saveOwnerReviewReply = function(idx) {
+      if (!reviews[idx]) return;
+      reviews[idx].reply = String(document.getElementById(`own-rev-reply-${idx}`)?.value || '').trim();
+      reviews[idx].replyAt = new Date().toISOString();
+      persistAllState();
+      renderOwnerReviewsPanel();
+      showToast('Owner reply saved!', 'success');
+    };
+
+    window.openSaReviewsModal = function(oid) {
+      saReviewsTargetOid = oid;
+      const meta = outletRegistry.find(o => o.id === oid);
+      const tgtReviews = oid === currentOutletId ? reviews : (getCachedOutletSnapshot(oid).reviews || []);
+      document.getElementById('sa-rev-modal-title').textContent = `⭐ Reviews — ${meta?.name || oid}`;
+      document.getElementById('sa-rev-list').innerHTML = tgtReviews.length ? tgtReviews.map((r, idx) => `
+        <div class="p-3 rounded-2xl border ${r.hidden ? 'bg-red-50 border-red-200' : 'bg-stone-50 border-stone-200'} space-y-1.5">
+          <div class="flex justify-between items-center gap-2">
+            <span class="font-black">${escapeHtml(r.customerName)} • ${'★'.repeat(r.rating)}</span>
+            <div class="flex gap-1">
+              <button type="button" onclick="saToggleHideReview(${idx})" class="px-2 py-1 rounded bg-stone-800 text-white font-bold text-[10px]">${r.hidden ? '👁️ Show' : '🙈 Hide'}</button>
+              <button type="button" onclick="saDeleteReview(${idx})" class="px-2 py-1 rounded bg-red-600 text-white font-bold text-[10px]">🗑️</button>
+            </div>
+          </div>
+          <p class="text-stone-700">${escapeHtml(r.comment || '(Star rating only)')}</p>
+        </div>`).join('') : `<p class="text-center text-stone-500 py-6">No reviews yet.</p>`;
+      document.getElementById('modal-sa-reviews')?.classList.remove('hidden');
+    };
+
+    function persistSaTargetReviews(oid, arr) {
+      const prefix = `arekar_pos_${oid}_`;
+      safeSetLocal(prefix + 'reviews', JSON.stringify(arr));
+      if (oid === currentOutletId) reviews = arr;
+      if (mpCloudCache[oid]) mpCloudCache[oid].reviews = arr;
+      if (cloudDb) cloudDb.collection('outlets').doc(oid).set({ reviews: arr, updatedAt: new Date().toISOString() }, { merge: true }).catch(() => {});
+      openSaReviewsModal(oid);
+      renderSuperAdminOutlets();
+      if (currentRole === 'marketplace') renderMarketplaceView();
+      if (currentRole === 'customer' && oid === currentOutletId) updateCustomerBannerRatingPill();
+    }
+
+    window.saToggleHideReview = function(idx) {
+      const oid = saReviewsTargetOid;
+      const arr = JSON.parse(JSON.stringify(oid === currentOutletId ? reviews : (getCachedOutletSnapshot(oid).reviews || [])));
+      if (!arr[idx]) return;
+      arr[idx].hidden = !arr[idx].hidden;
+      persistSaTargetReviews(oid, arr);
+      showToast(arr[idx].hidden ? 'Review hidden from customers.' : 'Review visible again.', 'info');
+    };
+
+    window.saDeleteReview = function(idx) {
+      const oid = saReviewsTargetOid;
+      const arr = JSON.parse(JSON.stringify(oid === currentOutletId ? reviews : (getCachedOutletSnapshot(oid).reviews || [])));
+      arr.splice(idx, 1);
+      persistSaTargetReviews(oid, arr);
+      showToast('Review deleted.', 'info');
+    };
+
+    // =========================================================================
+    // 6. HEADER, NAVIGATION, STEALTH LOGIN & SECURITY RECOVERY
     // =========================================================================
     function updateHeaderBranding() {
       const backBtn = document.getElementById('btn-back-to-marketplace');
@@ -2555,7 +2958,6 @@
         if (avEl) { avEl.style.backgroundColor = '#ea580c'; avEl.innerHTML = marketplaceBrandName.slice(0, 2).toUpperCase(); }
       } else {
         if (countBadge) countBadge.classList.add('hidden');
-        // Show Back to Marketplace ONLY for Marketplace visitors or Super Admin
         const showBack = enteredFromMarketplace || isSuperAdminUnlocked;
         if (backBtn) {
           backBtn.classList.toggle('hidden', !showBack);
@@ -2592,7 +2994,7 @@
       else if (role === 'waiter') renderWaiterPortal();
     }
 
-    window.returnToMarketplace = function() { switchRoleView('marketplace'); };
+    window.returnToMarketplace = function() { switchRoleView('marketplace'); refreshMarketplaceCloudCache(); };
     window.exitRoleToCustomer = function() { loggedInWaiter = null; loggedInRider = null; switchRoleView('customer'); };
 
     window.openStaffLoginModal = function() {
@@ -2717,7 +3119,7 @@
     };
 
     // =========================================================================
-    // 6. SMART VOICE ORDERING (मराठी / हिन्दी / EN + AUTO-QUANTITY + POPUP)
+    // 7. SMART VOICE ORDERING (मराठी / हिन्दी / EN + AUTO-QUANTITY + POPUP)
     // =========================================================================
     window.setVoiceLanguage = function(lang) {
       voiceLang = lang;
@@ -2830,7 +3232,7 @@
     };
 
     // =========================================================================
-    // 7. MARKETPLACE VIEW, FEATURED ADS, LIVE CATALOGUE & MAP
+    // 8. CLEAN MARKETPLACE (OUTLETS + FEATURED ADS + LIVE SEARCH WITH OFFERS)
     // =========================================================================
     function calcKmDistance(lat1, lon1, lat2, lon2) {
       const R = 6371, dLat = (lat2 - lat1) * Math.PI / 180, dLon = (lon2 - lon1) * Math.PI / 180;
@@ -2850,6 +3252,38 @@
       </div>`;
     }
 
+    function getDishOfferBadge(dish, oSchemes = []) {
+      const list = Array.isArray(oSchemes) ? oSchemes : [];
+      if (!list.length || !dish) return null;
+
+      // 1. Item-specific Combo offer has highest priority for matching dish
+      const combo = list.find(s => s && s.type === 'ITEM_COMBO' && (String(s.buyItemId) === String(dish.id) || String(s.targetItemId) === String(dish.id)));
+      if (combo) {
+        const lbl = combo.comboDiscType === 'PERCENT' ? `COMBO ${combo.comboDiscVal}% OFF` : `COMBO ₹${combo.comboDiscVal} OFF`;
+        return { text: lbl, sub: combo.title || '', minOrder: Number(combo.minOrder || 0), cls: 'bg-purple-700 text-white' };
+      }
+
+      // 2. Store-wide offers
+      const storeWide = list.filter(s => s && s.type !== 'ITEM_COMBO');
+      if (!storeWide.length) return null;
+
+      const bestPct = storeWide.filter(s => s.type === 'PERCENT').sort((a, b) => Number(b.value || 0) - Number(a.value || 0))[0];
+      if (bestPct && Number(bestPct.value) > 0) {
+        return { text: `${bestPct.value}% OFF`, sub: bestPct.title || '', minOrder: Number(bestPct.minOrder || 0), cls: 'bg-red-600 text-white' };
+      }
+      const bestFlat = storeWide.filter(s => s.type === 'FLAT_OFF').sort((a, b) => Number(b.value || 0) - Number(a.value || 0))[0];
+      if (bestFlat && Number(bestFlat.value) > 0) {
+        return { text: `₹${bestFlat.value} OFF`, sub: bestFlat.title || '', minOrder: Number(bestFlat.minOrder || 0), cls: 'bg-emerald-600 text-white' };
+      }
+      const bogo = storeWide.find(s => s.type === 'BOGO');
+      if (bogo) return { text: 'BUY 1 GET 1', sub: bogo.title || '', minOrder: Number(bogo.minOrder || 0), cls: 'bg-pink-600 text-white' };
+      const freeDel = storeWide.find(s => s.type === 'FREE_DELIVERY');
+      if (freeDel) return { text: 'FREE DELIVERY', sub: freeDel.title || '', minOrder: Number(freeDel.minOrder || 0), cls: 'bg-blue-600 text-white' };
+      const freeGift = storeWide.find(s => s.type === 'FREE_GIFT');
+      if (freeGift) return { text: 'FREE GIFT', sub: freeGift.title || '', minOrder: Number(freeGift.minOrder || 0), cls: 'bg-amber-400 text-stone-950' };
+      return null;
+    }
+
     window.setMarketplaceOutletFilter = function(val) { mpOutletFilter = val; mpVisibleOutletLimit = 6; renderMarketplaceView(); };
     window.loadMoreMarketplaceOutlets = function() { mpVisibleOutletLimit += 6; renderMarketplaceView(); };
     window.clearMarketplaceDishResults = function() {
@@ -2859,100 +3293,31 @@
       renderMarketplaceView();
     };
 
-    window.toggleOrderThroughCatalogueDrawer = function() {
-      const drawer = document.getElementById('mp-order-catalogue-drawer');
-      if (!drawer) return;
-      if (drawer.classList.toggle('hidden') === false) setCustomerCatalogueDiet('VEG');
-    };
-
-    window.setCustomerCatalogueDiet = function(diet) {
-      customerCatalogueDiet = diet;
-      customerCatalogueSubcat = 'ALL';
-      const btnV = document.getElementById('cat-diet-VEG'), btnN = document.getElementById('cat-diet-NONVEG');
-      if (btnV && btnN) {
-        btnV.className = diet === 'VEG' ? 'px-4 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 text-white shadow-sm' : 'px-4 py-2 rounded-xl text-xs font-extrabold bg-white border border-emerald-300 text-emerald-800';
-        btnN.className = diet === 'NONVEG' ? 'px-4 py-2 rounded-xl text-xs font-extrabold bg-red-600 text-white shadow-sm' : 'px-4 py-2 rounded-xl text-xs font-extrabold bg-white border border-red-300 text-red-800';
-      }
-      renderCustomerCatalogueBrowser();
-    };
-
-    window.setCustomerCatalogueSubcat = function(sc) { customerCatalogueSubcat = sc; renderCustomerCatalogueBrowser(); };
-
-    function renderCustomerCatalogueBrowser() {
-      const liveItemsMap = new Map();
-      outletRegistry.filter(o => o.active !== false).forEach(o => {
-        const rawOMenu = (o.id === currentOutletId) ? menu : safeReadJson(`arekar_pos_${o.id}_menu`, []);
-        (Array.isArray(rawOMenu) ? rawOMenu : []).forEach(item => {
-          if (!item || typeof item !== 'object') return;
-          const diet = String(item.diet || 'VEG').toUpperCase();
-          if (diet !== customerCatalogueDiet) return;
-          const dishName = String(item.name || '').trim();
-          const key = dishName.toLowerCase();
-          if (!key) return;
-          const isAvail = item.enabled !== false && item.available !== false;
-          if (!liveItemsMap.has(key)) {
-            liveItemsMap.set(key, {
-              name: dishName, marathi: String(item.marathi || ''), diet,
-              subCategory: String(item.subCategory || item.category || 'Specials'),
-              minPrice: Number(item.price || 0), outletCount: 1, anyAvailable: isAvail,
-              anyDisabled: item.enabled === false,
-              img: resolveDisplayDishImage(item)
-            });
-          } else {
-            const ex = liveItemsMap.get(key);
-            ex.minPrice = Math.min(ex.minPrice, Number(item.price || 0));
-            ex.outletCount += 1;
-            if (isAvail) ex.anyAvailable = true;
-          }
-        });
-      });
-      const dietItems = Array.from(liveItemsMap.values());
-      const subcats = ['ALL', ...new Set(dietItems.map(i => i.subCategory))];
-      document.getElementById('mp-catalogue-subcat-pills').innerHTML = subcats.map(sc => `
-        <button type="button" onclick="setCustomerCatalogueSubcat('${escapeJsSingle(sc)}')" class="px-3 py-1.5 rounded-full text-xs font-extrabold shrink-0 ${customerCatalogueSubcat === sc ? 'bg-stone-900 text-white' : 'bg-stone-100 text-stone-700'}">${sc === 'ALL' ? 'All' : escapeHtml(sc)}</button>`).join('');
-      const filtered = dietItems.filter(i => customerCatalogueSubcat === 'ALL' || i.subCategory === customerCatalogueSubcat);
-      document.getElementById('mp-catalogue-dishes-grid').innerHTML = filtered.length ? filtered.map(item => {
-        const showMarathi = item.marathi.trim() && item.marathi.trim().toLowerCase() !== item.name.trim().toLowerCase();
-        const faintClass = !item.anyAvailable ? 'opacity-50 grayscale' : '';
-        return `
-          <button type="button" onclick="selectCatalogueDishForComparison('${escapeJsSingle(item.name)}')" class="text-left bg-white hover:bg-orange-50 rounded-2xl border border-stone-200 hover:border-orange-500 overflow-hidden shadow-sm transition flex flex-col ${faintClass}">
-            <div class="w-full h-32 bg-white p-1 relative border-b border-stone-100">
-              <img src="${escapeHtml(item.img)}" alt="" data-dish-name="${escapeHtml(item.name)}" data-dish-diet="${escapeHtml(item.diet)}" onerror="handleDishImgError(this)" class="w-full h-full object-contain" />
-              <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-full text-[9px] font-black bg-white/95 border ${item.diet === 'VEG' ? 'text-emerald-700 border-emerald-200' : 'text-red-700 border-red-200'}">${item.diet === 'VEG' ? '🟢 VEG' : '🔴 NON-VEG'}</span>
-              ${!item.anyAvailable ? `<span class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-stone-900 text-amber-300 text-[9px] font-black">${item.anyDisabled ? 'TEMP DISABLED' : 'SOLD OUT'}</span>` : ''}
-            </div>
-            <div class="p-2.5 space-y-0.5">
-              <p class="font-black text-xs text-stone-900 line-clamp-2">${escapeHtml(item.name)}</p>
-              ${showMarathi ? `<p class="text-[11px] font-bold text-stone-500 line-clamp-1">${escapeHtml(item.marathi)}</p>` : ''}
-              <p class="text-[11px] font-extrabold text-emerald-700">From ₹${item.minPrice} • ${item.outletCount} Outlet${item.outletCount > 1 ? 's' : ''}</p>
-            </div>
-          </button>`;
-      }).join('') : `<p class="col-span-full p-6 text-center text-xs text-stone-500">सध्या कोणत्याही सक्रिय आउटलेटमध्ये या प्रकाराचे पदार्थ नाहीत.</p>`;
-    }
-
-    window.selectCatalogueDishForComparison = function(dishName) {
-      const cleanTerm = dishName.split('(')[0].trim();
-      document.getElementById('mp-search-input').value = cleanTerm;
-      renderMarketplaceView(cleanTerm, `🏪 Outlets Serving "${dishName}"`);
-      document.getElementById('mp-dish-results-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    };
-
     function renderFeaturedAdsStrip() {
       const strip = document.getElementById('mp-featured-ads-strip');
       const list = document.getElementById('mp-featured-ads-list');
+      const demoNote = document.getElementById('mp-featured-demo-note');
       if (!strip || !list) return;
       const today = new Date().toISOString().slice(0, 10);
       const ads = outletRegistry.filter(o => o.active !== false && o.adPlan && o.adPlan.showAdStrip && (!o.adPlan.endDate || o.adPlan.endDate >= today) && (!o.adPlan.startDate || o.adPlan.startDate <= today)).slice(0, maxAdSlots);
       if (!ads.length) { strip.classList.add('hidden'); return; }
       strip.classList.remove('hidden');
+      const hasDemo = ads.some(o => o.adPlan?.isDummyDemo);
+      if (demoNote) demoNote.classList.toggle('hidden', !hasDemo);
       list.innerHTML = ads.map(o => `
-        <button type="button" onclick="openOutletFromMarketplace('${escapeJsSingle(o.id)}')" class="text-left p-3.5 rounded-2xl bg-gradient-to-r from-purple-900 to-orange-700 text-white shadow-sm hover:opacity-95 transition space-y-1">
+        <button type="button" onclick="openOutletFromMarketplace('${escapeJsSingle(o.id)}')" class="text-left p-3.5 rounded-2xl bg-gradient-to-r from-purple-900 via-orange-700 to-amber-600 text-white shadow-sm hover:opacity-95 transition space-y-1.5 border border-amber-300/30">
           <div class="flex items-center justify-between gap-2">
-            <span class="px-2 py-0.5 rounded-full bg-amber-300 text-stone-950 text-[9px] font-black">★ FEATURED</span>
+            <div class="flex items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-full bg-amber-300 text-stone-950 text-[9px] font-black">★ FEATURED</span>
+              ${o.adPlan.isDummyDemo ? `<span class="px-1.5 py-0.5 rounded-full bg-white/20 text-white text-[9px] font-extrabold">DEMO</span>` : ''}
+            </div>
             <span class="text-[10px] font-bold text-amber-100">Till ${escapeHtml(o.adPlan.endDate || 'Active')}</span>
           </div>
           <p class="font-black text-sm leading-snug">${escapeHtml(o.adPlan.headline || o.name)}</p>
-          <p class="text-[11px] font-semibold text-amber-100">🏪 ${escapeHtml(o.name)} • Tap to Order →</p>
+          <div class="flex items-center justify-between gap-2 text-[11px] font-semibold text-amber-100 pt-0.5">
+            <span class="truncate">🏪 ${escapeHtml(o.name)}</span>
+            <span class="px-2 py-0.5 rounded-lg bg-white/15 text-white font-extrabold shrink-0">Pre-Order / Menu →</span>
+          </div>
         </button>
       `).join('');
     }
@@ -2963,45 +3328,101 @@
       if (heroEl) heroEl.textContent = marketplaceHeroTitle;
 
       const activeOutlets = outletRegistry.filter(o => o.active !== false);
-      const query = String(overrideQuery !== null ? overrideQuery : (document.getElementById('mp-search-input')?.value || '')).trim().toLowerCase();
+      const rawQ = String(overrideQuery !== null ? overrideQuery : (document.getElementById('mp-search-input')?.value || '')).trim();
+      const query = rawQ.toLowerCase();
+      const normQuery = normalizePhonetic(rawQ);
       const resSec = document.getElementById('mp-dish-results-section');
       const resGrid = document.getElementById('mp-dish-results-grid');
 
       if (query && resSec && resGrid) {
-        const matches = [];
+        const liveMatches = [];
+        const closedMatches = [];
+
         activeOutlets.forEach(o => {
-          const oMenu = (o.id === currentOutletId) ? menu : safeReadJson(`arekar_pos_${o.id}_menu`, []);
+          const snap = getCachedOutletSnapshot(o.id);
+          const oSet = snap.settings || {};
+          const oMenu = Array.isArray(snap.menu) ? snap.menu : [];
+          const oSchemes = Array.isArray(snap.schemes) ? snap.schemes : [];
+          const rStats = getOutletRatingStats(snap.reviews || []);
+          const sched = isOutletOpenNowBySchedule(oSet);
           const km = (userGpsCoords && o.lat && o.lng) ? calcKmDistance(userGpsCoords.lat, userGpsCoords.lng, o.lat, o.lng).toFixed(1) : null;
-          (Array.isArray(oMenu) ? oMenu : []).forEach(item => {
+
+          oMenu.forEach(item => {
             if (!item || typeof item !== 'object') return;
-            const hay = `${item.name || ''} ${item.marathi || ''} ${item.category || ''} ${o.name}`.toLowerCase();
-            if (hay.includes(query)) matches.push({ outlet: o, dish: item, km });
+            const hay = `${item.name || ''} ${item.marathi || ''} ${item.category || ''} ${oSet.name || o.name}`.toLowerCase();
+            const normHay = normalizePhonetic(`${item.name || ''} ${item.marathi || ''} ${item.category || ''}`);
+            if (hay.includes(query) || (normQuery && normQuery.length >= 2 && normHay.includes(normQuery))) {
+              const dishAvail = item.enabled !== false && item.available !== false;
+              const isLiveNow = sched.open && dishAvail;
+              const offerBadge = getDishOfferBadge(item, oSchemes);
+              const entry = { outlet: o, oSet, dish: item, km, rStats, sched, dishAvail, offerBadge };
+              if (isLiveNow) liveMatches.push(entry);
+              else closedMatches.push(entry);
+            }
           });
         });
+
+        const showClosedWrap = document.getElementById('mp-show-closed-wrap');
+        const showClosedLbl = document.getElementById('mp-show-closed-lbl');
+        const showClosedChk = document.getElementById('mp-show-closed-chk');
+        if (showClosedWrap) showClosedWrap.classList.toggle('hidden', closedMatches.length === 0);
+        if (showClosedLbl) showClosedLbl.textContent = `Show Closed / Unavailable (${closedMatches.length})`;
+        if (showClosedChk) showClosedChk.checked = mpShowClosedInSearch;
+
+        const displayMatches = mpShowClosedInSearch ? [...liveMatches, ...closedMatches] : liveMatches;
+
         resSec.classList.remove('hidden');
-        document.getElementById('mp-dish-results-title').textContent = customHeading || `🍽️ Matching Dishes for "${query}"`;
-        document.getElementById('mp-dish-results-count').textContent = `${matches.length} Found`;
-        resGrid.innerHTML = matches.length ? matches.map(m => {
-          const isUnavail = m.dish.enabled === false || m.dish.available === false;
+        document.getElementById('mp-dish-results-title').textContent = customHeading || `🍽️ "${rawQ}" — उपलब्ध पदार्थ व ऑफर्स`;
+        document.getElementById('mp-dish-results-count').textContent = `${liveMatches.length} Live Now`;
+
+        const renderMatchCard = m => {
+          const isUnavail = !m.sched.open || !m.dishAvail;
           const img = resolveDisplayDishImage(m.dish);
+          const unavailTag = !m.sched.open ? m.sched.reason : (m.dish.enabled === false ? 'UNAVAILABLE' : 'SOLD OUT TODAY');
+          const b = m.offerBadge;
           return `
-            <div class="soft-card rounded-3xl p-3.5 flex flex-col justify-between gap-3 ${isUnavail ? 'opacity-55 grayscale' : ''}">
-              <div class="flex items-start gap-3">
-                <img src="${escapeHtml(img)}" alt="" data-dish-name="${escapeHtml(m.dish.name)}" data-dish-diet="${escapeHtml(m.dish.diet || 'VEG')}" onerror="handleDishImgError(this)" class="w-20 h-20 rounded-2xl object-contain bg-white p-1 border border-stone-200 shrink-0" />
-                <div class="min-w-0 flex-1 space-y-1">
-                  <div class="flex items-center justify-between gap-1">
-                    <span class="px-2 py-0.5 rounded-full bg-orange-100 text-orange-800 text-[10px] font-black truncate">🏪 ${escapeHtml(m.outlet.name)}</span>
-                    ${m.km ? `<span class="text-[10px] font-extrabold text-blue-600 shrink-0">📍 ${m.km} km</span>` : ''}
+            <div class="soft-card rounded-3xl overflow-hidden flex flex-col justify-between transition ${isUnavail ? 'opacity-60 grayscale' : 'hover:border-orange-400'}">
+              <div>
+                <div class="relative w-full h-40 bg-white p-1.5 border-b border-stone-100">
+                  <img src="${escapeHtml(img)}" alt="" data-dish-name="${escapeHtml(m.dish.name)}" data-dish-diet="${escapeHtml(m.dish.diet || 'VEG')}" onerror="handleDishImgError(this)" class="w-full h-full object-contain" />
+                  <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-white/95 border text-[10px] font-black ${String(m.dish.diet || 'VEG').toUpperCase() === 'NONVEG' ? 'text-red-700 border-red-200' : 'text-emerald-700 border-emerald-200'}">${String(m.dish.diet || 'VEG').toUpperCase() === 'NONVEG' ? '🔴 NON-VEG' : '🟢 VEG'}</span>
+                  ${b && !isUnavail ? `<span class="absolute top-2 right-2 px-2.5 py-1 rounded-xl ${b.cls} text-[10px] font-black shadow-md">🎁 ${escapeHtml(b.text)}</span>` : ''}
+                  ${isUnavail ? `<div class="absolute inset-0 bg-stone-900/45 flex items-center justify-center"><span class="px-2.5 py-1 rounded-xl bg-stone-950 text-amber-300 text-[10px] font-black">${escapeHtml(unavailTag)}</span></div>` : ''}
+                </div>
+                <div class="p-3.5 space-y-1">
+                  <div class="flex items-center justify-between gap-1.5">
+                    <span class="px-2 py-0.5 rounded-full bg-orange-100 text-orange-800 text-[10px] font-black truncate">🏪 ${escapeHtml(m.oSet.name || m.outlet.name)}</span>
+                    <div class="flex items-center gap-1 shrink-0">
+                      <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-black">${m.rStats.count > 0 ? `⭐ ${m.rStats.avg}` : '⭐ New'}</span>
+                      ${m.km ? `<span class="text-[10px] font-extrabold text-blue-600">📍 ${m.km} km</span>` : ''}
+                    </div>
                   </div>
                   <h4 class="font-black text-sm text-stone-900 leading-snug">${escapeHtml(m.dish.name)}</h4>
+                  ${m.dish.marathi && String(m.dish.marathi).trim().toLowerCase() !== String(m.dish.name).trim().toLowerCase() ? `<p class="text-[11px] font-bold text-stone-500">${escapeHtml(m.dish.marathi)}</p>` : ''}
                   <p class="text-sm font-black text-emerald-700">₹${Number(m.dish.price || 0)} <span class="text-[10px] font-semibold text-stone-500">(+₹${Number(m.dish.packing || 0)} Pack)</span></p>
+                  ${b && !isUnavail ? `<p class="text-[10px] font-extrabold text-purple-800 bg-purple-50 border border-purple-200 px-2 py-1 rounded-lg">${escapeHtml(b.sub || b.text)}${b.minOrder > 0 ? ` • Min ₹${b.minOrder}` : ''}</p>` : ''}
                 </div>
               </div>
-              ${isUnavail ? `<span class="py-2 rounded-xl bg-stone-200 text-stone-600 text-xs font-extrabold text-center">UNAVAILABLE</span>`
-                : `<button type="button" onclick="orderMatchedDishFromOutlet('${escapeJsSingle(m.outlet.id)}','${escapeJsSingle(m.dish.id)}')" class="w-full py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-extrabold">Order From ${escapeHtml(m.outlet.name)} →</button>`}
+              <div class="px-3.5 pb-3.5">
+                ${isUnavail ? `<span class="block w-full py-2 rounded-xl bg-stone-200 text-stone-600 text-xs font-extrabold text-center">${escapeHtml(unavailTag)}</span>`
+                  : `<button type="button" onclick="orderMatchedDishFromOutlet('${escapeJsSingle(m.outlet.id)}','${escapeJsSingle(m.dish.id)}')" class="w-full py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-extrabold">Order From ${escapeHtml(m.oSet.name || m.outlet.name)} →</button>`}
+              </div>
             </div>`;
-        }).join('') : `<p class="col-span-full soft-card rounded-3xl p-6 text-center text-xs text-stone-500">No outlets matched "${escapeHtml(query)}".</p>`;
-      } else if (resSec) resSec.classList.add('hidden');
+        };
+
+        if (displayMatches.length) {
+          resGrid.innerHTML = displayMatches.map(renderMatchCard).join('');
+        } else if (closedMatches.length > 0 && !mpShowClosedInSearch) {
+          resGrid.innerHTML = `<div class="col-span-full soft-card rounded-3xl p-6 text-center text-xs text-stone-600 space-y-2.5">
+            <p class="font-bold">सध्या "${escapeHtml(rawQ)}" कोणत्याही चालू आउटलेटवर उपलब्ध नाही (${closedMatches.length} बंद/संपलेल्या आउटलेटवर आहे).</p>
+            <button type="button" onclick="mpShowClosedInSearch=true;renderMarketplaceView()" class="px-4 py-2 rounded-xl bg-stone-900 text-amber-300 font-extrabold">Show Closed / Unavailable (${closedMatches.length})</button>
+          </div>`;
+        } else {
+          resGrid.innerHTML = `<p class="col-span-full soft-card rounded-3xl p-6 text-center text-xs text-stone-500">कोणत्याही आउटलेटमध्ये "${escapeHtml(rawQ)}" आढळला नाही.</p>`;
+        }
+      } else if (resSec) {
+        resSec.classList.add('hidden');
+      }
 
       const cities = [...new Set(activeOutlets.map(o => (o.city || 'Dahanu').trim()).filter(Boolean))];
       const filters = [{ id: 'ALL', label: `All (${activeOutlets.length})` }, { id: 'OPEN_NOW', label: '🟢 Open Now' }, ...cities.map(c => ({ id: `CITY:${c}`, label: `📍 ${c}` }))];
@@ -3009,8 +3430,9 @@
         <button type="button" onclick="setMarketplaceOutletFilter('${escapeJsSingle(f.id)}')" class="px-3 py-1.5 rounded-full text-xs font-extrabold shrink-0 ${mpOutletFilter === f.id ? 'bg-stone-900 text-white' : 'bg-white border border-stone-200 text-stone-700'}">${escapeHtml(f.label)}</button>`).join('');
 
       let filteredOutlets = activeOutlets.filter(o => {
-        const oSet = safeReadJson(`arekar_pos_${o.id}_settings`, {}) || {};
-        if (mpOutletFilter === 'OPEN_NOW') return oSet.isOpen !== false;
+        const snap = getCachedOutletSnapshot(o.id);
+        const sched = isOutletOpenNowBySchedule(snap.settings || {});
+        if (mpOutletFilter === 'OPEN_NOW') return sched.open;
         if (mpOutletFilter.startsWith('CITY:')) return (o.city || 'Dahanu').trim() === mpOutletFilter.slice(5);
         return true;
       });
@@ -3022,14 +3444,21 @@
       document.getElementById('mp-show-more-wrap')?.classList.toggle('hidden', filteredOutlets.length <= mpVisibleOutletLimit);
 
       document.getElementById('mp-outlets-grid').innerHTML = filteredOutlets.slice(0, mpVisibleOutletLimit).map(o => {
-        const oSet = safeReadJson(`arekar_pos_${o.id}_settings`, {}) || {};
-        const oMenu = (o.id === currentOutletId) ? menu : (safeReadJson(`arekar_pos_${o.id}_menu`, []) || []);
+        const snap = getCachedOutletSnapshot(o.id);
+        const oSet = snap.settings || {};
+        const oMenu = Array.isArray(snap.menu) ? snap.menu : [];
+        const oSchemes = Array.isArray(snap.schemes) ? snap.schemes : [];
+        const rStats = getOutletRatingStats(snap.reviews || []);
+        const sched = isOutletOpenNowBySchedule(oSet);
         const themeCol = oSet.themeColor || '#ea580c';
         const km = (userGpsCoords && o.lat && o.lng) ? calcKmDistance(userGpsCoords.lat, userGpsCoords.lng, o.lat, o.lng).toFixed(1) : null;
-        const isOpen = oSet.isOpen !== false;
         const hasV = oMenu.some(m => String(m?.diet || 'VEG').toUpperCase() === 'VEG');
         const hasNV = oMenu.some(m => String(m?.diet || 'VEG').toUpperCase() === 'NONVEG');
         const dietLbl = !oMenu.length ? '⚪ New' : (hasV && hasNV ? '🟡 Veg & Non-Veg' : (hasNV ? '🔴 Non-Veg' : '🟢 Pure Veg'));
+        const ratingPill = rStats.count > 0
+          ? `<button type="button" onclick="event.stopPropagation();openViewReviewsModal('${escapeJsSingle(o.id)}')" class="px-1.5 py-0.5 rounded bg-amber-100 hover:bg-amber-200 text-amber-950 font-black text-[10px]">⭐ ${rStats.avg} (${rStats.count})</button>`
+          : `<span class="px-1.5 py-0.5 rounded bg-stone-100 text-stone-500 font-bold text-[10px]">⭐ New</span>`;
+        const offerHint = oSchemes.length ? `<span class="px-1.5 py-0.5 rounded bg-purple-100 text-purple-900 font-extrabold text-[10px]">🎁 ${oSchemes.length} Offer${oSchemes.length > 1 ? 's' : ''}</span>` : '';
         return `
           <div onclick="openOutletFromMarketplace('${escapeJsSingle(o.id)}')" class="cursor-pointer group soft-card rounded-2xl hover:border-orange-500 p-3.5 transition flex items-start gap-3">
             <div style="background-color:${themeCol}" class="w-11 h-11 rounded-2xl text-white font-black text-xs flex items-center justify-center shrink-0 overflow-hidden shadow-sm">
@@ -3040,11 +3469,12 @@
                 <h4 class="font-black text-sm text-stone-900 group-hover:text-orange-600 truncate">${escapeHtml(oSet.name || o.name)}</h4>
                 <span class="text-xs font-black text-orange-600 shrink-0">Menu →</span>
               </div>
-              <div class="flex items-center gap-1.5 text-[10px] text-stone-500 mt-0.5 flex-wrap">
+              <div class="flex items-center gap-1.5 text-[10px] text-stone-500 mt-1 flex-wrap">
+                ${ratingPill}
                 <span class="px-1.5 py-0.5 rounded bg-stone-100 font-bold text-stone-700">${dietLbl}</span>
-                <span class="font-extrabold ${isOpen ? 'text-emerald-700' : 'text-red-600'}">${isOpen ? '● OPEN' : '● CLOSED'}</span>
-                <span>• 🍽️ ${oMenu.length}</span>
+                <span class="font-extrabold ${sched.open ? 'text-emerald-700' : 'text-red-600'}">${sched.open ? '● OPEN' : `● ${escapeHtml(sched.reason)}`}</span>
                 ${km ? `<span>• 📍 ${km} km</span>` : ''}
+                ${offerHint}
               </div>
               ${buildTimingBadgeHtml(oSet, true)}
               <p class="text-[10px] text-stone-400 truncate mt-1">${escapeHtml(oSet.address || o.city || '')}</p>
@@ -3105,7 +3535,7 @@
     };
 
     // =========================================================================
-    // 8. CUSTOMER STOREFRONT, MENU, CART, GPS, UPI & CHECKOUT
+    // 9. CUSTOMER STOREFRONT, MENU, CART, GPS, UPI & CHECKOUT
     // =========================================================================
     window.toggleCustomerMenuVisibility = function(hide) {
       isCustomerMenuHidden = Boolean(hide);
@@ -3146,10 +3576,12 @@
 
       const statusPill = document.getElementById('cust-store-status-pill');
       if (statusPill) {
-        const open = settings.isOpen !== false;
-        statusPill.textContent = open ? '● OPEN FOR ORDERS' : '● CURRENTLY CLOSED';
-        statusPill.className = open ? 'px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[11px] font-extrabold' : 'px-2.5 py-0.5 rounded-full bg-red-500/25 text-red-200 text-[11px] font-extrabold';
+        const sched = isOutletOpenNowBySchedule(settings);
+        statusPill.textContent = sched.open ? '● OPEN FOR ORDERS' : `● ${sched.reason}`;
+        statusPill.className = sched.open ? 'px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[11px] font-extrabold' : 'px-2.5 py-0.5 rounded-full bg-red-500/25 text-red-200 text-[11px] font-extrabold';
       }
+
+      updateCustomerBannerRatingPill();
 
       const dineInOk = isOutletDineInAllowed(currentOutletId);
       document.getElementById('mode-btn-DINEIN')?.classList.toggle('hidden', !dineInOk);
@@ -3199,7 +3631,6 @@
 
       if (restoreProfile) restoreCustomerProfileDraft();
 
-      // Isolate auxiliary sections so dish menu ALWAYS renders!
       try { renderCustomerPreOrderEvents(); } catch (e) { console.warn('PO render:', e); }
       try { setVoiceLanguage(voiceLang); } catch {}
       renderCustomerMenu();
@@ -3289,6 +3720,7 @@
           const img = resolveDisplayDishImage(item);
           const showMarathi = dishMarathi.trim() && dishMarathi.trim().toLowerCase() !== dishName.trim().toLowerCase();
           const inCart = Array.isArray(cart) ? cart.find(c => c && String(c.id ?? '') === dishId) : null;
+          const offerBadge = !isUnavail ? getDishOfferBadge(item, schemes) : null;
           return `
             <div data-card-dish-id="${escapeHtml(dishId)}" class="soft-card rounded-3xl overflow-hidden flex flex-col justify-between transition ${isUnavail ? 'opacity-55 grayscale' : (inCart ? 'ring-2 ring-emerald-500 border-emerald-400' : 'hover:border-orange-400')}">
               <div>
@@ -3298,6 +3730,7 @@
                     <span class="px-2 py-0.5 rounded-full bg-white/95 border text-[10px] font-black ${dishDiet === 'NONVEG' ? 'text-red-700 border-red-200' : 'text-emerald-700 border-emerald-200'}">${dishDiet === 'NONVEG' ? '🔴 NON-VEG' : '🟢 VEG'}</span>
                     <span class="card-added-badge ${inCart && !isUnavail ? '' : 'hidden'} px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-black shadow-sm">✓ Cart मध्ये (${inCart ? inCart.qty : 0})</span>
                   </div>
+                  ${offerBadge && !inCart ? `<span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-lg ${offerBadge.cls} text-[9px] font-black shadow">${escapeHtml(offerBadge.text)}</span>` : ''}
                   ${isUnavail ? `<div class="absolute inset-0 bg-stone-900/45 flex items-center justify-center"><span class="px-2.5 py-1 rounded-xl bg-stone-950 text-amber-300 text-[10px] font-black">${statusLbl}</span></div>` : ''}
                 </div>
                 <div class="p-3 space-y-1">
@@ -3366,7 +3799,6 @@
           </div>
         </div>`).join('') : `<p class="text-xs text-stone-400 text-center py-4">Your cart is empty. Tap "+ Add to Cart" on any dish.</p>`;
 
-      // Other outlets saved carts notice
       loadSavedCartsMap();
       const otherEntries = Object.entries(savedCartsMap).filter(([oid]) => oid !== currentOutletId);
       const otherBanner = document.getElementById('cart-other-outlets-banner');
@@ -3408,7 +3840,6 @@
       recalculateCartTotals();
     };
 
-    // Separate GPS Link BELOW Address (NEVER overwrites Address textarea!)
     window.detectCustomerDeliveryGps = function() {
       if (!navigator.geolocation) return showToast('GPS not supported on this browser.', 'error');
       showToast('📍 तुमचे GPS लोकेशन शोधत आहे...', 'info');
@@ -3605,7 +4036,6 @@
       const hasUploadedQr = Boolean(settings.merchantQrUrl);
       const mob = String(settings.upiMobile || '').replace(/\D/g, '');
 
-      // Show Auto-Fill ₹ toggle only for generated QR codes (uploaded QR photos are static images).
       const showAutoFillToggle = !hasUploadedQr && amt > 0;
       const useAutoFill = showAutoFillToggle && Boolean(qrAutoFillAmount);
 
@@ -3616,15 +4046,8 @@
       if (autoFillChk) autoFillChk.checked = Boolean(qrAutoFillAmount);
       if (personalAmNote) personalAmNote.classList.toggle('hidden', !useAutoFill || isMerchant);
 
-      // Generated QR omits mc=5814 & tr= for maximum app compatibility; includes am= when Auto-Fill is ON.
       const uri = buildUpiPayUri(
-        upi,
-        settings.name,
-        amt,
-        '',
-        isMerchant ? 'MERCHANT' : 'PERSONAL',
-        !useAutoFill,
-        useAutoFill
+        upi, settings.name, amt, '', isMerchant ? 'MERCHANT' : 'PERSONAL', !useAutoFill, useAutoFill
       );
 
       document.getElementById('pay-qr-modal-amt').textContent = `₹${amt.toFixed(2)}`;
@@ -3659,12 +4082,7 @@
     window.togglePaymentQrAutoFill = function(enabled) {
       qrAutoFillAmount = Boolean(enabled);
       renderPaymentQrModalContent();
-      showToast(
-        qrAutoFillAmount
-          ? 'Auto-Fill ₹ चालू — QR मध्ये रक्कम आपोआप भरेल.'
-          : 'Static QR चालू — अ‍ॅपमध्ये रक्कम स्वतः टाका.',
-        'info'
-      );
+      showToast(qrAutoFillAmount ? 'Auto-Fill ₹ चालू — QR मध्ये रक्कम आपोआप भरेल.' : 'Static QR चालू — अ‍ॅपमध्ये रक्कम स्वतः टाका.', 'info');
     };
 
     window.openPaymentQrModal = function(ctx = 'CART') {
@@ -3690,7 +4108,8 @@
     }
 
     window.submitCustomerOrder = function() {
-      if (settings.isOpen === false) return showToast('Sorry, this outlet is currently closed.', 'error');
+      const sched = isOutletOpenNowBySchedule(settings);
+      if (!sched.open) return showToast(`Sorry, this outlet is currently closed (${sched.reason}).`, 'error');
       if (!cart.length) return showToast('Please add at least one dish to your cart.', 'error');
 
       const rawName = String(document.getElementById('cust-name')?.value || '').trim();
@@ -3762,7 +4181,7 @@
       openCustomerOrderTracker(rawPhone || tableName || newOrder.id);
     };
 
-    // Order Tracker with 5-Step Progress Bar & Print Bill
+    // Order Tracker with 5-Step Progress Bar, Print Bill & Verified Review Button!
     window.openCustomerOrderTracker = function(prefill = '') {
       const inp = document.getElementById('tracker-phone-input');
       if (inp && prefill) inp.value = prefill;
@@ -3782,6 +4201,11 @@
           ? `<span class="px-2 py-0.5 rounded bg-red-100 text-red-700 font-extrabold text-[10px]">CANCELLED ${escapeHtml(o.cancelReason || '')}</span>`
           : `<div class="grid grid-cols-5 gap-1 my-1.5">${steps.map((lbl, i) => `<div class="space-y-0.5"><div class="h-1.5 rounded-full ${i <= sIdx ? 'bg-orange-500' : 'bg-stone-200'}"></div><p class="text-[9px] font-bold text-center ${i <= sIdx ? 'text-orange-700' : 'text-stone-400'}">${lbl}</p></div>`).join('')}</div>`;
         const dueText = o.status === 'DELIVERED' ? `PAID ₹${o.grandTotal}` : (Number(o.balanceDue || 0) > 0 ? `DUE ₹${o.balanceDue}` : `ONLINE ₹${o.grandTotal}`);
+        const existingRev = reviews.find(r => r.orderId === o.id);
+        const canRate = o.status === 'SERVED' || o.status === 'DELIVERED';
+        const revBtn = existingRev
+          ? `<span class="px-2 py-1 rounded-lg bg-amber-100 text-amber-900 text-[10px] font-black">⭐ Rated ${existingRev.rating}/5</span>`
+          : (canRate ? `<button type="button" onclick="openAddReviewModal('${escapeJsSingle(o.id)}')" class="px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-500 text-stone-950 text-[10px] font-black">⭐ Rate & Review</button>` : '');
         return `
           <div class="p-3 rounded-2xl bg-stone-50 border border-stone-200 space-y-1.5">
             <div class="flex flex-wrap items-center justify-between gap-1 font-black">
@@ -3792,9 +4216,10 @@
             ${statusBar}
             <p class="text-stone-600">${(o.items || []).map(i => `${escapeHtml(i.name)} ×${i.qty}`).join(', ')}</p>
             ${o.waiterNo ? `<p class="text-[10px] font-bold text-purple-700">🧑‍🍳 Waiter #${o.waiterNo} ${escapeHtml(o.waiterName || '')}</p>` : ''}
-            <div class="flex items-center justify-between pt-1">
+            <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1">
               <span class="font-black text-stone-900">Total: ₹${o.grandTotal}</span>
-              <div class="flex items-center gap-1.5">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                ${revBtn}
                 <span class="px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">${dueText}</span>
                 <button type="button" onclick="printOrderReceipt('${escapeJsSingle(o.id)}', 'BILL')" class="px-2 py-1 rounded-lg bg-stone-900 text-white text-[10px] font-extrabold">🖨️ Bill</button>
               </div>
@@ -3804,12 +4229,13 @@
     };
 
     // =========================================================================
-    // 9. PRE-ORDER EVENTS (CUSTOMER & OWNER)
+    // 10. PRE-ORDER EVENTS (CUSTOMER & OWNER)
     // =========================================================================
     function renderCustomerPreOrderEvents() {
       const sec = document.getElementById('cust-preorder-events-section');
       const grid = document.getElementById('cust-preorder-events-grid');
       if (!sec || !grid) return;
+      if (!isOutletPreOrderActive(currentOutletId)) { sec.classList.add('hidden'); return; }
       const activeEvents = preOrderEvents.filter(e => e.active !== false);
       if (!activeEvents.length) { sec.classList.add('hidden'); return; }
       sec.classList.remove('hidden');
@@ -3818,9 +4244,12 @@
         const closed = ev.cutoff && new Date(ev.cutoff).getTime() < now;
         const left = Math.max(0, Number(ev.maxQty || 0) - Number(ev.bookedQty || 0));
         return `
-          <div class="soft-card rounded-3xl p-4 border-purple-200 bg-purple-50/50 space-y-2 text-xs">
+          <div class="soft-card rounded-3xl p-4 border-purple-200 bg-purple-50/60 space-y-2 text-xs">
             <div class="flex items-center justify-between gap-2">
-              <span class="px-2 py-0.5 rounded-full bg-purple-700 text-white text-[10px] font-black">📅 PRE-ORDER</span>
+              <div class="flex items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-full bg-purple-700 text-white text-[10px] font-black">📅 PRE-ORDER</span>
+                ${ev.isDemo ? `<span class="px-1.5 py-0.5 rounded-full bg-amber-200 text-amber-950 text-[9px] font-black">DEMO</span>` : ''}
+              </div>
               <span class="font-extrabold text-purple-900">${closed ? '⏳ Cutoff Closed' : `${left} Left`}</span>
             </div>
             <h4 class="font-black text-sm text-stone-900">${escapeHtml(ev.title)}</h4>
@@ -3915,6 +4344,13 @@
       showToast('Pre-Order Event published!', 'success');
     };
 
+    window.deleteOwnerPreOrderEvent = function(i) {
+      if (preOrderEvents[i]?.isDemo) settings.demoPreOrderDismissed = true;
+      preOrderEvents.splice(i, 1);
+      persistAllState();
+      renderOwnerPreOrdersPanel();
+    };
+
     function renderOwnerPreOrdersPanel() {
       const baseUrl = window.location.href.split('?')[0];
       document.getElementById('owner-preorder-events-list').innerHTML = preOrderEvents.length ? preOrderEvents.map((ev, i) => {
@@ -3922,12 +4358,12 @@
         const waText = encodeURIComponent(`🎉 ${ev.title}\n📅 Delivery: ${ev.deliveryDate} (${ev.slot})\n⏳ Cutoff: ${(ev.cutoff || '').replace('T', ' ')}\nBook Here: ${link}`);
         return `
           <div class="soft-card rounded-3xl p-4 space-y-2 text-xs">
-            <div class="flex justify-between gap-2"><h4 class="font-black text-sm text-purple-950">${escapeHtml(ev.title)}</h4><span class="font-bold">${ev.bookedQty || 0}/${ev.maxQty} Booked</span></div>
+            <div class="flex justify-between gap-2"><h4 class="font-black text-sm text-purple-950">${escapeHtml(ev.title)} ${ev.isDemo ? '<span class="px-1.5 py-0.5 rounded bg-amber-200 text-amber-950 text-[9px]">DEMO</span>' : ''}</h4><span class="font-bold shrink-0">${ev.bookedQty || 0}/${ev.maxQty} Booked</span></div>
             <p class="text-stone-600">Delivery: ${escapeHtml(ev.deliveryDate)} • ${escapeHtml(ev.slot)}</p>
             <div class="flex gap-2 flex-wrap">
               <a href="https://wa.me/?text=${waText}" target="_blank" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-extrabold">📲 WhatsApp Share</a>
               <button type="button" onclick="preOrderEvents[${i}].active=(preOrderEvents[${i}].active===false);persistAllState();renderOwnerPreOrdersPanel()" class="px-3 py-1.5 rounded-xl bg-stone-100 font-bold">${ev.active !== false ? 'Pause' : 'Activate'}</button>
-              <button type="button" onclick="preOrderEvents.splice(${i},1);persistAllState();renderOwnerPreOrdersPanel()" class="px-3 py-1.5 rounded-xl bg-red-50 text-red-700 font-bold">Delete</button>
+              <button type="button" onclick="deleteOwnerPreOrderEvent(${i})" class="px-3 py-1.5 rounded-xl bg-red-50 text-red-700 font-bold">Delete</button>
             </div>
           </div>`;
       }).join('') : `<p class="col-span-full text-center text-stone-500 p-4 soft-card rounded-2xl">अजून कोणताही Pre-Order इव्हेंट नाही.</p>`;
@@ -3980,7 +4416,7 @@
     };
 
     // =========================================================================
-    // 10. OWNER POS DASHBOARD, DINE-IN FLOOR, OFFERS EDIT, GST & REPORTS
+    // 11. OWNER POS DASHBOARD, DINE-IN FLOOR, OFFERS EDIT, GST & REPORTS
     // =========================================================================
     function getOutletMonthlyCommissionStats(oid, monthPrefix, customOrdersList = null) {
       const meta = outletRegistry.find(o => o.id === oid) || {};
@@ -4029,6 +4465,7 @@
       renderOwnerPreOrdersPanel();
       renderOwnerMenuList();
       renderSchemesPanel();
+      renderOwnerReviewsPanel();
       renderTablesAndBookingsPanel();
       renderRidersPanel();
       renderGstReportsPanel();
@@ -4042,7 +4479,7 @@
     };
 
     window.switchOwnerTab = function(tabName) {
-      ['orders', 'floor', 'pos', 'preorders', 'menu', 'schemes', 'tables', 'riders', 'reports', 'settings'].forEach(t => {
+      ['orders', 'floor', 'pos', 'preorders', 'menu', 'schemes', 'reviews', 'tables', 'riders', 'reports', 'settings'].forEach(t => {
         document.getElementById(`owner-panel-${t}`)?.classList.toggle('hidden', t !== tabName);
         const btn = document.getElementById(`own-tab-${t}`);
         if (!btn) return;
@@ -4446,7 +4883,7 @@
         const items = [];
         outletRegistry.forEach(o => {
           if (o.id === currentOutletId) return;
-          (safeReadJson(`arekar_pos_${o.id}_menu`, []) || []).forEach(it => {
+          (getCachedOutletSnapshot(o.id).menu || []).forEach(it => {
             const k = `${o.id}_${it.id}`;
             catalogDraftEdits[k] = { selected: false, name: it.name, marathi: it.marathi || '', category: it.category || 'Meals', diet: it.diet || 'VEG', price: Number(it.price || 50), packing: Number(it.packing || 10), gstPct: Number(it.gstPct ?? 5) };
             items.push({ k, ...catalogDraftEdits[k], src: o.name });
@@ -4657,7 +5094,7 @@
       document.getElementById('rider-payout-summary-box').innerHTML = `<div class="p-3 rounded-2xl bg-stone-900 text-white flex justify-between"><span>Deliveries: <strong>${delivered.length}</strong></span><span class="text-amber-300 font-black">Total Payout: ₹${payout}</span></div>`;
     }
 
-    // GST & Daily Sales Reports (Counter | Table Dine | Online | Pre-Order + Customer Filter)
+    // GST & Daily Sales Reports
     function classifyOrderSaleType(o) {
       if (o.orderType === 'PREORDER' || o.source === 'PREORDER') return 'PREORDER';
       if (String(o.id || '').startsWith('POS-') || o.source === 'POS') return o.mode === 'DINEIN' ? 'DINEIN' : 'COUNTER';
@@ -4681,15 +5118,12 @@
       document.getElementById('rep-comm-due').textContent = `₹${cStats.cappedCommission} / ₹${cStats.cap}`;
       document.getElementById('rep-reg-status').textContent = `Reg Fee ₹${regMeta.regFee ?? 1500} • ${regMeta.regFeePaid ? 'PAID ✅' : 'PENDING ⏳'}`;
 
-      // Daily Breakdown Table
       const byDate = {};
       validOrders.forEach(o => {
         const dt = o.date || 'Unknown';
         if (!byDate[dt]) byDate[dt] = { count: 0, counter: 0, dine: 0, online: 0, preorder: 0, gross: 0, gst: 0, commBase: 0 };
-        const st = classifyOrderSaleType(o);
-        const amt = Number(o.grandTotal || 0);
-        byDate[dt].count += 1;
-        byDate[dt].gross += amt;
+        const st = classifyOrderSaleType(o), amt = Number(o.grandTotal || 0);
+        byDate[dt].count += 1; byDate[dt].gross += amt;
         byDate[dt].gst += Number(o.gstAmount ?? (amt - amt / 1.05));
         if (st === 'COUNTER') byDate[dt].counter += amt;
         else if (st === 'DINEIN') byDate[dt].dine += amt;
@@ -4713,7 +5147,6 @@
         </tr>`;
       }).join('') : `<tr><td colspan="9" class="p-4 text-center text-stone-400">No sales data yet.</td></tr>`;
 
-      // Customer-Wise Filtered Ledger
       const q = String(document.getElementById('rep-filter-search')?.value || '').trim().toLowerCase();
       const tFilt = document.getElementById('rep-filter-type')?.value || 'ALL';
       const dFilt = document.getElementById('rep-filter-date')?.value || '';
@@ -4820,7 +5253,7 @@
       setTimeout(() => document.body.classList.remove('printing-receipt'), 400);
     };
 
-    // Owner Settings Form Populate & Save (Full Persistence!)
+    // Owner Settings Form Populate & Save
     function populateOwnerSettingsForm() {
       document.getElementById('set-outlet-name').value = settings.name || '';
       document.getElementById('set-outlet-address').value = settings.address || '';
@@ -4867,7 +5300,6 @@
     window.handleMerchantQrUpload = function(input) {
       const file = input.files?.[0];
       if (!file) return;
-      // Preserve the selected UPI account type so Personal QR uploads stay PERSONAL!
       const selectedType = document.getElementById('set-upi-account-type')?.value || settings.upiAccountType || 'PERSONAL';
       compressImageFile(file, 420, 0.78, dataUrl => {
         settings.merchantQrUrl = dataUrl;
@@ -4967,7 +5399,7 @@
     };
 
     window.downloadOutletBackupJson = function() {
-      const data = { outletId: currentOutletId, settings, menu, orders, schemes, diningTables, tableBookings, riders, waiters, preOrderEvents };
+      const data = { outletId: currentOutletId, settings, menu, orders, schemes, reviews, diningTables, tableBookings, riders, waiters, preOrderEvents };
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
       a.download = `${settings.name.replace(/\s+/g, '_')}_Backup.json`; a.click();
     };
@@ -4978,7 +5410,8 @@
         try {
           const d = JSON.parse(e.target.result);
           if (d.settings) settings = d.settings; if (d.menu) menu = d.menu; if (d.orders) orders = d.orders;
-          if (d.schemes) schemes = d.schemes; if (d.diningTables) diningTables = d.diningTables;
+          if (d.schemes) schemes = d.schemes; if (Array.isArray(d.reviews)) reviews = d.reviews;
+          if (d.diningTables) diningTables = d.diningTables;
           if (d.tableBookings) tableBookings = d.tableBookings; if (d.riders) riders = d.riders;
           if (d.waiters) waiters = d.waiters; if (d.preOrderEvents) preOrderEvents = d.preOrderEvents;
           persistAllState(); renderOwnerDashboard(); showToast('Backup restored!', 'success');
@@ -4988,7 +5421,7 @@
     };
 
     // =========================================================================
-    // 11. KITCHEN (KDS), WAITER & RIDER PORTALS
+    // 12. KITCHEN (KDS), WAITER & RIDER PORTALS
     // =========================================================================
     function renderKitchenDashboard() {
       const wCount = Math.max(1, Math.min(30, Number(settings.waiterCount || 6)));
@@ -5070,7 +5503,7 @@
     }
 
     // =========================================================================
-    // 12. SUPER ADMIN CONSOLE (RATE CARD, ADS, BILLING, CLEAR TXNS, LOCKS)
+    // 13. SUPER ADMIN CONSOLE (RATE CARD, ADS, REVIEWS, BILLING, CLEAR TXNS)
     // =========================================================================
     window.openSuperAdminDrawer = function() {
       document.getElementById('super-admin-drawer')?.classList.remove('hidden');
@@ -5159,7 +5592,7 @@
       const commissionPct = Number(document.getElementById('sa-new-commpct').value || 4);
       if (!name) return showToast('Enter outlet name.', 'error');
       const id = 'outlet_' + name.toLowerCase().replace(/[^a-z0-9]+/g, '_') + '_' + Math.floor(1000 + Math.random() * 9000);
-      outletRegistry.push({ id, name, city, phone, lat: 19.9905, lng: 72.7397, active: true, channel: 'PRODUCTION', billingModel: 'COMMISSION', regFee, regFeePaid: false, commissionPct, commissionCap: 2499, rechargeEnabled: false, walletBalance: 1000, dineInEnabled: true, waiterEnabled: false, photoUploadEnabled: false });
+      outletRegistry.push({ id, name, city, phone, lat: 19.9905, lng: 72.7397, active: true, channel: 'PRODUCTION', billingModel: 'COMMISSION', regFee, regFeePaid: false, commissionPct, commissionCap: 2499, rechargeEnabled: false, walletBalance: 1000, dineInEnabled: true, waiterEnabled: false, photoUploadEnabled: false, adPlan: null });
       safeSetLocal(`arekar_pos_${id}_menu`, JSON.stringify([]));
       saveOutletRegistry(); renderSuperAdminOutlets(); updateHeaderBranding();
       showToast(`Outlet "${name}" created!`, 'success');
@@ -5183,24 +5616,20 @@
       if (currentRole === 'owner' && currentOutletId === oid) renderOwnerDashboard();
     };
 
-    window.topUpOutletWallet = function(oid, amt = 1000) {
-      const o = outletRegistry.find(x => x.id === oid); if (!o) return;
-      o.walletBalance = Number(o.walletBalance || 0) + amt;
-      saveOutletRegistry(); renderSuperAdminOutlets(); showToast(`+₹${amt} added!`, 'success');
-    };
-
     // Super Admin Clear Test Transactions
     window.openSaClearTxnsModal = function(oid) {
       saClearTargetOid = oid;
       const o = outletRegistry.find(x => x.id === oid);
       const oOrds = oid === currentOutletId ? orders : (safeReadJson(`arekar_pos_${oid}_orders`, []) || []);
       document.getElementById('sa-clear-txns-desc').innerHTML = `<strong>${escapeHtml(o?.name || oid)}</strong> चे <strong>${oOrds.length} Test Orders</strong> / Bookings साफ करायचे का? (Menu, UPI, Timings, Settings सुरक्षित राहतील.)`;
+      document.getElementById('chk-clear-reviews').checked = false;
       document.getElementById('modal-sa-clear-txns')?.classList.remove('hidden');
     };
 
     window.confirmSaClearTransactions = function() {
       const clrOrds = document.getElementById('chk-clear-orders')?.checked;
       const clrBk = document.getElementById('chk-clear-bookings')?.checked;
+      const clrRev = document.getElementById('chk-clear-reviews')?.checked;
       const oid = saClearTargetOid;
       const ts = new Date().toISOString();
       const prefix = `arekar_pos_${oid}_`;
@@ -5214,16 +5643,23 @@
         safeSetLocal(prefix + 'bookings', JSON.stringify([]));
         if (oid === currentOutletId) tableBookings = [];
       }
+      if (clrRev) {
+        safeSetLocal(prefix + 'reviews', JSON.stringify([]));
+        if (oid === currentOutletId) reviews = [];
+        if (mpCloudCache[oid]) mpCloudCache[oid].reviews = [];
+      }
       safeSetLocal(prefix + 'settings', JSON.stringify(tgtSet));
       safeSetLocal(prefix + 'updated_at', ts);
       if (cloudDb) {
         const patch = { updatedAt: ts, lastOrdersClearedAt: tgtSet.lastOrdersClearedAt || '' };
         if (clrOrds) patch.orders = [];
         if (clrBk) patch.tableBookings = [];
+        if (clrRev) patch.reviews = [];
         cloudDb.collection('outlets').doc(oid).set(patch, { merge: true }).catch(() => {});
       }
       closeModal('modal-sa-clear-txns'); renderSuperAdminOutlets();
       if (currentRole === 'owner' && oid === currentOutletId) renderOwnerDashboard();
+      if (currentRole === 'marketplace') renderMarketplaceView();
       showToast('🧹 Test transactions permanently cleared!', 'success');
     };
 
@@ -5280,6 +5716,7 @@
       const pkg = adRatePackages.find(p => p.id === document.getElementById('sa-ads-pkg-select').value);
       const fee = Number(document.getElementById('sa-ads-fee').value || 0);
       const status = document.getElementById('sa-ads-paid').value;
+      o.demoAdDismissed = false;
       o.adPlan = {
         pkgName: pkg ? pkg.name : 'Custom Plan',
         headline: String(document.getElementById('sa-ads-headline').value || '').trim(),
@@ -5287,7 +5724,8 @@
         endDate: document.getElementById('sa-ads-end').value,
         fee, paidStatus: status,
         showAdStrip: document.getElementById('sa-ads-chk-strip').checked,
-        enablePreOrder: document.getElementById('sa-ads-chk-preorder').checked
+        enablePreOrder: document.getElementById('sa-ads-chk-preorder').checked,
+        isDummyDemo: false
       };
       adBillingLedger.unshift({ date: new Date().toISOString().slice(0, 10), outletName: o.name, pkgName: o.adPlan.pkgName, fee, status });
       safeSetLocal('arekar_ad_billing_ledger', JSON.stringify(adBillingLedger));
@@ -5296,7 +5734,10 @@
     };
     window.disableSaOutletAd = function() {
       const o = outletRegistry.find(x => x.id === saAdsTargetOid); if (!o) return;
-      o.adPlan = null; saveOutletRegistry(); closeModal('modal-sa-ads'); renderSuperAdminOutlets(); renderFeaturedAdsStrip();
+      o.adPlan = null;
+      o.demoAdDismissed = true;
+      saveOutletRegistry(); closeModal('modal-sa-ads'); renderSuperAdminOutlets(); renderFeaturedAdsStrip();
+      showToast('Ad / Pre-Order disabled for this outlet.', 'info');
     };
 
     function renderSuperAdminOutlets() {
@@ -5308,6 +5749,7 @@
         const directUrl = `${baseUrl}?outlet=${encodeURIComponent(o.id)}`;
         const stats = getOutletMonthlyCommissionStats(o.id, curMonth);
         const oOrds = o.id === currentOutletId ? orders : (safeReadJson(`arekar_pos_${o.id}_orders`, []) || []);
+        const oRevs = (o.id === currentOutletId ? reviews : (getCachedOutletSnapshot(o.id).reviews || []));
         const isSusp = o.active === false;
         return `
           <div class="p-3 rounded-2xl bg-stone-900 border ${isSusp ? 'border-red-500/60 opacity-80' : 'border-stone-800'} space-y-2 text-[10px]">
@@ -5330,23 +5772,25 @@
                 <span>Cap ₹<input type="number" value="${o.commissionCap ?? 2499}" onchange="updateOutletBillingConfig('${escapeJsSingle(o.id)}','commissionCap',this.value)" class="w-12 bg-stone-900 border border-stone-700 px-1 rounded text-amber-300 font-bold"/></span>
               </div>
               <p class="text-stone-400">Online: <strong class="text-white">₹${stats.monthlyOnlineTurnover}</strong> • Due: <strong class="text-amber-300">₹${stats.cappedCommission}</strong></p>
+              ${o.adPlan ? `<p class="text-amber-300 font-bold truncate">📣 Ad: ${o.adPlan.isDummyDemo ? '[DEMO] ' : ''}${escapeHtml(o.adPlan.pkgName || 'Active')} (Till ${escapeHtml(o.adPlan.endDate || '-')})</p>` : ''}
             </div>
             <div class="grid grid-cols-2 gap-1">
               <button type="button" onclick="openSaAdsModal('${escapeJsSingle(o.id)}')" class="py-1 rounded-lg bg-purple-700 hover:bg-purple-600 text-white font-extrabold">📣 Ads/Pre-Order</button>
+              <button type="button" onclick="openSaReviewsModal('${escapeJsSingle(o.id)}')" class="py-1 rounded-lg bg-amber-600 hover:bg-amber-500 text-stone-950 font-extrabold">⭐ Reviews (${oRevs.length})</button>
               <button type="button" onclick="openSaResetPinsModal('${escapeJsSingle(o.id)}')" class="py-1 rounded-lg bg-sky-700 hover:bg-sky-600 text-white font-extrabold">🔑 Reset PINs</button>
               <button type="button" onclick="openSaClearTxnsModal('${escapeJsSingle(o.id)}')" class="py-1 rounded-lg bg-red-900 hover:bg-red-800 text-red-200 font-extrabold">🧹 Clear Txns (${oOrds.length})</button>
-              <button type="button" onclick="toggleOutletFlag('${escapeJsSingle(o.id)}','active')" class="py-1 rounded-lg ${isSusp ? 'bg-emerald-600' : 'bg-red-600'} text-white font-extrabold">${isSusp ? '▶ Activate' : '⏸ Suspend'}</button>
             </div>
             <div class="flex gap-1">
               <button type="button" onclick="openOutletFromMarketplace('${escapeJsSingle(o.id)}')" class="flex-1 py-1.5 rounded-lg bg-orange-600 text-white font-extrabold">Open</button>
-              <button type="button" onclick="copyTextValue('${escapeJsSingle(directUrl)}','URL copied!')" class="px-3 py-1.5 rounded-lg bg-stone-800 text-stone-200 font-extrabold">Copy</button>
+              <button type="button" onclick="toggleOutletFlag('${escapeJsSingle(o.id)}','active')" class="px-2.5 py-1.5 rounded-lg ${isSusp ? 'bg-emerald-600' : 'bg-red-600'} text-white font-extrabold">${isSusp ? '▶ Activate' : '⏸ Suspend'}</button>
+              <button type="button" onclick="copyTextValue('${escapeJsSingle(directUrl)}','URL copied!')" class="px-2.5 py-1.5 rounded-lg bg-stone-800 text-stone-200 font-extrabold">Copy</button>
             </div>
           </div>`;
       }).join('');
     }
 
     // =========================================================================
-    // 13. QR SHARE & TABLE BOOKING
+    // 14. QR SHARE & TABLE BOOKING
     // =========================================================================
     window.openQrShareModal = function(customUrl = null) {
       const url = customUrl || (currentRole === 'marketplace' ? window.location.href.split('?')[0] : `${window.location.href.split('?')[0]}?outlet=${encodeURIComponent(currentOutletId)}`);
@@ -5392,16 +5836,18 @@
     };
 
     // =========================================================================
-    // 14. BOOTSTRAP ON WINDOW LOAD
+    // 15. BOOTSTRAP ON WINDOW LOAD
     // =========================================================================
     window.onload = function() {
       try {
         const dEl = document.getElementById('header-live-date');
         if (dEl) dEl.textContent = 'Date: ' + new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+        ensureDemoAdsSeeded();
         loadOutletState(currentOutletId);
         switchRoleView(currentRole);
         subscribeSystemRealtime();
         subscribeOutletRealtime(currentOutletId);
+        refreshMarketplaceCloudCache();
       } catch (err) {
         console.error('Bootstrap error:', err);
       }
