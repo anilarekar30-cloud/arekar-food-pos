@@ -23,6 +23,101 @@
     .cart-scroll::-webkit-scrollbar-thumb { background: #d6d3d1; border-radius: 9999px; }
     .cart-scroll::-webkit-scrollbar-track { background: transparent; }
 
+    /* Consistent Form Field Label */
+    .field-lbl {
+      display: block;
+      font-size: 10px;
+      font-weight: 800;
+      color: #57534e;
+      margin-bottom: 3px;
+      letter-spacing: 0.01em;
+    }
+    .field-lbl-dark {
+      display: block;
+      font-size: 10px;
+      font-weight: 700;
+      color: #d6d3d1;
+      margin-bottom: 3px;
+    }
+
+    /* Special Pre-Order Distinct Block & Urgency Animations */
+    @keyframes urgentPulseGlow {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55); }
+      50% { transform: scale(1.03); box-shadow: 0 0 0 8px rgba(220, 38, 38, 0); }
+    }
+    .preorder-urgent-pulse {
+      animation: urgentPulseGlow 1.6s ease-in-out infinite;
+    }
+    .preorder-card-distinct {
+      background: linear-gradient(135deg, #faf5ff 0%, #f3e8ff 100%);
+      border: 2px solid #9333ea;
+      border-left-width: 8px;
+      border-left-color: #6b21a8;
+      box-shadow: 0 4px 14px rgba(107, 33, 168, 0.14);
+    }
+
+    /* Marketplace Featured Ads Smooth CSS Animations */
+    @keyframes adShimmerSweep {
+      0% { transform: translateX(-140%) skewX(-18deg); }
+      50%, 100% { transform: translateX(270%) skewX(-18deg); }
+    }
+    @keyframes adGradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    @keyframes adArrowNudge {
+      0%, 100% { transform: translateX(0); }
+      50% { transform: translateX(4px); }
+    }
+    @keyframes adBadgePop {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.07); }
+    }
+    .featured-ad-card {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(125deg, #581c87, #c2410c, #d97706, #7e22ce);
+      background-size: 260% 260%;
+      animation: adGradientShift 7s ease infinite;
+      box-shadow: 0 6px 20px rgba(194, 65, 12, 0.22), 0 0 0 1px rgba(251, 191, 36, 0.45);
+      transition: transform 0.25s ease, box-shadow 0.25s ease, opacity 0.25s ease;
+    }
+    .featured-ad-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 26px rgba(147, 51, 234, 0.34), 0 0 0 2px rgba(253, 224, 71, 0.9);
+    }
+    .featured-ad-card.ad-spotlight {
+      box-shadow: 0 10px 28px rgba(217, 119, 6, 0.38), 0 0 0 2.5px #fde047;
+    }
+    .featured-ad-card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 42%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.30), transparent);
+      pointer-events: none;
+      animation: adShimmerSweep 4.2s ease-in-out infinite;
+    }
+    .featured-ad-badge-pulse {
+      animation: adBadgePop 2s ease-in-out infinite;
+    }
+    .featured-ad-arrow {
+      display: inline-block;
+      animation: adArrowNudge 1.4s ease-in-out infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .preorder-urgent-pulse,
+      .featured-ad-card,
+      .featured-ad-card::after,
+      .featured-ad-badge-pulse,
+      .featured-ad-arrow {
+        animation: none !important;
+      }
+    }
+
     /* Print Styles for TAX INVOICE, KOT, Rider Payout & Batch Sheet */
     #print-receipt-area, #print-batch-sheet-area { display: none; }
     @media print {
@@ -109,7 +204,7 @@
             <span class="text-amber-400 text-sm">🛡️</span>
             <h2 class="font-black text-xs sm:text-sm tracking-wide text-amber-400 uppercase">Super Admin Master Registry, Billing, Reviews & Ad Control</h2>
           </div>
-          <p class="text-[11px] text-stone-400">Outlet-wise Commission %, Reg Fee ₹1500, Dine-In / Waiter / Photo Upload Locks, Reviews Moderation, Clear Test Txns & Dynamic Ad Rate Card.</p>
+          <p class="text-[11px] text-stone-400">Outlet-wise Commission %, Reg Fee ₹1500, Prepaid Wallet, Dine-In / Waiter / Photo Upload Locks, Reviews Moderation, Clear Test Txns & Dynamic Ad Rate Card.</p>
         </div>
         <div class="flex items-center gap-2">
           <button type="button" onclick="toggleSuperAdminCompact()" id="btn-sa-minimize" class="px-2.5 py-1.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-bold">🔼 Minimize</button>
@@ -148,55 +243,82 @@
               </span>
             </div>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
-            <input id="sa-pkg-name" type="text" placeholder="Package Name (e.g., Holi Ad 7 Days)" class="px-2.5 py-1.5 rounded-xl bg-stone-950 border border-stone-700 text-white" />
-            <select id="sa-pkg-type" class="px-2.5 py-1.5 rounded-xl bg-stone-950 border border-stone-700 text-white font-bold">
-              <option value="COMBO">Combo (Ad + Pre-Order)</option>
-              <option value="AD_STRIP">Featured Ad Strip Only</option>
-              <option value="PREORDER">Pre-Order Event Only</option>
-            </select>
-            <input id="sa-pkg-days" type="number" min="1" value="7" placeholder="Days" class="px-2.5 py-1.5 rounded-xl bg-stone-950 border border-stone-700 text-white" />
-            <input id="sa-pkg-fee" type="number" min="0" placeholder="Fee ₹ *" class="px-2.5 py-1.5 rounded-xl bg-stone-950 border border-stone-700 text-white" />
-            <button type="button" onclick="addSaRatePackage()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold">+ Add Package</button>
+          <div class="grid grid-cols-1 sm:grid-cols-5 gap-2 items-end">
+            <div>
+              <label class="field-lbl-dark" for="sa-pkg-name">Package Name *</label>
+              <input id="sa-pkg-name" type="text" placeholder="e.g., Holi Ad 7 Days" class="w-full px-2.5 py-1.5 rounded-xl bg-stone-950 border border-stone-700 text-white" />
+            </div>
+            <div>
+              <label class="field-lbl-dark" for="sa-pkg-type">Package Type</label>
+              <select id="sa-pkg-type" class="w-full px-2.5 py-1.5 rounded-xl bg-stone-950 border border-stone-700 text-white font-bold">
+                <option value="COMBO">Combo (Ad + Pre-Order)</option>
+                <option value="AD_STRIP">Featured Ad Strip Only</option>
+                <option value="PREORDER">Pre-Order Event Only</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-lbl-dark" for="sa-pkg-days">Validity (Days)</label>
+              <input id="sa-pkg-days" type="number" min="1" value="7" class="w-full px-2.5 py-1.5 rounded-xl bg-stone-950 border border-stone-700 text-white" />
+            </div>
+            <div>
+              <label class="field-lbl-dark" for="sa-pkg-fee">Package Fee (₹) *</label>
+              <input id="sa-pkg-fee" type="number" min="0" placeholder="e.g., 399" class="w-full px-2.5 py-1.5 rounded-xl bg-stone-950 border border-stone-700 text-white" />
+            </div>
+            <button type="button" onclick="addSaRatePackage()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold h-[34px]">+ Add Package</button>
           </div>
           <div id="sa-rate-packages-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
           <div class="pt-2 border-t border-stone-800 space-y-1.5">
-            <p class="font-bold text-stone-300 text-[11px]">🧾 Ad & Pre-Order Billing Snapshot Ledger (Rate बदलल्यावरही जुन्या नोंदी सुरक्षित राहतात)</p>
+            <p class="font-bold text-stone-300 text-[11px]">🧾 Ad & Pre-Order Billing Snapshot Ledger</p>
             <div id="sa-ad-ledger-list" class="space-y-1 max-h-36 overflow-y-auto text-[11px]"></div>
           </div>
         </div>
 
-        <!-- Register New Outlet -->
-        <div class="grid grid-cols-1 sm:grid-cols-6 gap-2 text-xs">
-          <input id="sa-new-name" type="text" placeholder="New Outlet Name *" class="sm:col-span-2 px-3 py-2 rounded-xl bg-stone-900 border border-stone-700 text-white placeholder-stone-500" />
-          <input id="sa-new-city" type="text" value="Dahanu" placeholder="City / Locality" class="px-3 py-2 rounded-xl bg-stone-900 border border-stone-700 text-white placeholder-stone-500" />
-          <input id="sa-new-phone" type="tel" placeholder="Phone (+91...)" class="px-3 py-2 rounded-xl bg-stone-900 border border-stone-700 text-white placeholder-stone-500" />
-          <div class="flex gap-1.5">
-            <input id="sa-new-regfee" type="number" value="1500" title="Joining Reg Fee ₹" placeholder="Reg ₹" class="w-1/2 px-2 py-2 rounded-xl bg-stone-900 border border-stone-700 text-amber-300 font-bold" />
-            <input id="sa-new-commpct" type="number" step="0.5" value="4" title="Commission %" placeholder="%" class="w-1/2 px-2 py-2 rounded-xl bg-stone-900 border border-stone-700 text-emerald-300 font-bold" />
+        <!-- Register New Outlet (With Explicit English Labels) -->
+        <div class="grid grid-cols-1 sm:grid-cols-6 gap-2 text-xs items-end">
+          <div class="sm:col-span-2">
+            <label class="field-lbl-dark" for="sa-new-name">New Outlet Name *</label>
+            <input id="sa-new-name" type="text" placeholder="e.g., Annapurna Home Kitchen" class="w-full px-3 py-2 rounded-xl bg-stone-900 border border-stone-700 text-white placeholder-stone-500" />
           </div>
-          <button type="button" onclick="createNewClientOutlet()" class="px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-extrabold shadow-sm">+ Create Outlet</button>
+          <div>
+            <label class="field-lbl-dark" for="sa-new-city">City / Locality</label>
+            <input id="sa-new-city" type="text" value="Dahanu" placeholder="City" class="w-full px-3 py-2 rounded-xl bg-stone-900 border border-stone-700 text-white placeholder-stone-500" />
+          </div>
+          <div>
+            <label class="field-lbl-dark" for="sa-new-phone">Contact Phone</label>
+            <input id="sa-new-phone" type="tel" placeholder="+91..." class="w-full px-3 py-2 rounded-xl bg-stone-900 border border-stone-700 text-white placeholder-stone-500" />
+          </div>
+          <div class="flex gap-1.5">
+            <div class="w-1/2">
+              <label class="field-lbl-dark" for="sa-new-regfee">Reg Fee (₹)</label>
+              <input id="sa-new-regfee" type="number" value="1500" class="w-full px-2 py-2 rounded-xl bg-stone-900 border border-stone-700 text-amber-300 font-bold" />
+            </div>
+            <div class="w-1/2">
+              <label class="field-lbl-dark" for="sa-new-commpct">Comm (%)</label>
+              <input id="sa-new-commpct" type="number" step="0.5" value="4" class="w-full px-2 py-2 rounded-xl bg-stone-900 border border-stone-700 text-emerald-300 font-bold" />
+            </div>
+          </div>
+          <button type="button" onclick="createNewClientOutlet()" class="px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-extrabold shadow-sm h-[36px]">+ Create Outlet</button>
         </div>
 
         <!-- Branding & Security Recovery Controls -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 items-end text-xs">
           <div>
-            <label class="block text-[10px] font-bold text-amber-300 mb-1">🏷️ Marketplace Brand Name:</label>
+            <label class="block text-[10px] font-bold text-amber-300 mb-1" for="sa-brand-name-input">🏷️ Marketplace Brand Name</label>
             <input id="sa-brand-name-input" type="text" oninput="saveSuperAdminBranding()" class="w-full px-3 py-1.5 rounded-xl bg-stone-900 border border-stone-700 font-bold text-white" />
           </div>
           <div>
-            <label class="block text-[10px] font-bold text-amber-300 mb-1">📣 Hero Banner Heading:</label>
+            <label class="block text-[10px] font-bold text-amber-300 mb-1" for="sa-hero-title-input">📣 Hero Banner Heading</label>
             <input id="sa-hero-title-input" type="text" oninput="saveSuperAdminBranding()" class="w-full px-3 py-1.5 rounded-xl bg-stone-900 border border-stone-700 font-bold text-white" />
           </div>
           <div>
-            <label class="block text-[10px] font-bold text-sky-300 mb-1">🌐 Customer Marketplace URL:</label>
+            <label class="block text-[10px] font-bold text-sky-300 mb-1" for="sa-site-url-input">🌐 Customer Marketplace URL</label>
             <div class="flex gap-1.5">
               <input id="sa-site-url-input" type="text" readonly class="w-full px-2.5 py-1.5 rounded-xl bg-stone-900 border border-stone-700 text-[11px] text-stone-300" />
               <button type="button" onclick="copyTextValue(document.getElementById('sa-site-url-input').value, 'Marketplace URL copied!')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold shrink-0">Copy</button>
             </div>
           </div>
           <div>
-            <label class="block text-[10px] font-bold text-amber-300 mb-1">🔐 Super Admin PIN:</label>
+            <label class="block text-[10px] font-bold text-amber-300 mb-1" for="sa-pin-input">🔐 Super Admin PIN</label>
             <div class="flex gap-1.5">
               <input id="sa-pin-input" type="password" maxlength="10" oninput="updateSuperAdminPin(this.value)" class="w-full px-3 py-1.5 rounded-xl bg-stone-900 border border-stone-700 font-bold text-white tracking-widest" />
               <button type="button" onclick="toggleInputPasswordVisibility('sa-pin-input')" class="px-2.5 py-1.5 rounded-xl bg-stone-800 hover:bg-stone-700">👁️</button>
@@ -207,17 +329,17 @@
         <!-- Recovery Key Row -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 p-2.5 rounded-2xl bg-stone-900 border border-stone-800 text-xs items-end">
           <div>
-            <label class="block text-[10px] font-bold text-emerald-300 mb-1">🔑 SA Recovery Key (PIN विसरल्यास):</label>
+            <label class="block text-[10px] font-bold text-emerald-300 mb-1" for="sa-recovery-key-input">🔑 SA Recovery Key (PIN विसरल्यास)</label>
             <div class="flex gap-1.5">
               <input id="sa-recovery-key-input" type="password" placeholder="Set secret key (min 4 chars)" class="w-full px-2.5 py-1.5 rounded-xl bg-stone-950 border border-stone-700 text-white" />
               <button type="button" onclick="toggleInputPasswordVisibility('sa-recovery-key-input')" class="px-2 py-1.5 rounded-xl bg-stone-800 hover:bg-stone-700">👁️</button>
             </div>
           </div>
           <div>
-            <label class="block text-[10px] font-bold text-stone-400 mb-1">📧 Recovery Email (संदर्भासाठी):</label>
+            <label class="block text-[10px] font-bold text-stone-400 mb-1" for="sa-recovery-email-input">📧 Recovery Email (Reference)</label>
             <input id="sa-recovery-email-input" type="email" placeholder="admin@example.com (Optional)" class="w-full px-2.5 py-1.5 rounded-xl bg-stone-950 border border-stone-700 text-white" />
           </div>
-          <button type="button" onclick="saveSaRecoverySettings()" class="py-1.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold">💾 Save Recovery Key</button>
+          <button type="button" onclick="saveSaRecoverySettings()" class="py-1.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold h-[34px]">💾 Save Recovery Key</button>
         </div>
 
         <!-- Registered Outlets Grid -->
@@ -258,13 +380,25 @@
         </div>
       </div>
 
-      <!-- Paid Featured Ads / Pre-Order Strip (Option B: Below Search & Above Outlets) -->
-      <div id="mp-featured-ads-strip" class="hidden space-y-2">
+      <!-- Animated Paid Featured Ads / Pre-Order Strip (Auto-Carousel on Mobile + Spotlight Glow on Desktop) -->
+      <div id="mp-featured-ads-strip" class="hidden space-y-2" onmouseenter="pauseFeaturedAdCarousel()" onmouseleave="resumeFeaturedAdCarousel()" ontouchstart="pauseFeaturedAdCarousel()" ontouchend="resumeFeaturedAdCarousel()">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h3 class="font-black text-xs sm:text-sm text-orange-800 uppercase tracking-wide">📣 Featured Specials & Pre-Order Events</h3>
-          <span id="mp-featured-demo-note" class="hidden px-2 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-[10px] font-extrabold">DEMO PREVIEW • Super Admin मधून बदलता किंवा बंद करता येते</span>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h3 class="font-black text-xs sm:text-sm text-orange-800 uppercase tracking-wide flex items-center gap-1.5">
+              <span class="inline-block w-2 h-2 rounded-full bg-orange-600 animate-ping"></span>
+              <span>📣 Featured Specials & Pre-Order Events</span>
+            </h3>
+            <span id="mp-featured-demo-note" class="hidden px-2 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-[10px] font-extrabold">DEMO PREVIEW • Super Admin मधून बदलता किंवा बंद करता येते</span>
+          </div>
+          <div id="mp-featured-ads-controls" class="hidden flex items-center gap-1.5">
+            <button type="button" onclick="stepFeaturedAdCarousel(-1)" aria-label="Previous Ad" class="w-7 h-7 rounded-full bg-white border border-orange-300 text-orange-800 font-black text-xs hover:bg-orange-50 shadow-sm">‹</button>
+            <div id="mp-featured-ads-dots" class="flex items-center gap-1"></div>
+            <button type="button" onclick="stepFeaturedAdCarousel(1)" aria-label="Next Ad" class="w-7 h-7 rounded-full bg-white border border-orange-300 text-orange-800 font-black text-xs hover:bg-orange-50 shadow-sm">›</button>
+          </div>
         </div>
-        <div id="mp-featured-ads-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+        <div id="mp-featured-ads-viewport" class="overflow-hidden rounded-2xl">
+          <div id="mp-featured-ads-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+        </div>
       </div>
 
       <!-- Marketplace Google Map -->
@@ -414,14 +548,16 @@
 
             <!-- Delivery Address + SEPARATE GPS Google Map Link Below Address -->
             <div id="delivery-address-box" class="hidden space-y-2 p-3 rounded-2xl bg-stone-50 border border-stone-200">
-              <label class="block text-[10px] font-extrabold text-stone-600">Complete Delivery Address (पत्ता):</label>
-              <textarea id="cust-delivery-address" rows="2" oninput="saveCustomerProfileDraft()" placeholder="Enter flat/house no., building, landmark & area..." class="w-full px-3 py-2 rounded-xl border border-stone-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-orange-500"></textarea>
+              <div>
+                <label class="field-lbl" for="cust-delivery-address">Complete Delivery Address *</label>
+                <textarea id="cust-delivery-address" rows="2" oninput="saveCustomerProfileDraft()" placeholder="Flat / house no., building, landmark & area..." class="w-full px-3 py-2 rounded-xl border border-stone-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-orange-500"></textarea>
+              </div>
               <button type="button" onclick="detectCustomerDeliveryGps()" class="w-full py-2 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold flex items-center justify-center gap-1.5">
                 <span>📍 Deliver at My Current GPS Location</span>
               </button>
               <div id="cust-gps-link-wrap" class="space-y-1 pt-1">
                 <div class="flex items-center justify-between gap-2 text-[10px] font-bold text-stone-600">
-                  <span>🗺️ Google Map GPS Link (पत्त्याखाली वेगळी लिंक):</span>
+                  <label for="cust-gps-link-input">🗺️ Google Map GPS Link (Separate from Address)</label>
                   <div class="flex items-center gap-1.5">
                     <a id="cust-gps-open-link" href="#" target="_blank" rel="noopener" class="hidden px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-extrabold hover:underline">Open</a>
                     <button id="cust-gps-remove-btn" type="button" onclick="clearCustomerGpsLink()" class="hidden px-2 py-0.5 rounded bg-red-100 text-red-700 font-extrabold">✕ Remove</button>
@@ -432,7 +568,7 @@
             </div>
 
             <div id="dinein-table-box" class="hidden space-y-1">
-              <p class="text-[10px] font-bold text-emerald-700">🍽️ Table Order (₹0 Packing • ₹0 Delivery)</p>
+              <label class="field-lbl text-emerald-800" for="cust-table-select">Select Dining Table (₹0 Packing • ₹0 Delivery)</label>
               <select id="cust-table-select" onchange="recalculateCartTotals()" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-xs font-bold bg-white"></select>
             </div>
           </div>
@@ -444,8 +580,14 @@
               <button type="button" onclick="clearSavedCustomerProfile()" class="text-[10px] font-bold text-stone-400 hover:text-red-600 underline">Clear Saved Details</button>
             </div>
             <div class="grid grid-cols-2 gap-2">
-              <input id="cust-name" type="text" oninput="saveCustomerProfileDraft()" placeholder="Your Full Name *" class="px-3 py-2 rounded-xl border border-stone-200 text-xs font-medium" />
-              <input id="cust-phone" type="tel" maxlength="10" oninput="saveCustomerProfileDraft();recalculateCartTotals()" placeholder="10-Digit Mobile *" class="px-3 py-2 rounded-xl border border-stone-200 text-xs font-medium" />
+              <div>
+                <label class="field-lbl" for="cust-name">Full Name *</label>
+                <input id="cust-name" type="text" oninput="saveCustomerProfileDraft()" placeholder="Your Full Name" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-xs font-medium" />
+              </div>
+              <div>
+                <label class="field-lbl" for="cust-phone">Mobile Number (10-digit) *</label>
+                <input id="cust-phone" type="tel" maxlength="10" oninput="saveCustomerProfileDraft();recalculateCartTotals()" placeholder="10-Digit Mobile" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-xs font-medium" />
+              </div>
             </div>
             <p id="cust-dinein-optional-note" class="hidden text-[10px] font-semibold text-sky-800 bg-sky-50 border border-sky-200 rounded-xl px-2.5 py-1.5">ℹ️ Dine-In मध्ये नाव/मोबाईल ऐच्छिक आहे (बिल ट्रॅक व टेबल डिपॉझिट अ‍ॅडजस्ट करण्यासाठी मोबाईल उपयुक्त ठरतो).</p>
 
@@ -479,7 +621,10 @@
                 <button id="btn-cust-show-qr" type="button" onclick="openPaymentQrModal('CART')" class="py-2 px-3 rounded-xl bg-stone-900 hover:bg-stone-800 text-amber-300 text-[11px] font-extrabold">📷 Show QR</button>
                 <button type="button" onclick="copyTextValue(cleanUpiId(settings.upiId), 'UPI ID copied!')" class="py-2 px-2.5 rounded-xl bg-white border border-emerald-300 text-emerald-900 text-[11px] font-extrabold">📋 Copy</button>
               </div>
-              <input id="cust-utr-input" type="text" maxlength="20" placeholder="Enter 8–12 Digit UPI UTR / Ref No. *" class="w-full px-3 py-2 rounded-xl border border-emerald-300 bg-white text-xs font-mono" />
+              <div>
+                <label class="field-lbl text-emerald-900" for="cust-utr-input">UPI UTR / Transaction Ref No. (8–12 digits) *</label>
+                <input id="cust-utr-input" type="text" maxlength="20" placeholder="e.g., 435678901234" class="w-full px-3 py-2 rounded-xl border border-emerald-300 bg-white text-xs font-mono" />
+              </div>
             </div>
           </div>
 
@@ -543,10 +688,11 @@
         <button id="own-tab-settings" type="button" onclick="switchOwnerTab('settings')" class="px-3.5 py-2 rounded-2xl bg-white border border-stone-200 text-stone-700 text-xs font-extrabold">⚙️ Settings</button>
       </div>
 
-      <!-- OWNER PANEL: LIVE ORDERS -->
+      <!-- OWNER PANEL: LIVE ORDERS (WITH SPECIAL PRE-ORDERS FILTER!) -->
       <div id="owner-panel-orders" class="space-y-3">
         <div class="flex flex-wrap items-center gap-2 text-xs">
           <button type="button" id="ofilt-ALL" onclick="ownerOrderFilter='ALL';renderOwnerLiveOrders()" class="px-3 py-1.5 rounded-xl bg-stone-900 text-white font-extrabold">All</button>
+          <button type="button" id="ofilt-PREORDER" onclick="ownerOrderFilter='PREORDER';renderOwnerLiveOrders()" class="px-3 py-1.5 rounded-xl bg-purple-100 border border-purple-400 text-purple-900 font-extrabold">📅 Special Pre-Orders</button>
           <button type="button" id="ofilt-NEW" onclick="ownerOrderFilter='NEW';renderOwnerLiveOrders()" class="px-3 py-1.5 rounded-xl bg-white border border-amber-300 text-amber-900 font-extrabold">⏳ Approval Needed</button>
           <button type="button" id="ofilt-PREPARING" onclick="ownerOrderFilter='PREPARING';renderOwnerLiveOrders()" class="px-3 py-1.5 rounded-xl bg-white border border-orange-300 text-orange-900 font-extrabold">👨‍🍳 In Kitchen</button>
           <button type="button" id="ofilt-READY" onclick="ownerOrderFilter='READY';renderOwnerLiveOrders()" class="px-3 py-1.5 rounded-xl bg-white border border-blue-300 text-blue-900 font-extrabold">🔔 Ready</button>
@@ -581,23 +727,36 @@
           <h3 class="font-black text-sm text-stone-900">Current Walk-In Bill</h3>
           <div id="pos-cart-list" class="space-y-2 max-h-56 overflow-y-auto text-xs"></div>
           <div class="grid grid-cols-2 gap-2 text-xs">
-            <input id="pos-cust-name" type="text" placeholder="Customer Name (Optional)" class="px-3 py-2 rounded-xl border border-stone-200" />
-            <input id="pos-cust-phone" type="tel" maxlength="10" placeholder="Mobile (Optional)" class="px-3 py-2 rounded-xl border border-stone-200" />
+            <div>
+              <label class="field-lbl" for="pos-cust-name">Customer Name (Optional)</label>
+              <input id="pos-cust-name" type="text" placeholder="Walk-In Guest" class="w-full px-3 py-2 rounded-xl border border-stone-200" />
+            </div>
+            <div>
+              <label class="field-lbl" for="pos-cust-phone">Mobile (Optional)</label>
+              <input id="pos-cust-phone" type="tel" maxlength="10" placeholder="10-Digit Mobile" class="w-full px-3 py-2 rounded-xl border border-stone-200" />
+            </div>
           </div>
           <div class="grid grid-cols-2 gap-2 text-xs">
-            <select id="pos-order-type" onchange="document.getElementById('pos-table-wrap').classList.toggle('hidden', this.value!=='DINEIN')" class="px-3 py-2 rounded-xl border border-stone-200 font-bold">
-              <option value="PICKUP">🛍️ Counter Parcel</option>
-              <option value="DINEIN">🍽️ Dine-In Table</option>
-            </select>
-            <select id="pos-pay-mode" class="px-3 py-2 rounded-xl border border-stone-200 font-bold">
-              <option value="CASH">💵 Cash</option>
-              <option value="UPI">📲 UPI</option>
-              <option value="CARD">💳 Card</option>
-              <option value="PENDING_CASH">⏳ Pay Later (Table)</option>
-            </select>
+            <div>
+              <label class="field-lbl" for="pos-order-type">Order Type</label>
+              <select id="pos-order-type" onchange="document.getElementById('pos-table-wrap').classList.toggle('hidden', this.value!=='DINEIN')" class="w-full px-3 py-2 rounded-xl border border-stone-200 font-bold bg-white">
+                <option value="PICKUP">🛍️ Counter Parcel</option>
+                <option value="DINEIN">🍽️ Dine-In Table</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-lbl" for="pos-pay-mode">Payment Mode</label>
+              <select id="pos-pay-mode" class="w-full px-3 py-2 rounded-xl border border-stone-200 font-bold bg-white">
+                <option value="CASH">💵 Cash</option>
+                <option value="UPI">📲 UPI</option>
+                <option value="CARD">💳 Card</option>
+                <option value="PENDING_CASH">⏳ Pay Later (Table)</option>
+              </select>
+            </div>
           </div>
           <div id="pos-table-wrap" class="hidden">
-            <select id="pos-table-select" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-xs font-bold"></select>
+            <label class="field-lbl" for="pos-table-select">Select Table</label>
+            <select id="pos-table-select" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-xs font-bold bg-white"></select>
           </div>
           <div class="p-3 rounded-2xl bg-stone-900 text-white flex justify-between items-center">
             <span class="text-xs font-bold">Total Payable (Incl. GST)</span>
@@ -607,29 +766,49 @@
         </div>
       </div>
 
-      <!-- OWNER PANEL: PRE-ORDER SPECIAL EVENTS -->
+      <!-- OWNER PANEL: PRE-ORDER SPECIAL EVENTS (UNIFIED SELECTABLE DATETIME-LOCAL + ENGLISH LABELS!) -->
       <div id="owner-panel-preorders" class="hidden space-y-4">
         <div class="soft-card rounded-3xl p-4 space-y-3 text-xs">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 pb-2">
             <div>
               <h3 class="font-black text-sm text-purple-900">📅 Create Special Occasion / Pre-Order Event</h3>
-              <p class="text-[11px] text-stone-500">होळी पुरणपोळी, संकष्टी उपवास, गुजराती उंधियो इत्यादी बॅच प्री-ऑर्डरसाठी.</p>
+              <p class="text-[11px] text-stone-500">होळी पुरणपोळी, संकष्टी उपवास, गुजराती उंधियो, डिंक लाडू इत्यादी बॅच प्री-ऑर्डरसाठी.</p>
             </div>
             <span id="owner-po-plan-badge" class="px-2.5 py-1 rounded-full bg-purple-100 text-purple-900 font-extrabold text-[10px]">Pre-Order Plan Active</span>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
-            <input id="po-title" type="text" placeholder="Event Title (e.g., Sunday Gujarati Undhiyo) *" class="sm:col-span-2 px-3 py-2 rounded-xl border border-stone-200" />
-            <input id="po-delivery-date" type="date" title="Delivery / Pickup Date" class="px-3 py-2 rounded-xl border border-stone-200 font-bold" />
-            <input id="po-slot" type="text" value="11:00 AM - 2:00 PM" placeholder="Time Slot" class="px-3 py-2 rounded-xl border border-stone-200" />
-            <input id="po-cutoff" type="datetime-local" title="Order Cutoff Date & Time" class="sm:col-span-2 px-3 py-2 rounded-xl border border-stone-200 font-bold" />
-            <input id="po-max-qty" type="number" min="1" value="30" placeholder="Max Batch Qty" class="px-3 py-2 rounded-xl border border-stone-200" />
-            <select id="po-pay-rule" class="px-3 py-2 rounded-xl border border-stone-200 font-bold">
-              <option value="PART">Advance Part-Pay (%)</option>
-              <option value="UPI_FULL">100% Online UPI Only</option>
-              <option value="ANY">UPI / Cash Allowed</option>
-            </select>
-            <input id="po-variants" type="text" value="250g:160, 500g:300, 1kg:580" placeholder="Variants (e.g., 250g:160, 500g:300)" class="sm:col-span-3 px-3 py-2 rounded-xl border border-stone-200 font-mono" />
-            <button type="button" onclick="addOwnerPreOrderEvent()" class="px-4 py-2 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-extrabold">+ Publish Event</button>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+            <div class="sm:col-span-2">
+              <label class="field-lbl text-purple-900" for="po-title">Event / Dish Title *</label>
+              <input id="po-title" type="text" placeholder="e.g., Special Dink Laddu in Pure Ghee" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white font-semibold" />
+            </div>
+            <div>
+              <label class="field-lbl text-purple-900" for="po-delivery-dt">Delivery / Pickup Date & Time *</label>
+              <input id="po-delivery-dt" type="datetime-local" class="w-full px-3 py-2 rounded-xl border border-purple-300 bg-purple-50/40 font-bold" />
+            </div>
+            <div>
+              <label class="field-lbl text-red-700" for="po-cutoff-dt">Order Cutoff Date & Time * (Before Delivery)</label>
+              <input id="po-cutoff-dt" type="datetime-local" class="w-full px-3 py-2 rounded-xl border border-red-300 bg-red-50/40 font-bold" />
+            </div>
+            <div>
+              <label class="field-lbl" for="po-max-qty">Max Batch Quantity *</label>
+              <input id="po-max-qty" type="number" min="1" value="30" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white font-bold" />
+            </div>
+            <div>
+              <label class="field-lbl" for="po-pay-rule">Payment Rule *</label>
+              <select id="po-pay-rule" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white font-bold">
+                <option value="PART">Advance Part-Pay (%)</option>
+                <option value="UPI_FULL">100% Online UPI Only</option>
+                <option value="ANY">UPI / Cash Allowed</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="field-lbl text-emerald-800" for="po-variants">Pack Variants & Prices * (Format: PackName:Price, comma separated)</label>
+              <input id="po-variants" type="text" value="250g:160, 500g:300, 1kg:580" placeholder="e.g., 10 Pc Pkt:400, 20 Pc Pkt:780" class="w-full px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50/40 font-mono font-bold" />
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <p class="text-[10px] text-stone-500 font-semibold">💡 Example: Write <strong>10 Pc Pkt:400</strong> (colon + price ₹ is required). Cutoff must be earlier than Delivery Date & Time.</p>
+            <button type="button" onclick="addOwnerPreOrderEvent()" class="px-5 py-2.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-extrabold shrink-0">+ Publish Pre-Order Event</button>
           </div>
         </div>
         <div id="owner-preorder-events-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
@@ -641,11 +820,11 @@
               <button type="button" onclick="exportBatchSummaryCsv()" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-extrabold">📥 Export CSV</button>
             </div>
           </div>
-          <div id="owner-preorder-orders-list" class="space-y-2"></div>
+          <div id="owner-preorder-orders-list" class="space-y-2.5"></div>
         </div>
       </div>
 
-      <!-- OWNER PANEL: MENU & STOCK -->
+      <!-- OWNER PANEL: MENU & STOCK (WITH ENGLISH LABELS) -->
       <div id="owner-panel-menu" class="hidden space-y-4">
         <div class="soft-card rounded-3xl p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-stone-100">
@@ -702,80 +881,116 @@
           </div>
 
           <!-- Offers Summary & Announcement -->
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 p-3 rounded-2xl bg-amber-50/70 border border-amber-200 text-xs items-center">
-            <div id="owner-menu-active-offers-strip" class="lg:col-span-6 flex items-center gap-1.5 flex-wrap"></div>
-            <div class="lg:col-span-6 flex items-center gap-2 flex-wrap sm:flex-nowrap">
-              <input id="owner-customer-message-input" type="text" placeholder="📢 ग्राहकांसाठी विशेष मेसेज / आजचा स्पेशल..." class="flex-1 min-w-[160px] px-3 py-2 rounded-xl border border-amber-300 bg-white font-semibold" />
-              <button type="button" onclick="saveOwnerCustomerMessage()" class="px-3 py-2 rounded-xl bg-stone-900 text-white font-extrabold shrink-0">💾 Save</button>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 p-3 rounded-2xl bg-amber-50/70 border border-amber-200 text-xs items-end">
+            <div id="owner-menu-active-offers-strip" class="lg:col-span-6 flex items-center gap-1.5 flex-wrap pb-1"></div>
+            <div class="lg:col-span-6 flex items-end gap-2 flex-wrap sm:flex-nowrap">
+              <div class="flex-1 min-w-[160px]">
+                <label class="field-lbl text-amber-950" for="owner-customer-message-input">Store Announcement / Today's Special Message</label>
+                <input id="owner-customer-message-input" type="text" placeholder="📢 ग्राहकांसाठी विशेष मेसेज / आजचा स्पेशल..." class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white font-semibold" />
+              </div>
+              <button type="button" onclick="saveOwnerCustomerMessage()" class="px-3 py-2 rounded-xl bg-stone-900 text-white font-extrabold shrink-0 h-[34px]">💾 Save</button>
             </div>
           </div>
 
-          <!-- Add New Dish Form (with GST %) -->
-          <div class="grid grid-cols-2 sm:grid-cols-8 gap-2 text-xs">
-            <input id="new-dish-name" type="text" placeholder="Dish Name (English) *" class="col-span-2 sm:col-span-2 px-3 py-2 rounded-xl border border-stone-200" />
-            <input id="new-dish-marathi" type="text" placeholder="मराठी नाव" class="px-3 py-2 rounded-xl border border-stone-200" />
-            <input id="new-dish-cat" type="text" value="Main Course Meals" placeholder="Category" class="px-3 py-2 rounded-xl border border-stone-200" />
-            <select id="new-dish-diet" class="px-2 py-2 rounded-xl border border-stone-200 font-bold">
-              <option value="VEG">🟢 Veg</option>
-              <option value="NONVEG">🔴 Non-Veg</option>
-            </select>
-            <input id="new-dish-price" type="number" placeholder="Price ₹ *" class="px-2.5 py-2 rounded-xl border border-stone-200" />
-            <div class="flex gap-1">
-              <input id="new-dish-packing" type="number" value="10" title="Packing ₹" placeholder="Pack" class="w-1/2 px-1.5 py-2 rounded-xl border border-stone-200" />
-              <select id="new-dish-gst" title="GST %" class="w-1/2 px-1 py-2 rounded-xl border border-stone-200 font-bold">
-                <option value="0">0%</option>
-                <option value="5" selected>5%</option>
-                <option value="12">12%</option>
-                <option value="18">18%</option>
-                <option value="28">28%</option>
+          <!-- Add New Dish Form (Explicit English Labels + GST %) -->
+          <div class="grid grid-cols-2 sm:grid-cols-8 gap-2 text-xs items-end pt-1">
+            <div class="col-span-2 sm:col-span-2">
+              <label class="field-lbl" for="new-dish-name">Dish Name (English) *</label>
+              <input id="new-dish-name" type="text" placeholder="e.g., Paneer Tikka" class="w-full px-3 py-2 rounded-xl border border-stone-200" />
+            </div>
+            <div>
+              <label class="field-lbl" for="new-dish-marathi">Marathi Name</label>
+              <input id="new-dish-marathi" type="text" placeholder="मराठी नाव" class="w-full px-3 py-2 rounded-xl border border-stone-200" />
+            </div>
+            <div>
+              <label class="field-lbl" for="new-dish-cat">Category</label>
+              <input id="new-dish-cat" type="text" value="Main Course Meals" class="w-full px-3 py-2 rounded-xl border border-stone-200" />
+            </div>
+            <div>
+              <label class="field-lbl" for="new-dish-diet">Diet Type</label>
+              <select id="new-dish-diet" class="w-full px-2 py-2 rounded-xl border border-stone-200 font-bold bg-white">
+                <option value="VEG">🟢 Veg</option>
+                <option value="NONVEG">🔴 Non-Veg</option>
               </select>
             </div>
-            <button type="button" onclick="addNewMenuDish()" class="col-span-2 sm:col-span-1 px-3 py-2 rounded-xl bg-orange-600 text-white font-extrabold">+ Add</button>
+            <div>
+              <label class="field-lbl" for="new-dish-price">Price (₹) *</label>
+              <input id="new-dish-price" type="number" placeholder="0" class="w-full px-2.5 py-2 rounded-xl border border-stone-200" />
+            </div>
+            <div class="flex gap-1">
+              <div class="w-1/2">
+                <label class="field-lbl" for="new-dish-packing">Packing ₹</label>
+                <input id="new-dish-packing" type="number" value="10" class="w-full px-1.5 py-2 rounded-xl border border-stone-200" />
+              </div>
+              <div class="w-1/2">
+                <label class="field-lbl" for="new-dish-gst">GST %</label>
+                <select id="new-dish-gst" class="w-full px-1 py-2 rounded-xl border border-stone-200 font-bold bg-white">
+                  <option value="0">0%</option>
+                  <option value="5" selected>5%</option>
+                  <option value="12">12%</option>
+                  <option value="18">18%</option>
+                  <option value="28">28%</option>
+                </select>
+              </div>
+            </div>
+            <button type="button" onclick="addNewMenuDish()" class="col-span-2 sm:col-span-1 px-3 py-2 rounded-xl bg-orange-600 text-white font-extrabold h-[34px]">+ Add Dish</button>
           </div>
         </div>
         <div id="owner-menu-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
       </div>
 
-      <!-- OWNER PANEL: OFFERS / SCHEMES (WITH EDIT OPTION!) -->
+      <!-- OWNER PANEL: OFFERS / SCHEMES (WITH ENGLISH LABELS & EDIT OPTION!) -->
       <div id="owner-panel-schemes" class="hidden space-y-4">
         <div class="soft-card rounded-3xl p-4 space-y-3 text-xs">
           <div class="flex items-center justify-between">
             <h3 id="scheme-form-heading" class="font-black text-sm text-stone-900">🎁 Promotional Schemes & Offers</h3>
             <button id="btn-cancel-edit-scheme" type="button" onclick="cancelEditScheme()" class="hidden px-3 py-1 rounded-xl bg-stone-200 text-stone-800 font-extrabold">↺ Cancel Edit</button>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
-            <select id="sch-type" onchange="updateSchemeValuePlaceholder()" class="px-3 py-2 rounded-xl border border-stone-200 font-bold">
-              <option value="ITEM_COMBO">Buy Item → Discount on 2nd Item (₹ / %)</option>
-              <option value="PERCENT">Percentage Discount (% Off)</option>
-              <option value="FLAT_OFF">Flat Cash Discount (₹ Off)</option>
-              <option value="FREE_GIFT">Free Gift Dish / Sweet</option>
-              <option value="FREE_DELIVERY">Free Home Delivery</option>
-              <option value="BOGO">Buy 1 Get 1 / Combo Deal</option>
-            </select>
-            <input id="sch-title" type="text" placeholder="Offer Title (e.g., Thali + Solkadhi ₹20 Off)" class="px-3 py-2 rounded-xl border border-stone-200" />
-            <input id="sch-min-order" type="number" value="0" placeholder="Min Order ₹" class="px-3 py-2 rounded-xl border border-stone-200" />
-            <input id="sch-value" type="text" placeholder="Discount % / ₹" class="px-3 py-2 rounded-xl border border-stone-200" />
-            <button id="btn-submit-scheme" type="button" onclick="saveOrAddScheme()" class="px-4 py-2 rounded-xl bg-orange-600 text-white font-extrabold">+ Launch Offer</button>
-          </div>
-          <div id="sch-combo-fields" class="hidden grid grid-cols-1 sm:grid-cols-4 gap-2 p-3 rounded-2xl bg-amber-50 border border-amber-200">
+          <div class="grid grid-cols-1 sm:grid-cols-5 gap-2 items-end">
             <div>
-              <label class="block font-bold text-stone-600 mb-1">१) हा पदार्थ घेतल्यावर (Buy Item)</label>
-              <select id="sch-buy-item" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white font-bold"></select>
-            </div>
-            <div>
-              <label class="block font-bold text-stone-600 mb-1">२) यावर सूट (Target Item)</label>
-              <select id="sch-target-item" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white font-bold"></select>
-            </div>
-            <div>
-              <label class="block font-bold text-stone-600 mb-1">सूट प्रकार</label>
-              <select id="sch-combo-disc-type" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white font-bold">
-                <option value="FLAT">₹ कमी (Flat ₹ Off)</option>
-                <option value="PERCENT">% कमी (% Off)</option>
+              <label class="field-lbl" for="sch-type">Offer Type</label>
+              <select id="sch-type" onchange="updateSchemeValuePlaceholder()" class="w-full px-3 py-2 rounded-xl border border-stone-200 font-bold bg-white">
+                <option value="ITEM_COMBO">Buy Item → Discount on 2nd Item</option>
+                <option value="PERCENT">Percentage Discount (% Off)</option>
+                <option value="FLAT_OFF">Flat Cash Discount (₹ Off)</option>
+                <option value="FREE_GIFT">Free Gift Dish / Sweet</option>
+                <option value="FREE_DELIVERY">Free Home Delivery</option>
+                <option value="BOGO">Buy 1 Get 1 / Combo Deal</option>
               </select>
             </div>
             <div>
-              <label class="block font-bold text-stone-600 mb-1">सूट मूल्य</label>
-              <input id="sch-combo-disc-val" type="number" min="1" placeholder="उदा. 20 किंवा 15" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white font-bold" />
+              <label class="field-lbl" for="sch-title">Offer Title *</label>
+              <input id="sch-title" type="text" placeholder="e.g., Thali + Solkadhi ₹20 Off" class="w-full px-3 py-2 rounded-xl border border-stone-200" />
+            </div>
+            <div>
+              <label class="field-lbl" for="sch-min-order">Min Order Amount (₹)</label>
+              <input id="sch-min-order" type="number" value="0" class="w-full px-3 py-2 rounded-xl border border-stone-200" />
+            </div>
+            <div>
+              <label class="field-lbl" for="sch-value">Discount / Benefit</label>
+              <input id="sch-value" type="text" placeholder="Discount % / ₹" class="w-full px-3 py-2 rounded-xl border border-stone-200" />
+            </div>
+            <button id="btn-submit-scheme" type="button" onclick="saveOrAddScheme()" class="px-4 py-2 rounded-xl bg-orange-600 text-white font-extrabold h-[34px]">+ Launch Offer</button>
+          </div>
+          <div id="sch-combo-fields" class="hidden grid grid-cols-1 sm:grid-cols-4 gap-2 p-3 rounded-2xl bg-amber-50 border border-amber-200">
+            <div>
+              <label class="field-lbl" for="sch-buy-item">1) Buy Item</label>
+              <select id="sch-buy-item" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white font-bold"></select>
+            </div>
+            <div>
+              <label class="field-lbl" for="sch-target-item">2) Discount On Item</label>
+              <select id="sch-target-item" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white font-bold"></select>
+            </div>
+            <div>
+              <label class="field-lbl" for="sch-combo-disc-type">Discount Type</label>
+              <select id="sch-combo-disc-type" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white font-bold">
+                <option value="FLAT">Flat ₹ Off</option>
+                <option value="PERCENT">Percent % Off</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-lbl" for="sch-combo-disc-val">Discount Value</label>
+              <input id="sch-combo-disc-val" type="number" min="1" placeholder="e.g., 20 or 15" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white font-bold" />
             </div>
           </div>
         </div>
@@ -794,7 +1009,7 @@
         <div id="owner-reviews-list" class="space-y-3 text-xs"></div>
       </div>
 
-      <!-- OWNER PANEL: TABLES & QR -->
+      <!-- OWNER PANEL: TABLES & QR (ENGLISH LABELS) -->
       <div id="owner-panel-tables" class="hidden space-y-4">
         <div id="owner-table-deposit-policy-card" class="soft-card rounded-3xl p-4 space-y-3 text-xs">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 pb-2">
@@ -805,53 +1020,49 @@
             <button type="button" onclick="saveTableBookingPolicy()" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 text-white font-extrabold">💾 Save Rules</button>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <label class="block font-bold text-stone-600">Deposit (₹)<input id="set-table-deposit-amt" type="number" min="0" value="200" class="mt-1 w-full px-3 py-2 rounded-xl border border-stone-200 font-bold" /></label>
-            <label class="block font-bold text-stone-600">Auto-Cancel Grace Window (Mins)<input id="set-table-grace-mins" type="number" min="1" value="15" class="mt-1 w-full px-3 py-2 rounded-xl border border-stone-200 font-bold" /></label>
+            <div><label class="field-lbl" for="set-table-deposit-amt">Deposit Amount (₹)</label><input id="set-table-deposit-amt" type="number" min="0" value="200" class="w-full px-3 py-2 rounded-xl border border-stone-200 font-bold" /></div>
+            <div><label class="field-lbl" for="set-table-grace-mins">Auto-Cancel Grace Window (Minutes)</label><input id="set-table-grace-mins" type="number" min="1" value="15" class="w-full px-3 py-2 rounded-xl border border-stone-200 font-bold" /></div>
           </div>
         </div>
         <div class="soft-card rounded-3xl p-4 space-y-3 text-xs">
           <h3 class="font-black text-sm text-stone-900">🪑 Seating Floor Layout Designer & Scan-to-Order QR</h3>
-          <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
-            <input id="new-table-name" type="text" placeholder="Table Name (e.g., Table 5)" class="px-3 py-2 rounded-xl border border-stone-200" />
-            <input id="new-table-zone" type="text" value="Main Hall" placeholder="Section" class="px-3 py-2 rounded-xl border border-stone-200" />
-            <select id="new-table-shape" class="px-3 py-2 rounded-xl border border-stone-200 font-bold">
-              <option value="SQUARE">⬛ Square</option>
-              <option value="ROUND">⚪ Round</option>
-              <option value="BOOTH">🛋️ Booth</option>
-            </select>
-            <input id="new-table-seats" type="number" value="4" min="1" placeholder="Seats" class="px-3 py-2 rounded-xl border border-stone-200" />
-            <button type="button" onclick="addNewDiningTable()" class="px-4 py-2 rounded-xl bg-orange-600 text-white font-extrabold">+ Add Table</button>
+          <div class="grid grid-cols-1 sm:grid-cols-5 gap-2 items-end">
+            <div><label class="field-lbl" for="new-table-name">Table Name *</label><input id="new-table-name" type="text" placeholder="e.g., Table 5" class="w-full px-3 py-2 rounded-xl border border-stone-200" /></div>
+            <div><label class="field-lbl" for="new-table-zone">Section / Zone</label><input id="new-table-zone" type="text" value="Main Hall" class="w-full px-3 py-2 rounded-xl border border-stone-200" /></div>
+            <div><label class="field-lbl" for="new-table-shape">Table Shape</label><select id="new-table-shape" class="w-full px-3 py-2 rounded-xl border border-stone-200 font-bold bg-white"><option value="SQUARE">⬛ Square</option><option value="ROUND">⚪ Round</option><option value="BOOTH">🛋️ Booth</option></select></div>
+            <div><label class="field-lbl" for="new-table-seats">Seats</label><input id="new-table-seats" type="number" value="4" min="1" class="w-full px-3 py-2 rounded-xl border border-stone-200" /></div>
+            <button type="button" onclick="addNewDiningTable()" class="px-4 py-2 rounded-xl bg-orange-600 text-white font-extrabold h-[34px]">+ Add Table</button>
           </div>
         </div>
         <div id="owner-tables-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
         <div class="soft-card rounded-3xl p-4 space-y-3">
-          <h3 class="font-black text-sm text-stone-900">📅 Table Reservations</h3>
+          <h3 class="font-black text-sm text-stone-900">📅 Table Reservations (Tap Number to Call)</h3>
           <div id="owner-bookings-list" class="space-y-2 text-xs"></div>
         </div>
       </div>
 
-      <!-- OWNER PANEL: RIDERS & WAITERS -->
+      <!-- OWNER PANEL: RIDERS & WAITERS (ENGLISH LABELS) -->
       <div id="owner-panel-riders" class="hidden space-y-4">
         <div class="soft-card rounded-3xl p-4 space-y-3 text-xs">
           <h3 class="font-black text-sm text-stone-900">🛵 Delivery Riders & Individual PINs</h3>
-          <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
-            <input id="new-rider-name" type="text" placeholder="Rider Name *" class="px-3 py-2 rounded-xl border border-stone-200" />
-            <input id="new-rider-phone" type="tel" maxlength="10" placeholder="Mobile *" class="px-3 py-2 rounded-xl border border-stone-200" />
-            <input id="new-rider-pin" type="text" maxlength="8" placeholder="Custom Login PIN *" class="px-3 py-2 rounded-xl border border-stone-200 font-mono" />
-            <input id="new-rider-fee" type="number" value="35" placeholder="Payout ₹/Order" class="px-3 py-2 rounded-xl border border-stone-200" />
-            <button type="button" onclick="registerNewRider()" class="px-4 py-2 rounded-xl bg-orange-600 text-white font-extrabold">+ Add Rider</button>
+          <div class="grid grid-cols-1 sm:grid-cols-5 gap-2 items-end">
+            <div><label class="field-lbl" for="new-rider-name">Rider Name *</label><input id="new-rider-name" type="text" placeholder="Full Name" class="w-full px-3 py-2 rounded-xl border border-stone-200" /></div>
+            <div><label class="field-lbl" for="new-rider-phone">Mobile (10-digit) *</label><input id="new-rider-phone" type="tel" maxlength="10" placeholder="98XXXXXXXX" class="w-full px-3 py-2 rounded-xl border border-stone-200" /></div>
+            <div><label class="field-lbl" for="new-rider-pin">Login PIN (min 4) *</label><input id="new-rider-pin" type="text" maxlength="8" placeholder="e.g., 2222" class="w-full px-3 py-2 rounded-xl border border-stone-200 font-mono" /></div>
+            <div><label class="field-lbl" for="new-rider-fee">Payout / Order (₹)</label><input id="new-rider-fee" type="number" value="35" class="w-full px-3 py-2 rounded-xl border border-stone-200" /></div>
+            <button type="button" onclick="registerNewRider()" class="px-4 py-2 rounded-xl bg-orange-600 text-white font-extrabold h-[34px]">+ Add Rider</button>
           </div>
           <div id="owner-riders-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1"></div>
         </div>
 
         <div id="owner-waiters-card" class="hidden soft-card rounded-3xl p-4 space-y-3 text-xs border-purple-200">
           <h3 class="font-black text-sm text-purple-900">🧑‍🍳 Waiters / Captains & Individual Login PINs</h3>
-          <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
-            <input id="new-waiter-name" type="text" placeholder="Waiter Name *" class="px-3 py-2 rounded-xl border border-stone-200" />
-            <input id="new-waiter-no" type="number" min="1" placeholder="Waiter No." class="px-3 py-2 rounded-xl border border-stone-200" />
-            <input id="new-waiter-phone" type="tel" maxlength="10" placeholder="Mobile" class="px-3 py-2 rounded-xl border border-stone-200" />
-            <input id="new-waiter-pin" type="text" maxlength="8" placeholder="Login PIN *" class="px-3 py-2 rounded-xl border border-stone-200 font-mono" />
-            <button type="button" onclick="addOutletWaiter()" class="px-4 py-2 rounded-xl bg-purple-700 text-white font-extrabold">+ Add Waiter</button>
+          <div class="grid grid-cols-1 sm:grid-cols-5 gap-2 items-end">
+            <div><label class="field-lbl" for="new-waiter-name">Waiter Name *</label><input id="new-waiter-name" type="text" placeholder="Full Name" class="w-full px-3 py-2 rounded-xl border border-stone-200" /></div>
+            <div><label class="field-lbl" for="new-waiter-no">Waiter No.</label><input id="new-waiter-no" type="number" min="1" placeholder="1" class="w-full px-3 py-2 rounded-xl border border-stone-200" /></div>
+            <div><label class="field-lbl" for="new-waiter-phone">Mobile (Optional)</label><input id="new-waiter-phone" type="tel" maxlength="10" placeholder="98XXXXXXXX" class="w-full px-3 py-2 rounded-xl border border-stone-200" /></div>
+            <div><label class="field-lbl" for="new-waiter-pin">Login PIN (min 4) *</label><input id="new-waiter-pin" type="text" maxlength="8" placeholder="e.g., 3001" class="w-full px-3 py-2 rounded-xl border border-stone-200 font-mono" /></div>
+            <button type="button" onclick="addOutletWaiter()" class="px-4 py-2 rounded-xl bg-purple-700 text-white font-extrabold h-[34px]">+ Add Waiter</button>
           </div>
           <div id="owner-waiters-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1"></div>
         </div>
@@ -862,12 +1073,8 @@
             <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-stone-900 text-white font-extrabold">🖨️ Print PDF</button>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <select id="payout-filter-rider" onchange="renderRidersPanel()" class="px-3 py-2 rounded-xl border border-stone-200 font-bold"></select>
-            <select id="payout-filter-period" onchange="renderRidersPanel()" class="px-3 py-2 rounded-xl border border-stone-200 font-bold">
-              <option value="ALL">All Deliveries</option>
-              <option value="TODAY">Today</option>
-              <option value="MONTH">This Month</option>
-            </select>
+            <div><label class="field-lbl" for="payout-filter-rider">Select Rider</label><select id="payout-filter-rider" onchange="renderRidersPanel()" class="w-full px-3 py-2 rounded-xl border border-stone-200 font-bold bg-white"></select></div>
+            <div><label class="field-lbl" for="payout-filter-period">Period</label><select id="payout-filter-period" onchange="renderRidersPanel()" class="w-full px-3 py-2 rounded-xl border border-stone-200 font-bold bg-white"><option value="ALL">All Deliveries</option><option value="TODAY">Today</option><option value="MONTH">This Month</option></select></div>
           </div>
           <div id="rider-payout-summary-box"></div>
         </div>
@@ -929,15 +1136,9 @@
         <div class="soft-card rounded-3xl p-4 space-y-3 text-xs">
           <h3 class="font-black text-sm text-stone-900">👥 Customer-Wise Sales & GST Register</h3>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <input id="rep-filter-search" type="text" oninput="renderGstReportsPanel()" placeholder="Filter by Customer Name / Mobile / Order ID..." class="px-3 py-2 rounded-xl border border-stone-200" />
-            <select id="rep-filter-type" onchange="renderGstReportsPanel()" class="px-3 py-2 rounded-xl border border-stone-200 font-bold">
-              <option value="ALL">All Sale Types</option>
-              <option value="COUNTER">Counter Sale (POS)</option>
-              <option value="DINEIN">Table Dine-In</option>
-              <option value="ONLINE">Online (Pickup / Delivery)</option>
-              <option value="PREORDER">Pre-Order Event</option>
-            </select>
-            <input id="rep-filter-date" type="date" onchange="renderGstReportsPanel()" class="px-3 py-2 rounded-xl border border-stone-200" />
+            <div><label class="field-lbl" for="rep-filter-search">Search Customer / Order ID</label><input id="rep-filter-search" type="text" oninput="renderGstReportsPanel()" placeholder="Name, Mobile or Order ID..." class="w-full px-3 py-2 rounded-xl border border-stone-200" /></div>
+            <div><label class="field-lbl" for="rep-filter-type">Sale Type</label><select id="rep-filter-type" onchange="renderGstReportsPanel()" class="w-full px-3 py-2 rounded-xl border border-stone-200 font-bold bg-white"><option value="ALL">All Sale Types</option><option value="COUNTER">Counter Sale (POS)</option><option value="DINEIN">Table Dine-In</option><option value="ONLINE">Online (Pickup / Delivery)</option><option value="PREORDER">Pre-Order Event</option></select></div>
+            <div><label class="field-lbl" for="rep-filter-date">Filter Date</label><input id="rep-filter-date" type="date" onchange="renderGstReportsPanel()" class="w-full px-3 py-2 rounded-xl border border-stone-200" /></div>
           </div>
           <div class="overflow-x-auto max-h-96">
             <table class="w-full text-left border-collapse text-[11px]">
@@ -965,14 +1166,14 @@
         <div class="soft-card rounded-3xl p-4 sm:p-5 space-y-4 text-xs">
           <!-- Basic Info + GSTIN + FSSAI + Default GST % -->
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div><label class="block font-bold text-stone-600 mb-1">Outlet Name</label><input id="set-outlet-name" type="text" class="w-full px-3 py-2 rounded-xl border border-stone-200 font-bold" /></div>
-            <div><label class="block font-bold text-stone-600 mb-1">Address / Locality</label><input id="set-outlet-address" type="text" class="w-full px-3 py-2 rounded-xl border border-stone-200" /></div>
-            <div><label class="block font-bold text-stone-600 mb-1">Phone Number</label><input id="set-outlet-phone" type="tel" class="w-full px-3 py-2 rounded-xl border border-stone-200" /></div>
-            <div><label class="block font-bold text-stone-600 mb-1">GST Number / GSTIN</label><input id="set-outlet-gst" type="text" placeholder="e.g., 27ABCDE1234F1Z5" class="w-full px-3 py-2 rounded-xl border border-stone-200 uppercase font-mono font-bold" /></div>
-            <div><label class="block font-bold text-stone-600 mb-1">FSSAI License No. (बिलावर प्रिंट)</label><input id="set-outlet-fssai" type="text" maxlength="16" placeholder="14-Digit FSSAI No." class="w-full px-3 py-2 rounded-xl border border-stone-200 font-mono font-bold" /></div>
+            <div><label class="field-lbl" for="set-outlet-name">Outlet Name</label><input id="set-outlet-name" type="text" class="w-full px-3 py-2 rounded-xl border border-stone-200 font-bold" /></div>
+            <div><label class="field-lbl" for="set-outlet-address">Address / Locality</label><input id="set-outlet-address" type="text" class="w-full px-3 py-2 rounded-xl border border-stone-200" /></div>
+            <div><label class="field-lbl" for="set-outlet-phone">Phone Number</label><input id="set-outlet-phone" type="tel" class="w-full px-3 py-2 rounded-xl border border-stone-200" /></div>
+            <div><label class="field-lbl" for="set-outlet-gst">GST Number / GSTIN</label><input id="set-outlet-gst" type="text" placeholder="e.g., 27ABCDE1234F1Z5" class="w-full px-3 py-2 rounded-xl border border-stone-200 uppercase font-mono font-bold" /></div>
+            <div><label class="field-lbl" for="set-outlet-fssai">FSSAI License No. (Printed on Bill)</label><input id="set-outlet-fssai" type="text" maxlength="16" placeholder="14-Digit FSSAI No." class="w-full px-3 py-2 rounded-xl border border-stone-200 font-mono font-bold" /></div>
             <div>
-              <label class="block font-bold text-stone-600 mb-1">Default Item GST % (Inclusive)</label>
-              <select id="set-default-gst-pct" class="w-full px-3 py-2 rounded-xl border border-stone-200 font-bold">
+              <label class="field-lbl" for="set-default-gst-pct">Default Item GST % (Inclusive)</label>
+              <select id="set-default-gst-pct" class="w-full px-3 py-2 rounded-xl border border-stone-200 font-bold bg-white">
                 <option value="0">0% (Exempt)</option>
                 <option value="5">5% (Standard Food)</option>
                 <option value="12">12%</option>
@@ -984,10 +1185,10 @@
 
           <!-- Outlet Timings & Weekly Off -->
           <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 p-3.5 rounded-2xl bg-amber-50/60 border border-amber-200">
-            <div><label class="block font-bold text-amber-950 mb-1">⏰ Open Time</label><input id="set-open-time" type="time" value="09:00" class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white font-bold" /></div>
-            <div><label class="block font-bold text-amber-950 mb-1">🔒 Close Time</label><input id="set-close-time" type="time" value="22:00" class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white font-bold" /></div>
+            <div><label class="field-lbl text-amber-950" for="set-open-time">⏰ Open Time</label><input id="set-open-time" type="time" value="09:00" class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white font-bold" /></div>
+            <div><label class="field-lbl text-amber-950" for="set-close-time">🔒 Close Time</label><input id="set-close-time" type="time" value="22:00" class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white font-bold" /></div>
             <div>
-              <label class="block font-bold text-amber-950 mb-1">📅 Weekly Off</label>
+              <label class="field-lbl text-amber-950" for="set-weekly-off">📅 Weekly Off Day</label>
               <select id="set-weekly-off" class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white font-bold">
                 <option value="NONE">Open All Days</option>
                 <option value="Monday">Monday (सोमवार)</option>
@@ -999,21 +1200,27 @@
                 <option value="Sunday">Sunday (रविवार)</option>
               </select>
             </div>
-            <div><label class="block font-bold text-amber-950 mb-1">📝 Timing Note (ऐच्छिक)</label><input id="set-timing-note" type="text" placeholder="e.g., Break 3–5 PM" class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white font-semibold" /></div>
+            <div><label class="field-lbl text-amber-950" for="set-timing-note">📝 Timing Note (Optional)</label><input id="set-timing-note" type="text" placeholder="e.g., Break 3–5 PM" class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white font-semibold" /></div>
           </div>
 
           <!-- UPI Type (Personal vs Merchant), Mobile No., QR Upload & Bank Safety Guide -->
           <div class="grid grid-cols-1 md:grid-cols-12 gap-3 p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200 items-start">
             <div class="md:col-span-5 space-y-2">
-              <label class="block font-bold text-emerald-950">💳 UPI ID (कोणत्याही अपडेटमध्ये बदलणार नाही)</label>
-              <input id="set-outlet-upi" type="text" placeholder="yourname@okaxis" class="w-full px-3 py-2 rounded-xl border border-emerald-300 bg-white font-mono font-bold" />
-              <label class="block font-bold text-emerald-950 pt-0.5">📱 UPI Linked Mobile No. (ऐच्छिक — ग्राहकांसाठी सोपे)</label>
-              <input id="set-upi-mobile" type="tel" maxlength="10" placeholder="10-Digit GPay/PhonePe Mobile" class="w-full px-3 py-2 rounded-xl border border-emerald-300 bg-white font-mono font-bold" />
-              <label class="block font-bold text-emerald-950 pt-0.5">UPI खात्याचा प्रकार (Payment Flow):</label>
-              <select id="set-upi-account-type" class="w-full px-3 py-2 rounded-xl border border-emerald-300 bg-white font-bold">
-                <option value="PERSONAL">👤 Personal UPI ID (Auto-Copy + OK Popup)</option>
-                <option value="MERCHANT">🏢 Merchant / Business UPI (Direct Pay + QR)</option>
-              </select>
+              <div>
+                <label class="field-lbl text-emerald-950" for="set-outlet-upi">💳 UPI ID (Protected from overwrites)</label>
+                <input id="set-outlet-upi" type="text" placeholder="yourname@okaxis" class="w-full px-3 py-2 rounded-xl border border-emerald-300 bg-white font-mono font-bold" />
+              </div>
+              <div>
+                <label class="field-lbl text-emerald-950" for="set-upi-mobile">📱 UPI Linked Mobile No. (Optional — Easy Copy)</label>
+                <input id="set-upi-mobile" type="tel" maxlength="10" placeholder="10-Digit GPay/PhonePe Mobile" class="w-full px-3 py-2 rounded-xl border border-emerald-300 bg-white font-mono font-bold" />
+              </div>
+              <div>
+                <label class="field-lbl text-emerald-950" for="set-upi-account-type">UPI Account Type (Payment Flow)</label>
+                <select id="set-upi-account-type" class="w-full px-3 py-2 rounded-xl border border-emerald-300 bg-white font-bold">
+                  <option value="PERSONAL">👤 Personal UPI ID (Auto-Copy + OK Popup)</option>
+                  <option value="MERCHANT">🏢 Merchant / Business UPI (Direct Pay + QR)</option>
+                </select>
+              </div>
             </div>
             <div class="md:col-span-7 flex flex-wrap items-center gap-3 bg-white p-3 rounded-2xl border border-emerald-200">
               <div class="w-20 h-20 rounded-xl border border-stone-300 bg-stone-50 overflow-hidden shrink-0 flex items-center justify-center">
@@ -1043,26 +1250,26 @@
 
           <!-- Delivery, Part Pay %, Waiters, GPS -->
           <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-            <div><label class="block font-bold text-stone-600 mb-1">Part Pay Online %</label><input id="set-part-pay-pct" type="number" min="10" max="90" value="50" class="w-full px-3 py-2 rounded-xl border border-stone-200 font-black text-orange-700" /></div>
-            <div><label class="block font-bold text-stone-600 mb-1">Free Delivery Above ₹</label><input id="set-free-del" type="number" class="w-full px-3 py-2 rounded-xl border border-stone-200" /></div>
-            <div><label class="block font-bold text-stone-600 mb-1">Delivery Fee ₹</label><input id="set-del-fee" type="number" class="w-full px-3 py-2 rounded-xl border border-stone-200" /></div>
-            <div><label class="block font-bold text-stone-600 mb-1">Kitchen Waiters (1–30)</label><input id="set-waiter-count" type="number" min="1" max="30" value="6" class="w-full px-3 py-2 rounded-xl border border-stone-200 font-bold" /></div>
-            <div><label class="block font-bold text-stone-600 mb-1">Latitude</label><input id="set-shop-lat" type="text" class="w-full px-3 py-2 rounded-xl border border-stone-200 font-mono" /></div>
-            <div><label class="block font-bold text-stone-600 mb-1">Longitude</label><input id="set-shop-lng" type="text" class="w-full px-3 py-2 rounded-xl border border-stone-200 font-mono" /></div>
+            <div><label class="field-lbl" for="set-part-pay-pct">Part Pay Online %</label><input id="set-part-pay-pct" type="number" min="10" max="90" value="50" class="w-full px-3 py-2 rounded-xl border border-stone-200 font-black text-orange-700" /></div>
+            <div><label class="field-lbl" for="set-free-del">Free Delivery Above ₹</label><input id="set-free-del" type="number" class="w-full px-3 py-2 rounded-xl border border-stone-200" /></div>
+            <div><label class="field-lbl" for="set-del-fee">Delivery Fee ₹</label><input id="set-del-fee" type="number" class="w-full px-3 py-2 rounded-xl border border-stone-200" /></div>
+            <div><label class="field-lbl" for="set-waiter-count">Kitchen Waiters (1–30)</label><input id="set-waiter-count" type="number" min="1" max="30" value="6" class="w-full px-3 py-2 rounded-xl border border-stone-200 font-bold" /></div>
+            <div><label class="field-lbl" for="set-shop-lat">Shop Latitude</label><input id="set-shop-lat" type="text" class="w-full px-3 py-2 rounded-xl border border-stone-200 font-mono" /></div>
+            <div><label class="field-lbl" for="set-shop-lng">Shop Longitude</label><input id="set-shop-lng" type="text" class="w-full px-3 py-2 rounded-xl border border-stone-200 font-mono" /></div>
           </div>
           <div><button type="button" onclick="pinCurrentShopGps()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold">📍 Pin Shop GPS Location</button></div>
 
           <!-- Outlet Custom PINs (Security) -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-2xl bg-stone-50 border border-stone-200">
             <div>
-              <label class="block font-bold text-stone-700 mb-1">👑 Custom Owner Login PIN</label>
+              <label class="field-lbl" for="set-owner-pin">👑 Custom Owner Login PIN</label>
               <div class="flex gap-1.5">
                 <input id="set-owner-pin" type="password" maxlength="10" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white font-mono tracking-widest" />
                 <button type="button" onclick="toggleInputPasswordVisibility('set-owner-pin')" class="px-2.5 py-2 rounded-xl bg-stone-200">👁️</button>
               </div>
             </div>
             <div>
-              <label class="block font-bold text-stone-700 mb-1">👨‍🍳 Custom Kitchen (KDS) PIN</label>
+              <label class="field-lbl" for="set-kitchen-pin">👨‍🍳 Custom Kitchen (KDS) PIN</label>
               <div class="flex gap-1.5">
                 <input id="set-kitchen-pin" type="password" maxlength="10" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white font-mono tracking-widest" />
                 <button type="button" onclick="toggleInputPasswordVisibility('set-kitchen-pin')" class="px-2.5 py-2 rounded-xl bg-stone-200">👁️</button>
@@ -1092,7 +1299,7 @@
               <div class="flex items-center gap-2"><span class="w-12">Y:</span><input id="set-logo-y" type="range" min="-40" max="40" value="0" oninput="previewLogoAdjustments()" class="flex-1 accent-orange-600" /><span id="logo-y-val" class="w-9 text-right">0px</span></div>
             </div>
             <div class="md:col-span-2 flex flex-col items-start md:items-end gap-1">
-              <span class="font-extrabold text-stone-800 text-[11px]">🎨 Theme</span>
+              <label class="font-extrabold text-stone-800 text-[11px]" for="set-outlet-theme-color">🎨 Theme</label>
               <input id="set-outlet-theme-color" type="color" value="#ea580c" class="w-12 h-10 rounded-xl border border-stone-300 cursor-pointer" />
             </div>
           </div>
@@ -1117,6 +1324,7 @@
               </label>
             </div>
           </div>
+          <p class="text-[10px] text-stone-500 font-semibold">ℹ️ <strong>Download Backup:</strong> Saves your outlet's Settings, Menu, Orders, Offers, Reviews & Tables as a `.json` file. <strong>Restore Backup:</strong> Replaces current outlet data with the selected `.json` file and syncs to Cloud.</p>
         </div>
       </div>
     </div>
@@ -1231,9 +1439,9 @@
         <p id="add-rev-star-lbl" class="text-[11px] font-extrabold text-amber-800">5 / 5 — खूप छान!</p>
       </div>
       <div class="space-y-2">
-        <label class="block font-bold text-stone-600">कोणता पदार्थ खास आवडला? (ऐच्छिक)</label>
+        <label class="field-lbl" for="add-rev-dish-tag">Favourite Dish (Optional)</label>
         <select id="add-rev-dish-tag" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white font-bold"></select>
-        <label class="block font-bold text-stone-600 pt-1">तुमचा अभिप्राय (मराठी किंवा इंग्रजी):</label>
+        <label class="field-lbl pt-1" for="add-rev-comment">Your Review (Marathi or English)</label>
         <textarea id="add-rev-comment" rows="3" maxlength="400" placeholder="उदा. जेवण गरम व चविष्ट होते, पॅकिंग खूप छान होते!" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white"></textarea>
       </div>
       <button type="button" onclick="submitCustomerReview()" class="w-full py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-stone-950 font-black text-sm">✅ Submit Review</button>
@@ -1326,7 +1534,7 @@
       <img id="pay-qr-modal-img" src="" alt="Payment QR" class="w-56 h-56 mx-auto rounded-2xl border border-stone-200 p-2 bg-white object-contain" />
       <div id="pay-qr-autofill-wrap" class="hidden text-left p-2.5 rounded-xl bg-stone-50 border border-stone-200 space-y-1">
         <label class="flex items-center justify-between gap-2 text-[11px] font-extrabold text-stone-800 cursor-pointer select-none">
-          <span>रक्कम आपोआप भरा (Auto-Fill ₹)</span>
+          <span>Auto-Fill Amount (₹) in QR</span>
           <input id="pay-qr-autofill-chk" type="checkbox" checked onchange="togglePaymentQrAutoFill(this.checked)" class="w-4 h-4 accent-emerald-600 rounded shrink-0" />
         </label>
         <p id="pay-qr-personal-am-note" class="hidden text-[10px] font-semibold text-amber-800 leading-snug">काही बँका Personal UPI वर Auto-Fill रक्कम ब्लॉक करू शकतात — पेमेंट अडकल्यास ही टिक काढून Static QR वापरा.</p>
@@ -1376,7 +1584,7 @@
     </div>
   </div>
 
-  <!-- EDIT MENU ITEM + 1-CLICK PHOTO FIXER MODAL -->
+  <!-- EDIT MENU ITEM + 1-CLICK PHOTO FIXER MODAL (ENGLISH LABELS) -->
   <div id="modal-edit-menu-item" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-3xl max-w-md w-full p-5 space-y-3.5 shadow-2xl text-xs max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between">
@@ -1386,36 +1594,33 @@
       <div class="flex items-center gap-3 p-3 rounded-2xl bg-stone-50 border border-stone-200">
         <img id="edit-dish-img-preview" src="" alt="" class="w-20 h-20 rounded-xl object-contain bg-white border border-stone-200 p-1 shrink-0" />
         <div class="space-y-1.5 flex-1 min-w-0">
-          <p class="font-extrabold text-stone-800">🖼️ Fix / Change Dish Photo</p>
+          <label class="field-lbl" for="edit-dish-photo-kw">🖼️ Photo Search Keyword (Optional)</label>
           <div class="flex gap-1.5">
-            <input id="edit-dish-photo-kw" type="text" placeholder="Photo keyword (optional)" class="flex-1 min-w-0 px-2 py-1 rounded-lg border border-stone-300 bg-white text-[11px]" />
+            <input id="edit-dish-photo-kw" type="text" placeholder="e.g., masala dosa" class="flex-1 min-w-0 px-2 py-1 rounded-lg border border-stone-300 bg-white text-[11px]" />
             <button type="button" onclick="cycleEditDishPhoto()" class="px-2.5 py-1 rounded-lg bg-blue-600 text-white font-extrabold shrink-0">🔄 Next Photo</button>
           </div>
           <p class="text-[10px] text-stone-500">Upload बंद असले तरीही पर्यायी स्वच्छ फोटो निवडता येतो.</p>
         </div>
       </div>
       <div class="space-y-2.5">
-        <input id="edit-dish-name" type="text" placeholder="Dish Name (English) *" class="w-full px-3 py-2 rounded-xl border border-stone-300 font-bold" />
-        <input id="edit-dish-marathi" type="text" placeholder="मराठी नाव" class="w-full px-3 py-2 rounded-xl border border-stone-300" />
+        <div><label class="field-lbl" for="edit-dish-name">Dish Name (English) *</label><input id="edit-dish-name" type="text" class="w-full px-3 py-2 rounded-xl border border-stone-300 font-bold" /></div>
+        <div><label class="field-lbl" for="edit-dish-marathi">Marathi Name</label><input id="edit-dish-marathi" type="text" class="w-full px-3 py-2 rounded-xl border border-stone-300" /></div>
         <div class="grid grid-cols-2 gap-2">
-          <input id="edit-dish-category" type="text" placeholder="Category" class="px-3 py-2 rounded-xl border border-stone-300" />
-          <select id="edit-dish-diet" class="px-3 py-2 rounded-xl border border-stone-300 font-bold">
-            <option value="VEG">🟢 Veg</option>
-            <option value="NONVEG">🔴 Non-Veg</option>
-          </select>
+          <div><label class="field-lbl" for="edit-dish-category">Category</label><input id="edit-dish-category" type="text" class="w-full px-3 py-2 rounded-xl border border-stone-300" /></div>
+          <div><label class="field-lbl" for="edit-dish-diet">Diet Type</label><select id="edit-dish-diet" class="w-full px-3 py-2 rounded-xl border border-stone-300 font-bold bg-white"><option value="VEG">🟢 Veg</option><option value="NONVEG">🔴 Non-Veg</option></select></div>
         </div>
         <div class="grid grid-cols-3 gap-2">
-          <label class="font-bold text-stone-600">Price ₹<input id="edit-dish-price" type="number" class="mt-1 w-full px-3 py-2 rounded-xl border border-stone-300 font-bold" /></label>
-          <label class="font-bold text-stone-600">Packing ₹<input id="edit-dish-packing" type="number" class="mt-1 w-full px-3 py-2 rounded-xl border border-stone-300 font-bold" /></label>
-          <label class="font-bold text-stone-600">GST % (Incl.)
-            <select id="edit-dish-gst" class="mt-1 w-full px-2 py-2 rounded-xl border border-stone-300 font-bold">
+          <div><label class="field-lbl" for="edit-dish-price">Price (₹) *</label><input id="edit-dish-price" type="number" class="w-full px-3 py-2 rounded-xl border border-stone-300 font-bold" /></div>
+          <div><label class="field-lbl" for="edit-dish-packing">Packing Fee (₹)</label><input id="edit-dish-packing" type="number" class="w-full px-3 py-2 rounded-xl border border-stone-300 font-bold" /></div>
+          <div><label class="field-lbl" for="edit-dish-gst">GST % (Incl.)</label>
+            <select id="edit-dish-gst" class="w-full px-2 py-2 rounded-xl border border-stone-300 font-bold bg-white">
               <option value="0">0%</option>
               <option value="5">5%</option>
               <option value="12">12%</option>
               <option value="18">18%</option>
               <option value="28">28%</option>
             </select>
-          </label>
+          </div>
         </div>
       </div>
       <div class="flex gap-2 pt-1">
@@ -1433,11 +1638,14 @@
         <button type="button" onclick="closeModal('modal-close-table')" class="w-8 h-8 rounded-full bg-stone-100 font-bold">✕</button>
       </div>
       <div id="close-tbl-summary" class="p-3.5 rounded-2xl bg-stone-50 border border-stone-200 space-y-2"></div>
-      <select id="close-tbl-pay-mode" class="w-full px-3 py-2.5 rounded-xl border border-stone-300 font-bold">
-        <option value="CASH">💵 Cash Received</option>
-        <option value="UPI">📲 UPI / Online Verified</option>
-        <option value="CARD">💳 Card Received</option>
-      </select>
+      <div>
+        <label class="field-lbl" for="close-tbl-pay-mode">Payment Mode Received</label>
+        <select id="close-tbl-pay-mode" class="w-full px-3 py-2.5 rounded-xl border border-stone-300 font-bold bg-white">
+          <option value="CASH">💵 Cash Received</option>
+          <option value="UPI">📲 UPI / Online Verified</option>
+          <option value="CARD">💳 Card Received</option>
+        </select>
+      </div>
       <label class="flex items-center gap-2 font-bold text-stone-700 cursor-pointer">
         <input id="close-tbl-confirm-chk" type="checkbox" class="w-4 h-4 accent-emerald-600" />
         <span>मी संपूर्ण पेमेंट तपासले / घेतले आहे व टेबल रिकामा करायचा आहे.</span>
@@ -1488,31 +1696,31 @@
         <h3 id="sa-reset-pins-title" class="font-black text-base text-stone-900">🔑 Reset Outlet PINs</h3>
         <button type="button" onclick="closeModal('modal-sa-reset-pins')" class="w-8 h-8 rounded-full bg-stone-100 font-bold">✕</button>
       </div>
-      <label class="block font-bold text-stone-600">New Owner PIN<input id="sa-reset-owner-pin" type="text" maxlength="10" class="mt-1 w-full px-3 py-2 rounded-xl border border-stone-300 font-mono" /></label>
-      <label class="block font-bold text-stone-600">New Kitchen PIN<input id="sa-reset-kitchen-pin" type="text" maxlength="10" class="mt-1 w-full px-3 py-2 rounded-xl border border-stone-300 font-mono" /></label>
+      <div><label class="field-lbl" for="sa-reset-owner-pin">New Owner Login PIN (min 4)</label><input id="sa-reset-owner-pin" type="text" maxlength="10" class="w-full px-3 py-2 rounded-xl border border-stone-300 font-mono" /></div>
+      <div><label class="field-lbl" for="sa-reset-kitchen-pin">New Kitchen (KDS) PIN (min 4)</label><input id="sa-reset-kitchen-pin" type="text" maxlength="10" class="w-full px-3 py-2 rounded-xl border border-stone-300 font-mono" /></div>
       <button type="button" onclick="confirmSaResetPins()" class="w-full py-2.5 rounded-xl bg-emerald-600 text-white font-extrabold">💾 Save New PINs</button>
     </div>
   </div>
 
-  <!-- SUPER ADMIN ADS & PRE-ORDER ASSIGNMENT MODAL -->
+  <!-- SUPER ADMIN ADS & PRE-ORDER ASSIGNMENT MODAL (ENGLISH LABELS) -->
   <div id="modal-sa-ads" class="hidden fixed inset-0 z-[60] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-3xl max-w-md w-full p-5 space-y-3 shadow-2xl text-xs">
       <div class="flex items-center justify-between">
         <h3 id="sa-ads-modal-title" class="font-black text-base text-stone-900">📣 Assign Ad / Pre-Order Plan</h3>
         <button type="button" onclick="closeModal('modal-sa-ads')" class="w-8 h-8 rounded-full bg-stone-100 font-bold">✕</button>
       </div>
-      <select id="sa-ads-pkg-select" onchange="onSaAdsPkgSelect()" class="w-full px-3 py-2 rounded-xl border border-stone-300 font-bold"></select>
-      <input id="sa-ads-headline" type="text" placeholder="Featured Ad Headline (e.g., Holi Puran Poli Pre-Order!)" class="w-full px-3 py-2 rounded-xl border border-stone-300" />
+      <div><label class="field-lbl" for="sa-ads-pkg-select">Rate Card Package</label><select id="sa-ads-pkg-select" onchange="onSaAdsPkgSelect()" class="w-full px-3 py-2 rounded-xl border border-stone-300 font-bold bg-white"></select></div>
+      <div><label class="field-lbl" for="sa-ads-headline">Featured Ad Headline *</label><input id="sa-ads-headline" type="text" placeholder="e.g., Holi Puran Poli Pre-Order!" class="w-full px-3 py-2 rounded-xl border border-stone-300" /></div>
       <div class="grid grid-cols-2 gap-2">
-        <label class="font-bold text-stone-600">Start Date<input id="sa-ads-start" type="date" class="mt-1 w-full px-2.5 py-2 rounded-xl border border-stone-300" /></label>
-        <label class="font-bold text-stone-600">End Date<input id="sa-ads-end" type="date" class="mt-1 w-full px-2.5 py-2 rounded-xl border border-stone-300" /></label>
-        <label class="font-bold text-stone-600">Fee Charged ₹<input id="sa-ads-fee" type="number" min="0" value="0" class="mt-1 w-full px-2.5 py-2 rounded-xl border border-stone-300 font-black" /></label>
-        <label class="font-bold text-stone-600">Status
-          <select id="sa-ads-paid" class="mt-1 w-full px-2.5 py-2 rounded-xl border border-stone-300 font-bold">
+        <div><label class="field-lbl" for="sa-ads-start">Ad Start Date</label><input id="sa-ads-start" type="date" class="w-full px-2.5 py-2 rounded-xl border border-stone-300" /></div>
+        <div><label class="field-lbl" for="sa-ads-end">Ad End Date</label><input id="sa-ads-end" type="date" class="w-full px-2.5 py-2 rounded-xl border border-stone-300" /></div>
+        <div><label class="field-lbl" for="sa-ads-fee">Fee Charged (₹)</label><input id="sa-ads-fee" type="number" min="0" value="0" class="w-full px-2.5 py-2 rounded-xl border border-stone-300 font-black" /></div>
+        <div><label class="field-lbl" for="sa-ads-paid">Payment Status</label>
+          <select id="sa-ads-paid" class="w-full px-2.5 py-2 rounded-xl border border-stone-300 font-bold bg-white">
             <option value="PAID">✅ PAID</option>
             <option value="PENDING">⏳ PENDING</option>
           </select>
-        </label>
+        </div>
       </div>
       <div class="flex gap-3 font-bold">
         <label class="flex items-center gap-1.5"><input id="sa-ads-chk-strip" type="checkbox" checked class="w-4 h-4 accent-orange-600" /> Show Ad Strip</label>
@@ -1534,7 +1742,7 @@
       </div>
       <div class="space-y-3 text-xs">
         <div>
-          <label class="block font-bold text-stone-500 mb-1">Role</label>
+          <label class="field-lbl" for="login-role-select">Role</label>
           <select id="login-role-select" class="w-full px-3 py-2.5 rounded-xl border border-stone-300 font-bold bg-white">
             <option value="owner">👑 Outlet Owner / Manager</option>
             <option value="kitchen">👨‍🍳 Kitchen Staff (KDS)</option>
@@ -1543,18 +1751,18 @@
           </select>
         </div>
         <div>
-          <label class="block font-bold text-stone-500 mb-1">Access ID</label>
+          <label class="field-lbl" for="login-access-id">Access ID</label>
           <input id="login-access-id" type="text" value="admin" onkeydown="if(event.key==='Enter') handlePortalLogin()" class="w-full px-3 py-2.5 rounded-xl border border-stone-300 font-bold bg-stone-50" />
         </div>
         <div>
-          <label class="block font-bold text-stone-500 mb-1">Password / PIN</label>
+          <label class="field-lbl" for="login-pin-input">Password / PIN</label>
           <input id="login-pin-input" type="password" placeholder="Enter PIN" onkeydown="if(event.key==='Enter') handlePortalLogin()" class="w-full px-3 py-2.5 rounded-xl border border-stone-300 font-bold tracking-widest" />
         </div>
         <button type="button" onclick="handlePortalLogin()" class="w-full py-3 rounded-2xl bg-orange-600 hover:bg-orange-500 text-white font-black text-sm">Unlock Portal</button>
         <button type="button" onclick="toggleSaForgotBox()" class="w-full text-[11px] font-bold text-stone-500 hover:text-orange-600 underline">Forgot Super Admin PIN?</button>
         <div id="sa-forgot-box" class="hidden p-3 rounded-2xl bg-stone-50 border border-stone-200 space-y-2">
-          <input id="sa-forgot-key" type="password" placeholder="Enter SA Recovery Key" class="w-full px-2.5 py-1.5 rounded-xl border border-stone-300" />
-          <input id="sa-forgot-newpin" type="text" maxlength="10" placeholder="New Super Admin PIN" class="w-full px-2.5 py-1.5 rounded-xl border border-stone-300" />
+          <div><label class="field-lbl" for="sa-forgot-key">SA Recovery Key</label><input id="sa-forgot-key" type="password" placeholder="Enter SA Recovery Key" class="w-full px-2.5 py-1.5 rounded-xl border border-stone-300 bg-white" /></div>
+          <div><label class="field-lbl" for="sa-forgot-newpin">New Super Admin PIN</label><input id="sa-forgot-newpin" type="text" maxlength="10" placeholder="Min 4 digits" class="w-full px-2.5 py-1.5 rounded-xl border border-stone-300 bg-white" /></div>
           <button type="button" onclick="recoverSuperAdminPin()" class="w-full py-2 rounded-xl bg-stone-900 text-amber-300 font-extrabold">Reset SA PIN</button>
         </div>
       </div>
@@ -1581,25 +1789,31 @@
         <h3 class="font-black text-base text-stone-900">📦 Track My Orders & Bills</h3>
         <button type="button" onclick="closeModal('modal-tracker')" class="w-8 h-8 rounded-full bg-stone-100 font-bold">✕</button>
       </div>
-      <div class="flex gap-2">
-        <input id="tracker-phone-input" type="text" placeholder="Mobile / Order ID / Table Name" class="flex-1 px-3 py-2 rounded-xl border border-stone-200 text-xs font-bold" />
-        <button type="button" onclick="renderCustomerTrackedOrders()" class="px-4 py-2 rounded-xl bg-orange-600 text-white text-xs font-extrabold">Search</button>
+      <div class="flex gap-2 items-end">
+        <div class="flex-1">
+          <label class="field-lbl" for="tracker-phone-input">Mobile / Order ID / Table Name</label>
+          <input id="tracker-phone-input" type="text" placeholder="e.g., 98220XXXXX or ORD-..." class="w-full px-3 py-2 rounded-xl border border-stone-200 text-xs font-bold" />
+        </div>
+        <button type="button" onclick="renderCustomerTrackedOrders()" class="px-4 py-2 rounded-xl bg-orange-600 text-white text-xs font-extrabold h-[34px]">Search</button>
       </div>
       <div id="tracker-orders-list" class="space-y-2.5 max-h-80 overflow-y-auto text-xs"></div>
     </div>
   </div>
 
-  <!-- PRE-ORDER CHECKOUT MODAL -->
+  <!-- PRE-ORDER CHECKOUT MODAL (ENGLISH LABELS + ANIMATED DATE + UPI MOBILE NO.) -->
   <div id="modal-preorder-checkout" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-3xl max-w-md w-full p-5 space-y-3 shadow-2xl text-xs max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between">
-        <div>
+        <div class="space-y-1">
           <h3 id="po-co-title" class="font-black text-base text-purple-900">Pre-Order Booking</h3>
-          <p id="po-co-meta" class="text-[11px] text-stone-500 font-bold"></p>
+          <div id="po-co-meta"></div>
         </div>
-        <button type="button" onclick="closeModal('modal-preorder-checkout')" class="w-8 h-8 rounded-full bg-stone-100 font-bold">✕</button>
+        <button type="button" onclick="closeModal('modal-preorder-checkout')" class="w-8 h-8 rounded-full bg-stone-100 font-bold shrink-0">✕</button>
       </div>
-      <select id="po-co-variant" onchange="recalcPreOrderCheckout()" class="w-full px-3 py-2 rounded-xl border border-purple-300 bg-purple-50 font-bold"></select>
+      <div>
+        <label class="field-lbl text-purple-900" for="po-co-variant">Select Pack & Price *</label>
+        <select id="po-co-variant" onchange="recalcPreOrderCheckout()" class="w-full px-3 py-2 rounded-xl border border-purple-300 bg-purple-50 font-bold"></select>
+      </div>
       <div class="flex items-center justify-between bg-stone-50 p-2.5 rounded-xl border border-stone-200">
         <span class="font-bold">Quantity (Qty):</span>
         <div class="flex items-center gap-2">
@@ -1609,30 +1823,43 @@
         </div>
       </div>
       <div class="grid grid-cols-2 gap-2">
-        <input id="po-co-name" type="text" placeholder="Your Name *" class="px-3 py-2 rounded-xl border border-stone-200" />
-        <input id="po-co-phone" type="tel" maxlength="10" placeholder="10-Digit Mobile *" class="px-3 py-2 rounded-xl border border-stone-200" />
+        <div><label class="field-lbl" for="po-co-name">Your Full Name *</label><input id="po-co-name" type="text" placeholder="Full Name" class="w-full px-3 py-2 rounded-xl border border-stone-200" /></div>
+        <div><label class="field-lbl" for="po-co-phone">Mobile Number (10-digit) *</label><input id="po-co-phone" type="tel" maxlength="10" placeholder="10-Digit Mobile" class="w-full px-3 py-2 rounded-xl border border-stone-200" /></div>
       </div>
-      <select id="po-co-mode" onchange="document.getElementById('po-co-addr').classList.toggle('hidden', this.value!=='DELIVERY')" class="w-full px-3 py-2 rounded-xl border border-stone-200 font-bold">
-        <option value="PICKUP">🛍️ Self-Pickup</option>
-        <option value="DELIVERY">🛵 Home Delivery</option>
-      </select>
-      <textarea id="po-co-addr" rows="2" placeholder="Delivery Address..." class="hidden w-full px-3 py-2 rounded-xl border border-stone-200"></textarea>
+      <div>
+        <label class="field-lbl" for="po-co-mode">Fulfillment Mode</label>
+        <select id="po-co-mode" onchange="document.getElementById('po-co-addr-wrap').classList.toggle('hidden', this.value!=='DELIVERY')" class="w-full px-3 py-2 rounded-xl border border-stone-200 font-bold bg-white">
+          <option value="PICKUP">🛍️ Self-Pickup</option>
+          <option value="DELIVERY">🛵 Home Delivery</option>
+        </select>
+      </div>
+      <div id="po-co-addr-wrap" class="hidden">
+        <label class="field-lbl" for="po-co-addr">Delivery Address *</label>
+        <textarea id="po-co-addr" rows="2" placeholder="Enter complete delivery address..." class="w-full px-3 py-2 rounded-xl border border-stone-200"></textarea>
+      </div>
       <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-2">
         <div class="flex justify-between font-black text-emerald-950">
           <span>Payable Now:</span><span id="po-co-payable">₹0</span>
+        </div>
+        <div id="po-upi-mobile-row" class="hidden flex items-center justify-between gap-2 bg-white px-2.5 py-1.5 rounded-xl border border-sky-200 text-[11px] font-bold">
+          <span>📱 UPI No.: <strong id="po-upi-mobile-lbl" class="font-mono"></strong></span>
+          <button type="button" onclick="copyTextValue(String(settings.upiMobile || ''), 'UPI Mobile नंबर कॉपी झाला!')" class="px-2 py-0.5 rounded bg-sky-600 text-white text-[10px] font-extrabold">Copy No.</button>
         </div>
         <div class="flex flex-wrap gap-1.5">
           <button id="po-pay-copy-btn" type="button" onclick="handleSmartUpiPayClick('PREORDER')" class="flex-1 py-2 rounded-xl bg-emerald-600 text-white font-extrabold">📋 Copy UPI & Pay</button>
           <a id="po-pay-deeplink" href="#" class="hidden flex-1 py-2 rounded-xl bg-emerald-600 text-white font-extrabold text-center">📲 Pay via UPI</a>
           <button type="button" onclick="openPaymentQrModal('PREORDER')" class="py-2 px-3 rounded-xl bg-stone-900 text-amber-300 font-extrabold">📷 Show QR</button>
         </div>
-        <input id="po-co-utr" type="text" maxlength="20" placeholder="Enter UPI UTR / Ref No. *" class="w-full px-3 py-2 rounded-xl border border-emerald-300 bg-white font-mono" />
+        <div>
+          <label class="field-lbl text-emerald-900" for="po-co-utr">UPI UTR / Ref No. *</label>
+          <input id="po-co-utr" type="text" maxlength="20" placeholder="Enter 8–12 digit UTR" class="w-full px-3 py-2 rounded-xl border border-emerald-300 bg-white font-mono" />
+        </div>
       </div>
       <button type="button" onclick="submitPreOrderBooking()" class="w-full py-3 rounded-2xl bg-purple-700 hover:bg-purple-800 text-white font-black text-sm">✅ Confirm Pre-Order</button>
     </div>
   </div>
 
-  <!-- TABLE BOOKING MODAL -->
+  <!-- TABLE BOOKING MODAL (UNIFIED SELECTABLE DATETIME-LOCAL + ENGLISH LABELS!) -->
   <div id="modal-booking" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-3xl max-w-2xl w-full p-5 space-y-4 shadow-2xl text-xs max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-stone-100 pb-2">
@@ -1642,15 +1869,20 @@
         </div>
         <button type="button" onclick="closeModal('modal-booking')" class="w-8 h-8 rounded-full bg-stone-100 font-bold">✕</button>
       </div>
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-        <input id="book-date" type="date" onchange="renderTheaterSeatingMap()" class="px-3 py-2 rounded-xl border border-stone-300 font-bold" />
-        <input id="book-time" type="time" value="17:00" onchange="renderTheaterSeatingMap()" class="px-3 py-2 rounded-xl border border-stone-300 font-bold" />
-        <input id="book-guests" type="number" value="4" min="1" max="20" class="px-3 py-2 rounded-xl border border-stone-300 font-bold" />
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="field-lbl" for="book-datetime">Reservation Date & Time *</label>
+          <input id="book-datetime" type="datetime-local" onchange="renderTheaterSeatingMap()" class="w-full px-3 py-2 rounded-xl border border-stone-300 font-bold bg-stone-50" />
+        </div>
+        <div>
+          <label class="field-lbl" for="book-guests">Number of Guests *</label>
+          <input id="book-guests" type="number" value="4" min="1" max="20" class="w-full px-3 py-2 rounded-xl border border-stone-300 font-bold" />
+        </div>
       </div>
       <div id="theater-floor-map-container" class="p-3.5 rounded-2xl bg-stone-900 text-white space-y-3"></div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-        <input id="book-cust-name" type="text" placeholder="Your Full Name *" class="px-3 py-2 rounded-xl border border-stone-300" />
-        <input id="book-cust-phone" type="tel" maxlength="10" placeholder="10-Digit Mobile *" class="px-3 py-2 rounded-xl border border-stone-300" />
+        <div><label class="field-lbl" for="book-cust-name">Your Full Name *</label><input id="book-cust-name" type="text" placeholder="Full Name" class="w-full px-3 py-2 rounded-xl border border-stone-300" /></div>
+        <div><label class="field-lbl" for="book-cust-phone">Mobile Number (10-digit) *</label><input id="book-cust-phone" type="tel" maxlength="10" placeholder="10-Digit Mobile" class="w-full px-3 py-2 rounded-xl border border-stone-300" /></div>
       </div>
       <div class="p-3 rounded-2xl bg-amber-50 border border-amber-300 space-y-2">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1661,7 +1893,14 @@
             <button type="button" onclick="openPaymentQrModal('DEPOSIT')" class="px-3 py-1.5 rounded-xl bg-stone-900 text-amber-300 font-extrabold">📷 QR</button>
           </div>
         </div>
-        <input id="book-utr-input" type="text" maxlength="20" placeholder="Enter Deposit UPI UTR / Ref No. *" class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white font-mono" />
+        <div id="book-upi-mobile-row" class="hidden flex items-center justify-between gap-2 bg-white px-2.5 py-1.5 rounded-xl border border-sky-200 text-[11px] font-bold">
+          <span>📱 UPI No.: <strong id="book-upi-mobile-lbl" class="font-mono"></strong></span>
+          <button type="button" onclick="copyTextValue(String(settings.upiMobile || ''), 'UPI Mobile नंबर कॉपी झाला!')" class="px-2 py-0.5 rounded bg-sky-600 text-white text-[10px] font-extrabold">Copy No.</button>
+        </div>
+        <div>
+          <label class="field-lbl text-amber-950" for="book-utr-input">Deposit UPI UTR / Ref No. *</label>
+          <input id="book-utr-input" type="text" maxlength="20" placeholder="Enter 8–12 digit UTR" class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white font-mono" />
+        </div>
       </div>
       <button type="button" onclick="submitTableBooking()" class="w-full py-3 rounded-2xl bg-orange-600 hover:bg-orange-500 text-white font-black text-sm">✅ Pay Deposit & Confirm Table</button>
     </div>
@@ -1672,7 +1911,7 @@
   <!-- ===================================================================== -->
   <script>
     // =========================================================================
-    // 0. SAFE STORAGE, ESCAPE, AUDIO, SCHEDULE, IMAGE & UPI HELPERS
+    // 0. SAFE STORAGE, ESCAPE, DATETIME, CALL/WA, AUDIO, SCHEDULE & UPI HELPERS
     // =========================================================================
     function safeReadJson(key, fallback) {
       try {
@@ -1716,6 +1955,106 @@
       const ampm = h >= 12 ? 'PM' : 'AM';
       h = h % 12 || 12;
       return `${h}:${mStr} ${ampm}`;
+    }
+
+    // Unified DateTime Helpers (Supports both new datetime-local & legacy date+slot records)
+    function toLocalDatetimeInputValue(dateObj) {
+      const d = dateObj instanceof Date && !isNaN(dateObj.getTime()) ? dateObj : new Date();
+      const pad = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function parseDateTimeSafe(dateTimeStr, fallbackTime = '12:00') {
+      if (!dateTimeStr) return null;
+      const s = String(dateTimeStr).trim();
+      if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(s)) {
+        const dt = new Date(s.slice(0, 16) + ':00');
+        return isNaN(dt.getTime()) ? null : dt;
+      }
+      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) {
+        const t = String(fallbackTime || '12:00').match(/(\d{1,2}):(\d{2})/);
+        let hh = t ? Number(t[1]) : 12;
+        const mm = t ? t[2] : '00';
+        if (/pm/i.test(fallbackTime) && hh < 12) hh += 12;
+        if (/am/i.test(fallbackTime) && hh === 12) hh = 0;
+        const dt = new Date(`${s}T${String(Math.min(23, hh)).padStart(2, '0')}:${mm}:00`);
+        return isNaN(dt.getTime()) ? null : dt;
+      }
+      const dt = new Date(s);
+      return isNaN(dt.getTime()) ? null : dt;
+    }
+
+    function formatReadableDateTime(dateTimeVal, legacySlot = '') {
+      const s = String(dateTimeVal || '').trim();
+      if (!s) return legacySlot || '-';
+      const dt = parseDateTimeSafe(s);
+      if (!dt) return `${s}${legacySlot ? ' • ' + legacySlot : ''}`;
+      const dStr = dt.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+      const hasTime = s.includes('T') || (s.includes(':') && !/^\d{4}-\d{2}-\d{2}$/.test(s));
+      if (!hasTime && legacySlot) return `${dStr} • ${legacySlot}`;
+      if (!hasTime) return dStr;
+      const tStr = dt.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
+      return `${dStr}, ${tStr}`;
+    }
+
+    // Smart Urgency Animated Pre-Order Delivery Date Badge
+    function buildPreOrderDateBadgeHtml(dateStr, legacySlot = '') {
+      const dt = parseDateTimeSafe(dateStr, legacySlot);
+      const label = formatReadableDateTime(dateStr, legacySlot);
+      if (!dt) {
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-purple-700 text-white text-[11px] font-black shadow-sm">📅 ${escapeHtml(label)}</span>`;
+      }
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const target = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate());
+      const diffDays = Math.round((target.getTime() - today.getTime()) / 86400000);
+      const hasTime = String(dateStr || '').includes('T');
+      const timeOnly = hasTime
+        ? dt.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true })
+        : (legacySlot || '');
+
+      if (diffDays < 0) {
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-red-900 text-amber-200 text-[11px] font-black shadow-sm">⚠️ Date Passed: ${escapeHtml(label)}</span>`;
+      }
+      if (diffDays === 0) {
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-red-600 text-white text-[11px] font-black shadow-md ring-2 ring-red-300 preorder-urgent-pulse">🚨 आज डिलिव्हरी!${timeOnly ? ' • ' + escapeHtml(timeOnly) : ''}</span>`;
+      }
+      if (diffDays === 1) {
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-orange-600 text-white text-[11px] font-black shadow-md ring-2 ring-amber-300 preorder-urgent-pulse">⏰ उद्या डिलिव्हरी!${timeOnly ? ' • ' + escapeHtml(timeOnly) : ''}</span>`;
+      }
+      return `<span class="inline-flex items-center gap-1.5 flex-wrap px-2.5 py-1 rounded-xl bg-purple-700 text-white text-[11px] font-black shadow-sm border border-purple-400/50"><span>📅 ${escapeHtml(label)}</span><span class="px-1.5 py-0.5 rounded-md bg-amber-300 text-stone-950 text-[9px] font-black">${diffDays} दिवस बाकी</span></span>`;
+    }
+
+    // Safe Click-to-Call (tel:) & WhatsApp Link Helper (ignores dummy 0000000000 numbers)
+    function getValidIndianDialDigits(phone = '') {
+      const digits = String(phone || '').replace(/\D/g, '');
+      if (!digits || /^0+$/.test(digits)) return '';
+      let core = digits;
+      if (core.length === 12 && core.startsWith('91')) core = core.slice(2);
+      else if (core.length === 11 && core.startsWith('0')) core = core.slice(1);
+      if (core.length !== 10 || /^0+$/.test(core)) return '';
+      return core;
+    }
+
+    function buildPhoneActionHtml(rawPhone, customerName = '', compact = false) {
+      const core = getValidIndianDialDigits(rawPhone);
+      if (!core) {
+        const clean = String(rawPhone || '').trim();
+        return `<span class="text-stone-400 font-semibold">${(clean && !/^0+$/.test(clean.replace(/\D/g, ''))) ? escapeHtml(clean) : 'No Phone'}</span>`;
+      }
+      const telHref = `tel:+91${core}`;
+      const waMsg = encodeURIComponent(`नमस्कार ${customerName || ''}, ${settings.name || 'Food Outlet'} मधून तुमच्या ऑर्डरबाबत संपर्क साधत आहोत.`);
+      const waHref = `https://wa.me/91${core}?text=${waMsg}`;
+      if (compact) {
+        return `<span class="inline-flex items-center gap-1 flex-wrap">
+          <a href="${telHref}" onclick="event.stopPropagation()" title="Tap to Call" class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-900 font-mono font-extrabold hover:underline">📞 ${core}</a>
+          <a href="${waHref}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="WhatsApp" class="inline-flex items-center px-1.5 py-0.5 rounded-lg bg-green-600 hover:bg-green-700 text-white text-[9px] font-black">WA</a>
+        </span>`;
+      }
+      return `<span class="inline-flex items-center gap-1.5 flex-wrap">
+        <a href="${telHref}" onclick="event.stopPropagation()" title="Tap to Call Customer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-900 font-mono font-black transition">📞 ${core}</a>
+        <a href="${waHref}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="WhatsApp Message" class="inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-green-600 hover:bg-green-700 text-white text-[10px] font-extrabold transition">💬 WA</a>
+      </span>`;
     }
 
     function isOutletOpenNowBySchedule(oSet = {}) {
@@ -2214,6 +2553,7 @@
       if (n.includes('idli')) return 'Soft idli sambar bowl';
       if (n.includes('puran poli')) return 'Maharashtrian puran poli ghee';
       if (n.includes('modak')) return 'Ukadiche modak steamed';
+      if (n.includes('laddu') || n.includes('ladoo')) return `${name} Indian homemade sweet laddu plate`;
       if (n.includes('butter chicken')) return 'Butter chicken makhani gravy bowl';
       if (n.includes('surmai') || n.includes('fish')) return 'Surmai kingfish tawa fry plate';
       if (n.includes('mutton')) return 'Kolhapuri mutton curry thali';
@@ -2321,7 +2661,8 @@
         id: 'demo_po_abc_1',
         title: 'संकष्टी / विकेंड स्पेशल: साजूक तुपातील पुरणपोळी (Puran Poli)',
         deliveryDate: '2026-12-27',
-        slot: '11:00 AM - 2:00 PM',
+        deliveryDateTime: '2026-12-27T11:30',
+        slot: '11:30 AM',
         cutoff: '2026-12-26T20:00',
         maxQty: 30,
         bookedQty: 8,
@@ -2338,7 +2679,8 @@
         id: 'demo_po_test_1',
         title: 'Sunday Special: Authentic Gujarati Undhiyo (गुजराती उंधियो)',
         deliveryDate: '2026-12-27',
-        slot: '12:00 PM - 3:00 PM',
+        deliveryDateTime: '2026-12-27T12:00',
+        slot: '12:00 PM',
         cutoff: '2026-12-26T18:00',
         maxQty: 25,
         bookedQty: 11,
@@ -2361,7 +2703,6 @@
     function ensureDemoAdsSeeded() {
       outletRegistry.forEach(o => {
         if (!o || !DEMO_ADS_BY_OUTLET[o.id]) return;
-        // Only show demo ad if Super Admin has NOT explicitly saved a real plan or clicked Disable
         if (o.adPlan === undefined && !o.demoAdDismissed) {
           o.adPlan = { ...DEMO_ADS_BY_OUTLET[o.id] };
         }
@@ -2411,6 +2752,12 @@
     let isCustomerMenuHidden = false;
     let customerGpsUrl = '';
     let ownerOrderFilter = 'ALL';
+
+    // Featured Ad Carousel state
+    let featuredAdCarouselIndex = 0;
+    let featuredAdCarouselTimer = null;
+    let featuredAdCarouselPaused = false;
+    let featuredAdCount = 0;
 
     let settings = {};
     let menu = [];
@@ -2778,7 +3125,7 @@
       document.getElementById('add-rev-order-lbl').textContent = `Order #${ord.id} • ${settings.name}`;
       const sel = document.getElementById('add-rev-dish-tag');
       if (sel) {
-        sel.innerHTML = `<option value="">-- सर्वसाधारण अनुभव --</option>` + (ord.items || []).map(i => `<option value="${escapeHtml(i.name)}">${escapeHtml(i.name)}</option>`).join('');
+        sel.innerHTML = `<option value="">-- General Experience --</option>` + (ord.items || []).map(i => `<option value="${escapeHtml(i.name)}">${escapeHtml(i.name)}</option>`).join('');
       }
       document.getElementById('add-rev-comment').value = '';
       setAddReviewStars(5);
@@ -2872,7 +3219,7 @@
           ${r.dishTag ? `<p class="text-[11px] font-bold text-orange-700">🍽️ ${escapeHtml(r.dishTag)}</p>` : ''}
           ${r.comment ? `<p class="text-stone-700 font-medium">${escapeHtml(r.comment)}</p>` : `<p class="text-stone-400 italic">(फक्त स्टार रेटिंग दिले आहे)</p>`}
           <div class="flex gap-2 pt-1">
-            <input id="own-rev-reply-${idx}" type="text" value="${escapeHtml(r.reply || '')}" placeholder="ग्राहकाला आभार / उत्तर लिहा..." class="flex-1 px-3 py-1.5 rounded-xl border border-stone-300 bg-white" />
+            <input id="own-rev-reply-${idx}" type="text" value="${escapeHtml(r.reply || '')}" placeholder="Write owner reply..." class="flex-1 px-3 py-1.5 rounded-xl border border-stone-300 bg-white" />
             <button type="button" onclick="saveOwnerReviewReply(${idx})" class="px-3.5 py-1.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white font-extrabold shrink-0">💾 Save Reply</button>
           </div>
         </div>`).join('') : `<p class="soft-card rounded-3xl p-8 text-center text-stone-500">अजून कोणताही कस्टमर रिव्ह्यू आलेला नाही. ऑर्डर पूर्ण झाल्यावर ग्राहक रिव्ह्यू देऊ शकतील.</p>`;
@@ -2982,6 +3329,7 @@
 
     function switchRoleView(role) {
       currentRole = role;
+      if (role !== 'marketplace') stopFeaturedAdCarousel();
       ['marketplace', 'customer', 'owner', 'kitchen', 'rider', 'waiter'].forEach(v => {
         document.getElementById(`view-${v}`)?.classList.toggle('hidden', v !== role);
       });
@@ -3095,7 +3443,7 @@
       }`;
       banner.classList.remove('hidden');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => banner.classList.add('hidden'), 3400);
+      window._toastTimer = setTimeout(() => banner.classList.add('hidden'), 3600);
     };
 
     window.copyTextValue = function(text, successMsg = 'Copied!') {
@@ -3232,7 +3580,7 @@
     };
 
     // =========================================================================
-    // 8. CLEAN MARKETPLACE (OUTLETS + FEATURED ADS + LIVE SEARCH WITH OFFERS)
+    // 8. CLEAN MARKETPLACE (OUTLETS + ANIMATED FEATURED ADS + LIVE SEARCH)
     // =========================================================================
     function calcKmDistance(lat1, lon1, lat2, lon2) {
       const R = 6371, dLat = (lat2 - lat1) * Math.PI / 180, dLon = (lon2 - lon1) * Math.PI / 180;
@@ -3256,14 +3604,12 @@
       const list = Array.isArray(oSchemes) ? oSchemes : [];
       if (!list.length || !dish) return null;
 
-      // 1. Item-specific Combo offer has highest priority for matching dish
       const combo = list.find(s => s && s.type === 'ITEM_COMBO' && (String(s.buyItemId) === String(dish.id) || String(s.targetItemId) === String(dish.id)));
       if (combo) {
         const lbl = combo.comboDiscType === 'PERCENT' ? `COMBO ${combo.comboDiscVal}% OFF` : `COMBO ₹${combo.comboDiscVal} OFF`;
         return { text: lbl, sub: combo.title || '', minOrder: Number(combo.minOrder || 0), cls: 'bg-purple-700 text-white' };
       }
 
-      // 2. Store-wide offers
       const storeWide = list.filter(s => s && s.type !== 'ITEM_COMBO');
       if (!storeWide.length) return null;
 
@@ -3293,33 +3639,98 @@
       renderMarketplaceView();
     };
 
+    // Animated Featured Ad Strip & Auto-Rotating Spotlight / Mobile Carousel
+    function stopFeaturedAdCarousel() {
+      if (featuredAdCarouselTimer) { clearInterval(featuredAdCarouselTimer); featuredAdCarouselTimer = null; }
+    }
+    window.pauseFeaturedAdCarousel = function() { featuredAdCarouselPaused = true; };
+    window.resumeFeaturedAdCarousel = function() { featuredAdCarouselPaused = false; };
+    window.stepFeaturedAdCarousel = function(delta) {
+      if (featuredAdCount <= 1) return;
+      featuredAdCarouselIndex = (featuredAdCarouselIndex + delta + featuredAdCount) % featuredAdCount;
+      applyFeaturedAdSpotlightUI();
+    };
+    window.goToFeaturedAdSlide = function(idx) {
+      if (featuredAdCount <= 0) return;
+      featuredAdCarouselIndex = idx % featuredAdCount;
+      applyFeaturedAdSpotlightUI();
+    };
+    function applyFeaturedAdSpotlightUI() {
+      const cards = document.querySelectorAll('#mp-featured-ads-list .featured-ad-card');
+      const dots = document.querySelectorAll('#mp-featured-ads-dots button');
+      const isNarrow = window.innerWidth < 640;
+      cards.forEach((card, i) => {
+        const active = i === featuredAdCarouselIndex;
+        card.classList.toggle('ad-spotlight', active && featuredAdCount > 1);
+        // On narrow mobile screens, smoothly spotlight one card at a time; on desktop show all with rotating spotlight ring!
+        card.classList.toggle('hidden', isNarrow && featuredAdCount > 1 && !active);
+      });
+      dots.forEach((dot, i) => {
+        const active = i === featuredAdCarouselIndex;
+        dot.className = active
+          ? 'w-5 h-2 rounded-full bg-orange-600 transition-all'
+          : 'w-2 h-2 rounded-full bg-orange-200 hover:bg-orange-400 transition-all';
+      });
+    }
+    window.addEventListener('resize', () => {
+      if (currentRole === 'marketplace' && featuredAdCount > 1) applyFeaturedAdSpotlightUI();
+    });
+
     function renderFeaturedAdsStrip() {
       const strip = document.getElementById('mp-featured-ads-strip');
       const list = document.getElementById('mp-featured-ads-list');
       const demoNote = document.getElementById('mp-featured-demo-note');
+      const controls = document.getElementById('mp-featured-ads-controls');
+      const dotsWrap = document.getElementById('mp-featured-ads-dots');
       if (!strip || !list) return;
       const today = new Date().toISOString().slice(0, 10);
       const ads = outletRegistry.filter(o => o.active !== false && o.adPlan && o.adPlan.showAdStrip && (!o.adPlan.endDate || o.adPlan.endDate >= today) && (!o.adPlan.startDate || o.adPlan.startDate <= today)).slice(0, maxAdSlots);
-      if (!ads.length) { strip.classList.add('hidden'); return; }
+      featuredAdCount = ads.length;
+      if (!ads.length) {
+        stopFeaturedAdCarousel();
+        strip.classList.add('hidden');
+        return;
+      }
+      if (featuredAdCarouselIndex >= ads.length) featuredAdCarouselIndex = 0;
       strip.classList.remove('hidden');
       const hasDemo = ads.some(o => o.adPlan?.isDummyDemo);
       if (demoNote) demoNote.classList.toggle('hidden', !hasDemo);
-      list.innerHTML = ads.map(o => `
-        <button type="button" onclick="openOutletFromMarketplace('${escapeJsSingle(o.id)}')" class="text-left p-3.5 rounded-2xl bg-gradient-to-r from-purple-900 via-orange-700 to-amber-600 text-white shadow-sm hover:opacity-95 transition space-y-1.5 border border-amber-300/30">
-          <div class="flex items-center justify-between gap-2">
+      if (controls) controls.classList.toggle('hidden', ads.length <= 1);
+      if (dotsWrap) {
+        dotsWrap.innerHTML = ads.map((_, i) => `<button type="button" onclick="goToFeaturedAdSlide(${i})" aria-label="Ad ${i + 1}" class="w-2 h-2 rounded-full bg-orange-200"></button>`).join('');
+      }
+
+      list.className = ads.length === 1
+        ? 'grid grid-cols-1 gap-2.5'
+        : (ads.length === 2 ? 'grid grid-cols-1 sm:grid-cols-2 gap-3' : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3');
+
+      list.innerHTML = ads.map((o, idx) => `
+        <button type="button" onclick="openOutletFromMarketplace('${escapeJsSingle(o.id)}')" style="animation-delay:${idx * 0.6}s" class="featured-ad-card text-left p-4 rounded-2xl text-white space-y-1.5 w-full">
+          <div class="relative z-10 flex items-center justify-between gap-2">
             <div class="flex items-center gap-1.5">
-              <span class="px-2 py-0.5 rounded-full bg-amber-300 text-stone-950 text-[9px] font-black">★ FEATURED</span>
-              ${o.adPlan.isDummyDemo ? `<span class="px-1.5 py-0.5 rounded-full bg-white/20 text-white text-[9px] font-extrabold">DEMO</span>` : ''}
+              <span class="featured-ad-badge-pulse px-2.5 py-0.5 rounded-full bg-amber-300 text-stone-950 text-[9px] font-black shadow">★ FEATURED</span>
+              ${o.adPlan.isDummyDemo ? `<span class="px-1.5 py-0.5 rounded-full bg-white/25 text-white text-[9px] font-extrabold">DEMO</span>` : ''}
             </div>
-            <span class="text-[10px] font-bold text-amber-100">Till ${escapeHtml(o.adPlan.endDate || 'Active')}</span>
+            <span class="px-2 py-0.5 rounded-lg bg-black/25 text-[10px] font-bold text-amber-100">Till ${escapeHtml(o.adPlan.endDate || 'Active')}</span>
           </div>
-          <p class="font-black text-sm leading-snug">${escapeHtml(o.adPlan.headline || o.name)}</p>
-          <div class="flex items-center justify-between gap-2 text-[11px] font-semibold text-amber-100 pt-0.5">
+          <p class="relative z-10 font-black text-sm sm:text-base leading-snug drop-shadow-sm">${escapeHtml(o.adPlan.headline || o.name)}</p>
+          <div class="relative z-10 flex items-center justify-between gap-2 text-[11px] font-semibold text-amber-100 pt-1">
             <span class="truncate">🏪 ${escapeHtml(o.name)}</span>
-            <span class="px-2 py-0.5 rounded-lg bg-white/15 text-white font-extrabold shrink-0">Pre-Order / Menu →</span>
+            <span class="px-2.5 py-1 rounded-xl bg-white/20 backdrop-blur-sm border border-white/25 text-white font-extrabold shrink-0">Pre-Order / Menu <span class="featured-ad-arrow">→</span></span>
           </div>
         </button>
       `).join('');
+
+      applyFeaturedAdSpotlightUI();
+      stopFeaturedAdCarousel();
+      if (ads.length > 1) {
+        featuredAdCarouselTimer = setInterval(() => {
+          if (!featuredAdCarouselPaused && currentRole === 'marketplace' && !document.hidden) {
+            featuredAdCarouselIndex = (featuredAdCarouselIndex + 1) % featuredAdCount;
+            applyFeaturedAdSpotlightUI();
+          }
+        }, 4200);
+      }
     }
 
     function renderMarketplaceView(overrideQuery = null, customHeading = null) {
@@ -3921,6 +4332,7 @@
       const isMerchant = settings.upiAccountType === 'MERCHANT';
       const upi = cleanUpiId(settings.upiId) || 'arekarfood@upi';
       const uri = buildUpiPayUri(upi, settings.name, payableAmt, '', isMerchant ? 'MERCHANT' : 'PERSONAL', !isMerchant);
+      const mob = String(settings.upiMobile || '').replace(/\D/g, '');
       if (context === 'CART') {
         const pill = document.getElementById('cust-upi-type-pill');
         if (pill) pill.textContent = isMerchant ? 'MERCHANT' : 'PERSONAL';
@@ -3935,19 +4347,21 @@
         }
         const mobRow = document.getElementById('cust-upi-mobile-row');
         const mobLbl = document.getElementById('cust-upi-mobile-label');
-        if (mobRow && mobLbl) {
-          const mob = String(settings.upiMobile || '').replace(/\D/g, '');
-          mobLbl.textContent = mob;
-          mobRow.classList.toggle('hidden', mob.length < 10);
-        }
+        if (mobRow && mobLbl) { mobLbl.textContent = mob; mobRow.classList.toggle('hidden', mob.length < 10); }
       } else if (context === 'PREORDER') {
         document.getElementById('po-pay-copy-btn')?.classList.toggle('hidden', isMerchant);
         const dl = document.getElementById('po-pay-deeplink');
         if (dl) { dl.href = uri; dl.classList.toggle('hidden', !isMerchant); }
+        const mobRow = document.getElementById('po-upi-mobile-row');
+        const mobLbl = document.getElementById('po-upi-mobile-lbl');
+        if (mobRow && mobLbl) { mobLbl.textContent = mob; mobRow.classList.toggle('hidden', mob.length < 10); }
       } else if (context === 'DEPOSIT') {
         document.getElementById('book-pay-copy-btn')?.classList.toggle('hidden', isMerchant);
         const dl = document.getElementById('book-upi-pay-link');
         if (dl) { dl.href = uri; dl.classList.toggle('hidden', !isMerchant); }
+        const mobRow = document.getElementById('book-upi-mobile-row');
+        const mobLbl = document.getElementById('book-upi-mobile-lbl');
+        if (mobRow && mobLbl) { mobLbl.textContent = mob; mobRow.classList.toggle('hidden', mob.length < 10); }
       }
     }
 
@@ -4181,7 +4595,7 @@
       openCustomerOrderTracker(rawPhone || tableName || newOrder.id);
     };
 
-    // Order Tracker with 5-Step Progress Bar, Print Bill & Verified Review Button!
+    // Order Tracker with 5-Step Progress Bar, Distinct Pre-Order Badge, Print Bill & Verified Review Button!
     window.openCustomerOrderTracker = function(prefill = '') {
       const inp = document.getElementById('tracker-phone-input');
       if (inp && prefill) inp.value = prefill;
@@ -4196,10 +4610,11 @@
       const stepIdxMap = { NEW: 0, PREPARING: 1, READY: 2, SERVED: 3, DELIVERED: 4, CANCELLED: -1 };
       const steps = ['Counter', 'Kitchen', 'Waiter', 'Served', 'Closed'];
       list.innerHTML = matched.length ? matched.map(o => {
+        const isPo = o.orderType === 'PREORDER' || o.source === 'PREORDER';
         const sIdx = stepIdxMap[o.status] ?? 0;
         const statusBar = o.status === 'CANCELLED'
           ? `<span class="px-2 py-0.5 rounded bg-red-100 text-red-700 font-extrabold text-[10px]">CANCELLED ${escapeHtml(o.cancelReason || '')}</span>`
-          : `<div class="grid grid-cols-5 gap-1 my-1.5">${steps.map((lbl, i) => `<div class="space-y-0.5"><div class="h-1.5 rounded-full ${i <= sIdx ? 'bg-orange-500' : 'bg-stone-200'}"></div><p class="text-[9px] font-bold text-center ${i <= sIdx ? 'text-orange-700' : 'text-stone-400'}">${lbl}</p></div>`).join('')}</div>`;
+          : `<div class="grid grid-cols-5 gap-1 my-1.5">${steps.map((lbl, i) => `<div class="space-y-0.5"><div class="h-1.5 rounded-full ${i <= sIdx ? (isPo ? 'bg-purple-600' : 'bg-orange-500') : 'bg-stone-200'}"></div><p class="text-[9px] font-bold text-center ${i <= sIdx ? (isPo ? 'text-purple-800' : 'text-orange-700') : 'text-stone-400'}">${lbl}</p></div>`).join('')}</div>`;
         const dueText = o.status === 'DELIVERED' ? `PAID ₹${o.grandTotal}` : (Number(o.balanceDue || 0) > 0 ? `DUE ₹${o.balanceDue}` : `ONLINE ₹${o.grandTotal}`);
         const existingRev = reviews.find(r => r.orderId === o.id);
         const canRate = o.status === 'SERVED' || o.status === 'DELIVERED';
@@ -4207,14 +4622,14 @@
           ? `<span class="px-2 py-1 rounded-lg bg-amber-100 text-amber-900 text-[10px] font-black">⭐ Rated ${existingRev.rating}/5</span>`
           : (canRate ? `<button type="button" onclick="openAddReviewModal('${escapeJsSingle(o.id)}')" class="px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-500 text-stone-950 text-[10px] font-black">⭐ Rate & Review</button>` : '');
         return `
-          <div class="p-3 rounded-2xl bg-stone-50 border border-stone-200 space-y-1.5">
+          <div class="p-3 rounded-2xl ${isPo ? 'preorder-card-distinct' : 'bg-stone-50 border border-stone-200'} space-y-1.5">
+            ${isPo ? `<div class="flex items-center justify-between gap-2 flex-wrap"><span class="px-2 py-0.5 rounded-full bg-purple-800 text-white text-[9px] font-black">📅 SPECIAL PRE-ORDER</span>${buildPreOrderDateBadgeHtml(o.preOrderDateTime || o.preOrderDate, o.preOrderSlot)}</div>` : ''}
             <div class="flex flex-wrap items-center justify-between gap-1 font-black">
               <span>#${escapeHtml(o.id)} • ${escapeHtml(o.mode)} ${o.tableName ? `(${escapeHtml(o.tableName)})` : ''}</span>
               <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px]">${o.status === 'NEW' ? '⏳ Pending Counter Approval' : escapeHtml(o.status)}</span>
             </div>
-            ${o.orderType === 'PREORDER' ? `<p class="text-[10px] font-extrabold text-purple-800">📅 Pre-Order: ${escapeHtml(o.preOrderDate || '')} (${escapeHtml(o.preOrderSlot || '')})</p>` : ''}
             ${statusBar}
-            <p class="text-stone-600">${(o.items || []).map(i => `${escapeHtml(i.name)} ×${i.qty}`).join(', ')}</p>
+            <p class="text-stone-700">${(o.items || []).map(i => `${escapeHtml(i.name)} ×${i.qty}`).join(', ')}</p>
             ${o.waiterNo ? `<p class="text-[10px] font-bold text-purple-700">🧑‍🍳 Waiter #${o.waiterNo} ${escapeHtml(o.waiterName || '')}</p>` : ''}
             <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1">
               <span class="font-black text-stone-900">Total: ₹${o.grandTotal}</span>
@@ -4229,7 +4644,7 @@
     };
 
     // =========================================================================
-    // 10. PRE-ORDER EVENTS (CUSTOMER & OWNER)
+    // 10. PRE-ORDER EVENTS (UNIFIED DATETIME-LOCAL + VALIDATION + ANIMATED DATE)
     // =========================================================================
     function renderCustomerPreOrderEvents() {
       const sec = document.getElementById('cust-preorder-events-section');
@@ -4241,22 +4656,23 @@
       sec.classList.remove('hidden');
       const now = Date.now();
       grid.innerHTML = activeEvents.map(ev => {
-        const closed = ev.cutoff && new Date(ev.cutoff).getTime() < now;
+        const cutoffDt = parseDateTimeSafe(ev.cutoff);
+        const closed = cutoffDt ? cutoffDt.getTime() < now : false;
         const left = Math.max(0, Number(ev.maxQty || 0) - Number(ev.bookedQty || 0));
         return `
-          <div class="soft-card rounded-3xl p-4 border-purple-200 bg-purple-50/60 space-y-2 text-xs">
-            <div class="flex items-center justify-between gap-2">
+          <div class="preorder-card-distinct rounded-3xl p-4 space-y-2.5 text-xs">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
               <div class="flex items-center gap-1.5">
-                <span class="px-2 py-0.5 rounded-full bg-purple-700 text-white text-[10px] font-black">📅 PRE-ORDER</span>
-                ${ev.isDemo ? `<span class="px-1.5 py-0.5 rounded-full bg-amber-200 text-amber-950 text-[9px] font-black">DEMO</span>` : ''}
+                <span class="px-2 py-0.5 rounded-full bg-purple-800 text-white text-[10px] font-black">📅 PRE-ORDER</span>
+                ${ev.isDemo ? `<span class="px-1.5 py-0.5 rounded-full bg-amber-300 text-amber-950 text-[9px] font-black">DEMO</span>` : ''}
               </div>
-              <span class="font-extrabold text-purple-900">${closed ? '⏳ Cutoff Closed' : `${left} Left`}</span>
+              <span class="font-black text-purple-950">${closed ? '⏳ Cutoff Closed' : `${left} Left`}</span>
             </div>
             <h4 class="font-black text-sm text-stone-900">${escapeHtml(ev.title)}</h4>
-            <p class="text-stone-600 font-semibold">Delivery: <strong>${escapeHtml(ev.deliveryDate)}</strong> • ${escapeHtml(ev.slot)}</p>
-            <p class="text-[11px] text-red-700 font-bold">Cutoff: ${escapeHtml((ev.cutoff || '').replace('T', ' '))}</p>
+            <div>${buildPreOrderDateBadgeHtml(ev.deliveryDateTime || ev.deliveryDate, ev.slot)}</div>
+            <p class="text-[11px] text-red-700 font-bold">Order Cutoff: ${escapeHtml(formatReadableDateTime(ev.cutoff))}</p>
             ${closed || left <= 0 ? `<button disabled class="w-full py-2 rounded-xl bg-stone-200 text-stone-500 font-extrabold">Booking Closed</button>`
-              : `<button type="button" onclick="openPreOrderCheckoutModal('${escapeJsSingle(ev.id)}')" class="w-full py-2.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-extrabold">Book Pre-Order Now →</button>`}
+              : `<button type="button" onclick="openPreOrderCheckoutModal('${escapeJsSingle(ev.id)}')" class="w-full py-2.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-extrabold shadow-sm">Book Pre-Order Now →</button>`}
           </div>`;
       }).join('');
     }
@@ -4267,7 +4683,7 @@
       activePreOrderCheckoutEventId = evId;
       preOrderCheckoutQty = 1;
       document.getElementById('po-co-title').textContent = ev.title;
-      document.getElementById('po-co-meta').textContent = `Delivery: ${ev.deliveryDate} (${ev.slot})`;
+      document.getElementById('po-co-meta').innerHTML = buildPreOrderDateBadgeHtml(ev.deliveryDateTime || ev.deliveryDate, ev.slot);
       const sel = document.getElementById('po-co-variant');
       sel.innerHTML = (ev.variants || []).map(v => `<option value="${escapeHtml(v.label)}|${v.price}">${escapeHtml(v.label)} — ₹${v.price}</option>`).join('');
       document.getElementById('po-co-qty').textContent = '1';
@@ -4298,14 +4714,18 @@
       const addr = String(document.getElementById('po-co-addr').value || '').trim();
       const utr = String(document.getElementById('po-co-utr').value || '').trim();
       if (!name || phone.length < 10) return showToast('Enter name and 10-digit mobile.', 'error');
+      if (mode === 'DELIVERY' && !addr) return showToast('Please enter delivery address.', 'error');
       const total = vPrice * preOrderCheckoutQty;
       const payNow = getPayableAmountByContext('PREORDER');
       if (ev.payRule !== 'ANY' && utr.length < 6) return showToast('Enter valid UPI UTR / Ref No.', 'error');
 
+      const delDt = ev.deliveryDateTime || ev.deliveryDate || '';
       const newOrder = {
         id: 'PRE-' + Math.floor(100000 + Math.random() * 900000),
         orderType: 'PREORDER', preOrderEventId: ev.id, preOrderTitle: ev.title,
-        preOrderDate: ev.deliveryDate, preOrderSlot: ev.slot,
+        preOrderDateTime: delDt,
+        preOrderDate: String(delDt).slice(0, 10) || ev.deliveryDate || '',
+        preOrderSlot: ev.slot || '',
         date: new Date().toISOString().slice(0, 10), createdIso: new Date().toISOString(),
         createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         customerName: name, customerPhone: phone, mode, address: addr,
@@ -4319,29 +4739,75 @@
       };
       ev.bookedQty = Number(ev.bookedQty || 0) + preOrderCheckoutQty;
       orders.unshift(newOrder);
+      lastKnownOrderIds.add(newOrder.id);
       persistAllState();
       closeModal('modal-preorder-checkout');
       renderCustomerPreOrderEvents();
       showToast(`Pre-Order #${newOrder.id} confirmed!`, 'success');
     };
 
+    function seedDefaultPreOrderDatetimeInputs() {
+      const delInp = document.getElementById('po-delivery-dt');
+      const cutInp = document.getElementById('po-cutoff-dt');
+      if (delInp && !delInp.value) {
+        const d = new Date(Date.now() + 2 * 86400000);
+        d.setHours(12, 0, 0, 0);
+        delInp.value = toLocalDatetimeInputValue(d);
+      }
+      if (cutInp && !cutInp.value) {
+        const c = new Date(Date.now() + 86400000);
+        c.setHours(20, 0, 0, 0);
+        cutInp.value = toLocalDatetimeInputValue(c);
+      }
+    }
+
     window.addOwnerPreOrderEvent = function() {
       const title = String(document.getElementById('po-title').value || '').trim();
-      const deliveryDate = document.getElementById('po-delivery-date').value;
-      const slot = String(document.getElementById('po-slot').value || '').trim() || '11:00 AM - 2:00 PM';
-      const cutoff = document.getElementById('po-cutoff').value;
+      const deliveryDateTime = String(document.getElementById('po-delivery-dt').value || '').trim();
+      const cutoff = String(document.getElementById('po-cutoff-dt').value || '').trim();
       const maxQty = Math.max(1, Number(document.getElementById('po-max-qty').value || 30));
       const payRule = document.getElementById('po-pay-rule').value || 'PART';
       const varStr = String(document.getElementById('po-variants').value || '').trim();
+
+      if (!title) return showToast('Please enter Event / Dish Title.', 'error');
+      if (!deliveryDateTime) return showToast('Please select Delivery / Pickup Date & Time.', 'error');
+      if (cutoff) {
+        const delObj = parseDateTimeSafe(deliveryDateTime);
+        const cutObj = parseDateTimeSafe(cutoff);
+        if (delObj && cutObj && cutObj.getTime() >= delObj.getTime()) {
+          return showToast('Order Cutoff Date & Time must be BEFORE Delivery Date & Time!', 'error');
+        }
+      }
+
       const variants = varStr.split(',').map(p => {
-        const [l, pr] = p.split(':');
-        return { label: String(l || 'Pack').trim(), price: Number(pr || 0) };
-      }).filter(v => v.price > 0);
-      if (!title || !deliveryDate || !variants.length) return showToast('Enter title, delivery date & valid variants (e.g., 500g:300).', 'error');
-      preOrderEvents.unshift({ id: 'po_' + Date.now(), title, deliveryDate, slot, cutoff, maxQty, bookedQty: 0, payRule, variants, active: true });
+        const parts = p.split(':');
+        if (parts.length < 2) return null;
+        return { label: String(parts[0] || 'Pack').trim(), price: Number(String(parts[1] || '').replace(/[^\d.]/g, '') || 0) };
+      }).filter(v => v && v.label && v.price > 0);
+
+      if (!variants.length) {
+        return showToast('Enter variants in "PackName:Price" format (e.g., 10 Pc Pkt:400, 20 Pc Pkt:780).', 'error');
+      }
+
+      const delObj = parseDateTimeSafe(deliveryDateTime);
+      const slot = delObj ? delObj.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true }) : '';
+      preOrderEvents.unshift({
+        id: 'po_' + Date.now(),
+        title,
+        deliveryDate: deliveryDateTime.slice(0, 10),
+        deliveryDateTime,
+        slot,
+        cutoff,
+        maxQty,
+        bookedQty: 0,
+        payRule,
+        variants,
+        active: true
+      });
       persistAllState();
+      document.getElementById('po-title').value = '';
       renderOwnerPreOrdersPanel();
-      showToast('Pre-Order Event published!', 'success');
+      showToast('Pre-Order Event published successfully!', 'success');
     };
 
     window.deleteOwnerPreOrderEvent = function(i) {
@@ -4352,39 +4818,52 @@
     };
 
     function renderOwnerPreOrdersPanel() {
+      seedDefaultPreOrderDatetimeInputs();
       const baseUrl = window.location.href.split('?')[0];
       document.getElementById('owner-preorder-events-list').innerHTML = preOrderEvents.length ? preOrderEvents.map((ev, i) => {
         const link = `${baseUrl}?outlet=${encodeURIComponent(currentOutletId)}&preorder=${encodeURIComponent(ev.id)}`;
-        const waText = encodeURIComponent(`🎉 ${ev.title}\n📅 Delivery: ${ev.deliveryDate} (${ev.slot})\n⏳ Cutoff: ${(ev.cutoff || '').replace('T', ' ')}\nBook Here: ${link}`);
+        const delDisplay = formatReadableDateTime(ev.deliveryDateTime || ev.deliveryDate, ev.slot);
+        const cutDisplay = formatReadableDateTime(ev.cutoff);
+        const waText = encodeURIComponent(`🎉 ${ev.title}\n📅 Delivery: ${delDisplay}\n⏳ Order Cutoff: ${cutDisplay}\nBook Here: ${link}`);
         return `
-          <div class="soft-card rounded-3xl p-4 space-y-2 text-xs">
-            <div class="flex justify-between gap-2"><h4 class="font-black text-sm text-purple-950">${escapeHtml(ev.title)} ${ev.isDemo ? '<span class="px-1.5 py-0.5 rounded bg-amber-200 text-amber-950 text-[9px]">DEMO</span>' : ''}</h4><span class="font-bold shrink-0">${ev.bookedQty || 0}/${ev.maxQty} Booked</span></div>
-            <p class="text-stone-600">Delivery: ${escapeHtml(ev.deliveryDate)} • ${escapeHtml(ev.slot)}</p>
+          <div class="preorder-card-distinct rounded-3xl p-4 space-y-2.5 text-xs">
+            <div class="flex justify-between gap-2 items-start">
+              <h4 class="font-black text-sm text-purple-950">${escapeHtml(ev.title)} ${ev.isDemo ? '<span class="px-1.5 py-0.5 rounded bg-amber-300 text-amber-950 text-[9px] font-black">DEMO</span>' : ''}</h4>
+              <span class="px-2 py-0.5 rounded-full bg-white border border-purple-300 text-purple-900 font-black shrink-0">${ev.bookedQty || 0}/${ev.maxQty} Booked</span>
+            </div>
+            <div>${buildPreOrderDateBadgeHtml(ev.deliveryDateTime || ev.deliveryDate, ev.slot)}</div>
+            <p class="text-[11px] font-bold text-red-700">Order Cutoff: ${escapeHtml(cutDisplay)}</p>
+            <p class="text-[11px] text-stone-700 font-semibold">Packs: ${(ev.variants || []).map(v => `${escapeHtml(v.label)} ₹${v.price}`).join(' • ')}</p>
             <div class="flex gap-2 flex-wrap">
-              <a href="https://wa.me/?text=${waText}" target="_blank" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-extrabold">📲 WhatsApp Share</a>
-              <button type="button" onclick="preOrderEvents[${i}].active=(preOrderEvents[${i}].active===false);persistAllState();renderOwnerPreOrdersPanel()" class="px-3 py-1.5 rounded-xl bg-stone-100 font-bold">${ev.active !== false ? 'Pause' : 'Activate'}</button>
-              <button type="button" onclick="deleteOwnerPreOrderEvent(${i})" class="px-3 py-1.5 rounded-xl bg-red-50 text-red-700 font-bold">Delete</button>
+              <a href="https://wa.me/?text=${waText}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-extrabold">📲 WhatsApp Share</a>
+              <button type="button" onclick="preOrderEvents[${i}].active=(preOrderEvents[${i}].active===false);persistAllState();renderOwnerPreOrdersPanel()" class="px-3 py-1.5 rounded-xl bg-white border border-purple-300 font-bold">${ev.active !== false ? 'Pause' : 'Activate'}</button>
+              <button type="button" onclick="deleteOwnerPreOrderEvent(${i})" class="px-3 py-1.5 rounded-xl bg-red-50 text-red-700 border border-red-200 font-bold">Delete</button>
             </div>
           </div>`;
       }).join('') : `<p class="col-span-full text-center text-stone-500 p-4 soft-card rounded-2xl">अजून कोणताही Pre-Order इव्हेंट नाही.</p>`;
 
-      const poOrders = orders.filter(o => o.orderType === 'PREORDER');
+      const poOrders = orders.filter(o => o.orderType === 'PREORDER' || o.source === 'PREORDER');
       document.getElementById('owner-preorder-orders-list').innerHTML = poOrders.length ? poOrders.map(o => `
-        <div class="p-3 rounded-2xl bg-purple-50 border border-purple-200 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <p class="font-black">#${escapeHtml(o.id)} • ${escapeHtml(o.customerName)} (${escapeHtml(o.customerPhone)})</p>
-            <p class="text-stone-700">${(o.items || []).map(i => `${escapeHtml(i.name)} ×${i.qty}`).join(', ')} • ${escapeHtml(o.preOrderDate)}</p>
-            <p class="text-[11px] font-bold text-emerald-800">Paid: ₹${o.onlinePaid || 0} • Due: ₹${o.balanceDue || 0}</p>
+        <div class="preorder-card-distinct p-3.5 rounded-2xl flex flex-wrap items-center justify-between gap-2.5">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2 py-0.5 rounded-full bg-purple-800 text-white text-[9px] font-black">📅 SPECIAL PRE-ORDER</span>
+              ${buildPreOrderDateBadgeHtml(o.preOrderDateTime || o.preOrderDate, o.preOrderSlot)}
+            </div>
+            <p class="font-black text-sm text-stone-900">#${escapeHtml(o.id)} • ${escapeHtml(o.customerName)} ${buildPhoneActionHtml(o.customerPhone, o.customerName, true)}</p>
+            <p class="text-stone-800 font-semibold">${(o.items || []).map(i => `${escapeHtml(i.name)} ×${i.qty}`).join(', ')}</p>
+            <p class="text-[11px] font-bold text-emerald-800">Paid: ₹${o.onlinePaid || 0} • Due: ₹${o.balanceDue || 0} • Status: ${escapeHtml(o.status)}</p>
           </div>
-          <div class="flex gap-1.5">
+          <div class="flex gap-1.5 flex-wrap">
             <button type="button" onclick="updateOrderStatus('${escapeJsSingle(o.id)}','PREPARING');renderOwnerPreOrdersPanel()" class="px-3 py-1.5 rounded-xl bg-amber-500 text-stone-950 font-extrabold">Move to Kitchen</button>
             <button type="button" onclick="updateOrderStatus('${escapeJsSingle(o.id)}','DELIVERED');renderOwnerPreOrdersPanel()" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-extrabold">Done</button>
+            <button type="button" onclick="printOrderReceipt('${escapeJsSingle(o.id)}','BILL')" class="px-2.5 py-1.5 rounded-xl bg-stone-900 text-white font-extrabold">🖨️</button>
           </div>
         </div>`).join('') : `<p class="text-stone-400">No pre-orders yet.</p>`;
     }
 
     window.printBatchSummarySheet = function() {
-      const poOrders = orders.filter(o => o.orderType === 'PREORDER' && o.status !== 'CANCELLED');
+      const poOrders = orders.filter(o => (o.orderType === 'PREORDER' || o.source === 'PREORDER') && o.status !== 'CANCELLED');
       const totalsMap = {};
       let adv = 0, bal = 0;
       poOrders.forEach(o => {
@@ -4398,8 +4877,8 @@
         <h3 style="font-weight:800;margin:8px 0;">Preparation Summary:</h3>
         <ul style="margin-bottom:14px;">${Object.entries(totalsMap).map(([k, v]) => `<li>• ${escapeHtml(k)}: <strong>${v}</strong></li>`).join('')}</ul>
         <table border="1" cellspacing="0" cellpadding="6" style="width:100%;font-size:12px;border-collapse:collapse;">
-          <tr><th>Order</th><th>Customer</th><th>Phone</th><th>Mode/Address</th><th>Items</th><th>Due ₹</th></tr>
-          ${poOrders.map(o => `<tr><td>${escapeHtml(o.id)}</td><td>${escapeHtml(o.customerName)}</td><td>${escapeHtml(o.customerPhone)}</td><td>${escapeHtml(o.mode)} ${escapeHtml(o.address || '')}</td><td>${(o.items || []).map(i => `${escapeHtml(i.name)} ×${i.qty}`).join(', ')}</td><td>₹${o.balanceDue || 0}</td></tr>`).join('')}
+          <tr><th>Order</th><th>Delivery Date & Time</th><th>Customer</th><th>Phone</th><th>Mode/Address</th><th>Items</th><th>Due ₹</th></tr>
+          ${poOrders.map(o => `<tr><td>${escapeHtml(o.id)}</td><td>${escapeHtml(formatReadableDateTime(o.preOrderDateTime || o.preOrderDate, o.preOrderSlot))}</td><td>${escapeHtml(o.customerName)}</td><td>${escapeHtml(o.customerPhone)}</td><td>${escapeHtml(o.mode)} ${escapeHtml(o.address || '')}</td><td>${(o.items || []).map(i => `${escapeHtml(i.name)} ×${i.qty}`).join(', ')}</td><td>₹${o.balanceDue || 0}</td></tr>`).join('')}
         </table>`;
       document.body.classList.add('printing-batch-sheet');
       window.print();
@@ -4407,9 +4886,9 @@
     };
 
     window.exportBatchSummaryCsv = function() {
-      const rows = ['OrderID,Customer,Phone,DeliveryDate,Mode,Address,Items,Total,AdvancePaid,BalanceDue'];
-      orders.filter(o => o.orderType === 'PREORDER').forEach(o => {
-        rows.push(`${o.id},"${o.customerName}",${o.customerPhone},${o.preOrderDate},${o.mode},"${(o.address || '').replace(/"/g, '')}","${(o.items || []).map(i => `${i.name} x${i.qty}`).join(';')}",${o.grandTotal},${o.onlinePaid || 0},${o.balanceDue || 0}`);
+      const rows = ['OrderID,Customer,Phone,DeliveryDateTime,Mode,Address,Items,Total,AdvancePaid,BalanceDue'];
+      orders.filter(o => o.orderType === 'PREORDER' || o.source === 'PREORDER').forEach(o => {
+        rows.push(`${o.id},"${o.customerName}",${o.customerPhone},"${formatReadableDateTime(o.preOrderDateTime || o.preOrderDate, o.preOrderSlot)}",${o.mode},"${(o.address || '').replace(/"/g, '')}","${(o.items || []).map(i => `${i.name} x${i.qty}`).join(';')}",${o.grandTotal},${o.onlinePaid || 0},${o.balanceDue || 0}`);
       });
       const blob = new Blob(['\uFEFF' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `PreOrder_Batch_${settings.name}.csv`; a.click();
@@ -4490,31 +4969,59 @@
     };
 
     window.renderOwnerLiveOrders = function() {
-      ['ALL', 'NEW', 'PREPARING', 'READY', 'SERVED', 'DELIVERED'].forEach(f => {
+      const poCount = orders.filter(o => (o.orderType === 'PREORDER' || o.source === 'PREORDER') && o.status !== 'DELIVERED' && o.status !== 'CANCELLED').length;
+      const poBtn = document.getElementById('ofilt-PREORDER');
+      if (poBtn) poBtn.textContent = poCount > 0 ? `📅 Special Pre-Orders (${poCount})` : '📅 Special Pre-Orders';
+
+      ['ALL', 'PREORDER', 'NEW', 'PREPARING', 'READY', 'SERVED', 'DELIVERED'].forEach(f => {
         const b = document.getElementById(`ofilt-${f}`);
         if (b) {
           b.classList.toggle('ring-2', ownerOrderFilter === f);
-          b.classList.toggle('ring-orange-500', ownerOrderFilter === f);
+          b.classList.toggle('ring-orange-500', ownerOrderFilter === f && f !== 'PREORDER');
+          b.classList.toggle('ring-purple-700', ownerOrderFilter === f && f === 'PREORDER');
         }
       });
+
       const list = document.getElementById('owner-orders-list');
-      const filtered = orders.filter(o => ownerOrderFilter === 'ALL' || o.status === ownerOrderFilter);
+      const filtered = orders.filter(o => {
+        if (ownerOrderFilter === 'ALL') return true;
+        if (ownerOrderFilter === 'PREORDER') return o.orderType === 'PREORDER' || o.source === 'PREORDER';
+        return o.status === ownerOrderFilter;
+      });
+
       const wCount = Math.max(1, Math.min(30, Number(settings.waiterCount || 6)));
       const wOpts = Array.from({ length: wCount }, (_, i) => i + 1);
-      list.innerHTML = filtered.length ? filtered.map(o => `
-        <div class="soft-card rounded-3xl p-4 space-y-2.5 text-xs ${o.status === 'NEW' ? 'border-amber-400 ring-1 ring-amber-300' : ''}">
+      list.innerHTML = filtered.length ? filtered.map(o => {
+        const isPo = o.orderType === 'PREORDER' || o.source === 'PREORDER';
+        const cardCls = isPo
+          ? 'preorder-card-distinct rounded-3xl p-4 space-y-2.5 text-xs'
+          : `soft-card rounded-3xl p-4 space-y-2.5 text-xs ${o.status === 'NEW' ? 'border-amber-400 ring-1 ring-amber-300' : ''}`;
+        return `
+        <div class="${cardCls}">
+          ${isPo ? `
+            <div class="flex items-center justify-between gap-2 flex-wrap pb-1 border-b border-purple-200/80">
+              <span class="px-2.5 py-0.5 rounded-full bg-purple-800 text-white text-[10px] font-black tracking-wide">📅 SPECIAL PRE-ORDER</span>
+              ${buildPreOrderDateBadgeHtml(o.preOrderDateTime || o.preOrderDate, o.preOrderSlot)}
+            </div>` : ''}
           <div class="flex items-center justify-between gap-2">
             <span class="font-black text-sm text-stone-900">#${escapeHtml(o.id)} • ${escapeHtml(o.customerName)}</span>
-            <span class="px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-800 font-extrabold text-[10px]">${escapeHtml(o.status)}</span>
+            <span class="px-2.5 py-0.5 rounded-full ${isPo ? 'bg-purple-200 text-purple-950' : 'bg-orange-100 text-orange-800'} font-extrabold text-[10px]">${escapeHtml(o.status)}</span>
           </div>
-          <p class="text-stone-500">📞 ${escapeHtml(o.customerPhone)} • <strong>${escapeHtml(o.mode)}</strong> ${o.tableName ? `(${escapeHtml(o.tableName)})` : ''} • <strong>${escapeHtml(o.paymentMethod)}</strong> ${o.utr && o.utr !== 'CASH' ? `(UTR: ${escapeHtml(o.utr)})` : ''}</p>
+          <div class="flex flex-wrap items-center gap-2 text-stone-600">
+            ${buildPhoneActionHtml(o.customerPhone, o.customerName, false)}
+            <span>• <strong>${escapeHtml(o.mode)}</strong> ${o.tableName ? `(${escapeHtml(o.tableName)})` : ''}</span>
+            <span>• <strong>${escapeHtml(o.paymentMethod)}</strong> ${o.utr && o.utr !== 'CASH' ? `(UTR: ${escapeHtml(o.utr)})` : ''}</span>
+          </div>
           ${o.address ? `<p class="text-stone-700 font-semibold">🏠 ${escapeHtml(o.address)}</p>` : ''}
-          ${o.gpsUrl ? `<a href="${escapeHtml(o.gpsUrl)}" target="_blank" class="inline-block text-blue-700 font-extrabold underline">📍 Open GPS Location Link</a>` : ''}
-          <ul class="space-y-0.5 bg-stone-50 p-2.5 rounded-xl text-stone-700">${(o.items || []).map(i => `<li>• ${escapeHtml(i.name)} × ${i.qty} = ₹${i.price * i.qty}</li>`).join('')}</ul>
+          ${o.gpsUrl ? `<a href="${escapeHtml(o.gpsUrl)}" target="_blank" rel="noopener" class="inline-block text-blue-700 font-extrabold underline">📍 Open GPS Location Link</a>` : ''}
+          <ul class="space-y-0.5 ${isPo ? 'bg-white/85 border border-purple-200' : 'bg-stone-50'} p-2.5 rounded-xl text-stone-800">${(o.items || []).map(i => `<li>• ${escapeHtml(i.name)} × ${i.qty} = ₹${i.price * i.qty}</li>`).join('')}</ul>
           <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-            <span class="font-black text-sm">₹${o.grandTotal}</span>
+            <div>
+              <span class="font-black text-sm text-stone-900">₹${o.grandTotal}</span>
+              ${isPo && Number(o.balanceDue || 0) > 0 ? `<span class="ml-1.5 text-[10px] font-black text-orange-700">(Paid ₹${o.onlinePaid || 0} • Due ₹${o.balanceDue})</span>` : ''}
+            </div>
             <div class="flex gap-1.5 flex-wrap items-center">
-              ${o.mode === 'DINEIN' ? `<select onchange="assignWaiterToOrder('${escapeJsSingle(o.id)}', this.value)" class="px-2 py-1 rounded-lg border text-[10px] font-bold"><option value="">Waiter #</option>${wOpts.map(n => `<option value="${n}" ${Number(o.waiterNo) === n ? 'selected' : ''}>W${n}</option>`).join('')}</select>` : ''}
+              ${o.mode === 'DINEIN' ? `<select onchange="assignWaiterToOrder('${escapeJsSingle(o.id)}', this.value)" class="px-2 py-1 rounded-lg border text-[10px] font-bold bg-white"><option value="">Waiter #</option>${wOpts.map(n => `<option value="${n}" ${Number(o.waiterNo) === n ? 'selected' : ''}>W${n}</option>`).join('')}</select>` : ''}
               ${o.status === 'NEW' ? `<button type="button" onclick="updateOrderStatus('${escapeJsSingle(o.id)}','PREPARING')" class="px-2.5 py-1.5 rounded-xl bg-amber-500 text-stone-950 font-extrabold">Approve → Kitchen</button>` : ''}
               ${o.status === 'PREPARING' ? `<button type="button" onclick="updateOrderStatus('${escapeJsSingle(o.id)}','READY')" class="px-2.5 py-1.5 rounded-xl bg-blue-600 text-white font-extrabold">Ready</button>` : ''}
               ${o.status === 'READY' && o.mode === 'DINEIN' ? `<button type="button" onclick="updateOrderStatus('${escapeJsSingle(o.id)}','SERVED')" class="px-2.5 py-1.5 rounded-xl bg-purple-700 text-white font-extrabold">🍽️ Served</button>` : ''}
@@ -4524,7 +5031,8 @@
               ${o.status !== 'DELIVERED' && o.status !== 'CANCELLED' ? `<button type="button" onclick="updateOrderStatus('${escapeJsSingle(o.id)}','CANCELLED')" class="px-2 py-1.5 rounded-xl bg-red-50 text-red-600 font-bold">✕</button>` : ''}
             </div>
           </div>
-        </div>`).join('') : `<p class="col-span-full soft-card rounded-3xl p-6 text-center text-xs text-stone-500">No orders in this filter.</p>`;
+        </div>`;
+      }).join('') : `<p class="col-span-full soft-card rounded-3xl p-6 text-center text-xs text-stone-500">No orders in this filter.</p>`;
     };
 
     window.assignWaiterToOrder = function(orderId, wNo) {
@@ -4964,7 +5472,7 @@
         const targetItemId = document.getElementById('sch-target-item').value;
         const comboDiscType = document.getElementById('sch-combo-disc-type').value;
         const comboDiscVal = Number(document.getElementById('sch-combo-disc-val').value || 0);
-        if (!buyItemId || !targetItemId || comboDiscVal <= 0) return showToast('दोन्ही पदार्थ आणि सूट रक्कम निवडा.', 'error');
+        if (!buyItemId || !targetItemId || comboDiscVal <= 0) return showToast('Select both items and valid discount value.', 'error');
         const buyItemName = menu.find(m => String(m.id) === String(buyItemId))?.name || 'Item';
         const targetItemName = menu.find(m => String(m.id) === String(targetItemId))?.name || 'Item';
         obj = { ...obj, buyItemId, targetItemId, buyItemName, targetItemName, comboDiscType, comboDiscVal, value: comboDiscType === 'PERCENT' ? `${comboDiscVal}% Off` : `₹${comboDiscVal} Off` };
@@ -4999,7 +5507,7 @@
         </div>`).join('') : `<p class="col-span-full soft-card rounded-3xl p-6 text-center text-xs text-stone-500">No active offers yet.</p>`;
     }
 
-    // Tables, Riders & Waiters
+    // Tables, Reservations (with Click-to-Call & unified datetime!), Riders & Waiters
     window.saveTableBookingPolicy = function() {
       settings.tableDepositAmount = Math.max(0, Number(document.getElementById('set-table-deposit-amt').value || 0));
       settings.tableGraceMinutes = Math.max(1, Number(document.getElementById('set-table-grace-mins').value || 15));
@@ -5024,8 +5532,15 @@
         </div>`;
       }).join('');
       document.getElementById('owner-bookings-list').innerHTML = tableBookings.length ? tableBookings.map(b => `
-        <div class="p-3 rounded-2xl bg-stone-50 border flex flex-wrap justify-between gap-2">
-          <span><strong>${escapeHtml(b.tableName)}</strong> — ${escapeHtml(b.name)} (${escapeHtml(b.phone)}) • ${escapeHtml(b.date)} ${escapeHtml(b.time)} • ${escapeHtml(b.status)}</span>
+        <div class="p-3 rounded-2xl bg-stone-50 border flex flex-wrap justify-between items-center gap-2">
+          <div class="space-y-0.5">
+            <p class="font-black text-stone-900">🪑 ${escapeHtml(b.tableName)} — ${escapeHtml(b.name)} • ${escapeHtml(b.guests || 4)} Guests</p>
+            <div class="flex items-center gap-2 flex-wrap text-[11px] text-stone-600">
+              ${buildPhoneActionHtml(b.phone, b.name, true)}
+              <span>• 📅 ${escapeHtml(formatReadableDateTime(b.dateTime || (b.date ? `${b.date}T${b.time || '12:00'}` : '')))}</span>
+              <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-extrabold text-[10px]">${escapeHtml(b.status)}</span>
+            </div>
+          </div>
           <div class="flex gap-1">
             <button type="button" onclick="updateBookingAction('${escapeJsSingle(b.id)}','ARRIVED')" class="px-2 py-1 rounded bg-emerald-600 text-white font-bold">Arrived</button>
             <button type="button" onclick="updateBookingAction('${escapeJsSingle(b.id)}','FORFEIT')" class="px-2 py-1 rounded bg-red-600 text-white font-bold">Forfeit</button>
@@ -5045,9 +5560,9 @@
       const grace = Number(settings.tableGraceMinutes || 15), now = new Date();
       let changed = false;
       tableBookings.forEach(bk => {
-        if (bk.status !== 'CONFIRMED' || !bk.date || !bk.time) return;
-        const dt = new Date(`${bk.date}T${bk.time}:00`);
-        if (!isNaN(dt.getTime()) && now > new Date(dt.getTime() + grace * 60000)) {
+        if (bk.status !== 'CONFIRMED') return;
+        const dt = parseDateTimeSafe(bk.dateTime || (bk.date && bk.time ? `${bk.date}T${bk.time}` : ''));
+        if (dt && now > new Date(dt.getTime() + grace * 60000)) {
           bk.status = 'AUTO_CANCELLED'; if (bk.depositStatus === 'PAID') bk.depositStatus = 'FORFEITED'; changed = true;
         }
       });
@@ -5074,8 +5589,8 @@
     };
     function renderRidersPanel() {
       document.getElementById('owner-riders-list').innerHTML = riders.map((r, i) => `
-        <div class="p-2.5 rounded-2xl bg-stone-50 border flex items-center justify-between">
-          <span>🛵 <strong>${escapeHtml(r.name)}</strong> (${escapeHtml(r.phone)}) • PIN: <code class="font-bold text-orange-700">${escapeHtml(r.pin)}</code> • ₹${r.feePerOrder}</span>
+        <div class="p-2.5 rounded-2xl bg-stone-50 border flex items-center justify-between gap-2">
+          <span>🛵 <strong>${escapeHtml(r.name)}</strong> ${buildPhoneActionHtml(r.phone, r.name, true)} • PIN: <code class="font-bold text-orange-700">${escapeHtml(r.pin)}</code> • ₹${r.feePerOrder}</span>
           <button type="button" onclick="riders.splice(${i},1);persistAllState();renderRidersPanel()" class="text-red-600 font-bold">✕</button>
         </div>`).join('');
       const wList = document.getElementById('owner-waiters-list');
@@ -5094,7 +5609,7 @@
       document.getElementById('rider-payout-summary-box').innerHTML = `<div class="p-3 rounded-2xl bg-stone-900 text-white flex justify-between"><span>Deliveries: <strong>${delivered.length}</strong></span><span class="text-amber-300 font-black">Total Payout: ₹${payout}</span></div>`;
     }
 
-    // GST & Daily Sales Reports
+    // GST & Daily Sales Reports (With Click-to-Call in Customer Ledger!)
     function classifyOrderSaleType(o) {
       if (o.orderType === 'PREORDER' || o.source === 'PREORDER') return 'PREORDER';
       if (String(o.id || '').startsWith('POS-') || o.source === 'POS') return o.mode === 'DINEIN' ? 'DINEIN' : 'COUNTER';
@@ -5158,12 +5673,12 @@
       document.getElementById('rep-customer-ledger-body').innerHTML = ledRows.length ? ledRows.map(o => {
         const st = classifyOrderSaleType(o);
         const ogst = Number(o.gstAmount ?? (Number(o.grandTotal || 0) - Number(o.grandTotal || 0) / 1.05));
-        return `<tr class="border-b border-stone-100 hover:bg-stone-50">
+        return `<tr class="border-b border-stone-100 hover:bg-stone-50 ${st === 'PREORDER' ? 'bg-purple-50/70' : ''}">
           <td class="p-2 font-mono font-bold">${escapeHtml(o.id)}</td>
           <td class="p-2">${escapeHtml(o.date)}</td>
           <td class="p-2 font-bold">${escapeHtml(o.customerName)}</td>
-          <td class="p-2 font-mono">${escapeHtml(o.customerPhone)}</td>
-          <td class="p-2 font-extrabold">${st}</td>
+          <td class="p-2">${buildPhoneActionHtml(o.customerPhone, o.customerName, true)}</td>
+          <td class="p-2 font-extrabold ${st === 'PREORDER' ? 'text-purple-800' : ''}">${st}</td>
           <td class="p-2">${escapeHtml(o.paymentMethod)}</td>
           <td class="p-2 font-black">₹${o.grandTotal}</td>
           <td class="p-2">₹${ogst.toFixed(2)}</td>
@@ -5210,12 +5725,14 @@
     window.printOrderReceipt = function(orderId, type = 'BILL') {
       const o = orders.find(x => x.id === orderId);
       if (!o) return;
+      const isPo = o.orderType === 'PREORDER' || o.source === 'PREORDER';
       const area = document.getElementById('print-receipt-area');
       if (type === 'KOT') {
         area.innerHTML = `<div style="font-family:monospace;font-size:13px;">
-          <h3 style="text-align:center;font-weight:900;">*** KOT ***</h3>
+          <h3 style="text-align:center;font-weight:900;">*** ${isPo ? 'PRE-ORDER ' : ''}KOT ***</h3>
           <p><strong>${escapeHtml(settings.name)}</strong></p>
           <p>Order: #${escapeHtml(o.id)} | Mode: ${escapeHtml(o.mode)} ${escapeHtml(o.tableName || '')}</p>
+          ${isPo ? `<p style="font-weight:900;">Delivery: ${escapeHtml(formatReadableDateTime(o.preOrderDateTime || o.preOrderDate, o.preOrderSlot))}</p>` : ''}
           ${o.waiterNo ? `<p>Waiter: #${o.waiterNo} ${escapeHtml(o.waiterName || '')}</p>` : ''}
           <hr style="margin:6px 0;"/>
           ${(o.items || []).map(i => `<p style="font-weight:700;">${i.qty} x ${escapeHtml(i.name)}</p>`).join('')}
@@ -5229,9 +5746,10 @@
             <p style="margin:2px 0;">Ph: ${escapeHtml(settings.phone || '')}</p>
             ${settings.gstNo ? `<p style="margin:2px 0;font-weight:800;">GSTIN: ${escapeHtml(settings.gstNo)}</p>` : ''}
             ${settings.fssaiNo ? `<p style="margin:2px 0;font-weight:800;">FSSAI Lic No: ${escapeHtml(settings.fssaiNo)}</p>` : ''}
-            <p style="margin:4px 0 0;font-weight:900;">TAX INVOICE (Inclusive GST)</p>
+            <p style="margin:4px 0 0;font-weight:900;">${isPo ? 'PRE-ORDER ' : ''}TAX INVOICE (Inclusive GST)</p>
           </div>
           <p><strong>Bill #:</strong> ${escapeHtml(o.id)} | <strong>Date:</strong> ${escapeHtml(o.date)} ${escapeHtml(o.createdAt || '')}</p>
+          ${isPo ? `<p><strong>Delivery Date:</strong> ${escapeHtml(formatReadableDateTime(o.preOrderDateTime || o.preOrderDate, o.preOrderSlot))}</p>` : ''}
           <p><strong>Customer:</strong> ${escapeHtml(o.customerName)} (${escapeHtml(o.customerPhone)})</p>
           <p><strong>Mode:</strong> ${escapeHtml(o.mode)} ${o.tableName ? `• ${escapeHtml(o.tableName)}` : ''}</p>
           ${o.address ? `<p><strong>Addr:</strong> ${escapeHtml(o.address)}</p>` : ''}
@@ -5402,6 +5920,7 @@
       const data = { outletId: currentOutletId, settings, menu, orders, schemes, reviews, diningTables, tableBookings, riders, waiters, preOrderEvents };
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
       a.download = `${settings.name.replace(/\s+/g, '_')}_Backup.json`; a.click();
+      showToast('Backup JSON downloaded!', 'success');
     };
     window.restoreOutletBackupJson = function(input) {
       const file = input.files?.[0]; if (!file) return;
@@ -5414,29 +5933,33 @@
           if (d.diningTables) diningTables = d.diningTables;
           if (d.tableBookings) tableBookings = d.tableBookings; if (d.riders) riders = d.riders;
           if (d.waiters) waiters = d.waiters; if (d.preOrderEvents) preOrderEvents = d.preOrderEvents;
-          persistAllState(); renderOwnerDashboard(); showToast('Backup restored!', 'success');
+          persistAllState(); renderOwnerDashboard(); showToast('Backup restored & synced to Cloud!', 'success');
         } catch { showToast('Invalid backup JSON.', 'error'); }
       };
       r.readAsText(file);
     };
 
     // =========================================================================
-    // 12. KITCHEN (KDS), WAITER & RIDER PORTALS
+    // 12. KITCHEN (KDS), WAITER & RIDER PORTALS (WITH PRE-ORDER & CLICK-TO-CALL)
     // =========================================================================
     function renderKitchenDashboard() {
       const wCount = Math.max(1, Math.min(30, Number(settings.waiterCount || 6)));
       const wOpts = Array.from({ length: wCount }, (_, i) => i + 1);
       const active = orders.filter(o => o.status === 'NEW' || o.status === 'PREPARING' || o.status === 'READY');
-      document.getElementById('kds-orders-grid').innerHTML = active.length ? active.map(o => `
-        <div class="soft-card rounded-3xl p-4 space-y-2.5 text-xs ${o.status === 'READY' ? 'border-emerald-400 bg-emerald-50/40' : ''}">
+      document.getElementById('kds-orders-grid').innerHTML = active.length ? active.map(o => {
+        const isPo = o.orderType === 'PREORDER' || o.source === 'PREORDER';
+        return `
+        <div class="${isPo ? 'preorder-card-distinct' : 'soft-card ' + (o.status === 'READY' ? 'border-emerald-400 bg-emerald-50/40' : '')} rounded-3xl p-4 space-y-2.5 text-xs">
+          ${isPo ? `<div class="flex items-center justify-between gap-1 flex-wrap"><span class="px-2 py-0.5 rounded-full bg-purple-800 text-white text-[9px] font-black">📅 PRE-ORDER</span>${buildPreOrderDateBadgeHtml(o.preOrderDateTime || o.preOrderDate, o.preOrderSlot)}</div>` : ''}
           <div class="flex justify-between font-black"><span>#${escapeHtml(o.id)} • ${escapeHtml(o.mode)} ${escapeHtml(o.tableName || '')}</span><span class="text-orange-600">${escapeHtml(o.status)}</span></div>
           <ul class="space-y-1 font-bold text-stone-800">${(o.items || []).map(i => `<li>• ${escapeHtml(i.name)} × ${i.qty}</li>`).join('')}</ul>
           <div class="flex gap-2 items-center">
-            <select id="kds-w-${escapeHtml(o.id)}" class="px-2 py-2 rounded-xl border font-bold"><option value="">Waiter #</option>${wOpts.map(n => `<option value="${n}" ${Number(o.waiterNo) === n ? 'selected' : ''}>W${n}</option>`).join('')}</select>
+            <select id="kds-w-${escapeHtml(o.id)}" class="px-2 py-2 rounded-xl border font-bold bg-white"><option value="">Waiter #</option>${wOpts.map(n => `<option value="${n}" ${Number(o.waiterNo) === n ? 'selected' : ''}>W${n}</option>`).join('')}</select>
             ${o.status !== 'READY' ? `<button type="button" onclick="kdsMarkReady('${escapeJsSingle(o.id)}')" class="flex-1 py-2 rounded-xl bg-emerald-600 text-white font-extrabold">✅ Ready</button>`
               : `<button type="button" onclick="updateOrderStatus('${escapeJsSingle(o.id)}','SERVED');renderKitchenDashboard()" class="flex-1 py-2 rounded-xl bg-purple-700 text-white font-extrabold">🍽️ Served at Table</button>`}
           </div>
-        </div>`).join('') : `<p class="col-span-full soft-card rounded-3xl p-6 text-center text-xs text-stone-500">No active kitchen orders.</p>`;
+        </div>`;
+      }).join('') : `<p class="col-span-full soft-card rounded-3xl p-6 text-center text-xs text-stone-500">No active kitchen orders.</p>`;
     }
     window.kdsMarkReady = function(orderId) {
       const o = orders.find(x => x.id === orderId); if (!o) return;
@@ -5493,17 +6016,25 @@
     function renderRiderDashboard() {
       document.getElementById('rider-portal-heading').textContent = loggedInRider ? `🛵 ${loggedInRider.name}` : 'Assigned Deliveries';
       const del = orders.filter(o => o.mode === 'DELIVERY' && o.status !== 'DELIVERED' && o.status !== 'CANCELLED');
-      document.getElementById('rider-deliveries-grid').innerHTML = del.length ? del.map(o => `
-        <div class="soft-card rounded-3xl p-4 space-y-2 text-xs">
-          <div class="flex justify-between font-black"><span>#${escapeHtml(o.id)} • ${escapeHtml(o.customerName)}</span><span>₹${o.grandTotal} (${escapeHtml(o.paymentMethod)})</span></div>
-          <p class="text-stone-700">🏠 ${escapeHtml(o.address || 'See GPS Link')}</p>
-          ${o.gpsUrl ? `<a href="${escapeHtml(o.gpsUrl)}" target="_blank" class="inline-block px-3 py-1.5 rounded-xl bg-blue-600 text-white font-extrabold">📍 Open Customer GPS Pin</a>` : ''}
-          <button type="button" onclick="updateOrderStatus('${escapeJsSingle(o.id)}','DELIVERED');renderRiderDashboard()" class="w-full py-2.5 rounded-xl bg-emerald-600 text-white font-extrabold">✅ Mark Delivered</button>
-        </div>`).join('') : `<p class="col-span-full soft-card rounded-3xl p-6 text-center text-xs text-stone-500">No pending deliveries.</p>`;
+      document.getElementById('rider-deliveries-grid').innerHTML = del.length ? del.map(o => {
+        const isPo = o.orderType === 'PREORDER' || o.source === 'PREORDER';
+        return `
+        <div class="${isPo ? 'preorder-card-distinct' : 'soft-card'} rounded-3xl p-4 space-y-2.5 text-xs">
+          ${isPo ? `<div class="flex items-center justify-between gap-1 flex-wrap"><span class="px-2 py-0.5 rounded-full bg-purple-800 text-white text-[9px] font-black">📅 SPECIAL PRE-ORDER</span>${buildPreOrderDateBadgeHtml(o.preOrderDateTime || o.preOrderDate, o.preOrderSlot)}</div>` : ''}
+          <div class="flex justify-between font-black text-sm"><span>#${escapeHtml(o.id)} • ${escapeHtml(o.customerName)}</span><span>₹${o.grandTotal} (${escapeHtml(o.paymentMethod)})</span></div>
+          <div>${buildPhoneActionHtml(o.customerPhone, o.customerName, false)}</div>
+          <p class="text-stone-700 font-semibold">🏠 ${escapeHtml(o.address || 'See GPS Link')}</p>
+          ${Number(o.balanceDue || 0) > 0 ? `<p class="text-[11px] font-black text-orange-700">💵 Cash/UPI to Collect: ₹${o.balanceDue}</p>` : `<p class="text-[11px] font-black text-emerald-700">✅ Paid Online</p>`}
+          <div class="flex gap-2 flex-wrap">
+            ${o.gpsUrl ? `<a href="${escapeHtml(o.gpsUrl)}" target="_blank" rel="noopener" class="px-3 py-2 rounded-xl bg-blue-600 text-white font-extrabold">📍 Open Customer GPS Pin</a>` : (o.address ? `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.address)}" target="_blank" rel="noopener" class="px-3 py-2 rounded-xl bg-blue-600 text-white font-extrabold">🧭 Map</a>` : '')}
+            <button type="button" onclick="updateOrderStatus('${escapeJsSingle(o.id)}','DELIVERED');renderRiderDashboard()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 text-white font-extrabold">✅ Mark Delivered</button>
+          </div>
+        </div>`;
+      }).join('') : `<p class="col-span-full soft-card rounded-3xl p-6 text-center text-xs text-stone-500">No pending deliveries.</p>`;
     }
 
     // =========================================================================
-    // 13. SUPER ADMIN CONSOLE (RATE CARD, ADS, REVIEWS, BILLING, CLEAR TXNS)
+    // 13. SUPER ADMIN CONSOLE (RATE CARD, ADS, REVIEWS, WALLET, CLEAR TXNS)
     // =========================================================================
     window.openSuperAdminDrawer = function() {
       document.getElementById('super-admin-drawer')?.classList.remove('hidden');
@@ -5605,8 +6136,17 @@
       else if (field === 'regFeePaid') o.regFeePaid = !o.regFeePaid;
       else if (invertDefaultTrue) o[field] = o[field] === false;
       else o[field] = !o[field];
+      if (field === 'rechargeEnabled' && o.walletBalance === undefined) o.walletBalance = 1000;
       saveOutletRegistry(); renderSuperAdminOutlets(); updateHeaderBranding();
       if (currentRole === 'owner' && currentOutletId === oid) renderOwnerDashboard();
+    };
+
+    window.topUpOutletWallet = function(oid, amount = 1000) {
+      const o = outletRegistry.find(x => x.id === oid); if (!o) return;
+      o.walletBalance = Number(o.walletBalance || 0) + Number(amount);
+      saveOutletRegistry(); renderSuperAdminOutlets();
+      if (currentRole === 'owner' && currentOutletId === oid) renderOwnerDashboard();
+      showToast(`Added ₹${amount} to ${o.name} wallet (Bal: ₹${o.walletBalance})`, 'success');
     };
 
     window.updateOutletBillingConfig = function(oid, field, val) {
@@ -5761,6 +6301,7 @@
               <button type="button" onclick="toggleOutletFlag('${escapeJsSingle(o.id)}','dineInEnabled',true)" class="px-1.5 py-1 rounded font-bold ${o.dineInEnabled !== false ? 'bg-emerald-900 text-emerald-200' : 'bg-stone-800 text-stone-400'}">🍽️ Dine-In: ${o.dineInEnabled !== false ? 'ON' : 'OFF'}</button>
               <button type="button" onclick="toggleOutletFlag('${escapeJsSingle(o.id)}','waiterEnabled')" class="px-1.5 py-1 rounded font-bold ${o.waiterEnabled ? 'bg-purple-900 text-purple-200' : 'bg-stone-800 text-stone-400'}">🧑‍🍳 Waiter: ${o.waiterEnabled ? 'ON' : 'OFF'}</button>
               <button type="button" onclick="toggleOutletFlag('${escapeJsSingle(o.id)}','photoUploadEnabled')" class="px-1.5 py-1 rounded font-bold ${o.photoUploadEnabled ? 'bg-sky-900 text-sky-200' : 'bg-stone-800 text-stone-400'}">📷 Upload: ${o.photoUploadEnabled ? 'ON' : 'OFF'}</button>
+              <button type="button" onclick="toggleOutletFlag('${escapeJsSingle(o.id)}','rechargeEnabled')" class="px-1.5 py-1 rounded font-bold ${o.rechargeEnabled ? 'bg-amber-900 text-amber-200' : 'bg-stone-800 text-stone-400'}">💳 Wallet: ${o.rechargeEnabled ? 'ON' : 'OFF'}</button>
             </div>
             <div class="p-2 rounded-xl bg-stone-950 border border-stone-800 space-y-1">
               <div class="flex items-center justify-between gap-1">
@@ -5772,6 +6313,7 @@
                 <span>Cap ₹<input type="number" value="${o.commissionCap ?? 2499}" onchange="updateOutletBillingConfig('${escapeJsSingle(o.id)}','commissionCap',this.value)" class="w-12 bg-stone-900 border border-stone-700 px-1 rounded text-amber-300 font-bold"/></span>
               </div>
               <p class="text-stone-400">Online: <strong class="text-white">₹${stats.monthlyOnlineTurnover}</strong> • Due: <strong class="text-amber-300">₹${stats.cappedCommission}</strong></p>
+              ${o.rechargeEnabled ? `<div class="flex items-center justify-between pt-1 border-t border-stone-800"><span class="font-bold ${Number(o.walletBalance || 0) < 200 ? 'text-red-400' : 'text-emerald-300'}">Bal: ₹${Number(o.walletBalance || 0)}</span><button type="button" onclick="topUpOutletWallet('${escapeJsSingle(o.id)}',1000)" class="px-1.5 py-0.5 rounded bg-amber-400 text-stone-950 font-black">+₹1000</button></div>` : ''}
               ${o.adPlan ? `<p class="text-amber-300 font-bold truncate">📣 Ad: ${o.adPlan.isDummyDemo ? '[DEMO] ' : ''}${escapeHtml(o.adPlan.pkgName || 'Active')} (Till ${escapeHtml(o.adPlan.endDate || '-')})</p>` : ''}
             </div>
             <div class="grid grid-cols-2 gap-1">
@@ -5790,7 +6332,7 @@
     }
 
     // =========================================================================
-    // 14. QR SHARE & TABLE BOOKING
+    // 14. QR SHARE & TABLE BOOKING (UNIFIED SELECTABLE DATETIME-LOCAL!)
     // =========================================================================
     window.openQrShareModal = function(customUrl = null) {
       const url = customUrl || (currentRole === 'marketplace' ? window.location.href.split('?')[0] : `${window.location.href.split('?')[0]}?outlet=${encodeURIComponent(currentOutletId)}`);
@@ -5801,8 +6343,12 @@
 
     window.openTableBookingModal = function() {
       processAutoCancelledTableBookings(true);
-      const dateEl = document.getElementById('book-date');
-      if (dateEl && !dateEl.value) dateEl.value = new Date().toISOString().slice(0, 10);
+      const dtEl = document.getElementById('book-datetime');
+      if (dtEl && !dtEl.value) {
+        const nextSlot = new Date(Date.now() + 2 * 3600000);
+        nextSlot.setMinutes(0, 0, 0);
+        dtEl.value = toLocalDatetimeInputValue(nextSlot);
+      }
       const depAmt = Number(settings.tableDepositAmount ?? 200);
       document.getElementById('booking-policy-banner').textContent = `Compulsory Deposit: ₹${depAmt} • Auto-cancels ${settings.tableGraceMinutes ?? 15} mins after slot`;
       document.getElementById('book-deposit-display').textContent = `₹${depAmt}`;
@@ -5813,26 +6359,46 @@
     };
 
     window.renderTheaterSeatingMap = function() {
-      const d = document.getElementById('book-date')?.value || new Date().toISOString().slice(0, 10);
-      const tm = document.getElementById('book-time')?.value || '17:00';
+      const dtVal = document.getElementById('book-datetime')?.value || '';
+      const selDt = parseDateTimeSafe(dtVal);
       document.getElementById('theater-floor-map-container').innerHTML = `<div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${diningTables.map(t => {
-        const busy = tableBookings.some(b => b.tableName === t.name && b.date === d && b.time === tm && (b.status === 'CONFIRMED' || b.status === 'ARRIVED'));
+        const busy = tableBookings.some(b => {
+          if (b.tableName !== t.name || (b.status !== 'CONFIRMED' && b.status !== 'ARRIVED')) return false;
+          const bDt = parseDateTimeSafe(b.dateTime || (b.date && b.time ? `${b.date}T${b.time}` : ''));
+          if (!selDt || !bDt) return false;
+          return Math.abs(selDt.getTime() - bDt.getTime()) < 60 * 60000;
+        });
         const sel = selectedBookingTableId === t.id && !busy;
-        return `<button type="button" ${busy ? 'disabled' : `onclick="selectedBookingTableId='${escapeJsSingle(t.id)}';renderTheaterSeatingMap()"`} class="p-3 rounded-2xl border font-bold text-xs ${busy ? 'bg-red-950 text-red-300 border-red-600' : (sel ? 'bg-orange-600 border-amber-300 text-white' : 'bg-emerald-900 border-emerald-500 text-emerald-100')}">${escapeHtml(t.name)}<br/><span class="text-[10px]">${t.seats} Seats</span></button>`;
+        return `<button type="button" ${busy ? 'disabled' : `onclick="selectedBookingTableId='${escapeJsSingle(t.id)}';renderTheaterSeatingMap()"`} class="p-3 rounded-2xl border font-bold text-xs ${busy ? 'bg-red-950 text-red-300 border-red-600' : (sel ? 'bg-orange-600 border-amber-300 text-white' : 'bg-emerald-900 border-emerald-500 text-emerald-100')}">${escapeHtml(t.name)}<br/><span class="text-[10px]">${t.seats} Seats • ${busy ? 'RESERVED' : (sel ? 'SELECTED' : 'FREE')}</span></button>`;
       }).join('')}</div>`;
     };
 
     window.submitTableBooking = function() {
       const tbl = diningTables.find(t => t.id === selectedBookingTableId);
       if (!tbl) return showToast('Select an available table.', 'error');
+      const dtVal = String(document.getElementById('book-datetime').value || '').trim();
+      if (!dtVal) return showToast('Select Reservation Date & Time.', 'error');
       const name = String(document.getElementById('book-cust-name').value || '').trim();
       const phone = String(document.getElementById('book-cust-phone').value || '').trim();
       const utr = String(document.getElementById('book-utr-input').value || '').trim();
       const dep = Number(settings.tableDepositAmount ?? 200);
       if (!name || phone.length < 10) return showToast('Enter name & 10-digit mobile.', 'error');
       if (dep > 0 && utr.length < 6) return showToast('Enter valid deposit UTR.', 'error');
-      tableBookings.unshift({ id: 'BK-' + Date.now(), tableId: tbl.id, tableName: tbl.name, date: document.getElementById('book-date').value, time: document.getElementById('book-time').value, guests: document.getElementById('book-guests').value || '4', name, phone, depositAmount: dep, depositStatus: dep > 0 ? 'PAID' : 'NONE', utr: utr || 'FREE', status: 'CONFIRMED' });
-      persistAllState(); closeModal('modal-booking'); showToast(`${tbl.name} reserved!`, 'success');
+      tableBookings.unshift({
+        id: 'BK-' + Date.now(),
+        tableId: tbl.id,
+        tableName: tbl.name,
+        dateTime: dtVal,
+        date: dtVal.slice(0, 10),
+        time: dtVal.slice(11, 16),
+        guests: document.getElementById('book-guests').value || '4',
+        name, phone,
+        depositAmount: dep,
+        depositStatus: dep > 0 ? 'PAID' : 'NONE',
+        utr: utr || 'FREE',
+        status: 'CONFIRMED'
+      });
+      persistAllState(); closeModal('modal-booking'); showToast(`${tbl.name} reserved for ${formatReadableDateTime(dtVal)}!`, 'success');
     };
 
     // =========================================================================
