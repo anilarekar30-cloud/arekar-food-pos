@@ -328,17 +328,79 @@ window.setPaymentMethod = function(method) {
 };
 
 window.detectCustomerDeliveryGps = function() {
-  if (!navigator.geolocation) return showToast('GPS not supported on this browser.', 'error');
+  if (!navigator.geolocation) {
+    return showToast('या ब्राउझरमध्ये GPS सुविधा उपलब्ध नाही.', 'error');
+  }
   showToast('📍 तुमचे GPS लोकेशन शोधत आहे...', 'info');
-  navigator.geolocation.getCurrentPosition(pos => {
-    const lat = pos.coords.latitude.toFixed(6);
-    const lng = pos.coords.longitude.toFixed(6);
-    const link = `https://maps.google.com/?q=${lat},${lng}`;
-    applyCustomerGpsLinkUI(link);
-    saveCustomerProfileDraft();
-    showToast('✅ GPS लिंक पत्त्याखाली जोडली आहे (Address सुरक्षित राहिला)!', 'success');
-  }, () => showToast('GPS लोकेशन मिळाले नाही. कृपया Location permission द्या.', 'error'));
+
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      const lat = pos.coords.latitude.toFixed(6);
+      const lng = pos.coords.longitude.toFixed(6);
+      const link = `https://maps.google.com/?q=${lat},${lng}`;
+      applyCustomerGpsLinkUI(link);
+      saveCustomerProfileDraft();
+      showToast('✅ GPS लिंक पत्त्याखाली जोडली आहे (Address सुरक्षित राहिला)!', 'success');
+    },
+    err => {
+      // Android / iOS साठी नेमकी चूक ओळखून मार्गदर्शन Popup दाखवा
+      let title = '📍 GPS बंद आहे किंवा परवानगी नाही';
+      let stepsHtml = '';
+
+      if (err && err.code === 1) {
+        // PERMISSION_DENIED
+        title = '🔒 Location Permission ब्लॉक आहे';
+        stepsHtml = `
+          <ol class="list-decimal list-inside space-y-1 text-stone-700 font-medium text-left">
+            <li>वरच्या Address बारमधील <strong>🔒 Lock / Site Settings</strong> आयकॉनवर क्लिक करा.</li>
+            <li><strong>Permissions → Location → Allow</strong> निवडा.</li>
+            <li>खालील <strong>"🔄 पुन्हा GPS तपासा"</strong> बटण दाबा.</li>
+          </ol>`;
+      } else if (err && err.code === 2) {
+        // POSITION_UNAVAILABLE (Device GPS OFF)
+        title = '📡 मोबाईलचे GPS बंद आहे';
+        stepsHtml = `
+          <ol class="list-decimal list-inside space-y-1 text-stone-700 font-medium text-left">
+            <li>मोबाईलचा वरचा <strong>Notification Panel</strong> खाली ओढा.</li>
+            <li><strong>Location / GPS</strong> आयकॉनवर टॅप करून तो <strong>ON</strong> करा.</li>
+            <li>परत येऊन खालील <strong>"🔄 पुन्हा GPS तपासा"</strong> बटण दाबा.</li>
+          </ol>`;
+      } else {
+        // TIMEOUT किंवा इतर त्रुटी
+        title = '⏳ GPS सिग्नल मिळाला नाही';
+        stepsHtml = `<p class="text-stone-700 font-medium text-left">कृपया मोबाईलचे GPS ON असल्याची खात्री करा आणि पुन्हा प्रयत्न करा (किंवा फक्त पूर्ण पत्ता टाकून ऑर्डर करा).</p>`;
+      }
+
+      openGpsEnableGuideModal(title, stepsHtml);
+    },
+    { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+  );
 };
+
+function openGpsEnableGuideModal(title, bodyHtml) {
+  let modal = document.getElementById('modal-gps-guide');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'modal-gps-guide';
+    modal.className = 'hidden fixed inset-0 z-[70] bg-black/65 backdrop-blur-sm flex items-center justify-center p-4 no-print';
+    modal.innerHTML = `
+      <div class="bg-white rounded-3xl max-w-sm w-full p-5 space-y-4 shadow-2xl text-xs">
+        <div class="flex items-center justify-between">
+          <h3 id="gps-guide-title" class="font-black text-base text-stone-900"></h3>
+          <button type="button" onclick="closeModal('modal-gps-guide')" class="w-8 h-8 rounded-full bg-stone-100 font-bold">✕</button>
+        </div>
+        <div id="gps-guide-body" class="p-3.5 rounded-2xl bg-blue-50 border border-blue-200 space-y-2"></div>
+        <div class="flex gap-2">
+          <button type="button" onclick="closeModal('modal-gps-guide')" class="flex-1 py-2.5 rounded-xl bg-stone-100 text-stone-800 font-extrabold">नंतर / पत्ता टाकतो</button>
+          <button type="button" onclick="closeModal('modal-gps-guide');detectCustomerDeliveryGps()" class="flex-1 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold">🔄 पुन्हा GPS तपासा</button>
+        </div>
+      </div>`;
+    document.body.appendChild(modal);
+  }
+  document.getElementById('gps-guide-title').textContent = title;
+  document.getElementById('gps-guide-body').innerHTML = bodyHtml;
+  modal.classList.remove('hidden');
+}
 
 function getCartTotals() {
   const subtotal = cart.reduce((s, i) => s + (Number(i.price) * Number(i.qty)), 0);
