@@ -1,0 +1,26 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ⚠️ Reference Rules for Testing / Early Setup ONLY.
+    // Before public production launch, replace open read/write rules with
+    // Firebase Authentication + role-based custom claims, and restrict your
+    // Firebase API key by HTTP referrer inside Google Cloud Console.
+
+    match /system/{docId} {
+      allow read, write: if true;
+    }
+
+    match /outlets/{outletId} {
+      allow read, write: if true;
+    }
+
+    // v2.8 Global Shared Rider Pool collections
+    match /globalRiders/{riderId} {
+      allow read, write: if true;
+    }
+
+    match /deliveryPool/{jobId} {
+      allow read, write: if true;
+    }
+  }
+}

@@ -1,0 +1,26 @@
+/* Print Styles for TAX INVOICE, KOT, Rider Payout & Batch Sheet */
+#print-receipt-area, #print-batch-sheet-area { display: none; }
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff !important; }
+  body.printing-receipt > *:not(#print-receipt-area) { display: none !important; }
+  body.printing-receipt #print-receipt-area {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    max-width: 380px !important;
+    margin: 0 auto !important;
+    background: #fff !important;
+    color: #000 !important;
+    padding: 12px !important;
+  }
+  body.printing-batch-sheet > *:not(#print-batch-sheet-area) { display: none !important; }
+  body.printing-batch-sheet #print-batch-sheet-area {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    background: #fff !important;
+    color: #000 !important;
+    padding: 16px !important;
+  }
+}

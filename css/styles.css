@@ -1,0 +1,111 @@
+body { font-family: 'Inter', sans-serif; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+.soft-card {
+  background: #ffffff;
+  border: 1px solid #e7e5e4;
+  box-shadow: 0 1px 2px rgba(28, 25, 23, 0.04);
+}
+.cart-scroll::-webkit-scrollbar { width: 6px; }
+.cart-scroll::-webkit-scrollbar-thumb { background: #d6d3d1; border-radius: 9999px; }
+.cart-scroll::-webkit-scrollbar-track { background: transparent; }
+
+/* Consistent Form Field Label */
+.field-lbl {
+  display: block;
+  font-size: 10px;
+  font-weight: 800;
+  color: #57534e;
+  margin-bottom: 3px;
+  letter-spacing: 0.01em;
+}
+.field-lbl-dark {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  color: #d6d3d1;
+  margin-bottom: 3px;
+}
+
+/* Special Pre-Order Distinct Block & Urgency Animations */
+@keyframes urgentPulseGlow {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55); }
+  50% { transform: scale(1.03); box-shadow: 0 0 0 8px rgba(220, 38, 38, 0); }
+}
+.preorder-urgent-pulse {
+  animation: urgentPulseGlow 1.6s ease-in-out infinite;
+}
+.preorder-card-distinct {
+  background: linear-gradient(135deg, #faf5ff 0%, #f3e8ff 100%);
+  border: 2px solid #9333ea;
+  border-left-width: 8px;
+  border-left-color: #6b21a8;
+  box-shadow: 0 4px 14px rgba(107, 33, 168, 0.14);
+}
+
+/* Marketplace Featured Ads Smooth CSS Animations */
+@keyframes adShimmerSweep {
+  0% { transform: translateX(-140%) skewX(-18deg); }
+  50%, 100% { transform: translateX(270%) skewX(-18deg); }
+}
+@keyframes adGradientShift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+@keyframes adArrowNudge {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(4px); }
+}
+@keyframes adBadgePop {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.07); }
+}
+.featured-ad-card {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(125deg, #581c87, #c2410c, #d97706, #7e22ce);
+  background-size: 260% 260%;
+  animation: adGradientShift 7s ease infinite;
+  box-shadow: 0 6px 20px rgba(194, 65, 12, 0.22), 0 0 0 1px rgba(251, 191, 36, 0.45);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, opacity 0.25s ease;
+}
+.featured-ad-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 26px rgba(147, 51, 234, 0.34), 0 0 0 2px rgba(253, 224, 71, 0.9);
+}
+.featured-ad-card.ad-spotlight {
+  box-shadow: 0 10px 28px rgba(217, 119, 6, 0.38), 0 0 0 2.5px #fde047;
+}
+.featured-ad-card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 42%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.30), transparent);
+  pointer-events: none;
+  animation: adShimmerSweep 4.2s ease-in-out infinite;
+}
+.featured-ad-badge-pulse {
+  animation: adBadgePop 2s ease-in-out infinite;
+}
+.featured-ad-arrow {
+  display: inline-block;
+  animation: adArrowNudge 1.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .preorder-urgent-pulse,
+  .featured-ad-card,
+  .featured-ad-card::after,
+  .featured-ad-badge-pulse,
+  .featured-ad-arrow {
+    animation: none !important;
+  }
+}
+
+/* v2.8 Rider Payout Status Badges */
+.v28-badge-due { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+.v28-badge-paid { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+.v28-badge-conf { background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7; }
