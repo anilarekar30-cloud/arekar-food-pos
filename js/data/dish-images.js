@@ -1,11 +1,12 @@
 // =========================================================================
-// AUTHENTIC UNCROP (600x600) DISH IMAGE ENGINE (imgVersion: 2)
+// AUTHENTIC UNCROP (600x600) DISH IMAGE ENGINE (imgVersion: 3)
+// Updated: Distinct photo queries for every Burger, Fries, Pizza & Variant
 // =========================================================================
 function buildCleanDishQueryUrl(query, altIdx = 0) {
   const variants = [
-    `${query} white bowl plate food photography`,
-    `${query} closeup isolated clean plate`,
-    `${query} restaurant dish overhead`
+    `${query} food photography clean plate`,
+    `${query} closeup isolated restaurant style`,
+    `${query} gourmet dish overhead view`
   ];
   const finalQ = variants[altIdx % variants.length];
   return `https://tse2.mm.bing.net/th?q=${encodeURIComponent(finalQ)}&w=600&h=600&rs=1&p=0`;
@@ -31,6 +32,7 @@ function buildDishSvgFallback(name = 'Dish', diet = 'VEG') {
 
 function getDishSpecificQuery(name = '', diet = 'VEG') {
   const n = String(name || '').toLowerCase();
+
   // Cold Drinks & Beverages (Product Bottles - clean background)
   if (n.includes('coca cola') || n.includes('coke')) return 'Coca Cola 200ml plastic bottle isolated white background';
   if (n.includes('thums up') || n.includes('thumbs up')) return 'Thums Up bottle isolated white background';
@@ -59,19 +61,61 @@ function getDishSpecificQuery(name = '', diet = 'VEG') {
   if (n.includes('marinara')) return 'Spaghetti marinara tomato basil sauce plate';
   if (n.includes('carbonara')) return 'Vegetarian spaghetti carbonara creamy plate';
 
-  // Pizzas, Burgers, Fries, Sandwiches
-  if (n.includes('peri peri paneer') && n.includes('pizza')) return 'Peri Peri Paneer Pizza slices';
-  if (n.includes('margherita')) return 'Margherita cheese pizza fresh basil';
-  if (n.includes('pizza')) return `${name} baked cheese pizza`;
-  if (n.includes('tandoori paneer') && n.includes('burger')) return 'Tandoori Paneer burger closeup';
-  if (n.includes('chicken') && n.includes('burger')) return 'Crispy chicken cheese burger closeup';
-  if (n.includes('burger')) return 'Veg crispy cheese burger closeup';
-  if (n.includes('fries')) return 'Golden crispy french fries bowl';
+  // =========================================================================
+  // BURGERS (Every single Veg, Paneer & Chicken variant gets a UNIQUE query!)
+  // =========================================================================
+  if (n.includes('burger')) {
+    if (n.includes('peri peri') && n.includes('paneer')) return 'Indian peri peri paneer tikka burger sesame bun spicy red sauce';
+    if (n.includes('tandoori') && n.includes('paneer')) return 'grilled tandoori paneer tikka burger mint chutney lettuce';
+    if (n.includes('spicy') && n.includes('paneer')) return 'spicy crispy fried paneer burger jalapeno cheese slice';
+    if (n.includes('peri peri') && n.includes('chicken')) return 'peri peri grilled chicken breast burger spicy sauce';
+    if (n.includes('bbq') && n.includes('chicken')) return 'smoky BBQ pulled chicken burger caramelized onions';
+    if (n.includes('tandoori') && n.includes('chicken')) return 'tandoori chicken tikka burger red onion lettuce';
+    if (n.includes('spicy') && n.includes('chicken')) return 'spicy crispy zinger chicken burger coleslaw cheese';
+    if (n.includes('crispy') && n.includes('chicken')) return 'golden crispy fried chicken fillet burger mayo lettuce';
+    if (n.includes('classic') && n.includes('chicken')) return 'classic grilled chicken patty burger tomato lettuce mayo';
+    if (n.includes('veg') && n.includes('peri peri')) return 'spicy peri peri veg aloo tikki burger orange sauce';
+    if (n.includes('classic') && n.includes('veg')) return 'classic crispy aloo tikki veg cheese burger lettuce tomato';
+    if (n.includes('chicken')) return `${name.replace(/[()]/g, '')} gourmet chicken burger`;
+    if (n.includes('paneer')) return `${name.replace(/[()]/g, '')} Indian paneer burger`;
+    return `${name.replace(/[()]/g, '')} crispy vegetable burger`;
+  }
+
+  // =========================================================================
+  // PIZZAS (Every single Pizza variant gets a UNIQUE query!)
+  // =========================================================================
+  if (n.includes('pizza')) {
+    if (n.includes('margherita')) return 'classic margherita pizza fresh basil mozzarella slices';
+    if (n.includes('corn') && n.includes('cheese')) return 'golden sweet corn cheese burst pizza oregano';
+    if (n.includes('onion') && n.includes('capsicum')) return 'onion green capsicum bell pepper cheese pizza';
+    if (n.includes('paneer tikka')) return 'Indian paneer tikka masala pizza red onion cilantro';
+    if (n.includes('pesto') && n.includes('paneer')) return 'green basil pesto sauce paneer pizza mozzarella';
+    if (n.includes('butter paneer')) return 'butter paneer makhani pizza Indian style cheese';
+    if (n.includes('peri peri') && n.includes('paneer')) return 'spicy peri peri paneer pizza jalapenos red paprika';
+    if (n.includes('cheese overload')) return 'extra cheese overload deep dish pizza cheese pull';
+    if (n.includes('golden delight') && n.includes('chicken')) return 'golden corn grilled chicken cheese pizza';
+    if (n.includes('chicken')) return `${name.replace(/[()]/g, '')} baked chicken pizza`;
+    return `${name.replace(/[()]/g, '')} wood fired cheese pizza`;
+  }
+
+  // =========================================================================
+  // FRIES & NUGGETS
+  // =========================================================================
+  if (n.includes('fries')) {
+    if (n.includes('cheesy') || n.includes('loaded')) return 'cheesy loaded french fries melted cheddar jalapenos';
+    if (n.includes('peri peri')) return 'spicy red masala peri peri french fries bowl';
+    return 'classic golden salted crispy french fries basket ketchup';
+  }
+  if (n.includes('nugget')) {
+    if (n.includes('chicken')) return 'crispy golden chicken nuggets dipping sauce plate';
+    return 'crispy veg cheese nuggets snack plate';
+  }
+
   if (n.includes('sandwich')) return 'Bombay grilled cheese sandwich';
   if (n.includes('frankie') || n.includes('roll')) return 'Indian paneer kathi roll wrap';
   if (n.includes('momos')) return 'Steamed veg momos dumplings plate';
 
-  // Pulav, Biryani, Rice & Breads (No watermark queries)
+  // Pulav, Biryani, Rice & Breads
   if (n.includes('kasmiri') || n.includes('kashmiri')) return 'Kashmiri pulao dry fruits saffron bowl';
   if (n.includes('mushroom') && n.includes('pulav')) return 'Indian mushroom pulao basmati rice bowl';
   if (n.includes('paneer') && n.includes('pulav')) return 'Paneer peas pulao basmati rice bowl';
