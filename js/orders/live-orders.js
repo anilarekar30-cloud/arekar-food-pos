@@ -1,7 +1,7 @@
 // =========================================================================
-// js/orders/live-orders.js (v2.8.3)
-// Fixes: Rider buttons disabled/locked on OUT_FOR_DELIVERY, double-assign
-//        guard between Own Rider & Global Pool
+// js/orders/live-orders.js (v2.8.4)
+// Fixes: Auto-remove OPEN Global Pool job when order is CANCELLED,
+//        Rider buttons disabled/locked on OUT_FOR_DELIVERY, double-assign guard
 // =========================================================================
 function getOutletMonthlyCommissionStats(oid, monthPrefix, customOrdersList = null) {
   const meta = outletRegistry.find(o => o.id === oid) || {};
@@ -119,7 +119,6 @@ window.renderOwnerLiveOrders = function() {
     let riderControls = '';
     if (isDel) {
       if (isDispatchedOrDone) {
-        // Locked state: Order is OUT_FOR_DELIVERY, DELIVERED, or CANCELLED — disable all assignment buttons
         riderControls = `
           <div class="p-2.5 rounded-xl bg-stone-100 border border-stone-200 flex items-center justify-between gap-2 text-[11px] font-bold text-stone-600">
             <span>🛵 ${o.riderName ? `${escapeHtml(o.riderName)} (${escapeHtml(o.riderType || 'OWN')})` : 'Unassigned'}</span>
@@ -196,7 +195,25 @@ window.updateOrderStatus = async function(orderId, status) {
     const go = confirm('या Home Delivery ऑर्डरचे UPI पेमेंट अद्याप Verify केलेले नाही. तरीही किचनमध्ये पाठवायची का?');
     if (!go) return;
   }
+
+  // If order is CANCELLED and has an OPEN Global Pool job, auto-withdraw it so riders cannot accept it!
+  if (status === 'CANCELLED' && o.poolJobId) {
+    const poolJob = deliveryPoolJobs.find(j => j.id === o.poolJobId);
+    if (poolJob && poolJob.poolStatus === 'OPEN') {
+      try {
+        if (cloudDb) await cloudDb.collection(FIRESTORE_COLLECTIONS.DELIVERY_POOL).doc(o.poolJobId).delete();
+        else {
+          deliveryPoolJobs = deliveryPoolJobs.filter(j => j.id !== o.poolJobId);
+          safeSetLocal('arekar_delivery_pool_v28', JSON.stringify(deliveryPoolJobs));
+        }
+      } catch (e) { console.warn('Pool auto-withdraw error:', e); }
+    }
+  }
+
   const patch = { status };
+  if (status === 'CANCELLED' && o.poolJobId) {
+    patch.poolJobId = '';
+  }
   if (status === 'DELIVERED') {
     patch.balanceDue = 0;
     patch.paymentStatus = 'PAID';
