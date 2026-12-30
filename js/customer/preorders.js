@@ -6,13 +6,22 @@ function renderCustomerPreOrderEvents() {
   const grid = document.getElementById('cust-preorder-events-grid');
   if (!sec || !grid) return;
   if (!isOutletPreOrderActive(currentOutletId)) { sec.classList.add('hidden'); return; }
-  const activeEvents = preOrderEvents.filter(e => e.active !== false);
+
+  const now = Date.now();
+  // फक्त चालू (active) आणि ज्यांची deliveryDateTime / cutoff वेळ अद्याप संपलेली नाही असेच इव्हेंट्स दाखवा
+  const activeEvents = preOrderEvents.filter(e => {
+    if (e.active === false) return false;
+    const cutoffDt = parseDateTimeSafe(e.cutoff);
+    if (cutoffDt && cutoffDt.getTime() < now) return false;
+    const delDt = parseDateTimeSafe(e.deliveryDateTime || e.deliveryDate);
+    if (delDt && delDt.getTime() < now) return false;
+    return true;
+  });
+
   if (!activeEvents.length) { sec.classList.add('hidden'); return; }
   sec.classList.remove('hidden');
-  const now = Date.now();
+
   grid.innerHTML = activeEvents.map(ev => {
-    const cutoffDt = parseDateTimeSafe(ev.cutoff);
-    const closed = cutoffDt ? cutoffDt.getTime() < now : false;
     const left = Math.max(0, Number(ev.maxQty || 0) - Number(ev.bookedQty || 0));
     return `
       <div class="preorder-card-distinct rounded-3xl p-4 space-y-2.5 text-xs">
@@ -21,17 +30,16 @@ function renderCustomerPreOrderEvents() {
             <span class="px-2 py-0.5 rounded-full bg-purple-800 text-white text-[10px] font-black">📅 PRE-ORDER</span>
             ${ev.isDemo ? `<span class="px-1.5 py-0.5 rounded-full bg-amber-300 text-amber-950 text-[9px] font-black">DEMO</span>` : ''}
           </div>
-          <span class="font-black text-purple-950">${closed ? '⏳ Cutoff Closed' : `${left} Left`}</span>
+          <span class="font-black text-purple-950">${left <= 0 ? 'Sold Out' : `${left} Left`}</span>
         </div>
         <h4 class="font-black text-sm text-stone-900">${escapeHtml(ev.title)}</h4>
         <div>${buildPreOrderDateBadgeHtml(ev.deliveryDateTime || ev.deliveryDate, ev.slot)}</div>
         <p class="text-[11px] text-red-700 font-bold">Order Cutoff: ${escapeHtml(formatReadableDateTime(ev.cutoff))}</p>
-        ${closed || left <= 0 ? `<button disabled class="w-full py-2 rounded-xl bg-stone-200 text-stone-500 font-extrabold">Booking Closed</button>`
+        ${left <= 0 ? `<button disabled class="w-full py-2 rounded-xl bg-stone-200 text-stone-500 font-extrabold">Booking Closed</button>`
           : `<button type="button" onclick="openPreOrderCheckoutModal('${escapeJsSingle(ev.id)}')" class="w-full py-2.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-extrabold shadow-sm">Book Pre-Order Now →</button>`}
       </div>`;
   }).join('');
 }
-
 window.openPreOrderCheckoutModal = function(evId) {
   const ev = preOrderEvents.find(e => e.id === evId);
   if (!ev) return;
