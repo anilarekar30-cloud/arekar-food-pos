@@ -1,5 +1,7 @@
 // =========================================================================
-// OWNER DASHBOARD, LIVE ORDERS (VERIFY UPI, RIDER ASSIGN, GLOBAL POOL PUSH)
+// js/orders/live-orders.js (v2.8.3)
+// Fixes: Rider buttons disabled/locked on OUT_FOR_DELIVERY, double-assign
+//        guard between Own Rider & Global Pool
 // =========================================================================
 function getOutletMonthlyCommissionStats(oid, monthPrefix, customOrdersList = null) {
   const meta = outletRegistry.find(o => o.id === oid) || {};
@@ -101,7 +103,11 @@ window.renderOwnerLiveOrders = function() {
   list.innerHTML = filtered.length ? filtered.map(o => {
     const isPo = o.orderType === 'PREORDER' || o.source === 'PREORDER';
     const isDel = o.mode === 'DELIVERY';
+    const isDispatchedOrDone = ['OUT_FOR_DELIVERY', 'DELIVERED', 'SERVED', 'CANCELLED'].includes(o.status);
     const poolJob = o.poolJobId ? deliveryPoolJobs.find(j => j.id === o.poolJobId) : null;
+    const isPoolLocked = Boolean(poolJob && ['ACCEPTED', 'PICKED_UP', 'DELIVERED'].includes(poolJob.poolStatus));
+    const hasOwnRider = Boolean(o.riderId && o.riderType !== 'GLOBAL');
+
     const cardCls = isPo
       ? 'preorder-card-distinct rounded-3xl p-4 space-y-2.5 text-xs'
       : `soft-card rounded-3xl p-4 space-y-2.5 text-xs ${o.status === 'NEW' ? 'border-amber-400 ring-1 ring-amber-300' : ''}`;
@@ -110,17 +116,29 @@ window.renderOwnerLiveOrders = function() {
       ? `<button type="button" onclick="toggleVerifyOrderPayment('${escapeJsSingle(o.id)}')" class="px-2.5 py-1 rounded-xl text-[10px] font-black border ${o.paymentVerified ? 'bg-emerald-100 text-emerald-800 border-emerald-400' : 'bg-amber-100 text-amber-950 border-amber-400'}">${o.paymentVerified ? '✓ UPI Verified' : '⚠️ Verify UPI'}</button>`
       : '';
 
-    const riderControls = (isDel && o.status !== 'DELIVERED' && o.status !== 'CANCELLED') ? `
-      <div class="p-2.5 rounded-xl bg-sky-50 border border-sky-200 flex flex-wrap items-center gap-1.5">
-        <select onchange="assignOwnRiderToOrder('${escapeJsSingle(o.id)}', this.value)" class="px-2 py-1 rounded-lg border border-sky-300 text-[10px] font-bold bg-white">
-          <option value="">-- Assign Own Rider --</option>
-          ${(Array.isArray(riders) ? riders : []).map(r => `<option value="${escapeHtml(r.id)}" ${o.riderId === r.id ? 'selected' : ''}>🛵 ${escapeHtml(r.name)} (₹${r.feePerOrder || 35})</option>`).join('')}
-        </select>
-        ${poolJob ? `
-          <span class="px-2 py-1 rounded-lg bg-sky-700 text-white text-[10px] font-black">🌐 Pool: ${escapeHtml(poolJob.poolStatus)}${poolJob.assignedRiderName ? ' • ' + escapeHtml(poolJob.assignedRiderName) : ''}</span>
-          ${poolJob.poolStatus === 'OPEN' ? `<button type="button" onclick="cancelGlobalPoolJob('${escapeJsSingle(poolJob.id)}')" class="px-2 py-1 rounded-lg bg-red-100 text-red-700 text-[10px] font-bold">Withdraw</button>` : ''}
-        ` : (poolOn ? `<button type="button" onclick="pushOrderToGlobalPool('${escapeJsSingle(o.id)}')" class="px-2.5 py-1 rounded-lg bg-sky-700 hover:bg-sky-600 text-white text-[10px] font-extrabold">🌐 Push to Global Pool</button>` : `<span class="text-[10px] font-bold text-stone-500">Global Pool OFF</span>`)}
-      </div>` : (isDel && o.riderName ? `<p class="text-[11px] font-bold text-sky-800">🛵 ${escapeHtml(o.riderName)} (${escapeHtml(o.riderType || 'OWN')})</p>` : '');
+    let riderControls = '';
+    if (isDel) {
+      if (isDispatchedOrDone) {
+        // Locked state: Order is OUT_FOR_DELIVERY, DELIVERED, or CANCELLED — disable all assignment buttons
+        riderControls = `
+          <div class="p-2.5 rounded-xl bg-stone-100 border border-stone-200 flex items-center justify-between gap-2 text-[11px] font-bold text-stone-600">
+            <span>🛵 ${o.riderName ? `${escapeHtml(o.riderName)} (${escapeHtml(o.riderType || 'OWN')})` : 'Unassigned'}</span>
+            <span class="px-2 py-0.5 rounded bg-stone-200 text-stone-700 text-[10px] font-black">🔒 ${escapeHtml(o.status)}</span>
+          </div>`;
+      } else {
+        riderControls = `
+          <div class="p-2.5 rounded-xl bg-sky-50 border border-sky-200 flex flex-wrap items-center gap-1.5">
+            <select ${isPoolLocked || poolJob ? 'disabled' : ''} onchange="assignOwnRiderToOrder('${escapeJsSingle(o.id)}', this.value)" class="px-2 py-1 rounded-lg border border-sky-300 text-[10px] font-bold bg-white disabled:opacity-50 disabled:cursor-not-allowed">
+              <option value="">-- Assign Own Rider --</option>
+              ${(Array.isArray(riders) ? riders : []).map(r => `<option value="${escapeHtml(r.id)}" ${o.riderId === r.id ? 'selected' : ''}>🛵 ${escapeHtml(r.name)} (₹${r.feePerOrder || 35})</option>`).join('')}
+            </select>
+            ${poolJob ? `
+              <span class="px-2 py-1 rounded-lg bg-sky-700 text-white text-[10px] font-black">🌐 Pool: ${escapeHtml(poolJob.poolStatus)}${poolJob.assignedRiderName ? ' • ' + escapeHtml(poolJob.assignedRiderName) : ''}</span>
+              ${poolJob.poolStatus === 'OPEN' ? `<button type="button" onclick="cancelGlobalPoolJob('${escapeJsSingle(poolJob.id)}')" class="px-2 py-1 rounded-lg bg-red-100 text-red-700 text-[10px] font-bold">Withdraw</button>` : ''}
+            ` : (poolOn ? `<button type="button" ${hasOwnRider ? 'disabled' : ''} onclick="pushOrderToGlobalPool('${escapeJsSingle(o.id)}')" class="px-2.5 py-1 rounded-lg bg-sky-700 hover:bg-sky-600 text-white text-[10px] font-extrabold disabled:opacity-45 disabled:cursor-not-allowed">🌐 Push to Global Pool</button>` : `<span class="text-[10px] font-bold text-stone-500">Global Pool OFF</span>`)}
+          </div>`;
+      }
+    }
 
     return `
       <div class="${cardCls}">
