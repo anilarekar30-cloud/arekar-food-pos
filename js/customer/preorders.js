@@ -1,5 +1,7 @@
 // =========================================================================
-// PRE-ORDER SPECIAL EVENTS (Customer Checkout + Owner Batch Sheet & CSV)
+// js/customer/preorders.js (v2.8.4)
+// Fixes: Auto-hide expired Pre-Order cards (cutoffDt & deliveryDt checked)
+//        + Block booking if outlet is suspended/inactive
 // =========================================================================
 function renderCustomerPreOrderEvents() {
   const sec = document.getElementById('cust-preorder-events-section');
@@ -8,7 +10,6 @@ function renderCustomerPreOrderEvents() {
   if (!isOutletPreOrderActive(currentOutletId)) { sec.classList.add('hidden'); return; }
 
   const now = Date.now();
-  // फक्त चालू (active) आणि ज्यांची deliveryDateTime / cutoff वेळ अद्याप संपलेली नाही असेच इव्हेंट्स दाखवा
   const activeEvents = preOrderEvents.filter(e => {
     if (e.active === false) return false;
     const cutoffDt = parseDateTimeSafe(e.cutoff);
@@ -40,6 +41,7 @@ function renderCustomerPreOrderEvents() {
       </div>`;
   }).join('');
 }
+
 window.openPreOrderCheckoutModal = function(evId) {
   const ev = preOrderEvents.find(e => e.id === evId);
   if (!ev) return;
@@ -77,6 +79,10 @@ window.recalcPreOrderCheckout = function() {
 };
 
 window.submitPreOrderBooking = async function() {
+  const regOutlet = outletRegistry.find(o => o.id === currentOutletId);
+  if (regOutlet && regOutlet.active === false) {
+    return showToast('हे आउटलेट सध्या तात्पुरते बंद (Suspended) आहे.', 'error');
+  }
   const ev = preOrderEvents.find(e => e.id === activePreOrderCheckoutEventId);
   if (!ev) return;
   const cutDt = parseDateTimeSafe(ev.cutoff);
