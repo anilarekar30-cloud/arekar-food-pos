@@ -1,5 +1,7 @@
 // =========================================================================
-// MARKETPLACE (Outlets, Animated Featured Ads, Search, GPS & Google Map)
+// js/customer/marketplace.js (v2.8.3)
+// Fixes: Strict expiry filtering for Featured Specials / Ad Strip cards
+//        (auto-hides expired cards immediately after endDate / startDate check)
 // =========================================================================
 function calcKmDistance(lat1, lon1, lat2, lon2) {
   const R = 6371, dLat = (lat2 - lat1) * Math.PI / 180, dLon = (lon2 - lon1) * Math.PI / 180;
@@ -58,6 +60,16 @@ window.clearMarketplaceDishResults = function() {
   renderMarketplaceView();
 };
 
+// Helper: strict YYYY-MM-DD / datetime expiry check for Featured Ads
+function isAdPlanActiveNow(adPlan, todayStr) {
+  if (!adPlan || !adPlan.showAdStrip) return false;
+  const startRaw = String(adPlan.startDate || '').trim().slice(0, 10);
+  const endRaw = String(adPlan.endDate || '').trim().slice(0, 10);
+  if (startRaw && startRaw > todayStr) return false;
+  if (endRaw && endRaw < todayStr) return false;
+  return true;
+}
+
 // Animated Featured Ad Strip & Auto-Rotating Spotlight / Mobile Carousel
 function stopFeaturedAdCarousel() {
   if (featuredAdCarouselTimer) { clearInterval(featuredAdCarouselTimer); featuredAdCarouselTimer = null; }
@@ -81,7 +93,6 @@ function applyFeaturedAdSpotlightUI() {
   cards.forEach((card, i) => {
     const active = i === featuredAdCarouselIndex;
     card.classList.toggle('ad-spotlight', active && featuredAdCount > 1);
-    // On narrow mobile screens, smoothly spotlight one card at a time; on desktop show all with rotating spotlight ring!
     card.classList.toggle('hidden', isNarrow && featuredAdCount > 1 && !active);
   });
   dots.forEach((dot, i) => {
@@ -103,7 +114,9 @@ function renderFeaturedAdsStrip() {
   const dotsWrap = document.getElementById('mp-featured-ads-dots');
   if (!strip || !list) return;
   const today = getLocalDateStr();
-  const ads = outletRegistry.filter(o => o.active !== false && o.adPlan && o.adPlan.showAdStrip && (!o.adPlan.endDate || o.adPlan.endDate >= today) && (!o.adPlan.startDate || o.adPlan.startDate <= today)).slice(0, maxAdSlots);
+  const ads = outletRegistry
+    .filter(o => o.active !== false && isAdPlanActiveNow(o.adPlan, today))
+    .slice(0, maxAdSlots);
   featuredAdCount = ads.length;
   if (!ads.length) {
     stopFeaturedAdCarousel();
