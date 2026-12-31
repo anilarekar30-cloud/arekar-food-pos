@@ -1,13 +1,14 @@
 // =========================================================================
-// js/orders/features-update-v2.8.5.js
+// js/orders/features-update-v2.8.5.js  (v2.8.8)
 // ZERO PATCH WORK: Auto-injects Delivery Slabs button right next to #own-tab-settings.
 // NO HARDCODED RATES: Every outlet owner defines their own KM delivery slabs.
 // Includes:
-//   PART A: Owner Distance Slabs UI Box (Add / Edit / Delete / Save Slabs)
-//   PART B: Distance-based Delivery Fee Calculation (uses ONLY owner's saved slabs)
-//   PART C: Owner Edit Fee -> Send Amended Bill -> Customer Approve Lock
-//   PART D: Table QR Print / Download Lock (Super Admin Exclusive)
-//   PART E: Auto-Inject UI Button inside Owner Tab Bar (next to Settings tab)
+//   PART A: Owner Distance Slabs + Max Delivery Radius + Pickup Payment Mode UI
+//   PART B: Distance-based Delivery Fee Calculation + Out-of-Range Check
+//   PART C: Customer Out-of-Range Self-Pickup Confirmation Prompt
+//   PART D: Owner Edit Fee -> Send Amended Bill -> Customer Approve Lock
+//   PART E: Table QR Print / Download Lock (Super Admin Exclusive)
+//   PART F: Auto-Inject UI Button inside Owner Tab Bar (next to #own-tab-settings)
 // =========================================================================
 
 (function () {
@@ -30,57 +31,171 @@
   }
 
   // -------------------------------------------------------------------------
-  // PART B: DISTANCE-BASED DELIVERY FEE (NO HARDCODED STANDARD RATES)
+  // PART B: DISTANCE-BASED DELIVERY FEE + MAX DELIVERY RANGE CHECK
   // -------------------------------------------------------------------------
   window.calculateDistanceDeliveryFee = function (outletLat, outletLng, custLat, custLng, orderSubtotal = 0) {
     const s = getSettingsObj();
+    const maxRadius = Number(s.maxDeliveryRadiusKm || 0);
+    const pickupPaymentMode = s.outOfRangePickupPaymentMode || 'BOTH'; // 'UPI_ONLY' | 'CASH_AT_COUNTER' | 'BOTH'
     const freeAbove = Number(s.freeDeliveryAbove || 0);
-    if (freeAbove > 0 && orderSubtotal >= freeAbove) {
-      return { km: 0, fee: 0, freeApplied: true, configured: true };
+
+    const hasGps = Boolean(outletLat && outletLng && custLat && custLng);
+    const km = hasGps ? calcSlabDistanceKm(Number(outletLat), Number(outletLng), Number(custLat), Number(custLng)) : null;
+
+    // 1. Check Max Delivery Radius first (if owner has enabled it)
+    if (maxRadius > 0 && km !== null && km > maxRadius) {
+      return {
+        km,
+        fee: 0,
+        outOfRange: true,
+        maxRadiusKm: maxRadius,
+        pickupAllowed: true,
+        pickupPaymentMode,
+        configured: true,
+        note: `Location (${km} km) is outside outlet's home delivery range (${maxRadius} km).`
+      };
     }
 
+    // 2. Check Free Delivery threshold
+    if (freeAbove > 0 && orderSubtotal >= freeAbove) {
+      return { km: km ?? 0, fee: 0, freeApplied: true, outOfRange: false, configured: true };
+    }
+
+    // 3. Check Owner-configured KM Slabs (NO hardcoded prices)
     const slabs = Array.isArray(s.deliverySlabs) ? s.deliverySlabs : [];
-    // If owner has NOT configured any slabs yet, do NOT apply hardcoded prices
     if (slabs.length === 0) {
       return {
-        km: (outletLat && outletLng && custLat && custLng)
-          ? calcSlabDistanceKm(Number(outletLat), Number(outletLng), Number(custLat), Number(custLng))
-          : null,
+        km,
         fee: Number(s.defaultDeliveryFee || 0),
+        outOfRange: false,
         configured: false,
         note: 'Owner has not configured distance slabs yet.'
       };
     }
 
-    if (!outletLat || !outletLng || !custLat || !custLng) {
+    if (km === null) {
       return {
         km: null,
         fee: Number(s.defaultDeliveryFee || 0),
+        outOfRange: false,
         configured: true,
         gpsMissing: true
       };
     }
 
-    const km = calcSlabDistanceKm(Number(outletLat), Number(outletLng), Number(custLat), Number(custLng));
     const sorted = [...slabs].sort((a, b) => Number(a.minKm) - Number(b.minKm));
     const match = sorted.find(sl => km >= Number(sl.minKm) && km < Number(sl.maxKm));
     if (match) {
-      return { km, fee: Number(match.fee || 0), slabMatched: true, configured: true };
+      return { km, fee: Number(match.fee || 0), slabMatched: true, outOfRange: false, configured: true };
     }
 
-    // Beyond highest configured slab: return highest slab fee & flag for owner review
+    // Beyond highest configured slab (but within maxRadius or maxRadius=0)
     const last = sorted[sorted.length - 1];
     return {
       km,
       fee: Number(last ? last.fee : 0),
       slabMatched: false,
       beyondMaxSlab: true,
+      outOfRange: false,
       configured: true
     };
   };
 
   // -------------------------------------------------------------------------
-  // PART C: OWNER EDIT DELIVERY FEE -> AMENDED BILL -> CUSTOMER APPROVAL
+  // PART C: CUSTOMER OUT-OF-RANGE PROMPT -> CONVERT TO SELF-PICKUP
+  // -------------------------------------------------------------------------
+  window.checkDeliveryRangeAndPromptPickup = function (outletLat, outletLng, custLat, custLng, orderSubtotal = 0, onProceed, onCancel) {
+    const result = window.calculateDistanceDeliveryFee(outletLat, outletLng, custLat, custLng, orderSubtotal);
+
+    if (!result.outOfRange) {
+      if (typeof onProceed === 'function') {
+        onProceed({
+          orderType: 'DELIVERY',
+          deliveryFee: result.fee,
+          distanceKm: result.km,
+          paymentModePolicy: 'DEFAULT',
+          calcResult: result
+        });
+      }
+      return result;
+    }
+
+    // Human-readable payment policy label for customer
+    let payLabel = 'Online UPI किंवा काउंटरवर Cash (दोन्ही)';
+    if (result.pickupPaymentMode === 'UPI_ONLY') {
+      payLabel = 'फक्त Online UPI पेमेंट (प्री-पेमेंट आवश्यक)';
+    } else if (result.pickupPaymentMode === 'CASH_AT_COUNTER') {
+      payLabel = 'फक्त काउंटरवर Cash / Pick-up वेळी पेमेंट';
+    }
+
+    const existing = document.getElementById('out-of-range-pickup-modal');
+    if (existing) existing.remove();
+
+    const modal = document.createElement('div');
+    modal.id = 'out-of-range-pickup-modal';
+    modal.className = 'fixed inset-0 z-[10000] bg-black/60 flex items-center justify-center p-4';
+    modal.innerHTML = `
+      <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-amber-200 overflow-hidden">
+        <div class="bg-amber-500 text-white px-4 py-3 flex items-center justify-between">
+          <h3 class="text-sm font-bold">⚠️ Home Delivery उपलब्ध नाही</h3>
+          <button type="button" id="oor-close-btn" class="text-white/90 hover:text-white text-lg font-bold">✕</button>
+        </div>
+        <div class="p-4 space-y-3 text-xs text-stone-700 leading-relaxed">
+          <p>
+            या लोकेशनसाठी <b>Home Delivery</b> ची सुविधा उपलब्ध नाही.
+          </p>
+          <div class="bg-stone-50 border border-stone-200 rounded-lg p-2.5 space-y-1">
+            <div>• तुमचे अंतर: <b>${result.km} km</b></div>
+            <div>• या आउटलेटची कमाल डिलिव्हरी रेंज: <b>${result.maxRadiusKm} km</b></div>
+          </div>
+          <p>
+            तुम्ही आउटलेटवर येऊन <b>पार्सल Collect (Self-Pickup / Takeaway)</b> करू शकता.
+            यासाठी डिलिव्हरी चार्ज <b>₹0</b> असेल.
+          </p>
+          <div class="bg-orange-50 border border-orange-200 rounded-lg p-2.5 text-orange-900">
+            <b>पेमेंट मोड (Owner Policy):</b> ${payLabel}
+          </div>
+          <p class="font-semibold text-stone-900">तुम्ही पार्सल Collect करून ऑर्डर पुढे प्रोसेस करण्यास तयार आहात का?</p>
+        </div>
+        <div class="bg-stone-50 border-t px-4 py-3 flex items-center justify-end gap-2">
+          <button type="button" id="oor-cancel-btn" class="px-3 py-2 rounded-lg border text-xs font-semibold text-stone-700 hover:bg-stone-100">
+            नाही / Cancel
+          </button>
+          <button type="button" id="oor-accept-btn" class="px-4 py-2 rounded-lg bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold">
+            हो, मी पार्सल Collect करेन
+          </button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+
+    const closeModal = () => modal.remove();
+    document.getElementById('oor-close-btn').onclick = () => {
+      closeModal();
+      if (typeof onCancel === 'function') onCancel(result);
+    };
+    document.getElementById('oor-cancel-btn').onclick = () => {
+      closeModal();
+      if (typeof onCancel === 'function') onCancel(result);
+    };
+    document.getElementById('oor-accept-btn').onclick = () => {
+      closeModal();
+      if (typeof onProceed === 'function') {
+        onProceed({
+          orderType: 'PICKUP',
+          deliveryFee: 0,
+          distanceKm: result.km,
+          paymentModePolicy: result.pickupPaymentMode,
+          calcResult: result
+        });
+      }
+    };
+
+    return result;
+  };
+
+  // -------------------------------------------------------------------------
+  // PART D: OWNER EDIT DELIVERY FEE -> AMENDED BILL -> CUSTOMER APPROVAL
   // -------------------------------------------------------------------------
   window.ownerSendAmendedDeliveryBill = async function (orderId, newDeliveryFee, ownerNote = '') {
     const list = (typeof orders !== 'undefined' && Array.isArray(orders)) ? orders : (window.orders || []);
@@ -116,7 +231,6 @@
     }
   };
 
-  // Helper UI popup so Owner can edit delivery fee on any Live Order
   window.openEditDeliveryFeeModal = function (orderId) {
     const list = (typeof orders !== 'undefined' && Array.isArray(orders)) ? orders : (window.orders || []);
     const o = list.find(x => x.id === orderId);
@@ -169,7 +283,7 @@
   };
 
   // -------------------------------------------------------------------------
-  // PART A: OWNER DISTANCE SLABS UI BOX
+  // PART A: OWNER DISTANCE SLABS + MAX RANGE + PICKUP PAYMENT UI BOX
   // -------------------------------------------------------------------------
   function renderSlabRowsHtml(slabs) {
     if (!slabs.length) {
@@ -207,6 +321,8 @@
     const s = getSettingsObj();
     const currentSlabs = Array.isArray(s.deliverySlabs) ? s.deliverySlabs.map(x => ({ ...x })) : [];
     const freeAbove = Number(s.freeDeliveryAbove || 0);
+    const maxRadiusKm = Number(s.maxDeliveryRadiusKm || 0);
+    const pickupPayMode = s.outOfRangePickupPaymentMode || 'BOTH';
 
     const modal = document.createElement('div');
     modal.id = 'owner-delivery-slabs-modal';
@@ -216,12 +332,28 @@
         <div class="bg-stone-900 text-white px-4 py-3 flex items-center justify-between">
           <div>
             <h3 class="text-sm font-bold">Distance-Based Delivery Slabs (KM)</h3>
-            <p class="text-[11px] text-stone-300">प्रत्येक ओनर स्वतःचे अंतर व दर ठरवू शकतात</p>
+            <p class="text-[11px] text-stone-300">प्रत्येक ओनर स्वतःचे अंतर, मर्यादा व दर ठरवू शकतात</p>
           </div>
           <button type="button" class="text-white/80 hover:text-white text-lg font-bold" onclick="document.getElementById('owner-delivery-slabs-modal').remove()">✕</button>
         </div>
 
         <div class="p-4 space-y-3 max-h-[70vh] overflow-y-auto">
+          <div class="bg-blue-50 border border-blue-200 rounded-lg p-2.5 space-y-2">
+            <div>
+              <label class="block text-[11px] font-semibold text-blue-900 mb-1">Max Home Delivery Range (KM) (0 = मर्यादा नाही)</label>
+              <input id="slab-max-radius" type="number" min="0" step="0.5" value="${maxRadiusKm}" class="w-full border border-blue-300 rounded px-2.5 py-1.5 text-xs bg-white" placeholder="उदा. 5" />
+              <p class="text-[10px] text-blue-700 mt-0.5">यापेक्षा लांबच्या ग्राहकांना 'पार्सल Collect (Self-Pickup)' चा प्रॉमप्ट दिसेल.</p>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-blue-900 mb-1">Out-of-Range Pickup Payment Mode</label>
+              <select id="slab-pickup-pay-mode" class="w-full border border-blue-300 rounded px-2.5 py-1.5 text-xs bg-white">
+                <option value="BOTH" ${pickupPayMode === 'BOTH' ? 'selected' : ''}>Online UPI किंवा Counter Cash (दोन्ही)</option>
+                <option value="UPI_ONLY" ${pickupPayMode === 'UPI_ONLY' ? 'selected' : ''}>फक्त Online UPI (Prepaid Only)</option>
+                <option value="CASH_AT_COUNTER" ${pickupPayMode === 'CASH_AT_COUNTER' ? 'selected' : ''}>फक्त Counter Cash (पिकअपच्या वेळी)</option>
+              </select>
+            </div>
+          </div>
+
           <div class="bg-amber-50 border border-amber-200 rounded-lg p-2.5">
             <label class="block text-[11px] font-semibold text-amber-900 mb-1">Free Delivery Above (₹) (ऐच्छिक, 0 = बंद)</label>
             <input id="slab-free-above" type="number" min="0" step="10" value="${freeAbove}" class="w-full border border-amber-300 rounded px-2.5 py-1.5 text-xs bg-white" />
@@ -298,12 +430,14 @@
     const s = getSettingsObj();
     s.deliverySlabs = slabs;
     s.freeDeliveryAbove = Math.max(0, Number(document.getElementById('slab-free-above')?.value || 0));
+    s.maxDeliveryRadiusKm = Math.max(0, Number(document.getElementById('slab-max-radius')?.value || 0));
+    s.outOfRangePickupPaymentMode = document.getElementById('slab-pickup-pay-mode')?.value || 'BOTH';
 
     if (typeof persistAllState === 'function') {
       persistAllState();
     }
     if (typeof showToast === 'function') {
-      showToast(`Delivery Slabs सेव्ह झाले (${slabs.length} स्लॅब).`, 'success');
+      showToast(`Delivery Slabs सेव्ह झाले (${slabs.length} स्लॅब, कमाल रेंज: ${s.maxDeliveryRadiusKm || 'अमर्यादित'} km).`, 'success');
     } else {
       alert(`Delivery Slabs सेव्ह झाले (${slabs.length} स्लॅब).`);
     }
@@ -312,7 +446,7 @@
   };
 
   // -------------------------------------------------------------------------
-  // PART D: TABLE QR PRINT / DOWNLOAD LOCK (SUPER ADMIN EXCLUSIVE)
+  // PART E: TABLE QR PRINT / DOWNLOAD LOCK (SUPER ADMIN EXCLUSIVE)
   // -------------------------------------------------------------------------
   function isSuperAdminSessionActive() {
     return Boolean(
@@ -351,7 +485,7 @@
   };
 
   // -------------------------------------------------------------------------
-  // PART E: AUTO-INJECT BUTTON RIGHT NEXT TO #own-tab-settings
+  // PART F: AUTO-INJECT BUTTON RIGHT NEXT TO #own-tab-settings
   // -------------------------------------------------------------------------
   function injectOwnerDeliverySlabsButton() {
     const settingsTab = document.getElementById('own-tab-settings');
@@ -365,12 +499,10 @@
     btn.innerHTML = '🚚 Delivery Slabs';
     btn.className = 'px-3.5 py-2 rounded-2xl bg-white border border-stone-200 text-stone-700 hover:bg-orange-50 hover:border-orange-300 text-xs font-extrabold transition-all cursor-pointer';
 
-    // Insert right after the Settings tab in the same tab bar container
     settingsTab.insertAdjacentElement('afterend', btn);
     return true;
   }
 
-  // Try immediately, on load, and whenever Owner panel is dynamically rendered
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', injectOwnerDeliverySlabsButton);
   } else {
@@ -378,7 +510,6 @@
   }
   setTimeout(injectOwnerDeliverySlabsButton, 1000);
 
-  // Observe DOM changes so even if user logs into Owner later, the tab button appears right away
   const observer = new MutationObserver(function () {
     injectOwnerDeliverySlabsButton();
   });
