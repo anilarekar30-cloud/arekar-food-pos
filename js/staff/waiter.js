@@ -1,5 +1,5 @@
 // =========================================================================
-// WAITER / CAPTAIN MANAGEMENT & TABLE ORDERING PORTAL
+// WAITER / CAPTAIN MANAGEMENT & TABLE ORDERING PORTAL (v2.9.0 - Safe Txn)
 // =========================================================================
 window.addOutletWaiter = function() {
   const name = String(document.getElementById('new-waiter-name').value || '').trim();
@@ -37,7 +37,7 @@ window.waiterAddDish = function(id) {
   if (ex) ex.qty += 1; else waiterCart.push({ id: d.id, name: d.name, price: Number(d.price), packing: 0, gstPct: Number(d.gstPct ?? getDefaultGstPct()), qty: 1 });
   renderWaiterPortal();
 };
-window.submitWaiterOrderToKitchen = function() {
+window.submitWaiterOrderToKitchen = async function() {
   if (!waiterCart.length) return showToast('Add items first.', 'error');
   const total = waiterCart.reduce((s, i) => s + i.price * i.qty, 0);
   const ord = {
@@ -52,6 +52,24 @@ window.submitWaiterOrderToKitchen = function() {
     status: 'PREPARING', source: 'WAITER',
     waiterNo: loggedInWaiter ? loggedInWaiter.no : 1, waiterName: loggedInWaiter ? loggedInWaiter.name : 'Captain'
   };
-  orders.unshift(ord); lastKnownOrderIds.add(ord.id); persistAllState(); waiterCart = []; renderWaiterPortal();
+  orders.unshift(ord);
+  lastKnownOrderIds.add(ord.id);
+  if (typeof cloudDb !== 'undefined' && cloudDb) {
+    const ref = cloudDb.collection(FIRESTORE_COLLECTIONS.OUTLETS).doc(currentOutletId);
+    try {
+      await cloudDb.runTransaction(async tx => {
+        const snap = await tx.get(ref);
+        const data = snap.exists ? snap.data() : {};
+        const list = Array.isArray(data.orders) ? [ord, ...data.orders.filter(x => x.id !== ord.id)] : [ord];
+        tx.set(ref, { orders: list, updatedAt: new Date().toISOString() }, { merge: true });
+      });
+      safeSetLocal(`arekar_pos_${currentOutletId}_orders`, JSON.stringify(orders));
+    } catch {
+      persistAllState();
+    }
+  } else {
+    persistAllState();
+  }
+  waiterCart = []; renderWaiterPortal();
   showToast(`Order sent to Kitchen for ${waiterSelectedTableName}!`, 'success');
 };
