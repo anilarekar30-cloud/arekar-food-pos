@@ -1,5 +1,6 @@
 // =========================================================================
-// TABLES, QR LINKS, RESERVATIONS, AUTO-CANCEL & LIVE DINE-IN FLOOR (v2.9.0)
+// TABLES, QR LINKS, RESERVATIONS, AUTO-CANCEL & LIVE DINE-IN FLOOR (v2.9.1)
+// Added: Itemized Combined Bill Preview, Print Combined Bill, & Dynamic UPI QR
 // =========================================================================
 window.renderOwnerDineInFloor = function() {
   const grid = document.getElementById('owner-dinein-floor-grid');
@@ -39,17 +40,102 @@ window.approveAllTableOrders = async function(tableName) {
   showToast(`${tableName} च्या सर्व ऑर्डर्स किचनमध्ये पाठवल्या!`, 'success');
 };
 
+window.toggleCloseTableDynamicQr = function() {
+  const payMode = document.getElementById('close-tbl-pay-mode')?.value || 'CASH';
+  const qrBox = document.getElementById('close-tbl-dynamic-qr-box');
+  if (!qrBox) return;
+  const isUpi = String(payMode).toUpperCase().includes('UPI') || String(payMode).toUpperCase().includes('ONLINE');
+  qrBox.classList.toggle('hidden', !isUpi);
+};
+
+window.printCombinedTableBill = function(tableName) {
+  const activeOrds = orders.filter(o => o.mode === 'DINEIN' && o.tableName === tableName && o.status !== 'DELIVERED' && o.status !== 'CANCELLED');
+  if (!activeOrds.length) return showToast('या टेबलवर कोणतीही चालू ऑर्डर नाही.', 'info');
+  const allItems = [];
+  activeOrds.forEach(o => (o.items || []).forEach(i => allItems.push(i)));
+  const total = activeOrds.reduce((s, o) => s + Number(o.grandTotal || 0), 0);
+  const paidOnline = activeOrds.reduce((s, o) => s + Number(o.onlinePaid || 0), 0);
+  const due = Math.max(0, total - paidOnline);
+  const gstTotal = allItems.reduce((s, i) => {
+    const line = Number(i.price || 0) * Number(i.qty || 1);
+    const pct = Number(i.gstPct ?? getDefaultGstPct());
+    return s + (pct > 0 ? line - (line / (1 + pct / 100)) : 0);
+  }, 0);
+
+  const area = document.getElementById('print-receipt-area');
+  if (!area) return;
+  area.innerHTML = `<div style="font-family:Inter,Arial,sans-serif;font-size:12px;color:#000;">
+    <div style="text-align:center;border-bottom:1px dashed #000;padding-bottom:6px;margin-bottom:6px;">
+      <h2 style="font-size:16px;font-weight:900;margin:0;">${escapeHtml(settings.name)}</h2>
+      <p style="margin:2px 0;">${escapeHtml(settings.address || '')}</p>
+      <p style="margin:2px 0;">Ph: ${escapeHtml(settings.phone || '')}</p>
+      ${settings.gstNo ? `<p style="margin:2px 0;font-weight:800;">GSTIN: ${escapeHtml(settings.gstNo)}</p>` : ''}
+      ${settings.fssaiNo ? `<p style="margin:2px 0;font-weight:800;">FSSAI Lic No: ${escapeHtml(settings.fssaiNo)}</p>` : ''}
+      <p style="margin:4px 0 0;font-weight:900;">COMBINED TABLE BILL (TAX INVOICE)</p>
+    </div>
+    <p><strong>Table:</strong> ${escapeHtml(tableName)} | <strong>Orders:</strong> ${activeOrds.length}</p>
+    <p><strong>IDs:</strong> ${activeOrds.map(o => '#' + escapeHtml(o.id)).join(', ')}</p>
+    <p><strong>Date:</strong> ${escapeHtml(getLocalDateStr())}</p>
+    <table style="width:100%;border-top:1px dashed #000;border-bottom:1px dashed #000;margin:8px 0;font-size:11px;">
+      <thead><tr><th align="left">Item</th><th align="center">Qty</th><th align="right">Rate</th><th align="right">Amt</th></tr></thead>
+      <tbody>${allItems.map(i => `<tr><td>${escapeHtml(i.name)}</td><td align="center">${i.qty}</td><td align="right">₹${i.price}</td><td align="right">₹${Number(i.price) * Number(i.qty)}</td></tr>`).join('')}</tbody>
+    </table>
+    <p style="display:flex;justify-content:space-between;font-size:11px;"><span>Incl. GST Total:</span><span>₹${gstTotal.toFixed(2)}</span></p>
+    <p style="display:flex;justify-content:space-between;font-size:14px;font-weight:900;border-top:1px solid #000;padding-top:4px;margin-top:4px;"><span>GRAND TOTAL:</span><span>₹${total}</span></p>
+    ${paidOnline > 0 ? `<p style="display:flex;justify-content:space-between;"><span>Already Paid Online:</span><span>-₹${paidOnline}</span></p>` : ''}
+    <p style="display:flex;justify-content:space-between;font-size:15px;font-weight:900;"><span>BALANCE DUE:</span><span>₹${due}</span></p>
+    <p style="margin-top:6px;text-align:center;font-size:11px;">Thank You! Visit Again 🙏</p>
+  </div>`;
+  document.body.classList.add('printing-receipt');
+  window.print();
+  setTimeout(() => document.body.classList.remove('printing-receipt'), 400);
+};
+
 window.openCloseTableModal = function(tableName) {
   closeTableTargetName = tableName;
   const activeOrds = orders.filter(o => o.mode === 'DINEIN' && o.tableName === tableName && o.status !== 'DELIVERED' && o.status !== 'CANCELLED');
   const total = activeOrds.reduce((s, o) => s + Number(o.grandTotal || 0), 0);
   const paidOnline = activeOrds.reduce((s, o) => s + Number(o.onlinePaid || 0), 0);
   const due = Math.max(0, total - paidOnline);
+
+  const itemizedHtml = activeOrds.map(o => `
+    <div class="p-2 rounded-xl bg-stone-50 border border-stone-200 space-y-1">
+      <div class="flex justify-between items-center text-[10px] font-black text-stone-500">
+        <span>#${escapeHtml(o.id)} (${escapeHtml(o.paymentMethod || 'COD')})</span>
+        <span class="text-stone-900">₹${o.grandTotal}</span>
+      </div>
+      ${(o.items || []).map(i => `
+        <div class="flex justify-between text-[11px] font-semibold text-stone-800">
+          <span>• ${escapeHtml(i.name)} × ${i.qty}</span>
+          <span>₹${Number(i.price) * Number(i.qty)}</span>
+        </div>`).join('')}
+    </div>`).join('');
+
+  const upiId = typeof cleanUpiId === 'function' ? (cleanUpiId(settings.upiId) || 'arekarfood@upi') : (settings.upiId || 'arekarfood@upi');
+  const upiUri = (typeof buildUpiPayUri === 'function')
+    ? buildUpiPayUri(upiId, settings.name || 'Outlet', due, `${tableName} Bill`, settings.upiAccountType === 'MERCHANT' ? 'MERCHANT' : 'PERSONAL', false, true)
+    : `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(settings.name || 'Outlet')}&am=${due}&cu=INR`;
+  const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiUri)}`;
+
+  const payModeSel = document.getElementById('close-tbl-pay-mode');
+  if (payModeSel) payModeSel.onchange = window.toggleCloseTableDynamicQr;
+  const currentPayMode = payModeSel?.value || 'CASH';
+  const showQrNow = due > 0 && (String(currentPayMode).toUpperCase().includes('UPI') || String(currentPayMode).toUpperCase().includes('ONLINE'));
+
   document.getElementById('close-tbl-title').textContent = `🔒 Close Bill — ${tableName}`;
   document.getElementById('close-tbl-summary').innerHTML = `
-    <div class="flex justify-between font-bold"><span>Combined Orders (${activeOrds.length}):</span><span>₹${total}</span></div>
+    <div class="space-y-1.5 max-h-40 overflow-y-auto pr-1">${itemizedHtml}</div>
+    <button type="button" onclick="printCombinedTableBill('${escapeJsSingle(tableName)}')" class="w-full py-1.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-[11px] font-extrabold">🖨️ Print Combined Bill (₹${total})</button>
+    <div class="flex justify-between font-bold pt-1"><span>Combined Orders (${activeOrds.length}):</span><span>₹${total}</span></div>
     <div class="flex justify-between text-emerald-700 font-bold"><span>Online Submitted / Paid:</span><span>-₹${paidOnline}</span></div>
-    <div class="flex justify-between text-base font-black text-stone-900 pt-1.5 border-t"><span>Balance Due at Counter:</span><span>₹${due}</span></div>`;
+    <div class="flex justify-between text-base font-black text-stone-900 pt-1.5 border-t"><span>Balance Due at Counter:</span><span>₹${due}</span></div>
+    ${due > 0 ? `
+      <div id="close-tbl-dynamic-qr-box" class="${showQrNow ? '' : 'hidden'} mt-2 p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-center space-y-1.5">
+        <p class="text-[11px] font-black text-emerald-900">📷 Scan & Pay Dynamic QR — ₹${due}</p>
+        <img src="${qrSrc}" alt="UPI QR" class="w-36 h-36 mx-auto rounded-xl border border-emerald-300 bg-white p-1" />
+        <p class="text-[10px] font-bold text-stone-600">UPI ID: <code class="text-emerald-800">${escapeHtml(upiId)}</code></p>
+      </div>` : ''}
+  `;
   document.getElementById('close-tbl-confirm-chk').checked = false;
   document.getElementById('modal-close-table')?.classList.remove('hidden');
 };
