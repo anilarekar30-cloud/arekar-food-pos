@@ -1,5 +1,5 @@
 // =========================================================================
-// INTERACTIVE TABLE BOOKING & THEATER SEATING FLOOR MAP
+// INTERACTIVE TABLE BOOKING & THEATER SEATING FLOOR MAP (v2.9.0 - Safe Txn)
 // =========================================================================
 window.openTableBookingModal = function() {
   processAutoCancelledTableBookings(true);
@@ -33,7 +33,7 @@ window.renderTheaterSeatingMap = function() {
   }).join('')}</div>`;
 };
 
-window.submitTableBooking = function() {
+window.submitTableBooking = async function() {
   const tbl = diningTables.find(t => t.id === selectedBookingTableId);
   if (!tbl) return showToast('Select an available table.', 'error');
   const dtVal = String(document.getElementById('book-datetime').value || '').trim();
@@ -50,7 +50,7 @@ window.submitTableBooking = function() {
     if (!chk.ok) return showToast(chk.msg, 'error');
     utr = chk.utr;
   }
-  tableBookings.unshift({
+  const newBooking = {
     id: 'BK-' + Date.now(),
     tableId: tbl.id,
     tableName: tbl.name,
@@ -63,6 +63,23 @@ window.submitTableBooking = function() {
     depositStatus: dep > 0 ? 'PAID' : 'NONE',
     utr,
     status: 'CONFIRMED'
-  });
-  persistAllState(); closeModal('modal-booking'); showToast(`${tbl.name} reserved for ${formatReadableDateTime(dtVal)}!`, 'success');
+  };
+  tableBookings.unshift(newBooking);
+  if (typeof cloudDb !== 'undefined' && cloudDb) {
+    const ref = cloudDb.collection(FIRESTORE_COLLECTIONS.OUTLETS).doc(currentOutletId);
+    try {
+      await cloudDb.runTransaction(async tx => {
+        const snap = await tx.get(ref);
+        const data = snap.exists ? snap.data() : {};
+        const list = Array.isArray(data.tableBookings) ? [newBooking, ...data.tableBookings.filter(x => x.id !== newBooking.id)] : [newBooking];
+        tx.set(ref, { tableBookings: list, updatedAt: new Date().toISOString() }, { merge: true });
+      });
+      safeSetLocal(`arekar_pos_${currentOutletId}_bookings`, JSON.stringify(tableBookings));
+    } catch {
+      persistAllState();
+    }
+  } else {
+    persistAllState();
+  }
+  closeModal('modal-booking'); showToast(`${tbl.name} reserved for ${formatReadableDateTime(dtVal)}!`, 'success');
 };
