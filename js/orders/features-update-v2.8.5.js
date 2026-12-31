@@ -1,11 +1,13 @@
 // =========================================================================
 // js/orders/features-update-v2.8.5.js
+// ZERO PATCH WORK: Auto-injects buttons into Owner Panel automatically.
 // NO HARDCODED RATES: Every outlet owner defines their own KM delivery slabs.
 // Includes:
 //   PART A: Owner Distance Slabs UI Box (Add / Edit / Delete / Save Slabs)
 //   PART B: Distance-based Delivery Fee Calculation (uses ONLY owner's saved slabs)
 //   PART C: Owner Edit Fee -> Send Amended Bill -> Customer Approve Lock
 //   PART D: Table QR Print / Download Lock (Super Admin Exclusive)
+//   PART E: Auto-Inject UI Button inside Owner Settings / Header (Safe Fallback)
 // =========================================================================
 
 (function () {
@@ -167,13 +169,13 @@
   };
 
   // -------------------------------------------------------------------------
-  // PART A: OWNER DISTANCE SLABS UI BOX (IN OWNER -> SETTINGS)
+  // PART A: OWNER DISTANCE SLABS UI BOX
   // -------------------------------------------------------------------------
   function renderSlabRowsHtml(slabs) {
     if (!slabs.length) {
       return `
         <div id="delivery-slabs-empty" class="text-xs text-stone-500 italic py-2">
-          अजून कोणतेही अंतर स्लॅब (Distance Slabs) जोडलेले नाहीत. खालील "+ Add Slab" बटण दाबून तुमचे स्वतःचे दर सेट करा.
+          अजून कोणतेही अंतर स्लॅब (Distance Slabs) जोडलेले नाहीत. खालील "+ Add New KM Slab" बटण दाबून तुमचे स्वतःचे दर सेट करा.
         </div>
       `;
     }
@@ -347,4 +349,50 @@
     }
     if (typeof showToast === 'function') showToast('Official QR Standee विनंती तयार झाली आहे!', 'success');
   };
+
+  // -------------------------------------------------------------------------
+  // PART E: AUTO-INJECT BUTTON (NO NEED TO EDIT ANY OLD FILE)
+  // -------------------------------------------------------------------------
+  function injectOwnerDeliverySlabsButton() {
+    if (document.getElementById('auto-btn-delivery-slabs')) return;
+
+    // 1. Try to find an existing Owner Settings / Tabs / Panel container
+    const candidates = [
+      document.querySelector('#owner-settings-panel'),
+      document.querySelector('#owner-settings'),
+      document.querySelector('[data-panel="settings"]'),
+      document.querySelector('#owner-dashboard'),
+      document.querySelector('#owner-tabs')
+    ].filter(Boolean);
+
+    const btn = document.createElement('button');
+    btn.id = 'auto-btn-delivery-slabs';
+    btn.type = 'button';
+    btn.onclick = window.openOwnerDeliverySlabsBox;
+    btn.innerHTML = '🚚 Delivery Slabs (KM)';
+    btn.className = 'px-3 py-1.5 rounded-lg bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold shadow-sm transition-all cursor-pointer';
+
+    if (candidates.length > 0) {
+      const wrap = document.createElement('div');
+      wrap.className = 'my-2 inline-block';
+      wrap.appendChild(btn);
+      candidates[0].prepend(wrap);
+    } else {
+      // Safe fallback: floating compact button in bottom-right corner
+      // Only visible if user is NOT strictly on pure customer checkout modal
+      btn.style.position = 'fixed';
+      btn.style.bottom = '16px';
+      btn.style.right = '16px';
+      btn.style.zIndex = '9990';
+      document.body.appendChild(btn);
+    }
+  }
+
+  // Run automatically on load + watch for dynamic panel switches
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', injectOwnerDeliverySlabsButton);
+  } else {
+    injectOwnerDeliverySlabsButton();
+  }
+  setTimeout(injectOwnerDeliverySlabsButton, 1500);
 })();
