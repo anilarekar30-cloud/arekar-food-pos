@@ -1,5 +1,5 @@
 // =========================================================================
-// js/orders/features-update-v2.8.5.js  (v2.8.9)
+// js/orders/features-update-v2.8.5.js  (v2.8.10)
 // SAFE DUAL-SAVE: Cloud (Firestore merge-only) + localStorage per Outlet ID
 // ZERO PATCH WORK: Auto-injects Delivery Slabs button right next to #own-tab-settings.
 // NO HARDCODED RATES: Every outlet owner defines their own KM delivery slabs.
@@ -11,6 +11,7 @@
 //   PART E: Owner Edit Fee -> Send Amended Bill -> Customer Approve Lock
 //   PART F: Table QR Print / Download Lock (Super Admin Exclusive)
 //   PART G: Auto-Inject UI Button inside Owner Tab Bar (next to #own-tab-settings)
+//   PART H: Auto-Highlight Order Type Badge (HOME DELIVERY / SELF-PICKUP / DINE-IN)
 // =========================================================================
 
 (function () {
@@ -54,7 +55,6 @@
   }
 
   async function saveDeliveryConfigToCloudMerge(outletId, cfg) {
-    // Non-destructive merge-only write: never overwrites menu, orders, upi, or other settings
     const patch = {
       deliverySlabs: cfg.deliverySlabs,
       freeDeliveryAbove: cfg.freeDeliveryAbove,
@@ -64,7 +64,6 @@
     };
 
     try {
-      // 1. If app has a Firestore db instance (compat or modular global)
       if (typeof db !== 'undefined' && db && typeof db.collection === 'function') {
         await db.collection('outlets').doc(outletId).set({ settings: patch }, { merge: true });
         return { cloudSaved: true, method: 'firestore-compat' };
@@ -73,23 +72,20 @@
         await window.db.collection('outlets').doc(outletId).set({ settings: patch }, { merge: true });
         return { cloudSaved: true, method: 'window-firestore-compat' };
       }
-      // 2. If app provides an atomic settings updater helper
       if (typeof window.updateOutletSettingsAtomic === 'function') {
         await window.updateOutletSettingsAtomic(outletId, patch);
         return { cloudSaved: true, method: 'updateOutletSettingsAtomic' };
       }
-      // 3. Fallback: trigger existing persistAllState safely
       if (typeof persistAllState === 'function') {
         persistAllState();
         return { cloudSaved: false, method: 'persistAllState-fallback' };
       }
     } catch (err) {
-      console.warn('[DeliverySlabs v2.8.9] Cloud merge save warning:', err);
+      console.warn('[DeliverySlabs v2.8.10] Cloud merge save warning:', err);
     }
     return { cloudSaved: false, method: 'local-only-backup' };
   }
 
-  // Hydrate settings from localStorage backup if cloud/memory settings are missing these fields
   function hydrateDeliveryConfigIfMissing() {
     const outletId = getActiveOutletId();
     const s = getSettingsObj();
@@ -112,7 +108,6 @@
     }
   }
 
-  // Expose safe getter for debugging or other modules
   window.getOutletDeliveryConfig = function () {
     hydrateDeliveryConfigIfMissing();
     const s = getSettingsObj();
@@ -125,7 +120,6 @@
     };
   };
 
-  // Haversine distance in KM
   function calcSlabDistanceKm(lat1, lon1, lat2, lon2) {
     const R = 6371;
     const dLat = (lat2 - lat1) * Math.PI / 180;
@@ -143,13 +137,12 @@
     hydrateDeliveryConfigIfMissing();
     const s = getSettingsObj();
     const maxRadius = Number(s.maxDeliveryRadiusKm || 0);
-    const pickupPaymentMode = s.outOfRangePickupPaymentMode || 'BOTH'; // 'UPI_ONLY' | 'CASH_AT_COUNTER' | 'BOTH'
+    const pickupPaymentMode = s.outOfRangePickupPaymentMode || 'BOTH';
     const freeAbove = Number(s.freeDeliveryAbove || 0);
 
     const hasGps = Boolean(outletLat && outletLng && custLat && custLng);
     const km = hasGps ? calcSlabDistanceKm(Number(outletLat), Number(outletLng), Number(custLat), Number(custLng)) : null;
 
-    // 1. Check Max Delivery Radius first (if owner has enabled it)
     if (maxRadius > 0 && km !== null && km > maxRadius) {
       return {
         km,
@@ -163,12 +156,10 @@
       };
     }
 
-    // 2. Check Free Delivery threshold
     if (freeAbove > 0 && orderSubtotal >= freeAbove) {
       return { km: km ?? 0, fee: 0, freeApplied: true, outOfRange: false, configured: true };
     }
 
-    // 3. Check Owner-configured KM Slabs (NO hardcoded prices)
     const slabs = Array.isArray(s.deliverySlabs) ? s.deliverySlabs : [];
     if (slabs.length === 0) {
       return {
@@ -196,7 +187,6 @@
       return { km, fee: Number(match.fee || 0), slabMatched: true, outOfRange: false, configured: true };
     }
 
-    // Beyond highest configured slab (but within maxRadius or maxRadius=0)
     const last = sorted[sorted.length - 1];
     return {
       km,
@@ -247,29 +237,20 @@
           <button type="button" id="oor-close-btn" class="text-white/90 hover:text-white text-lg font-bold">✕</button>
         </div>
         <div class="p-4 space-y-3 text-xs text-stone-700 leading-relaxed">
-          <p>
-            या लोकेशनसाठी <b>Home Delivery</b> ची सुविधा उपलब्ध नाही.
-          </p>
+          <p>या लोकेशनसाठी <b>Home Delivery</b> ची सुविधा उपलब्ध नाही.</p>
           <div class="bg-stone-50 border border-stone-200 rounded-lg p-2.5 space-y-1">
             <div>• तुमचे अंतर: <b>${result.km} km</b></div>
             <div>• या आउटलेटची कमाल डिलिव्हरी रेंज: <b>${result.maxRadiusKm} km</b></div>
           </div>
-          <p>
-            तुम्ही आउटलेटवर येऊन <b>पार्सल Collect (Self-Pickup / Takeaway)</b> करू शकता.
-            यासाठी डिलिव्हरी चार्ज <b>₹0</b> असेल.
-          </p>
+          <p>तुम्ही आउटलेटवर येऊन <b>पार्सल Collect (Self-Pickup / Takeaway)</b> करू शकता. यासाठी डिलिव्हरी चार्ज <b>₹0</b> असेल.</p>
           <div class="bg-orange-50 border border-orange-200 rounded-lg p-2.5 text-orange-900">
             <b>पेमेंट मोड (Owner Policy):</b> ${payLabel}
           </div>
           <p class="font-semibold text-stone-900">तुम्ही पार्सल Collect करून ऑर्डर पुढे प्रोसेस करण्यास तयार आहात का?</p>
         </div>
         <div class="bg-stone-50 border-t px-4 py-3 flex items-center justify-end gap-2">
-          <button type="button" id="oor-cancel-btn" class="px-3 py-2 rounded-lg border text-xs font-semibold text-stone-700 hover:bg-stone-100">
-            नाही / Cancel
-          </button>
-          <button type="button" id="oor-accept-btn" class="px-4 py-2 rounded-lg bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold">
-            हो, मी पार्सल Collect करेन
-          </button>
+          <button type="button" id="oor-cancel-btn" class="px-3 py-2 rounded-lg border text-xs font-semibold text-stone-700 hover:bg-stone-100">नाही / Cancel</button>
+          <button type="button" id="oor-accept-btn" class="px-4 py-2 rounded-lg bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold">हो, मी पार्सल Collect करेन</button>
         </div>
       </div>
     `;
@@ -545,9 +526,7 @@
     Object.assign(s, cfg);
 
     const outletId = getActiveOutletId();
-    // 1. Always save local backup keyed by outletId
     saveLocalDeliveryConfig(outletId, cfg);
-    // 2. Non-destructive merge-only save to Cloud (Firestore)
     const cloudRes = await saveDeliveryConfigToCloudMerge(outletId, cfg);
 
     const msg = cloudRes.cloudSaved
@@ -586,12 +565,9 @@
     const outletName = s.name || getActiveOutletId();
     const tableCount = Array.isArray(window.diningTables) ? window.diningTables.length : 0;
     const msg = encodeURIComponent(
-      `नमस्कार, मला माझ्या *${outletName}* आउटलेटसाठी अधिकृत Branded Table QR Standees प्रिंट करून हवे आहेत.
-` +
-      `• एकूण टेबल्स: ${tableCount}
-` +
-      `• Outlet ID: ${getActiveOutletId()}
-` +
+      `नमस्कार, मला माझ्या *${outletName}* आउटलेटसाठी अधिकृत Branded Table QR Standees प्रिंट करून हवे आहेत.\n` +
+      `• एकूण टेबल्स: ${tableCount}\n` +
+      `• Outlet ID: ${getActiveOutletId()}\n` +
       `कृपया दर व डिलिव्हरीची माहिती द्या.`
     );
     if (adminPhone) {
@@ -623,15 +599,54 @@
     return true;
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', injectOwnerDeliverySlabsButton);
-  } else {
-    injectOwnerDeliverySlabsButton();
+  // -------------------------------------------------------------------------
+  // PART H: AUTO-HIGHLIGHT ORDER TYPE BADGE (HOME DELIVERY / SELF-PICKUP / DINE-IN)
+  // -------------------------------------------------------------------------
+  function highlightOrderTypeBadges() {
+    if (!document.getElementById('own-tab-settings')) return;
+
+    const candidates = document.querySelectorAll('div.rounded-2xl, div.rounded-xl, div.border');
+    candidates.forEach(card => {
+      if (card.dataset.orderTypeBadgeDone === '1') return;
+      const text = card.textContent || '';
+      if (!/#ORD-|#PRE-|#POS-/.test(text)) return;
+
+      const matches = text.match(/#(?:ORD|PRE|POS)-/g);
+      if (matches && matches.length > 1) return;
+
+      let badgeHtml = '';
+      if (/•\s*DELIVERY\b/i.test(text)) {
+        badgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-blue-100 text-blue-800 border border-blue-300 mr-1.5 mb-1.5">🚚 HOME DELIVERY</span>`;
+      } else if (/•\s*(?:PICKUP|TAKEAWAY|SELF[- ]?PICKUP)\b/i.test(text)) {
+        badgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300 mr-1.5 mb-1.5">🛍️ SELF-PICKUP (पार्सल Collect)</span>`;
+      } else if (/•\s*DINE[- ]?IN\b/i.test(text)) {
+        badgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-800 border border-amber-300 mr-1.5 mb-1.5">🍽️ DINE-IN</span>`;
+      }
+
+      if (badgeHtml) {
+        const badgeWrap = document.createElement('div');
+        badgeWrap.className = 'order-type-highlight-badge w-full';
+        badgeWrap.innerHTML = badgeHtml;
+        card.prepend(badgeWrap);
+        card.dataset.orderTypeBadgeDone = '1';
+      }
+    });
   }
-  setTimeout(injectOwnerDeliverySlabsButton, 1000);
+
+  function runAllEnhancements() {
+    injectOwnerDeliverySlabsButton();
+    highlightOrderTypeBadges();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', runAllEnhancements);
+  } else {
+    runAllEnhancements();
+  }
+  setTimeout(runAllEnhancements, 1000);
 
   const observer = new MutationObserver(function () {
-    injectOwnerDeliverySlabsButton();
+    runAllEnhancements();
   });
   observer.observe(document.documentElement, { childList: true, subtree: true });
 })();
