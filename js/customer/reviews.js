@@ -1,5 +1,5 @@
 // =========================================================================
-// CUSTOMER REVIEWS & STAR RATINGS (Verified Orders + Owner Reply + SA)
+// CUSTOMER REVIEWS & STAR RATINGS (v2.9.0 - Safe Cloud Merge)
 // =========================================================================
 function getOutletRatingStats(oReviews = []) {
   const visible = (Array.isArray(oReviews) ? oReviews : []).filter(r => r && !r.hidden && Number(r.rating) >= 1 && Number(r.rating) <= 5);
@@ -35,7 +35,18 @@ window.openAddReviewModal = function(orderId) {
   document.getElementById('modal-add-review')?.classList.remove('hidden');
 };
 
-window.submitCustomerReview = function() {
+async function persistReviewsCloudMerge(oid = currentOutletId) {
+  const ts = new Date().toISOString();
+  safeSetLocal(`arekar_pos_${oid}_reviews`, JSON.stringify(reviews));
+  if (mpCloudCache[oid]) mpCloudCache[oid].reviews = reviews;
+  if (typeof cloudDb !== 'undefined' && cloudDb) {
+    try {
+      await cloudDb.collection(FIRESTORE_COLLECTIONS.OUTLETS).doc(oid).set({ reviews, updatedAt: ts }, { merge: true });
+    } catch { persistAllState(); }
+  } else { persistAllState(); }
+}
+
+window.submitCustomerReview = async function() {
   const ord = orders.find(o => o.id === reviewOrderTargetId);
   if (!ord) return;
   const comment = String(document.getElementById('add-rev-comment')?.value || '').trim();
@@ -53,7 +64,7 @@ window.submitCustomerReview = function() {
     replyAt: '',
     hidden: false
   });
-  persistAllState();
+  await persistReviewsCloudMerge(currentOutletId);
   closeModal('modal-add-review');
   renderCustomerTrackedOrders();
   updateCustomerBannerRatingPill();
@@ -128,11 +139,11 @@ function renderOwnerReviewsPanel() {
     </div>`).join('') : `<p class="soft-card rounded-3xl p-8 text-center text-stone-500">अजून कोणताही कस्टमर रिव्ह्यू आलेला नाही. ऑर्डर पूर्ण झाल्यावर ग्राहक रिव्ह्यू देऊ शकतील.</p>`;
 }
 
-window.saveOwnerReviewReply = function(idx) {
+window.saveOwnerReviewReply = async function(idx) {
   if (!reviews[idx]) return;
   reviews[idx].reply = String(document.getElementById(`own-rev-reply-${idx}`)?.value || '').trim();
   reviews[idx].replyAt = new Date().toISOString();
-  persistAllState();
+  await persistReviewsCloudMerge(currentOutletId);
   renderOwnerReviewsPanel();
   showToast('Owner reply saved!', 'success');
 };
