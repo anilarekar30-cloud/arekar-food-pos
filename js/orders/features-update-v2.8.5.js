@@ -1,13 +1,13 @@
 // =========================================================================
 // js/orders/features-update-v2.8.5.js
-// ZERO PATCH WORK: Auto-injects buttons into Owner Panel automatically.
+// ZERO PATCH WORK: Auto-injects Delivery Slabs button right next to #own-tab-settings.
 // NO HARDCODED RATES: Every outlet owner defines their own KM delivery slabs.
 // Includes:
 //   PART A: Owner Distance Slabs UI Box (Add / Edit / Delete / Save Slabs)
 //   PART B: Distance-based Delivery Fee Calculation (uses ONLY owner's saved slabs)
 //   PART C: Owner Edit Fee -> Send Amended Bill -> Customer Approve Lock
 //   PART D: Table QR Print / Download Lock (Super Admin Exclusive)
-//   PART E: Auto-Inject UI Button inside Owner Settings / Header (Safe Fallback)
+//   PART E: Auto-Inject UI Button inside Owner Tab Bar (next to Settings tab)
 // =========================================================================
 
 (function () {
@@ -351,48 +351,36 @@
   };
 
   // -------------------------------------------------------------------------
-  // PART E: AUTO-INJECT BUTTON (NO NEED TO EDIT ANY OLD FILE)
+  // PART E: AUTO-INJECT BUTTON RIGHT NEXT TO #own-tab-settings
   // -------------------------------------------------------------------------
   function injectOwnerDeliverySlabsButton() {
-    if (document.getElementById('auto-btn-delivery-slabs')) return;
-
-    // 1. Try to find an existing Owner Settings / Tabs / Panel container
-    const candidates = [
-      document.querySelector('#owner-settings-panel'),
-      document.querySelector('#owner-settings'),
-      document.querySelector('[data-panel="settings"]'),
-      document.querySelector('#owner-dashboard'),
-      document.querySelector('#owner-tabs')
-    ].filter(Boolean);
+    const settingsTab = document.getElementById('own-tab-settings');
+    if (!settingsTab) return false;
+    if (document.getElementById('own-tab-delivery-slabs')) return true;
 
     const btn = document.createElement('button');
-    btn.id = 'auto-btn-delivery-slabs';
+    btn.id = 'own-tab-delivery-slabs';
     btn.type = 'button';
     btn.onclick = window.openOwnerDeliverySlabsBox;
-    btn.innerHTML = '🚚 Delivery Slabs (KM)';
-    btn.className = 'px-3 py-1.5 rounded-lg bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold shadow-sm transition-all cursor-pointer';
+    btn.innerHTML = '🚚 Delivery Slabs';
+    btn.className = 'px-3.5 py-2 rounded-2xl bg-white border border-stone-200 text-stone-700 hover:bg-orange-50 hover:border-orange-300 text-xs font-extrabold transition-all cursor-pointer';
 
-    if (candidates.length > 0) {
-      const wrap = document.createElement('div');
-      wrap.className = 'my-2 inline-block';
-      wrap.appendChild(btn);
-      candidates[0].prepend(wrap);
-    } else {
-      // Safe fallback: floating compact button in bottom-right corner
-      // Only visible if user is NOT strictly on pure customer checkout modal
-      btn.style.position = 'fixed';
-      btn.style.bottom = '16px';
-      btn.style.right = '16px';
-      btn.style.zIndex = '9990';
-      document.body.appendChild(btn);
-    }
+    // Insert right after the Settings tab in the same tab bar container
+    settingsTab.insertAdjacentElement('afterend', btn);
+    return true;
   }
 
-  // Run automatically on load + watch for dynamic panel switches
+  // Try immediately, on load, and whenever Owner panel is dynamically rendered
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', injectOwnerDeliverySlabsButton);
   } else {
     injectOwnerDeliverySlabsButton();
   }
-  setTimeout(injectOwnerDeliverySlabsButton, 1500);
+  setTimeout(injectOwnerDeliverySlabsButton, 1000);
+
+  // Observe DOM changes so even if user logs into Owner later, the tab button appears right away
+  const observer = new MutationObserver(function () {
+    injectOwnerDeliverySlabsButton();
+  });
+  observer.observe(document.documentElement, { childList: true, subtree: true });
 })();
