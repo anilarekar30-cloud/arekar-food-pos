@@ -1,10 +1,10 @@
 // =========================================================================
-// js/orders/features-update-v2.8.5.js  (v2.8.10)
-// SAFE DUAL-SAVE: Cloud (Firestore merge-only) + localStorage per Outlet ID
+// js/orders/features-update-v2.8.5.js  (v2.9.0)
+// SAFE DUAL-SAVE: Cloud (cloudDb Firestore merge-only) + localStorage per Outlet ID
 // ZERO PATCH WORK: Auto-injects Delivery Slabs button right next to #own-tab-settings.
 // NO HARDCODED RATES: Every outlet owner defines their own KM delivery slabs.
 // Includes:
-//   PART A: Safe Dual-Save Storage Helper (Firestore { merge: true } + localStorage)
+//   PART A: Safe Dual-Save Storage Helper (cloudDb { merge: true } + localStorage)
 //   PART B: Owner Distance Slabs + Max Delivery Radius + Pickup Payment Mode UI
 //   PART C: Distance-based Delivery Fee Calculation + Out-of-Range Check
 //   PART D: Customer Out-of-Range Self-Pickup Confirmation Prompt
@@ -12,25 +12,32 @@
 //   PART F: Table QR Print / Download Lock (Super Admin Exclusive)
 //   PART G: Auto-Inject UI Button inside Owner Tab Bar (next to #own-tab-settings)
 //   PART H: Auto-Highlight Order Type Badge (HOME DELIVERY / SELF-PICKUP / DINE-IN)
+//   PART I: Super Admin Release Channel (TESTING -> ALL) & Rollback Control Bar
 // =========================================================================
 
 (function () {
-  // Helper: safely get current outlet ID
   function getActiveOutletId() {
     if (typeof currentOutletId !== 'undefined' && currentOutletId) return String(currentOutletId);
     if (window.currentOutletId) return String(window.currentOutletId);
     return 'default_outlet';
   }
 
-  // Helper: safely get/set current outlet settings
   function getSettingsObj() {
     if (typeof settings !== 'undefined' && settings) return settings;
     window.settings = window.settings || {};
     return window.settings;
   }
 
+  function getFirestoreDb() {
+    if (typeof cloudDb !== 'undefined' && cloudDb && typeof cloudDb.collection === 'function') return cloudDb;
+    if (window.cloudDb && typeof window.cloudDb.collection === 'function') return window.cloudDb;
+    if (typeof db !== 'undefined' && db && typeof db.collection === 'function') return db;
+    if (window.db && typeof window.db.collection === 'function') return window.db;
+    return null;
+  }
+
   // -------------------------------------------------------------------------
-  // PART A: SAFE DUAL-SAVE (Firestore { merge: true } + localStorage backup)
+  // PART A: SAFE DUAL-SAVE (cloudDb { merge: true } + localStorage backup)
   // -------------------------------------------------------------------------
   function getLocalBackupKey(outletId) {
     return `dahanu_pos_delivery_cfg_${outletId}`;
@@ -64,13 +71,15 @@
     };
 
     try {
-      if (typeof db !== 'undefined' && db && typeof db.collection === 'function') {
-        await db.collection('outlets').doc(outletId).set({ settings: patch }, { merge: true });
-        return { cloudSaved: true, method: 'firestore-compat' };
-      }
-      if (window.db && typeof window.db.collection === 'function') {
-        await window.db.collection('outlets').doc(outletId).set({ settings: patch }, { merge: true });
-        return { cloudSaved: true, method: 'window-firestore-compat' };
+      const activeDb = getFirestoreDb();
+      if (activeDb) {
+        const colName = (typeof FIRESTORE_COLLECTIONS !== 'undefined' && FIRESTORE_COLLECTIONS.OUTLETS)
+          ? FIRESTORE_COLLECTIONS.OUTLETS : 'outlets';
+        await activeDb.collection(colName).doc(outletId).set({
+          settings: patch,
+          updatedAt: new Date().toISOString()
+        }, { merge: true });
+        return { cloudSaved: true, method: 'cloudDb-merge' };
       }
       if (typeof window.updateOutletSettingsAtomic === 'function') {
         await window.updateOutletSettingsAtomic(outletId, patch);
@@ -81,7 +90,7 @@
         return { cloudSaved: false, method: 'persistAllState-fallback' };
       }
     } catch (err) {
-      console.warn('[DeliverySlabs v2.8.10] Cloud merge save warning:', err);
+      console.warn('[DeliverySlabs v2.9.0] Cloud merge save warning:', err);
     }
     return { cloudSaved: false, method: 'local-only-backup' };
   }
@@ -420,7 +429,7 @@
         <div class="bg-stone-900 text-white px-4 py-3 flex items-center justify-between">
           <div>
             <h3 class="text-sm font-bold">Distance-Based Delivery Slabs (KM)</h3>
-            <p class="text-[11px] text-stone-300">Outlet: ${getActiveOutletId()} • Safe Dual-Save</p>
+            <p class="text-[11px] text-stone-300">Outlet: ${getActiveOutletId()} • Safe cloudDb Dual-Save</p>
           </div>
           <button type="button" class="text-white/80 hover:text-white text-lg font-bold" onclick="document.getElementById('owner-delivery-slabs-modal').remove()">✕</button>
         </div>
@@ -548,6 +557,7 @@
   function isSuperAdminSessionActive() {
     return Boolean(
       window.isSuperAdminLoggedIn ||
+      (typeof isSuperAdminUnlocked !== 'undefined' && isSuperAdminUnlocked) ||
       document.getElementById('super-admin-drawer')?.classList.contains('hidden') === false
     );
   }
@@ -565,9 +575,12 @@
     const outletName = s.name || getActiveOutletId();
     const tableCount = Array.isArray(window.diningTables) ? window.diningTables.length : 0;
     const msg = encodeURIComponent(
-      `नमस्कार, मला माझ्या *${outletName}* आउटलेटसाठी अधिकृत Branded Table QR Standees प्रिंट करून हवे आहेत.\n` +
-      `• एकूण टेबल्स: ${tableCount}\n` +
-      `• Outlet ID: ${getActiveOutletId()}\n` +
+      `नमस्कार, मला माझ्या *${outletName}* आउटलेटसाठी अधिकृत Branded Table QR Standees प्रिंट करून हवे आहेत.
+` +
+      `• एकूण टेबल्स: ${tableCount}
+` +
+      `• Outlet ID: ${getActiveOutletId()}
+` +
       `कृपया दर व डिलिव्हरीची माहिती द्या.`
     );
     if (adminPhone) {
@@ -615,11 +628,11 @@
       if (matches && matches.length > 1) return;
 
       let badgeHtml = '';
-      if (/•\s*DELIVERY\b/i.test(text)) {
+      if (/•\s*DELIVERY/i.test(text)) {
         badgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-blue-100 text-blue-800 border border-blue-300 mr-1.5 mb-1.5">🚚 HOME DELIVERY</span>`;
-      } else if (/•\s*(?:PICKUP|TAKEAWAY|SELF[- ]?PICKUP)\b/i.test(text)) {
+      } else if (/•\s*(?:PICKUP|TAKEAWAY|SELF[- ]?PICKUP)/i.test(text)) {
         badgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300 mr-1.5 mb-1.5">🛍️ SELF-PICKUP (पार्सल Collect)</span>`;
-      } else if (/•\s*DINE[- ]?IN\b/i.test(text)) {
+      } else if (/•\s*DINE[- ]?IN/i.test(text)) {
         badgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-800 border border-amber-300 mr-1.5 mb-1.5">🍽️ DINE-IN</span>`;
       }
 
@@ -633,9 +646,43 @@
     });
   }
 
+  // -------------------------------------------------------------------------
+  // PART I: SUPER ADMIN RELEASE CHANNEL (TESTING -> ALL) & ROLLBACK BAR
+  // -------------------------------------------------------------------------
+  function injectSuperAdminReleaseRollbackBar() {
+    const saDrawer = document.getElementById('super-admin-drawer');
+    if (!saDrawer || saDrawer.classList.contains('hidden')) return;
+    if (document.getElementById('sa-v29-release-rollback-bar')) return;
+
+    const currentCh = (typeof featureReleaseChannel !== 'undefined' ? featureReleaseChannel : 'TESTING');
+    const bar = document.createElement('div');
+    bar.id = 'sa-v29-release-rollback-bar';
+    bar.className = 'mx-3 my-2 p-3 rounded-2xl bg-stone-950 border border-amber-500/50 flex flex-wrap items-center justify-between gap-2 text-xs';
+    bar.innerHTML = `
+      <div class="flex items-center gap-2">
+        <span class="px-2 py-0.5 rounded-full font-black text-[10px] ${currentCh === 'ALL' ? 'bg-emerald-500 text-stone-950' : 'bg-amber-400 text-stone-950'}">
+          ${currentCh === 'ALL' ? '🚀 LIVE: ALL OUTLETS' : '🧪 TESTING ONLY'}
+        </span>
+        <span class="text-stone-300 font-semibold">Feature Release & Rollback Control</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="if(typeof setFeatureReleaseChannel==='function'){setFeatureReleaseChannel('ALL');document.getElementById('sa-v29-release-rollback-bar')?.remove();}" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-black">
+          🚀 Push to All Outlets
+        </button>
+        <button type="button" onclick="if(typeof setFeatureReleaseChannel==='function'){setFeatureReleaseChannel('TESTING');document.getElementById('sa-v29-release-rollback-bar')?.remove();}" class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-stone-950 font-black">
+          ↩️ Rollback to Testing Only
+        </button>
+      </div>
+    `;
+    const body = document.getElementById('super-admin-body');
+    if (body) body.prepend(bar);
+    else saDrawer.prepend(bar);
+  }
+
   function runAllEnhancements() {
     injectOwnerDeliverySlabsButton();
     highlightOrderTypeBadges();
+    injectSuperAdminReleaseRollbackBar();
   }
 
   if (document.readyState === 'loading') {
