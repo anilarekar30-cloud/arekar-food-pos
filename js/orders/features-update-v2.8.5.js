@@ -1,23 +1,129 @@
 // =========================================================================
-// js/orders/features-update-v2.8.5.js  (v2.8.8)
+// js/orders/features-update-v2.8.5.js  (v2.8.9)
+// SAFE DUAL-SAVE: Cloud (Firestore merge-only) + localStorage per Outlet ID
 // ZERO PATCH WORK: Auto-injects Delivery Slabs button right next to #own-tab-settings.
 // NO HARDCODED RATES: Every outlet owner defines their own KM delivery slabs.
 // Includes:
-//   PART A: Owner Distance Slabs + Max Delivery Radius + Pickup Payment Mode UI
-//   PART B: Distance-based Delivery Fee Calculation + Out-of-Range Check
-//   PART C: Customer Out-of-Range Self-Pickup Confirmation Prompt
-//   PART D: Owner Edit Fee -> Send Amended Bill -> Customer Approve Lock
-//   PART E: Table QR Print / Download Lock (Super Admin Exclusive)
-//   PART F: Auto-Inject UI Button inside Owner Tab Bar (next to #own-tab-settings)
+//   PART A: Safe Dual-Save Storage Helper (Firestore { merge: true } + localStorage)
+//   PART B: Owner Distance Slabs + Max Delivery Radius + Pickup Payment Mode UI
+//   PART C: Distance-based Delivery Fee Calculation + Out-of-Range Check
+//   PART D: Customer Out-of-Range Self-Pickup Confirmation Prompt
+//   PART E: Owner Edit Fee -> Send Amended Bill -> Customer Approve Lock
+//   PART F: Table QR Print / Download Lock (Super Admin Exclusive)
+//   PART G: Auto-Inject UI Button inside Owner Tab Bar (next to #own-tab-settings)
 // =========================================================================
 
 (function () {
+  // Helper: safely get current outlet ID
+  function getActiveOutletId() {
+    if (typeof currentOutletId !== 'undefined' && currentOutletId) return String(currentOutletId);
+    if (window.currentOutletId) return String(window.currentOutletId);
+    return 'default_outlet';
+  }
+
   // Helper: safely get/set current outlet settings
   function getSettingsObj() {
     if (typeof settings !== 'undefined' && settings) return settings;
     window.settings = window.settings || {};
     return window.settings;
   }
+
+  // -------------------------------------------------------------------------
+  // PART A: SAFE DUAL-SAVE (Firestore { merge: true } + localStorage backup)
+  // -------------------------------------------------------------------------
+  function getLocalBackupKey(outletId) {
+    return `dahanu_pos_delivery_cfg_${outletId}`;
+  }
+
+  function loadLocalDeliveryConfig(outletId) {
+    try {
+      const raw = localStorage.getItem(getLocalBackupKey(outletId));
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function saveLocalDeliveryConfig(outletId, cfg) {
+    try {
+      localStorage.setItem(getLocalBackupKey(outletId), JSON.stringify(cfg));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  async function saveDeliveryConfigToCloudMerge(outletId, cfg) {
+    // Non-destructive merge-only write: never overwrites menu, orders, upi, or other settings
+    const patch = {
+      deliverySlabs: cfg.deliverySlabs,
+      freeDeliveryAbove: cfg.freeDeliveryAbove,
+      maxDeliveryRadiusKm: cfg.maxDeliveryRadiusKm,
+      outOfRangePickupPaymentMode: cfg.outOfRangePickupPaymentMode,
+      deliveryConfigUpdatedAt: new Date().toISOString()
+    };
+
+    try {
+      // 1. If app has a Firestore db instance (compat or modular global)
+      if (typeof db !== 'undefined' && db && typeof db.collection === 'function') {
+        await db.collection('outlets').doc(outletId).set({ settings: patch }, { merge: true });
+        return { cloudSaved: true, method: 'firestore-compat' };
+      }
+      if (window.db && typeof window.db.collection === 'function') {
+        await window.db.collection('outlets').doc(outletId).set({ settings: patch }, { merge: true });
+        return { cloudSaved: true, method: 'window-firestore-compat' };
+      }
+      // 2. If app provides an atomic settings updater helper
+      if (typeof window.updateOutletSettingsAtomic === 'function') {
+        await window.updateOutletSettingsAtomic(outletId, patch);
+        return { cloudSaved: true, method: 'updateOutletSettingsAtomic' };
+      }
+      // 3. Fallback: trigger existing persistAllState safely
+      if (typeof persistAllState === 'function') {
+        persistAllState();
+        return { cloudSaved: false, method: 'persistAllState-fallback' };
+      }
+    } catch (err) {
+      console.warn('[DeliverySlabs v2.8.9] Cloud merge save warning:', err);
+    }
+    return { cloudSaved: false, method: 'local-only-backup' };
+  }
+
+  // Hydrate settings from localStorage backup if cloud/memory settings are missing these fields
+  function hydrateDeliveryConfigIfMissing() {
+    const outletId = getActiveOutletId();
+    const s = getSettingsObj();
+    const localCfg = loadLocalDeliveryConfig(outletId);
+    if (!localCfg) return;
+
+    if (!Array.isArray(s.deliverySlabs) || s.deliverySlabs.length === 0) {
+      if (Array.isArray(localCfg.deliverySlabs) && localCfg.deliverySlabs.length > 0) {
+        s.deliverySlabs = localCfg.deliverySlabs;
+      }
+    }
+    if (s.freeDeliveryAbove === undefined && localCfg.freeDeliveryAbove !== undefined) {
+      s.freeDeliveryAbove = Number(localCfg.freeDeliveryAbove || 0);
+    }
+    if (s.maxDeliveryRadiusKm === undefined && localCfg.maxDeliveryRadiusKm !== undefined) {
+      s.maxDeliveryRadiusKm = Number(localCfg.maxDeliveryRadiusKm || 0);
+    }
+    if (!s.outOfRangePickupPaymentMode && localCfg.outOfRangePickupPaymentMode) {
+      s.outOfRangePickupPaymentMode = localCfg.outOfRangePickupPaymentMode;
+    }
+  }
+
+  // Expose safe getter for debugging or other modules
+  window.getOutletDeliveryConfig = function () {
+    hydrateDeliveryConfigIfMissing();
+    const s = getSettingsObj();
+    return {
+      outletId: getActiveOutletId(),
+      deliverySlabs: Array.isArray(s.deliverySlabs) ? s.deliverySlabs : [],
+      freeDeliveryAbove: Number(s.freeDeliveryAbove || 0),
+      maxDeliveryRadiusKm: Number(s.maxDeliveryRadiusKm || 0),
+      outOfRangePickupPaymentMode: s.outOfRangePickupPaymentMode || 'BOTH'
+    };
+  };
 
   // Haversine distance in KM
   function calcSlabDistanceKm(lat1, lon1, lat2, lon2) {
@@ -31,9 +137,10 @@
   }
 
   // -------------------------------------------------------------------------
-  // PART B: DISTANCE-BASED DELIVERY FEE + MAX DELIVERY RANGE CHECK
+  // PART C: DISTANCE-BASED DELIVERY FEE + MAX DELIVERY RANGE CHECK
   // -------------------------------------------------------------------------
   window.calculateDistanceDeliveryFee = function (outletLat, outletLng, custLat, custLng, orderSubtotal = 0) {
+    hydrateDeliveryConfigIfMissing();
     const s = getSettingsObj();
     const maxRadius = Number(s.maxDeliveryRadiusKm || 0);
     const pickupPaymentMode = s.outOfRangePickupPaymentMode || 'BOTH'; // 'UPI_ONLY' | 'CASH_AT_COUNTER' | 'BOTH'
@@ -102,7 +209,7 @@
   };
 
   // -------------------------------------------------------------------------
-  // PART C: CUSTOMER OUT-OF-RANGE PROMPT -> CONVERT TO SELF-PICKUP
+  // PART D: CUSTOMER OUT-OF-RANGE PROMPT -> CONVERT TO SELF-PICKUP
   // -------------------------------------------------------------------------
   window.checkDeliveryRangeAndPromptPickup = function (outletLat, outletLng, custLat, custLng, orderSubtotal = 0, onProceed, onCancel) {
     const result = window.calculateDistanceDeliveryFee(outletLat, outletLng, custLat, custLng, orderSubtotal);
@@ -120,7 +227,6 @@
       return result;
     }
 
-    // Human-readable payment policy label for customer
     let payLabel = 'Online UPI किंवा काउंटरवर Cash (दोन्ही)';
     if (result.pickupPaymentMode === 'UPI_ONLY') {
       payLabel = 'फक्त Online UPI पेमेंट (प्री-पेमेंट आवश्यक)';
@@ -195,7 +301,7 @@
   };
 
   // -------------------------------------------------------------------------
-  // PART D: OWNER EDIT DELIVERY FEE -> AMENDED BILL -> CUSTOMER APPROVAL
+  // PART E: OWNER EDIT DELIVERY FEE -> AMENDED BILL -> CUSTOMER APPROVAL
   // -------------------------------------------------------------------------
   window.ownerSendAmendedDeliveryBill = async function (orderId, newDeliveryFee, ownerNote = '') {
     const list = (typeof orders !== 'undefined' && Array.isArray(orders)) ? orders : (window.orders || []);
@@ -283,7 +389,7 @@
   };
 
   // -------------------------------------------------------------------------
-  // PART A: OWNER DISTANCE SLABS + MAX RANGE + PICKUP PAYMENT UI BOX
+  // PART B: OWNER DISTANCE SLABS + MAX RANGE + PICKUP PAYMENT UI BOX
   // -------------------------------------------------------------------------
   function renderSlabRowsHtml(slabs) {
     if (!slabs.length) {
@@ -315,6 +421,7 @@
   }
 
   window.openOwnerDeliverySlabsBox = function () {
+    hydrateDeliveryConfigIfMissing();
     const existing = document.getElementById('owner-delivery-slabs-modal');
     if (existing) existing.remove();
 
@@ -332,7 +439,7 @@
         <div class="bg-stone-900 text-white px-4 py-3 flex items-center justify-between">
           <div>
             <h3 class="text-sm font-bold">Distance-Based Delivery Slabs (KM)</h3>
-            <p class="text-[11px] text-stone-300">प्रत्येक ओनर स्वतःचे अंतर, मर्यादा व दर ठरवू शकतात</p>
+            <p class="text-[11px] text-stone-300">Outlet: ${getActiveOutletId()} • Safe Dual-Save</p>
           </div>
           <button type="button" class="text-white/80 hover:text-white text-lg font-bold" onclick="document.getElementById('owner-delivery-slabs-modal').remove()">✕</button>
         </div>
@@ -412,7 +519,7 @@
     if (row) row.remove();
   };
 
-  window.saveOwnerDeliverySlabs = function () {
+  window.saveOwnerDeliverySlabs = async function () {
     const rows = Array.from(document.querySelectorAll('#delivery-slabs-list .delivery-slab-row'));
     const slabs = [];
     for (const r of rows) {
@@ -427,26 +534,37 @@
     }
     slabs.sort((a, b) => a.minKm - b.minKm);
 
-    const s = getSettingsObj();
-    s.deliverySlabs = slabs;
-    s.freeDeliveryAbove = Math.max(0, Number(document.getElementById('slab-free-above')?.value || 0));
-    s.maxDeliveryRadiusKm = Math.max(0, Number(document.getElementById('slab-max-radius')?.value || 0));
-    s.outOfRangePickupPaymentMode = document.getElementById('slab-pickup-pay-mode')?.value || 'BOTH';
+    const cfg = {
+      deliverySlabs: slabs,
+      freeDeliveryAbove: Math.max(0, Number(document.getElementById('slab-free-above')?.value || 0)),
+      maxDeliveryRadiusKm: Math.max(0, Number(document.getElementById('slab-max-radius')?.value || 0)),
+      outOfRangePickupPaymentMode: document.getElementById('slab-pickup-pay-mode')?.value || 'BOTH'
+    };
 
-    if (typeof persistAllState === 'function') {
-      persistAllState();
-    }
+    const s = getSettingsObj();
+    Object.assign(s, cfg);
+
+    const outletId = getActiveOutletId();
+    // 1. Always save local backup keyed by outletId
+    saveLocalDeliveryConfig(outletId, cfg);
+    // 2. Non-destructive merge-only save to Cloud (Firestore)
+    const cloudRes = await saveDeliveryConfigToCloudMerge(outletId, cfg);
+
+    const msg = cloudRes.cloudSaved
+      ? `Delivery Slabs सुरक्षितपणे सेव्ह झाले (Cloud + Local • ${slabs.length} स्लॅब).`
+      : `Delivery Slabs सेव्ह झाले (${slabs.length} स्लॅब • Local Backup सक्रिय).`;
+
     if (typeof showToast === 'function') {
-      showToast(`Delivery Slabs सेव्ह झाले (${slabs.length} स्लॅब, कमाल रेंज: ${s.maxDeliveryRadiusKm || 'अमर्यादित'} km).`, 'success');
+      showToast(msg, 'success');
     } else {
-      alert(`Delivery Slabs सेव्ह झाले (${slabs.length} स्लॅब).`);
+      alert(msg);
     }
     const modal = document.getElementById('owner-delivery-slabs-modal');
     if (modal) modal.remove();
   };
 
   // -------------------------------------------------------------------------
-  // PART E: TABLE QR PRINT / DOWNLOAD LOCK (SUPER ADMIN EXCLUSIVE)
+  // PART F: TABLE QR PRINT / DOWNLOAD LOCK (SUPER ADMIN EXCLUSIVE)
   // -------------------------------------------------------------------------
   function isSuperAdminSessionActive() {
     return Boolean(
@@ -465,14 +583,14 @@
 
   window.requestOfficialTableQrStandees = function (adminPhone = '') {
     const s = getSettingsObj();
-    const outletName = s.name || (typeof currentOutletId !== 'undefined' ? currentOutletId : 'Outlet');
+    const outletName = s.name || getActiveOutletId();
     const tableCount = Array.isArray(window.diningTables) ? window.diningTables.length : 0;
     const msg = encodeURIComponent(
       `नमस्कार, मला माझ्या *${outletName}* आउटलेटसाठी अधिकृत Branded Table QR Standees प्रिंट करून हवे आहेत.
 ` +
       `• एकूण टेबल्स: ${tableCount}
 ` +
-      `• Outlet ID: ${typeof currentOutletId !== 'undefined' ? currentOutletId : ''}
+      `• Outlet ID: ${getActiveOutletId()}
 ` +
       `कृपया दर व डिलिव्हरीची माहिती द्या.`
     );
@@ -485,12 +603,14 @@
   };
 
   // -------------------------------------------------------------------------
-  // PART F: AUTO-INJECT BUTTON RIGHT NEXT TO #own-tab-settings
+  // PART G: AUTO-INJECT BUTTON RIGHT NEXT TO #own-tab-settings
   // -------------------------------------------------------------------------
   function injectOwnerDeliverySlabsButton() {
     const settingsTab = document.getElementById('own-tab-settings');
     if (!settingsTab) return false;
     if (document.getElementById('own-tab-delivery-slabs')) return true;
+
+    hydrateDeliveryConfigIfMissing();
 
     const btn = document.createElement('button');
     btn.id = 'own-tab-delivery-slabs';
