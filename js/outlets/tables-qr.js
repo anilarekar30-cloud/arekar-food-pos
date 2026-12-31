@@ -1,5 +1,5 @@
 // =========================================================================
-// TABLES, QR LINKS, RESERVATIONS, AUTO-CANCEL & LIVE DINE-IN FLOOR
+// TABLES, QR LINKS, RESERVATIONS, AUTO-CANCEL & LIVE DINE-IN FLOOR (v2.9.0)
 // =========================================================================
 window.renderOwnerDineInFloor = function() {
   const grid = document.getElementById('owner-dinein-floor-grid');
@@ -30,9 +30,12 @@ window.renderOwnerDineInFloor = function() {
   }).join('');
 };
 
-window.approveAllTableOrders = function(tableName) {
-  orders.forEach(o => { if (o.mode === 'DINEIN' && o.tableName === tableName && o.status === 'NEW') o.status = 'PREPARING'; });
-  persistAllState(); renderOwnerDineInFloor(); renderOwnerLiveOrders();
+window.approveAllTableOrders = async function(tableName) {
+  const targetIds = orders.filter(o => o.mode === 'DINEIN' && o.tableName === tableName && o.status === 'NEW').map(o => o.id);
+  for (const oid of targetIds) {
+    await updateOutletOrderAtomic(currentOutletId, oid, { status: 'PREPARING' });
+  }
+  renderOwnerDineInFloor(); renderOwnerLiveOrders();
   showToast(`${tableName} च्या सर्व ऑर्डर्स किचनमध्ये पाठवल्या!`, 'success');
 };
 
@@ -51,15 +54,14 @@ window.openCloseTableModal = function(tableName) {
   document.getElementById('modal-close-table')?.classList.remove('hidden');
 };
 
-window.confirmCloseDineInTable = function() {
+window.confirmCloseDineInTable = async function() {
   if (!document.getElementById('close-tbl-confirm-chk')?.checked) return showToast('कृपया पेमेंट तपासल्याचा चेकबॉक्स टिक करा.', 'error');
   const payMode = document.getElementById('close-tbl-pay-mode').value || 'CASH';
-  orders.forEach(o => {
-    if (o.mode === 'DINEIN' && o.tableName === closeTableTargetName && o.status !== 'DELIVERED' && o.status !== 'CANCELLED') {
-      o.status = 'DELIVERED'; o.paymentStatus = 'PAID'; o.balanceDue = 0; o.settledBy = payMode;
-    }
-  });
-  persistAllState(); closeModal('modal-close-table');
+  const targetIds = orders.filter(o => o.mode === 'DINEIN' && o.tableName === closeTableTargetName && o.status !== 'DELIVERED' && o.status !== 'CANCELLED').map(o => o.id);
+  for (const oid of targetIds) {
+    await updateOutletOrderAtomic(currentOutletId, oid, { status: 'DELIVERED', paymentStatus: 'PAID', balanceDue: 0, settledBy: payMode });
+  }
+  closeModal('modal-close-table');
   renderOwnerDineInFloor(); renderOwnerLiveOrders(); renderGstReportsPanel();
   showToast(`✅ ${closeTableTargetName} बिल क्लोज व टेबल रिकामा झाला!`, 'success');
 };
@@ -104,13 +106,20 @@ function renderTablesAndBookingsPanel() {
       </div>
     </div>`).join('') : `<p class="text-stone-400">No bookings yet.</p>`;
 }
-window.updateBookingAction = function(id, act) {
+window.updateBookingAction = async function(id, act) {
   const b = tableBookings.find(x => x.id === id);
   if (!b) return;
   if (act === 'ARRIVED') b.status = 'ARRIVED';
   else if (act === 'FORFEIT') { b.status = 'AUTO_CANCELLED'; b.depositStatus = 'FORFEITED'; }
   else { b.status = 'CANCELLED_REFUNDED'; b.depositStatus = 'REFUNDED'; }
-  persistAllState(); renderTablesAndBookingsPanel();
+  const ts = new Date().toISOString();
+  safeSetLocal(`arekar_pos_${currentOutletId}_bookings`, JSON.stringify(tableBookings));
+  if (typeof cloudDb !== 'undefined' && cloudDb) {
+    try {
+      await cloudDb.collection(FIRESTORE_COLLECTIONS.OUTLETS).doc(currentOutletId).set({ tableBookings, updatedAt: ts }, { merge: true });
+    } catch { persistAllState(); }
+  } else { persistAllState(); }
+  renderTablesAndBookingsPanel();
 };
 function processAutoCancelledTableBookings(silent = false) {
   const grace = Number(settings.tableGraceMinutes || 15), now = new Date();
