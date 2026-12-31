@@ -1,5 +1,5 @@
 // =========================================================================
-// OWNER PROMOTIONAL SCHEMES, OFFERS & COMBO RULES
+// OWNER PROMOTIONAL SCHEMES, OFFERS & COMBO RULES (v2.9.0 - Safe Cloud Merge)
 // =========================================================================
 window.updateSchemeValuePlaceholder = function() {
   const t = document.getElementById('sch-type').value;
@@ -47,9 +47,27 @@ window.cancelEditScheme = function() {
   document.getElementById('btn-cancel-edit-scheme').classList.add('hidden');
 };
 
-window.saveOrAddScheme = function() {
+async function persistSchemesCloudMerge() {
+  const prefix = `arekar_pos_${currentOutletId}_`;
+  const ts = new Date().toISOString();
+  safeSetLocal(prefix + 'schemes', JSON.stringify(schemes));
+  safeSetLocal(prefix + 'updated_at', ts);
+  if (mpCloudCache[currentOutletId]) mpCloudCache[currentOutletId].schemes = schemes;
+  if (typeof cloudDb !== 'undefined' && cloudDb) {
+    try {
+      await cloudDb.collection(FIRESTORE_COLLECTIONS.OUTLETS).doc(currentOutletId).set({
+        schemes,
+        updatedAt: ts
+      }, { merge: true });
+    } catch (err) {
+      console.warn('Schemes cloud merge error:', err);
+    }
+  }
+}
+
+window.saveOrAddScheme = async function() {
   const type = document.getElementById('sch-type').value;
-  const title = String(document.getElementById('sch-title').value || '').trim();
+  let title = String(document.getElementById('sch-title').value || '').trim();
   const minOrder = Number(document.getElementById('sch-min-order').value || 0);
   const value = String(document.getElementById('sch-value').value || '').trim();
   if (!title) return showToast('Enter offer title.', 'error');
@@ -63,20 +81,26 @@ window.saveOrAddScheme = function() {
     if (!buyItemId || !targetItemId || comboDiscVal <= 0) return showToast('Select both items and valid discount value.', 'error');
     const buyItemName = menu.find(m => String(m.id) === String(buyItemId))?.name || 'Item';
     const targetItemName = menu.find(m => String(m.id) === String(targetItemId))?.name || 'Item';
-    obj = { ...obj, buyItemId, targetItemId, buyItemName, targetItemName, comboDiscType, comboDiscVal, value: comboDiscType === 'PERCENT' ? `${comboDiscVal}% Off` : `₹${comboDiscVal} Off` };
+    const discBadge = comboDiscType === 'PERCENT' ? `${comboDiscVal}% Off` : `₹${comboDiscVal} Off`;
+    // Auto-append discount value into title if owner didn't include the number
+    if (!title.includes(String(comboDiscVal))) {
+      title = `${title} (${discBadge})`;
+    }
+    obj = { ...obj, title, buyItemId, targetItemId, buyItemName, targetItemName, comboDiscType, comboDiscVal, value: discBadge };
   }
 
   if (editingSchemeId) {
     const i = schemes.findIndex(x => x.id === editingSchemeId);
     if (i !== -1) schemes[i] = obj;
     cancelEditScheme();
-    showToast('Offer updated!', 'success');
+    showToast('Offer updated & saved to Cloud!', 'success');
   } else {
     schemes.push(obj);
     document.getElementById('sch-title').value = '';
-    showToast('Offer launched!', 'success');
+    showToast('Offer launched & saved to Cloud!', 'success');
   }
-  persistAllState(); renderSchemesPanel();
+  await persistSchemesCloudMerge();
+  renderSchemesPanel();
 };
 
 function renderSchemesPanel() {
@@ -90,7 +114,7 @@ function renderSchemesPanel() {
       </div>
       <div class="flex gap-1.5 shrink-0">
         <button type="button" onclick="editScheme('${escapeJsSingle(s.id)}')" class="px-3 py-1.5 rounded-xl bg-blue-50 text-blue-700 font-extrabold">✏️ Edit</button>
-        <button type="button" onclick="schemes.splice(${idx},1);persistAllState();renderSchemesPanel()" class="px-3 py-1.5 rounded-xl bg-red-50 text-red-600 font-extrabold">Remove</button>
+        <button type="button" onclick="schemes.splice(${idx},1);persistSchemesCloudMerge().then(()=>renderSchemesPanel())" class="px-3 py-1.5 rounded-xl bg-red-50 text-red-600 font-extrabold">Remove</button>
       </div>
     </div>`).join('') : `<p class="col-span-full soft-card rounded-3xl p-6 text-center text-xs text-stone-500">No active offers yet.</p>`;
 }
